@@ -14,6 +14,10 @@ import org.springframework.http.MediaType;
 import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.nio.file.Path;
 import io.micrometer.core.instrument.Timer;
@@ -31,6 +35,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -42,6 +48,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.handler.HandlerExceptionResolverComposite;
 import com.sun.net.httpserver.HttpServer;
+import com.sun.management.OperatingSystemMXBean;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -59,20 +68,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ShipAndPingTest {
+    private final String credential = UUID.randomUUID().toString();
     private final LinkedBlockingQueue<String> bodies = new LinkedBlockingQueue<>();
     private HttpServer server;
+    private final ExecutorService handlers = Executors.newVirtualThreadPerTaskExecutor();
     private Sender sender;
     private URI endpoint;
     private final JsonMapper json = JsonMapper.builder().build();
 
     @BeforeEach void 준비() throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.setExecutor(handlers);
         server.createContext("/v1/ingest", exchange -> {
-            if ("Bearer test-key".equals(exchange.getRequestHeaders().getFirst("Authorization"))
+            if (("Bearer " + credential).equals(exchange.getRequestHeaders().getFirst("Authorization"))
                     && "application/json".equals(exchange.getRequestHeaders().getFirst("Content-Type"))) {
                 bodies.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             }
-            exchange.sendResponseHeaders(503, -1);
+            exchange.sendResponseHeaders(202, -1);
             exchange.close();
         });
         server.start();
@@ -82,6 +94,7 @@ class ShipAndPingTest {
     @AfterEach void 정리() {
         if (sender != null) sender.close();
         server.stop(0);
+        handlers.shutdownNow();
     }
 
     private void 요청() throws Exception {
@@ -95,7 +108,6 @@ class ShipAndPingTest {
 
     @Test void 프로필은_같은_인증으로_변경시에만_보내고_쉬는_분도_기록한다(
             @TempDir Path dir) throws Exception {
-        String credential = UUID.randomUUID().toString();
         LinkedBlockingQueue<String> profiles = new LinkedBlockingQueue<>();
         server.createContext("/v1/profile", ex -> {
             if ("POST".equals(ex.getRequestMethod()) &&
@@ -108,7 +120,7 @@ class ShipAndPingTest {
         server.removeContext("/v1/ingest");
         server.createContext("/v1/ingest", ex -> {
             bodies.add(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-            ex.sendResponseHeaders(503, -1);
+            ex.sendResponseHeaders(202, -1);
             ex.close();
         });
         for (int startup = 0; startup < 2; startup++) {
@@ -167,7 +179,7 @@ class ShipAndPingTest {
                 ex.sendResponseHeaders(status, -1);
             }
         });
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         sender.connect(AppProfile.current(), receipt, Map::of, Duration.ofMillis(50));
         try {
             String first = attempts.poll(5, TimeUnit.SECONDS);
@@ -181,6 +193,21 @@ class ShipAndPingTest {
         sender.close();
         assertThat(receipt).isRegularFile();
         assertThat(count.get()).isEqualTo(2);
+    }
+
+    @Test void CPU를_측정할_수_없으면_해당_필드만_생략한다() {
+        OperatingSystemMXBean os = mock(OperatingSystemMXBean.class);
+        when(os.getProcessCpuLoad()).thenReturn(-1.0);
+        when(os.getCpuLoad()).thenReturn(0.25);
+        SimpleMeterRegistry meters = new SimpleMeterRegistry();
+        try {
+            ServerResources resources = new ServerResources(meters, os);
+            assertThat(resources.get()).doesNotContainKey("process_cpu_pct").containsEntry("system_cpu_pct", 25.0);
+            when(os.getCpuLoad()).thenReturn(-1.0);
+            assertThat(resources.get()).doesNotContainKeys("process_cpu_pct", "system_cpu_pct");
+        } finally {
+            meters.close();
+        }
     }
 
     @Test void CPU_steal은_두_표본의_모드별_시간_차분으로_계산한다() {
@@ -267,7 +294,7 @@ class ShipAndPingTest {
     }
 
     @Test void 수신부터_기한을_재고_늦은_완료를_중복_기록하지_않는다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofMillis(15));
+        sender = new Sender(credential, endpoint, "build", Duration.ofMillis(15));
         RequestFilter filter = new RequestFilter(sender, 220);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/trips/1");
         request.setAttribute(ArrivalValve.RECEIVED, System.currentTimeMillis() - 180);
@@ -290,7 +317,7 @@ class ShipAndPingTest {
     }
 
     @Test void 수신부터_응답까지_대기시간을_한번만_포함한다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/trips/1");
         long received = System.currentTimeMillis() - 500;
         request.setAttribute(ArrivalValve.RECEIVED, received);
@@ -304,7 +331,7 @@ class ShipAndPingTest {
     }
 
     @Test void 수신시각_없는_요청과_비동기_끊김을_한번씩_기록한다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         요청();
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/trips/1");
         request.setAsyncSupported(true);
@@ -325,7 +352,7 @@ class ShipAndPingTest {
     }
 
     @Test void 오십번째_요청에서_개인정보_없이_보낸다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         for (int i = 0; i < 49; i++) 요청();
         assertThat(bodies.poll(100, TimeUnit.MILLISECONDS)).isNull();
         요청();
@@ -335,7 +362,7 @@ class ShipAndPingTest {
     }
 
     @Test void 시간이_지나거나_종료하면_잔여_기록을_보낸다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofMillis(200));
+        sender = new Sender(credential, endpoint, "build", Duration.ofMillis(200));
         요청();
         assertThat(bodies.poll(5, TimeUnit.SECONDS)).isNotNull();
         요청();
@@ -351,7 +378,7 @@ class ShipAndPingTest {
     }
 
     @Test void 오류는_클래스명만_보내고_수집주소는_제외한다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         RequestFilter filter = new RequestFilter(sender);
         for (String path : new String[]{"/v1/ingest", "/v1/feature-map"}) {
             MockHttpServletRequest req = new MockHttpServletRequest("GET", path);
@@ -368,7 +395,7 @@ class ShipAndPingTest {
     }
 
     @Test void 스트림_경로에서_거절과_JSON_응답과_연결_수립을_기록한다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         RequestFilter filter = new RequestFilter(sender);
         for (int status : List.of(429, 503, 200, 201)) {
             MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/trips/private-id/events");
@@ -390,7 +417,7 @@ class ShipAndPingTest {
     @ParameterizedTest
     @ValueSource(longs = {60000, 0})
     void SSE는_연결_수립만_보내고_이후_기한과_끊김을_기록하지_않는다(long emitterTimeout) throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofMillis(5));
+        sender = new Sender(credential, endpoint, "build", Duration.ofMillis(5));
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/trips/1/events");
         request.setAsyncSupported(true);
         // Spring may not have flushed the response headers until the first emitted event.
@@ -414,7 +441,7 @@ class ShipAndPingTest {
     }
 
     @Test void SSE_수립이_기본_기한보다_늦어도_디스패치_반환_전에는_기록하지_않는다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofMillis(5));
+        sender = new Sender(credential, endpoint, "build", Duration.ofMillis(5));
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/trips/1/events");
         request.setAsyncSupported(true);
         request.setAttribute(HandlerMapping.PRODUCIBLE_MEDIA_TYPES_ATTRIBUTE, Set.of(MediaType.TEXT_EVENT_STREAM));
@@ -435,7 +462,7 @@ class ShipAndPingTest {
     }
 
     @Test void 단일_비동기_응답에_기한이_없으면_기본_기한을_지나도_완료를_기록한다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofMillis(5));
+        sender = new Sender(credential, endpoint, "build", Duration.ofMillis(5));
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/trips/1");
         request.setAsyncSupported(true);
         new RequestFilter(sender, 100).doFilter(request, new MockHttpServletResponse(),
@@ -450,7 +477,7 @@ class ShipAndPingTest {
     }
 
     @Test void 단일_비동기_응답은_컨텍스트의_기한에_한번만_기록한다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofMillis(5));
+        sender = new Sender(credential, endpoint, "build", Duration.ofMillis(5));
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/trips/1");
         request.setAsyncSupported(true);
         new RequestFilter(sender).doFilter(request, new MockHttpServletResponse(), (r, s) -> {
@@ -467,7 +494,7 @@ class ShipAndPingTest {
     }
 
     @Test void 로그아웃은_인증_경로로_기록하고_OPTIONS는_제외한다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         RequestFilter filter = new RequestFilter(sender);
         LogoutFilter logout =
                 new LogoutFilter(
@@ -546,7 +573,7 @@ class ShipAndPingTest {
     }
 
     @Test void MVC_리졸버가_처리한_클라이언트_끊김도_aborted로_보낸다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         errorMvc().perform(MockMvcRequestBuilders.get("/api/abort"))
                 .andExpect(result -> assertThat(result.getResolvedException()).isInstanceOf(ClientAbortException.class));
         sender.close();
@@ -556,7 +583,7 @@ class ShipAndPingTest {
     }
 
     @Test void MVC에서_처리한_예외도_원래_클래스만_보낸다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         errorMvc().perform(MockMvcRequestBuilders.get("/api/trips/private-id"))
                 .andExpect(MockMvcResultMatchers.status().isConflict());
         sender.close();
@@ -565,7 +592,7 @@ class ShipAndPingTest {
     }
 
     @Test void 보안_필터가_차단한_공유_요청도_토큰_없이_기록한다() throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/public/trips/private-token/join");
         MockHttpServletResponse response = new MockHttpServletResponse();
         new RequestFilter(sender).doFilter(req, response, (r, s) -> response.setStatus(403));
@@ -589,7 +616,7 @@ class ShipAndPingTest {
             exchange.sendResponseHeaders(202, -1);
             exchange.close();
         });
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         RequestRecord record = new RequestRecord("request", "/api/trips", "GET", 200, 1, "now", null, null, null, 10000, null, null);
         for (int i = 0; i < 50; i++) sender.offer(record);
         assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
@@ -619,7 +646,7 @@ class ShipAndPingTest {
                 exchange.close();
             }
         });
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30), Duration.ofMillis(100));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30), Duration.ofMillis(100));
         RequestRecord record = new RequestRecord("request", "/api/trips", "GET", 200, 1, "now", null, null, null, 10000, null, null);
         try {
             for (int i = 0; i < 50; i++) sender.offer(record);
@@ -634,64 +661,156 @@ class ShipAndPingTest {
         }
     }
 
-    @Test void 분간_배치를_64KiB로_분할해도_자원은_한_묶음에만_실린다(@TempDir Path dir) throws Exception {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
-        // Wait until the initial profile check has left the worker before queuing a sub-threshold batch.
-        CountDownLatch checking = new CountDownLatch(1);
-        CountDownLatch queued = new CountDownLatch(1);
-        server.createContext("/v1/profile", ex -> {
+    @Test void 요청_전송과_큐가_막혀도_매_주기마다_독립_표본이_도착한다(@TempDir Path dir) throws Exception {
+        CountDownLatch blocked = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        server.removeContext("/v1/ingest");
+        server.createContext("/v1/ingest", ex -> {
             try (ex) {
-                checking.countDown();
-                try {
-                    queued.await(5, TimeUnit.SECONDS);
-                } catch (InterruptedException interrupted) {
-                    Thread.currentThread().interrupt();
+                String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                if (json.readTree(body).get("records").size() > 0) {
+                    blocked.countDown();
+                    try {
+                        release.await(5, TimeUnit.SECONDS);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                } else {
+                    bodies.add(body);
                 }
                 ex.sendResponseHeaders(204, -1);
             }
         });
-        sender.connect(AppProfile.current(), dir.resolve("receipt"), () -> Map.of("busy_threads", 3),
-                Duration.ofMillis(100));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
+        RequestRecord row = new RequestRecord("request", "/api/trips", "GET", 200, 1, "now",
+                null, null, null, 10000, null, null);
+        for (int i = 0; i < 50; i++) sender.offer(row);
         try {
-            assertThat(checking.await(5, TimeUnit.SECONDS)).isTrue();
-            for (int i = 0; i < 4; i++) {
-                sender.offer(new RequestRecord("request", "/api/" + "x".repeat(20000), "GET", 200,
-                        1, "now", null, null, null, 10000, null, null));
+            assertThat(blocked.await(2, TimeUnit.SECONDS)).isTrue();
+            for (int i = 0; i < 1100; i++) sender.offer(row);
+            sender.connect(Map.of(), dir.resolve("receipt"), () -> Map.of("busy_threads", 3), Duration.ofMillis(50));
+            Set<String> ids = new HashSet<>();
+            for (int i = 0; i < 3; i++) {
+                String body = bodies.poll(1, TimeUnit.SECONDS);
+                assertThat(body).isNotNull();
+                JsonNode sample = json.readTree(body);
+                assertThat(sample.get("records").size()).isZero();
+                assertThat(sample.at("/resources/busy_threads").asInt()).isEqualTo(3);
+                assertThat(sample.at("/resources/in_flight").asLong(-1)).isZero();
+                assertThat(sample.at("/resources/oldest_in_flight_ms").asLong(-1)).isZero();
+                assertThat(Instant.parse(sample.get("resources_sampled_at").asString())).isNotNull();
+                assertThat(ids.add(sample.get("batch_id").asString())).isTrue();
             }
         } finally {
-            queued.countDown();
+            release.countDown();
         }
-        int records = 0;
-        int batches = 0;
-        int samples = 0;
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-        while (records < 4 && System.nanoTime() < deadline) {
-            String body = bodies.poll(5, TimeUnit.SECONDS);
-            assertThat(body).isNotNull();
-            assertThat(body.getBytes(StandardCharsets.UTF_8).length).isLessThanOrEqualTo(65536);
-            JsonNode batch = json.readTree(body);
-            int count = batch.get("records").size();
-            if (count == 0) continue; // An idle tick may already have been waiting during the profile POST.
-            records += count;
-            batches++;
-            if (batch.has("resources")) {
-                assertThat(batch.get("resources").get("busy_threads").asInt()).isEqualTo(3);
-                samples++;
+    }
+
+    @Test void 자원_재시도는_429_대기와_지수_백오프를_지키고_측정시각과_본문을_보존한다(
+            @TempDir Path dir) throws Exception {
+        List<Long> attempts = new CopyOnWriteArrayList<>();
+        AtomicReference<String> first = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        server.removeContext("/v1/ingest");
+        server.createContext("/v1/ingest", ex -> {
+            try (ex) {
+                String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                first.compareAndSet(null, body);
+                if (!body.equals(first.get())) {
+                    ex.sendResponseHeaders(204, -1);
+                    return;
+                }
+                attempts.add(System.nanoTime());
+                int n = attempts.size();
+                if (n == 1) ex.getResponseHeaders().add("Retry-After", "2");
+                if (n < 4) {
+                    ex.sendResponseHeaders(n == 1 ? 429 : 503, -1);
+                } else {
+                    byte[] reply = "{\"dropped_resource_fields\":[\"system_cpu_pct\"]}".getBytes(StandardCharsets.UTF_8);
+                    ex.sendResponseHeaders(202, reply.length);
+                    ex.getResponseBody().write(reply);
+                    done.countDown();
+                }
             }
+        });
+        SimpleMeterRegistry meters = new SimpleMeterRegistry();
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30),
+                Duration.ofSeconds(10), meters);
+        Instant before = Instant.now();
+        sender.connect(Map.of(), dir.resolve("receipt"), Map::of, Duration.ofMillis(100));
+        assertThat(done.await(12, TimeUnit.SECONDS)).isTrue();
+        sender.close();
+        assertThat(attempts).hasSize(4);
+        assertThat(TimeUnit.NANOSECONDS.toMillis(attempts.get(1) - attempts.get(0))).isGreaterThanOrEqualTo(1990);
+        long second = attempts.get(2) - attempts.get(1);
+        long third = attempts.get(3) - attempts.get(2);
+        assertThat(second).isGreaterThanOrEqualTo(TimeUnit.SECONDS.toNanos(1));
+        assertThat(third).isGreaterThan(second + TimeUnit.MILLISECONDS.toNanos(500));
+        assertThat(Instant.parse(json.readTree(first.get()).get("resources_sampled_at").asString()))
+                .isBetween(before, Instant.now().minusSeconds(2));
+        assertThat(meters.get("shipandping.send.failures").tag("status", "429").counter().count()).isOne();
+        assertThat(meters.get("shipandping.send.failures").tag("status", "503").counter().count()).isEqualTo(2);
+        assertThat(meters.get("shipandping.resources.dropped").tag("field", "system_cpu_pct").counter().count()).isOne();
+    }
+
+    @Test void 종료_전송도_실패한_요청_조각만_재시도하고_영구_오류는_한번_센다() throws Exception {
+        SimpleMeterRegistry meters = new SimpleMeterRegistry();
+        sender = new Sender(credential, endpoint, "build", Duration.ofHours(1), Duration.ofSeconds(5), meters);
+        server.removeContext("/v1/ingest");
+        AtomicInteger retryAttempts = new AtomicInteger();
+        server.createContext("/v1/ingest", ex -> {
+            try (ex) {
+                String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                bodies.add(body);
+                String verb = json.readTree(body).at("/records/0/method").asString();
+                int status = 400;
+                if ("POST".equals(verb)) status = retryAttempts.incrementAndGet() == 1 ? 503 : 204;
+                ex.sendResponseHeaders(status, -1);
+            }
+        });
+        for (String method : List.of("GET", "POST")) {
+            sender.offer(new RequestRecord("request", "/api/" + "가".repeat(12000), method, 200, 1, "now",
+                    null, null, null, 10000, null, null));
         }
-        assertThat(records).isEqualTo(4);
-        assertThat(batches).isGreaterThan(1);
-        assertThat(samples).isOne();
+        sender.offer(new RequestRecord("request", "/api/" + "가".repeat(22000), "GET", 200, 1, "now",
+                null, null, null, 10000, null, null));
+        sender.close();
+        assertThat(bodies).hasSize(3);
+        assertThat(meters.get("shipandping.send.failures").tag("status", "0").counter().count()).isOne();
+        assertThat(bodies.stream().distinct()).hasSize(2);
+        assertThat(retryAttempts.get()).isEqualTo(2);
+        assertThat(meters.get("shipandping.send.failures").tag("status", "400").counter().count()).isOne();
+        assertThat(meters.get("shipandping.send.failures").tag("status", "503").counter().count()).isOne();
+        meters.close();
+    }
+
+    @Test void 종료할_때_무기한_비동기_요청을_한번만_aborted로_보낸다() throws Exception {
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/trips/private");
+        req.setAsyncSupported(true);
+        new RequestFilter(sender).doFilter(req, new MockHttpServletResponse(), (r, s) -> r.startAsync().setTimeout(0));
+        MockAsyncContext context = (MockAsyncContext) req.getAsyncContext();
+        sender.close();
+        context.complete();
+        assertThat(bodies).hasSize(1);
+        JsonNode rows = json.readTree(bodies.remove()).get("records");
+        assertThat(rows.size()).isOne();
+        assertThat(rows.get(0).get("error_kind").asString()).isEqualTo("aborted");
+        assertThat(rows.get(0).get("status").asInt()).isZero();
+        assertThat(rows.toString()).doesNotContain("private");
     }
 
     @Test void 크기와_건수_상한을_지키며_모든_기록을_보낸다() {
-        sender = new Sender("test-key", endpoint, "build", Duration.ofSeconds(30));
+        sender = new Sender(credential, endpoint, "build", Duration.ofSeconds(30));
         for (int i = 0; i < 180; i++) sender.offer(new RequestRecord("request", "/api/" + "가".repeat(700),
                 "GET", 200, 5, "2026-11-26T00:00:00Z", null, null, null, 10000, null, null));
         sender.close();
         int total = 0;
+        Set<String> ids = new HashSet<>();
         for (String body : bodies) {
             assertThat(body.getBytes(StandardCharsets.UTF_8).length).isLessThanOrEqualTo(65536);
+            assertThat(ids.add(json.readTree(body).get("batch_id").asString())).isTrue();
+            assertThat(json.readTree(body).has("resources")).isFalse();
             int count = json.readTree(body).get("records").size();
             assertThat(count).isLessThanOrEqualTo(100);
             total += count;
