@@ -48,12 +48,17 @@ final class RequestFilter extends OncePerRequestFilter {
         return !path.startsWith("/api/") || "OPTIONS".equals(request.getMethod());
     }
 
+    Observation begin(HttpServletRequest request, HttpServletResponse response) {
+        Observation observation = new Observation(request, response);
+        request.setAttribute(ACTIVE, observation);
+        request.setAttribute(RequestIoTime.ATTRIBUTE, observation.io);
+        if (sender.begin(observation, observation.entered)) observation.arm(defaultTimeout);
+        return observation;
+    }
+
     @Override protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-        Observation obs = new Observation(request, response);
-        request.setAttribute(ACTIVE, obs);
-        request.setAttribute(RequestIoTime.ATTRIBUTE, obs.io);
-        obs.arm(defaultTimeout);
+        Observation obs = request.getAttribute(ACTIVE) instanceof Observation active ? active : begin(request, response);
         Throwable failure = null;
         try {
             chain.doFilter(new HttpServletRequestWrapper(request) {
@@ -72,16 +77,17 @@ final class RequestFilter extends OncePerRequestFilter {
             if (failure == null && obs.isEventStream()) {
                 // ADR 0060 measures connection establishment when this dispatch returns.
                 obs.finish(null, null);
-            } else if (failure == null && request.isAsyncStarted()) {
+            }
+            if (failure == null && request.isAsyncStarted()) {
                 try {
                     AsyncContext context = request.getAsyncContext();
                     obs.listen(context);
                     obs.arm(Math.max(0, context.getTimeout()));
                 } catch (IllegalStateException alreadyDispatched) {
-                    if (!obs.listening()) obs.finish(null, null);
+                    if (!obs.listening()) obs.end(null, null);
                 }
             } else if (failure != null || (!obs.listening() && request.getAttribute(ArrivalValve.CONTAINER) == null)) {
-                obs.finish(null, failure);
+                obs.end(null, failure);
             }
         }
     }
@@ -113,6 +119,7 @@ final class RequestFilter extends OncePerRequestFilter {
         private volatile long deadlineNanos;
         private long timeout;
         private boolean finished;
+        private boolean ended;
         private AsyncContext attached;
 
         Observation(HttpServletRequest request, HttpServletResponse response) {
@@ -176,7 +183,7 @@ final class RequestFilter extends OncePerRequestFilter {
         }
 
         synchronized AsyncContext listen(AsyncContext context) {
-            if (!finished && attached != context && !isEventStream()) {
+            if (!ended && attached != context) {
                 context.addListener(this);
                 attached = context;
             }
@@ -192,7 +199,7 @@ final class RequestFilter extends OncePerRequestFilter {
             String ts = Instant.now().toString();
             sender.forget(this);
             boolean completed = kind == null && failure == null && !Boolean.TRUE.equals(request.getAttribute(ABORTED));
-            if (timeout > 0 && duration >= timeout && !isEventStream()) kind = "timeout";
+            if (!"aborted".equals(kind) && timeout > 0 && duration >= timeout && !isEventStream()) kind = "timeout";
             else if (disconnected(failure) || Boolean.TRUE.equals(request.getAttribute(ABORTED))) kind = "aborted";
             int status = response.getStatus();
             String errorClass = (String) request.getAttribute(ERROR_CLASS);
@@ -214,11 +221,23 @@ final class RequestFilter extends OncePerRequestFilter {
                     queue, timeout, io.dbMillis(), io.externalMillis()));
         }
 
-        @Override public void onComplete(AsyncEvent event) { finish(null, null); }
+        synchronized void end(String kind, Throwable failure) {
+            if (ended) return;
+            ended = true;
+            try {
+                finish(kind, failure);
+            } finally {
+                sender.ended(this);
+            }
+        }
+
+        void abortOnShutdown() { end("aborted", null); }
+
+        @Override public void onComplete(AsyncEvent event) { end(null, null); }
         @Override public void onTimeout(AsyncEvent event) { finish("timeout", null); }
         @Override public void onError(AsyncEvent event) {
             Throwable cause = event.getThrowable();
-            finish(cause == null || cause instanceof IOException ? "aborted" : null, cause);
+            end(cause == null || cause instanceof IOException ? "aborted" : null, cause);
         }
         @Override public synchronized void onStartAsync(AsyncEvent event) {
             attached = null;

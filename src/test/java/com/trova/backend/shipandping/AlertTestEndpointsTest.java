@@ -38,6 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AlertTestEndpointsTest {
     @LocalServerPort int port;
     @Autowired LocalCollector collector;
+    @Autowired Sender sender;
     @Autowired AsyncEndpoints asyncEndpoints;
 
     @TestComponent
@@ -82,8 +83,9 @@ class AlertTestEndpointsTest {
 
         @Bean org.springframework.boot.web.server.WebServerFactoryCustomizer<
                 org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory> localValve(
-                        @org.springframework.beans.factory.annotation.Value("${test.trust-loopback:false}") boolean trust) {
-            return new ShipAndPingConfig().shipAndPingArrival(trust);
+                        @org.springframework.beans.factory.annotation.Value("${test.trust-loopback:false}") boolean trust,
+                        FilterRegistrationBean<RequestFilter> localRequestFilter) {
+            return new ShipAndPingConfig().shipAndPingArrival(trust, localRequestFilter);
         }
 
         @Bean org.springframework.web.servlet.config.annotation.WebMvcConfigurer localHandlerTiming() {
@@ -151,11 +153,14 @@ class AlertTestEndpointsTest {
                 assertThat(row.has("error_kind")).isFalse();
                 assertThat(row.get("timeout_ms").asLong()).isEqualTo(10000);
                 assertThat(response).isNotDone();
+                assertThat(sender.requestLoad().get("in_flight").longValue()).isOne();
+                assertThat(sender.requestLoad().get("oldest_in_flight_ms").longValue()).isPositive();
             } finally {
                 emitter.complete();
             }
             assertThat(response.get(5, TimeUnit.SECONDS).statusCode()).isEqualTo(200);
             assertThat(collector.records.poll(200, TimeUnit.MILLISECONDS)).isNull();
+            assertThat(sender.requestLoad()).containsEntry("in_flight", 0L).containsEntry("oldest_in_flight_ms", 0L);
         }
     }
 
@@ -170,6 +175,7 @@ class AlertTestEndpointsTest {
             assertThat(row.get("duration_ms").asLong()).isGreaterThanOrEqualTo(400);
             assertThat(response.get(5, TimeUnit.SECONDS).body()).isEqualTo("expired");
             assertThat(collector.records.poll(200, TimeUnit.MILLISECONDS)).isNull();
+            assertThat(sender.requestLoad()).containsEntry("in_flight", 0L).containsEntry("oldest_in_flight_ms", 0L);
         }
     }
 

@@ -14,12 +14,17 @@ import java.util.function.Supplier;
 
 final class ServerResources implements Supplier<Map<String, Number>> {
     private final MeterRegistry registry;
-    private final OperatingSystemMXBean os = ManagementFactory.getPlatformMXBean(OperatingSystemMXBean.class);
+    private final OperatingSystemMXBean os;
     private double lastPause;
     private double lastTotal;
     private double lastSteal;
 
     ServerResources(MeterRegistry registry) {
+        this(registry, ManagementFactory.getPlatformMXBean(OperatingSystemMXBean.class));
+    }
+
+    ServerResources(MeterRegistry registry, OperatingSystemMXBean os) {
+        this.os = os;
         this.registry = registry;
         try {
             get(); // Establish counter baselines before the first minute.

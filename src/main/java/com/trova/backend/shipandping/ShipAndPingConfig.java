@@ -16,6 +16,9 @@ import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.ApplicationListener;
+import org.springframework.context.SmartLifecycle;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.web.server.context.WebServerApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
@@ -52,8 +55,26 @@ class ShipAndPingConfig implements WebMvcConfigurer {
     }
 
     @Bean WebServerFactoryCustomizer<TomcatServletWebServerFactory> shipAndPingArrival(
-            @Value("${ship.and.ping.trust.loopback.proxy:false}") boolean trustLoopbackProxy) {
-        return factory -> factory.addEngineValves(new ArrivalValve(trustLoopbackProxy));
+            @Value("${ship.and.ping.trust.loopback.proxy:false}") boolean trustLoopbackProxy,
+            @Qualifier("shipAndPingFilter") FilterRegistrationBean<RequestFilter> registration) {
+        return factory -> factory.addEngineValves(new ArrivalValve(trustLoopbackProxy, registration.getFilter()));
+    }
+
+    @Bean SmartLifecycle shipAndPingShutdown(Sender sender) {
+        return new SmartLifecycle() {
+            private volatile boolean running;
+            @Override public void start() { running = true; }
+            @Override public boolean isRunning() { return running; }
+            @Override public boolean isPauseable() { return false; }
+            @Override public void stop() {
+                running = false;
+                sender.close();
+            }
+            @Override public int getPhase() {
+                // After Tomcat's graceful drain deadline, before it destroys servlet request objects.
+                return WebServerApplicationContext.GRACEFUL_SHUTDOWN_PHASE - 1;
+            }
+        };
     }
 
     @Bean HibernatePropertiesCustomizer shipAndPingJdbcTime() {

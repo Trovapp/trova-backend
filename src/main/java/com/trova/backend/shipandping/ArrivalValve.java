@@ -1,5 +1,7 @@
 package com.trova.backend.shipandping;
 
+import jakarta.servlet.AsyncContext;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.ServletException;
 import java.io.IOException;
 import java.util.Set;
@@ -15,32 +17,49 @@ final class ArrivalValve extends ValveBase {
     private static final Pattern SECONDS = Pattern.compile("t=[0-9]{1,10}\\.[0-9]{3}");
     private static final Pattern MILLIS = Pattern.compile("[0-9]{13}");
     private final boolean trustLoopbackProxy;
+    private final RequestFilter filter;
 
-    ArrivalValve(boolean trustLoopbackProxy) {
+    ArrivalValve(boolean trustLoopbackProxy, RequestFilter filter) {
         super(true);
+        this.filter = filter;
         this.trustLoopbackProxy = trustLoopbackProxy;
     }
 
     @Override public void invoke(Request request, Response response) throws IOException, ServletException {
-        if (!request.getRequestURI().startsWith("/api/")) {
+        if (!request.getRequestURI().startsWith("/api/") || "OPTIONS".equals(request.getMethod())
+                || request.getDispatcherType() != DispatcherType.REQUEST
+                || request.getAttribute(RequestFilter.ACTIVE) != null) {
             getNext().invoke(request, response);
             return;
         }
         request.setAttribute(CONTAINER, true);
+        String peer = trustLoopbackProxy ? request.getPeerAddr() : null;
+        String header = peer != null && LOOPBACK.contains(peer) ? request.getHeader("X-Request-Start") : null;
+        long start = arrival(System.currentTimeMillis(), request.getCoyoteRequest().getStartTime(), header);
+        if (start > 0) request.setAttribute(RECEIVED, start);
+        RequestFilter.Observation observation = filter.begin(request.getRequest(), response.getResponse());
         try {
-            String peer = trustLoopbackProxy ? request.getPeerAddr() : null;
-            String header = peer != null && LOOPBACK.contains(peer)
-                    ? request.getHeader("X-Request-Start") : null;
-            long start = arrival(System.currentTimeMillis(), request.getCoyoteRequest().getStartTime(), header);
-            if (start > 0) request.setAttribute(RECEIVED, start);
             getNext().invoke(request, response);
         } finally {
-            if (request.getAttribute(RequestFilter.ACTIVE) instanceof RequestFilter.Observation observation
-                    && !observation.listening() && !request.isAsyncStarted()) {
-                Exception error = response.getCoyoteResponse().getErrorException();
-                observation.finish(error instanceof IOException ? "aborted" : null, error);
+            finishDispatch(request, response, observation);
+        }
+    }
+
+    private static void finishDispatch(Request request, Response response, RequestFilter.Observation observation) {
+        if (observation.listening()) return;
+        // An earlier servlet filter can start async and return without reaching RequestFilter.
+        if (request.isAsyncStarted()) {
+            try {
+                AsyncContext context = request.getAsyncContext();
+                observation.listen(context);
+                observation.arm(Math.max(0, context.getTimeout()));
+                return;
+            } catch (IllegalStateException alreadyCompleted) {
+                // The async cycle ended between inspection and listener registration.
             }
         }
+        Exception error = response.getCoyoteResponse().getErrorException();
+        observation.end(error instanceof IOException ? "aborted" : null, error);
     }
 
     static long arrival(long now, long tomcat, String trustedHeader) {
