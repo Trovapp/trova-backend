@@ -95,9 +95,7 @@ class PlaceListPerformanceTest {
         if (projection) {
             List<SavedPlaceListRow> rows = repository.findListRowsByUserId(user.getId());
             queried = System.nanoTime();
-            response = VideoResults.latestRows(rows).stream()
-                    .map(row -> repository.findById(row.id()).orElseThrow())
-                    .map(PlacesController.PlaceResponse::from).toList();
+            response = VideoResults.latestRows(rows).stream().map(PlacesController.PlaceResponse::from).toList();
         } else {
             List<SavedPlace> places = repository.findByUserOrderByCreatedAtDescIdDesc(user);
             queried = System.nanoTime();

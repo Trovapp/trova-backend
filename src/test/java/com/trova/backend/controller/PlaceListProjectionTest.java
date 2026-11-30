@@ -7,9 +7,13 @@ import com.trova.backend.entity.User;
 import com.trova.backend.repository.SavedPlaceListRow;
 import com.trova.backend.repository.SavedPlaceRepository;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
 import java.util.Map;
@@ -17,12 +21,14 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
+@TestPropertySource(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 class PlaceListProjectionTest {
     @Autowired private SavedPlaceRepository repository;
     @Autowired private EntityManager em;
+    @Autowired private EntityManagerFactory emf;
 
     @Test
-    void 목록_행으로_고른_응답이_이전_조회와_모든_응답필드와_대표선택과_순서가_같다() {
+    void 이전_조회와_모든_응답필드와_대표선택과_순서가_같고_엔티티는_로딩하지_않는다() {
         User user = new User("google", "projection-owner", "Owner", null);
         User other = new User("google", "projection-other", "Other", null);
         em.persist(user);
@@ -47,13 +53,16 @@ class PlaceListProjectionTest {
                 .filter(p -> p.getProcessingJob().getId().equals(latestIds.get(ShareUrl.videoKey(p.getProcessingJob().getSourceUrl()))))
                 .map(PlacesController.PlaceResponse::from).toList();
         em.clear();
+        Statistics stats = emf.unwrap(SessionFactory.class).getStatistics();
+        stats.clear();
         List<SavedPlaceListRow> rows = repository.findListRowsByUserId(user.getId());
         List<PlacesController.PlaceResponse> after = VideoResults.latestRows(rows).stream()
-                .map(row -> repository.findById(row.id()).orElseThrow())
                 .map(PlacesController.PlaceResponse::from).toList();
         assertThat(after).containsExactlyElementsOf(before);
         assertThat(after).extracting(PlacesController.PlaceResponse::placeName)
                 .containsExactly("insta", "legacy", "second", "new");
+        assertThat(stats.getPrepareStatementCount()).isEqualTo(1);
+        assertThat(stats.getEntityLoadCount()).isZero();
         assertThat(repository.findListRowsByUserId(-1L)).isEmpty();
     }
 
