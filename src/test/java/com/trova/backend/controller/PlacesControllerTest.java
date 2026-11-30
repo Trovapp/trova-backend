@@ -327,6 +327,24 @@ class PlacesControllerTest {
     }
 
     @Test
+    void limit이_음수면_서버_오류_대신_잘못된_요청으로_답한다() throws Exception {
+        User me = userRepository.save(new User("google", "lim3", "미리보기유저3", null));
+        for (int i = 0; i < 2; i++) {
+            ProcessingJob job = doneJob(me, "https://www.youtube.com/shorts/limitNegative" + i);
+            savedPlaceRepository.save(new SavedPlace(job, me, "장소" + i, null, "cafe", 37.5, 127.0));
+        }
+
+        for (String limit : List.of("-1", "-5")) {
+            mockMvc.perform(get("/api/places").param("limit", limit).with(loginAs("lim3", "미리보기유저3")))
+                    .andExpect(status().isBadRequest());
+        }
+        // 잘못된 요청 뒤에도 캐시된 목록은 그대로 전체가 나온다.
+        mockMvc.perform(get("/api/places").with(loginAs("lim3", "미리보기유저3")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
     void pending_목록에_영상_제목이_포함된다() throws Exception {
         User me = userRepository.save(new User("google", "kkk", "제목유저2", null));
         ProcessingJob job = processingJobRepository.save(
