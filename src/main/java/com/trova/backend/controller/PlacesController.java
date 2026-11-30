@@ -29,8 +29,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -176,22 +174,9 @@ public class PlacesController {
     public ResponseEntity<List<VideoHistoryRow>> history(Authentication authentication, @PathVariable Long jobId) {
         User user = currentUserService.resolve(authentication);
         return processingJobRepository.findByIdAndUser(jobId, user)
-                .map(anchor -> ResponseEntity.ok(videoHistory(user.getId(), VideoKey.of(anchor.getSourceUrl()))))
+                .map(anchor -> ResponseEntity.ok(savedPlaceRepository.findVideoHistory(user.getId(),
+                        VideoKey.of(anchor.getSourceUrl()), VideoKey.YOUTUBE, VideoKey.INSTAGRAM)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    // 같은 영상 판별은 VideoKey 한 곳에서만 한다 — DB 정규식과 Java 정규식이 따로 해석하지 않게(#575).
-    // 장소가 하나도 남지 않은 작업(실패·전부 삭제)은 이력에 넣지 않는다.
-    private List<VideoHistoryRow> videoHistory(Long userId, String videoKey) {
-        List<VideoHistoryRow> history = new ArrayList<>();
-        for (ProcessingJob job : processingJobRepository.findByUserIdOrderByCreatedAtDescIdDesc(userId)) {
-            long placeCount = savedPlaceRepository.countByProcessingJobId(job.getId());
-            if (placeCount > 0 && videoKey.equals(VideoKey.of(job.getSourceUrl()))) {
-                history.add(new VideoHistoryRow(job.getId(), job.getCreatedAt(), placeCount));
-            }
-        }
-        history.sort(Comparator.comparing(VideoHistoryRow::jobId).reversed());
-        return history;
     }
 
     @GetMapping("/videos/{jobId}/history/{resultId}")
