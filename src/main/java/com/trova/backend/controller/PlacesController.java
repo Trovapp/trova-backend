@@ -32,7 +32,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 @RestController
@@ -86,7 +85,19 @@ public class PlacesController {
             return address == null && roadAddress == null ? null : "ANALYSIS_RESULT";
         }
 
-        // 목록·단건·수정 응답 모두 이 변환 하나로 만든다(#577) — 변환이 둘이면 필드를 더할 때 한쪽이 빠진다.
+        // 목록은 조회한 행에서 바로 만든다 — 장소마다 엔티티를 다시 읽으면(N+1) 목록이 수 초로 느려진다(#580).
+        // 두 변환의 모든 필드가 같은지는 PlaceListProjectionTest가 확인한다. 필드를 더하면 둘 다 고친다.
+        static PlaceResponse from(SavedPlaceListRow place) {
+            return new PlaceResponse(
+                    place.id(), place.jobId(), place.placeName(), place.region(), place.category(),
+                    place.latitude(), place.longitude(), place.sourceUrl(), place.title(),
+                    place.sourcePlatform().name(), place.createdAt().toString(), place.dayNumber(), place.orderInDay(),
+                    place.phone(), place.address(), place.roadAddress(), place.kakaoCategoryName(), place.kakaoPlaceUrl(),
+                    place.videoNoteLines(), place.nearbyBranchName()
+            );
+        }
+
+        // 단건·수정 응답용.
         static PlaceResponse from(SavedPlace place) {
             return new PlaceResponse(
                     place.getId(), place.getProcessingJob().getId(), place.getPlaceName(), place.getRegion(),
@@ -149,19 +160,9 @@ public class PlacesController {
         List<PlaceResponse> places = listReads.places(userId, () -> {
             List<SavedPlaceListRow> rows = savedPlaceRepository.findListRowsByUserId(userId);
             // 같은 영상의 결과가 여러 개면 대표 결과의 장소만 내려준다(#87).
-            return toResponses(VideoResults.latestRows(rows));
+            return VideoResults.latestRows(rows).stream().map(PlaceResponse::from).toList();
         });
         return recent(places, limit);
-    }
-
-    // 목록 행은 어떤 장소를 어떤 순서로 보일지만 정한다. 응답은 단건 조회와 같은 PlaceResponse.from(SavedPlace)로 만든다.
-    // 행을 고른 뒤 지워진 장소는 건너뛴다.
-    private List<PlaceResponse> toResponses(List<SavedPlaceListRow> rows) {
-        return rows.stream()
-                .map(row -> savedPlaceRepository.findById(row.id()))
-                .flatMap(Optional::stream)
-                .map(PlaceResponse::from)
-                .toList();
     }
 
     // 목록은 최근 저장 순이라 앞에서 자르면 최근 N개다. 캐시된 목록은 그대로 두고 응답만 자른다.
@@ -191,7 +192,7 @@ public class PlacesController {
                     .equals(ShareUrl.videoKey(rows.getFirst().jobSourceUrl()))) {
                 return ResponseEntity.notFound().<List<PlaceResponse>>build();
             }
-            return ResponseEntity.ok(toResponses(rows));
+            return ResponseEntity.ok(rows.stream().map(PlaceResponse::from).toList());
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
