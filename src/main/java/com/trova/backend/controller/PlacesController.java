@@ -15,6 +15,7 @@ import com.trova.backend.service.ItineraryEditService;
 import com.trova.backend.service.ItineraryGenerationService;
 import com.trova.backend.service.PlaceRelocateService;
 import com.trova.backend.service.VideoKey;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -144,9 +146,13 @@ public class PlacesController {
     public record RelocateRequest(Long placeId) {
     }
 
-    // limit: 홈 미리보기처럼 최근 몇 개만 필요한 화면용(#571). 없거나 0이면 전체.
+    // limit: 홈 미리보기처럼 최근 몇 개만 필요한 화면용(#571). 없거나 0이면 전체, 음수는 잘못된 요청.
     @GetMapping
     public List<PlaceResponse> list(Authentication authentication, @RequestParam(required = false) Integer limit) {
+        // 음수를 그대로 subList에 넘기면 IllegalArgumentException으로 500이 난다 — 조회 전에 400으로 막는다.
+        if (limit != null && limit < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "limit은 0 이상이어야 합니다");
+        }
         Long userId = currentUserService.resolveUserId(authentication);
         List<PlaceResponse> places = listReads.places(userId, () -> {
             List<SavedPlaceListRow> rows = savedPlaceRepository.findListRowsByUserId(userId);
