@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
@@ -143,14 +144,24 @@ public class PlacesController {
     public record RelocateRequest(Long placeId) {
     }
 
+    // limit: 홈 미리보기처럼 최근 몇 개만 필요한 화면용(#571). 없거나 0이면 전체.
     @GetMapping
-    public List<PlaceResponse> list(Authentication authentication) {
+    public List<PlaceResponse> list(Authentication authentication, @RequestParam(required = false) Integer limit) {
         Long userId = currentUserService.resolveUserId(authentication);
-        return listReads.places(userId, () -> {
-            List<SavedPlaceListRow> places = savedPlaceRepository.findListRowsByUserId(userId);
+        List<PlaceResponse> places = listReads.places(userId, () -> {
+            List<SavedPlaceListRow> rows = savedPlaceRepository.findListRowsByUserId(userId);
             // 같은 영상의 결과가 여러 개면 대표 결과의 장소만 내려준다(#87).
-            return VideoResults.latestRows(places).stream().map(PlaceResponse::from).toList();
+            return VideoResults.latestRows(rows).stream().map(PlaceResponse::from).toList();
         });
+        return recent(places, limit);
+    }
+
+    // 목록은 최근 저장 순이라 앞에서 자르면 최근 N개다. 캐시된 목록은 그대로 두고 응답만 자른다.
+    private static List<PlaceResponse> recent(List<PlaceResponse> places, Integer limit) {
+        if (limit == null || limit == 0 || limit >= places.size()) {
+            return places;
+        }
+        return places.subList(0, limit);
     }
 
     @GetMapping("/videos/{jobId}/history")

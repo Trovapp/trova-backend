@@ -293,6 +293,40 @@ class PlacesControllerTest {
     }
 
     @Test
+    void limit을_주면_최근_저장한_장소부터_그_개수만_내려준다() throws Exception {
+        User me = userRepository.save(new User("google", "lim1", "미리보기유저", null));
+        List<String> names = List.of("첫째", "둘째", "셋째");
+        for (int i = 0; i < names.size(); i++) {
+            ProcessingJob job = doneJob(me, "https://www.youtube.com/shorts/limitRecent" + i);
+            savedPlaceRepository.save(new SavedPlace(job, me, names.get(i), null, "cafe", 37.5, 127.0));
+        }
+
+        mockMvc.perform(get("/api/places").param("limit", "2").with(loginAs("lim1", "미리보기유저")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].placeName").value("셋째"))
+                .andExpect(jsonPath("$[1].placeName").value("둘째"));
+    }
+
+    @Test
+    void limit이_없거나_0이거나_전체보다_크면_전체를_내려준다() throws Exception {
+        User me = userRepository.save(new User("google", "lim2", "미리보기유저2", null));
+        for (int i = 0; i < 2; i++) {
+            ProcessingJob job = doneJob(me, "https://www.youtube.com/shorts/limitAll" + i);
+            savedPlaceRepository.save(new SavedPlace(job, me, "장소" + i, null, "cafe", 37.5, 127.0));
+        }
+
+        mockMvc.perform(get("/api/places").with(loginAs("lim2", "미리보기유저2")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+        for (String limit : List.of("0", "2", "10")) {
+            mockMvc.perform(get("/api/places").param("limit", limit).with(loginAs("lim2", "미리보기유저2")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(2));
+        }
+    }
+
+    @Test
     void pending_목록에_영상_제목이_포함된다() throws Exception {
         User me = userRepository.save(new User("google", "kkk", "제목유저2", null));
         ProcessingJob job = processingJobRepository.save(
