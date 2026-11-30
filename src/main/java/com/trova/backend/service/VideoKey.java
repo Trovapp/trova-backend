@@ -14,7 +14,7 @@ public final class VideoKey {
     private record Rule(Pattern pattern, String platform) {
     }
 
-    // Java와 이력 SQL에서 같은 패턴의 첫 번째 캡처 그룹을 ID로 쓴다.
+    // 패턴의 첫 번째 캡처 그룹을 ID로 쓴다. 이력 조회도 SQL 정규식 대신 이 클래스로 판별한다(#575).
     public static final String YOUTUBE = "(?:youtube(?:-nocookie)?\\.com/(?:(?:shorts|live|embed)/|watch\\?(?:[^#]*&)?v=)|youtu\\.be/)([a-zA-Z0-9_-]+)";
     public static final String INSTAGRAM = "instagram\\.com/(?:reels?|tv|p)/([a-zA-Z0-9_-]+)";
 
