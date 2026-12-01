@@ -347,6 +347,29 @@ public class TripService {
         return resolveSavedPlace(user, savedPlaceId, false);
     }
 
+    /**
+     * 장소 사진 API용(T51) — 이미 연결된 구글 장소만 찾고 검색하지 않는다(사진 요청이 구글 Text Search를 또 부르지 않게).
+     * 본인 장소가 아니면 비우고, 아직 연결 전이면 빈 장소를 담아 돌려준다.
+     */
+    @Transactional(readOnly = true)
+    public Optional<SavedPlaceMatch> findLinkedSavedPlace(User user, Long savedPlaceId) {
+        return savedPlaceRepository.findByIdAndUser(savedPlaceId, user)
+                .map(saved -> new SavedPlaceMatch(Optional.ofNullable(saved.getGooglePlaceId())
+                        .filter(id -> !id.isBlank()).flatMap(placeRepository::findByGooglePlaceId)));
+    }
+
+    /**
+     * 장소 사진 API용(T51) — 여행 장소 상세(resolveDetailsPlace)가 처음 열 때 구글 ID를 채워 두므로 여기서는 검색하지 않는다.
+     * 여행 장소가 없으면 비우고, 멤버가 아니면 403, 아직 연결 전이면 빈 장소를 담아 돌려준다.
+     */
+    @Transactional(readOnly = true)
+    public Optional<SavedPlaceMatch> findLinkedTripPlace(User user, Long tripPlaceId) {
+        return tripPlaceRepository.findById(tripPlaceId)
+                .filter(p -> TripAccess.requireMember(p.getItinerary().getTrip(), user))
+                .map(tripPlace -> new SavedPlaceMatch(Optional.ofNullable(tripPlace.getGooglePlaceId())
+                        .filter(id -> !id.isBlank()).flatMap(placeRepository::findByGooglePlaceId)));
+    }
+
     private Optional<SavedPlaceMatch> resolveSavedPlace(User user, Long savedPlaceId, boolean forBookmark) {
         return savedPlaceRepository.findByIdAndUser(savedPlaceId, user)
                 .map(saved -> {
