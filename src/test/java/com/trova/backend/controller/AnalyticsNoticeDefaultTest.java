@@ -31,7 +31,7 @@ class AnalyticsNoticeDefaultTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.noticeReady").value(false));
         mvc.perform(put("/api/me/analytics-consent").with(authentication(new JwtAuthenticationToken(user.getId())))
                 .contentType(MediaType.APPLICATION_JSON).content("""
-                        {"consentVersion":"analytics-2026-11-26-v1","expectedRevision":0,
+                        {"consentVersion":"analytics-2026-12-01-v2","expectedRevision":0,
                          "usageConsent":true,"transferConsent":true}
                         """))
                 .andExpect(status().isConflict());

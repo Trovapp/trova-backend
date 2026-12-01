@@ -3435,3 +3435,9 @@ Linux ARM64·JDK 21에서 외부 네트워크를 끄고 최종 소스의 `./grad
 쉽앤핑이 `8ec9f7a` 배포 뒤 `/api/places`에서 INTERNAL_SERVER_ERROR 4건을 보고했다. 이전 버전 `63de9fb`와의 차이는 #572의 `limit` 옵션 하나였고, 음수 `limit`이 검사 없이 `places.subList(0, limit)`에 들어가 `IllegalArgumentException: fromIndex(0) > toIndex(-1)`로 500이 났다. 운영 서버·DB 접근 없이 요청문과 코드 차이만으로 판단했고, 실제 클라이언트가 보낸 `limit` 값은 확인하지 못했다.
 
 음수 `limit`은 사용자 조회·캐시 전에 400으로 막았다. 0·없음은 전체, 양수는 최근 N개라는 기존 계약은 그대로다. 음수를 전체로 바꿔 주는 방법도 있었지만 잘못된 입력을 숨기므로 고르지 않았다. 회귀 테스트(`-1`, `-5` → 400, 이어서 전체 목록 200)는 수정 전 `ServletException`으로 실패했고 수정 뒤 통과했다. 로컬 macOS에서 `./gradlew test` 첫 전체 실행은 기존 `UserListCacheTest`의 9초 기한 테스트 한 건이 503으로 실패했다(#569 기록과 같은 현상). 그 클래스만 다시 돌리면 통과했고, 두 번째 전체 실행은 4분 7초에 성공했다. 1,712건 중 조건부 건너뜀 10건, 실패·오류 0건이었다.
+
+## 2026-12-01 분석 동의 버전 v2 (#585)
+
+앱 PR #298이 동의 버전을 `analytics-2026-12-01-v2`로 올려, 서버도 v2를 돌려주고 동의마다 버전(`consent_version`, 기존 행 기본 v1)을 기록하게 했다. 오래된 버전의 동의는 GET에서 false·ID null로 돌려주고, 남은 이전 ID는 첫 조회 때 삭제 대기에 넣는다. 스토어의 v1 앱이 보내는 v1 PUT은 400 대신 받아 v1으로 기록하고 ID 없이 false로 응답한다(서버 먼저 배포해도 기존 앱에 저장 오류가 뜨지 않게, [ADR 0066](adr/0066-analytics-consent-version-v2.md)). 다시 묻기용 `APP_CONSENT_PRIVACY_VERSION`은 v2 앱 출시 뒤에 올리도록 코드 기본값을 그대로 뒀다.
+
+새 `AnalyticsConsentVersionTest` 8건은 구현 전 실패(기존 계약 테스트 포함 12건)를 확인한 뒤 통과했다. 응답 버전 가리기 제거·GET 무효화 제거·버전이 바뀌어도 ID 유지·v1 PUT 거절의 변형 4개는 각각 해당 테스트가 잡았다. Windows `./gradlew build`는 1,807건 중 실패 2건(기존 `AuxiliaryRunnerInterruptTest`·`AuxiliaryRunnerLifecycleTest`, 파이프라인 프로세스 정리)이었고, 두 클래스만 다시 돌리면 통과했다. 운영·개발 DB에는 DDL을 실행하지 않았다.
