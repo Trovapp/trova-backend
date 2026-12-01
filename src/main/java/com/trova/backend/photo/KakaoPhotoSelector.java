@@ -84,19 +84,25 @@ public class KakaoPhotoSelector {
         List<KakaoImage> candidates = new ArrayList<>();
         List<byte[]> smallImages = new ArrayList<>();
         int tries = 0;
+        int transientFailures = 0;
         for (KakaoImage image : ruled.kept()) {
             if (candidates.size() >= MAX_GEMINI_CANDIDATES || tries >= MAX_FETCH_TRIES) {
                 trace.add(new Judged(image, "후보 수 상한으로 보지 않음"));
                 continue;
             }
             tries++;
-            Optional<byte[]> original = imageFetcher.fetch(image.imageUrl());
-            if (original.isEmpty()) {
-                trace.add(new Judged(image, "앱에서 안 뜸(받기 실패·핫링크 차단)"));
+            ImageFetcher.Result original = imageFetcher.fetch(image.imageUrl());
+            if (original.status() == ImageFetcher.Status.FAILED) {
+                transientFailures++;
+                trace.add(new Judged(image, "받기 일시 실패(시간 초과·연결 오류)"));
                 continue;
             }
-            Optional<byte[]> small = ImageDownscaler.toSmallJpeg(original.get())
-                    .or(() -> imageFetcher.fetch(image.thumbnailUrl()));
+            if (!original.isOk()) {
+                trace.add(new Judged(image, "앱에서 안 뜸(핫링크 차단·이미지 아님)"));
+                continue;
+            }
+            Optional<byte[]> small = ImageDownscaler.toSmallJpeg(original.bytes())
+                    .or(() -> thumbnail(image));
             if (small.isEmpty()) {
                 trace.add(new Judged(image, "이미지를 읽지 못함"));
                 continue;
@@ -105,6 +111,11 @@ public class KakaoPhotoSelector {
             smallImages.add(small.get());
         }
         if (candidates.size() < MIN_PHOTOS) {
+            if (transientFailures > 0) {
+                // 받기 일시 실패 때문에 모자랄 수 있다 — 결과 없음으로 저장하면 갱신 때 기존 사진을 지운다. 일시 실패로 보낸다.
+                return new Selection(Outcome.FAILED, query, List.of(), trace,
+                        "이미지 받기 일시 실패 " + transientFailures + "장(후보 " + candidates.size() + "장)");
+            }
             return new Selection(Outcome.NONE, query, List.of(), trace, "규칙 뒤 후보 " + candidates.size() + "장");
         }
 
@@ -132,6 +143,11 @@ public class KakaoPhotoSelector {
             return new Selection(Outcome.NONE, query, List.of(), trace, "Gemini가 " + picked.size() + "장만 고름");
         }
         return new Selection(Outcome.FOUND, query, picked, trace, null);
+    }
+
+    private Optional<byte[]> thumbnail(KakaoImage image) {
+        ImageFetcher.Result result = imageFetcher.fetch(image.thumbnailUrl());
+        return result.isOk() ? Optional.of(result.bytes()) : Optional.empty();
     }
 
     record PlaceQuery(String query, String displayName, String address) {

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
@@ -33,6 +34,8 @@ import java.util.regex.Pattern;
  *   보여 주지 않고 숨긴다(보수적).
  * - 해외: 구글 장소 사진 2장. 약관상 서버에 저장하지 않고(앱 이미지 캐시만) 매번 받는다. 사진 파일 요청은 월 상한(기본 900) 안에서만,
  *   사용자별 장소 호출 한도(DailyQuotaService)도 함께 쓴다 — 구글을 부르는 다른 장소 API와 같은 규칙.
+ * - 사진 전용 사용자별 하루 한도(PhotoDailyLimits)는 외부 호출이 일어날 때만(국내 새 검색, 해외 사진 파일) 깎는다.
+ *   국내 새 검색은 영상 분석과 같이 쓰는 Gemini 하루 한도 중 사진용 몫 안에서만 돈다.
  * - 같은 장소 국내 검색이 동시에 들어오면 단일 JVM 안에서 한 번만 돈다(PlaceReviewService와 같은 방식, ADR 0027).
  */
 @Service
@@ -52,12 +55,17 @@ public class PlacePhotoService {
     private final DailyQuotaService dailyQuotaService;
     private final AiDashboardService aiDashboardService;
     private final ApiCallLogService apiCallLogService;
+    private final PhotoDailyLimits photoLimits;
     private final long geminiDailyLimit;
     private final Duration foundTtl;
     private final Duration noneTtl;
     private final Duration retryTtl;
+    private final Duration followerWait;
     private final Clock clock;
     private final ConcurrentHashMap<Long, CompletableFuture<List<PhotoView>>> inFlight = new ConcurrentHashMap<>();
+
+    /** 같은 장소를 먼저 검색 중인 요청을 기다리는 최대 시간. 넘으면 사진 없이 돌려준다. */
+    static final Duration FOLLOWER_WAIT = Duration.ofSeconds(30);
 
     @Autowired
     public PlacePhotoService(
@@ -68,21 +76,24 @@ public class PlacePhotoService {
             DailyQuotaService dailyQuotaService,
             AiDashboardService aiDashboardService,
             ApiCallLogService apiCallLogService,
+            PhotoDailyLimits photoLimits,
             @Value("${app.admin.dashboard.gemini-daily-limit:1000}") long geminiDailyLimit,
             @Value("${app.photos.kakao-found-ttl-days:30}") long foundTtlDays,
             @Value("${app.photos.kakao-none-ttl-days:3}") long noneTtlDays,
             @Value("${app.photos.kakao-retry-ttl-minutes:60}") long retryTtlMinutes
     ) {
         this(store, kakaoPhotoSelector, googlePlacePhotoClient, googlePhotoMonthlyCap, dailyQuotaService,
-                aiDashboardService, apiCallLogService, geminiDailyLimit, Duration.ofDays(foundTtlDays),
-                Duration.ofDays(noneTtlDays), Duration.ofMinutes(retryTtlMinutes), Clock.systemDefaultZone());
+                aiDashboardService, apiCallLogService, photoLimits, geminiDailyLimit, Duration.ofDays(foundTtlDays),
+                Duration.ofDays(noneTtlDays), Duration.ofMinutes(retryTtlMinutes), FOLLOWER_WAIT,
+                Clock.systemDefaultZone());
     }
 
     PlacePhotoService(
             PlacePhotoStore store, KakaoPhotoSelector kakaoPhotoSelector, GooglePlacePhotoClient googlePlacePhotoClient,
             GooglePhotoMonthlyCap googlePhotoMonthlyCap, DailyQuotaService dailyQuotaService,
-            AiDashboardService aiDashboardService, ApiCallLogService apiCallLogService, long geminiDailyLimit,
-            Duration foundTtl, Duration noneTtl, Duration retryTtl, Clock clock
+            AiDashboardService aiDashboardService, ApiCallLogService apiCallLogService, PhotoDailyLimits photoLimits,
+            long geminiDailyLimit, Duration foundTtl, Duration noneTtl, Duration retryTtl, Duration followerWait,
+            Clock clock
     ) {
         this.store = store;
         this.kakaoPhotoSelector = kakaoPhotoSelector;
@@ -91,10 +102,12 @@ public class PlacePhotoService {
         this.dailyQuotaService = dailyQuotaService;
         this.aiDashboardService = aiDashboardService;
         this.apiCallLogService = apiCallLogService;
+        this.photoLimits = photoLimits;
         this.geminiDailyLimit = geminiDailyLimit;
         this.foundTtl = foundTtl;
         this.noneTtl = noneTtl;
         this.retryTtl = retryTtl;
+        this.followerWait = followerWait;
         this.clock = clock;
     }
 
@@ -102,7 +115,7 @@ public class PlacePhotoService {
     public List<PhotoView> photos(Long userId, Place place) {
         try {
             if (KoreaRegion.isDomestic(place.getAddress(), place.getLatitude(), place.getLongitude())) {
-                return sharedKakaoPhotos(place);
+                return sharedKakaoPhotos(userId, place);
             }
             return googlePhotos(userId, place);
         } catch (RuntimeException e) {
@@ -113,15 +126,19 @@ public class PlacePhotoService {
 
     // ---- 국내: 카카오 + Gemini, 저장 후 재사용 ----
 
-    private List<PhotoView> sharedKakaoPhotos(Place place) {
+    private List<PhotoView> sharedKakaoPhotos(Long userId, Place place) {
         CompletableFuture<List<PhotoView>> own = new CompletableFuture<>();
         CompletableFuture<List<PhotoView>> existing = inFlight.putIfAbsent(place.getId(), own);
         if (existing != null) {
-            // 먼저 시작한 요청의 결과를 같이 쓴다. 그 요청이 실패했으면 빈 목록(사진은 부가 정보).
-            return existing.exceptionally(error -> List.of()).join();
+            // 먼저 시작한 요청의 결과를 같이 쓴다. 그 요청이 실패했거나 followerWait 안에 끝나지 않으면 빈 목록(사진은 부가 정보).
+            // copy()에 마감을 건다 — 원본에 걸면 먼저 시작한 요청의 결과까지 시간 초과로 바뀐다.
+            return existing.copy()
+                    .orTimeout(followerWait.toMillis(), TimeUnit.MILLISECONDS)
+                    .exceptionally(error -> List.of())
+                    .join();
         }
         try {
-            List<PhotoView> result = kakaoPhotos(place);
+            List<PhotoView> result = kakaoPhotos(userId, place);
             own.complete(result);
             return result;
         } catch (RuntimeException | Error error) {
@@ -132,7 +149,7 @@ public class PlacePhotoService {
         }
     }
 
-    private List<PhotoView> kakaoPhotos(Place place) {
+    private List<PhotoView> kakaoPhotos(Long userId, Place place) {
         LocalDateTime now = LocalDateTime.now(clock);
         Optional<PlacePhotoSearch> search = store.findSearch(place.getId());
         if (search.isPresent() && isFresh(search.get(), now)) {
@@ -141,8 +158,21 @@ public class PlacePhotoService {
                     : List.of();
         }
 
+        // 새 검색(저장 결과 없음·만료)일 때만 한도를 쓴다. 공유 한도(Gemini)를 먼저 보고, 사용자 한도는 마지막에 깎는다.
         if (geminiLimitReached()) {
             return keepOldOrHide(place.getId(), search.orElse(null), now, "Gemini 하루 한도");
+        }
+        if (!photoLimits.geminiHasRoom()) {
+            return keepOldOrHide(place.getId(), search.orElse(null), now, "사진용 Gemini 하루 몫");
+        }
+        if (!photoLimits.tryConsumeUser(userId)) {
+            // 이 사용자만의 사정이라 장소 상태는 바꾸지 않는다. 전에 고른 사진이 있으면 그대로 보여 준다.
+            return search.filter(s -> s.getStatus() == PlacePhotoSearch.Status.FOUND)
+                    .map(s -> toViews(store.findPhotos(place.getId())))
+                    .orElse(List.of());
+        }
+        if (!photoLimits.tryReserveGemini()) {
+            return keepOldOrHide(place.getId(), search.orElse(null), now, "사진용 Gemini 하루 몫");
         }
         KakaoPhotoSelector.Selection selection = kakaoPhotoSelector.select(place);
         switch (selection.outcome()) {
@@ -228,9 +258,20 @@ public class PlacePhotoService {
         if (usable.size() < MIN_PHOTOS) {
             return List.of();
         }
+        // 월 상한에 이미 닿았으면 사용자 한도를 깎지 않고 멈춘다. 사용자 한도는 확인 → 차감 순서로, 월 상한은 마지막에 잡는다.
+        if (!googlePhotoMonthlyCap.hasRoom(usable.size())) {
+            log.info("구글 사진 월 상한 도달 — 사진 칸을 숨깁니다(placeId={})", place.getId());
+            return List.of();
+        }
+        if (!photoLimits.userHasRoom(userId)) {
+            return List.of();
+        }
         try {
             dailyQuotaService.consumePlaceCall(userId);
         } catch (DailyQuotaService.QuotaExceededException e) {
+            return List.of();
+        }
+        if (!photoLimits.tryConsumeUser(userId)) {
             return List.of();
         }
         if (!googlePhotoMonthlyCap.tryReserve(usable.size())) {

@@ -17,6 +17,7 @@ import com.trova.backend.photo.ImageFetcher;
 import com.trova.backend.photo.KakaoImageSearchClient;
 import com.trova.backend.recommendation.GooglePlacesApiClient;
 import com.trova.backend.recommendation.GooglePlacesDetailsResponse;
+import com.trova.backend.recommendation.PlaceSearchService;
 import com.trova.backend.repository.ItineraryRepository;
 import com.trova.backend.repository.PhotoApiUsageRepository;
 import com.trova.backend.repository.PlaceRepository;
@@ -25,6 +26,7 @@ import com.trova.backend.repository.SavedPlaceRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.UserRepository;
+import com.trova.backend.service.DailyQuotaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +45,9 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -83,6 +88,10 @@ class PlacePhotoControllerTest {
     private KakaoLocalApiClient kakaoLocalApiClient;
     @MockitoBean
     private ImageFetcher imageFetcher;
+    @MockitoBean
+    private PlaceSearchService placeSearchService;
+    @Autowired
+    private DailyQuotaService dailyQuotaService;
 
     @BeforeEach
     void setUp() {
@@ -203,5 +212,83 @@ class PlacePhotoControllerTest {
                 .andExpect(jsonPath("$.photos[1].attribution.name").value("Lee"));
         mockMvc.perform(get("/api/saved-places/" + saved.getId() + "/photos").with(loginAs("photo-c5-other")))
                 .andExpect(status().isNotFound());
+    }
+
+    private SavedPlace unlinkedSavedPlace(User owner) {
+        ProcessingJob job = processingJobRepository.save(new ProcessingJob(owner, "https://youtu.be/y", SourcePlatform.YOUTUBE));
+        return savedPlaceRepository.save(new SavedPlace(job, owner, "이치란 텐진", "후쿠오카", "restaurant",
+                33.5911, 130.3990, 1, 1));
+    }
+
+    @Test
+    void 연결_전_영상_장소는_검색으로_연결한_뒤_사진을_준다() throws Exception {
+        User me = userRepository.save(new User("google", "photo-c6", "나", null));
+        Place place = overseas("photo-c6-place");
+        googleHasTwoPhotos("photo-c6-place");
+        SavedPlace saved = unlinkedSavedPlace(me);
+        when(placeSearchService.search(anyString())).thenReturn(List.of(place));
+
+        mockMvc.perform(get("/api/saved-places/" + saved.getId() + "/photos").with(loginAs("photo-c6")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.photos.length()").value(2));
+        verify(placeSearchService, times(1)).search(anyString());
+    }
+
+    @Test
+    void 연결_전_영상_장소는_장소_호출_한도를_넘으면_검색하지_않고_빈_배열() throws Exception {
+        User me = userRepository.save(new User("google", "photo-c7", "나", null));
+        SavedPlace saved = unlinkedSavedPlace(me);
+        exhaustPlaceCalls(me);
+
+        mockMvc.perform(get("/api/saved-places/" + saved.getId() + "/photos").with(loginAs("photo-c7")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.photos.length()").value(0));
+        verify(placeSearchService, never()).search(anyString());
+    }
+
+    @Test
+    void 연결_전_영상_장소의_검색이_실패하면_사진만_빈_배열() throws Exception {
+        User me = userRepository.save(new User("google", "photo-c8", "나", null));
+        SavedPlace saved = unlinkedSavedPlace(me);
+        when(placeSearchService.search(anyString())).thenThrow(new IllegalStateException("google down"));
+
+        mockMvc.perform(get("/api/saved-places/" + saved.getId() + "/photos").with(loginAs("photo-c8")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.photos.length()").value(0));
+    }
+
+    @Test
+    void 구글_장소와_연결_전인_여행_장소는_검색하지_않고_빈_배열() throws Exception {
+        User owner = userRepository.save(new User("google", "photo-c9", "주인", null));
+        LocalDate day = LocalDate.of(2026, 12, 1);
+        Trip trip = tripRepository.save(new Trip(owner, "후쿠오카", day, day));
+        Itinerary itinerary = itineraryRepository.save(new Itinerary(trip, 1, day));
+        TripPlace tripPlace = tripPlaceRepository.save(new TripPlace(itinerary, "이치란 텐진", "후쿠오카", "restaurant",
+                33.5911, 130.3990, null, null, 1, PlaceSource.VIDEO, null));
+
+        mockMvc.perform(get("/api/trip-places/" + tripPlace.getId() + "/photos").with(loginAs("photo-c9")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.photos.length()").value(0));
+        verify(placeSearchService, never()).search(anyString());
+        verify(googlePlacePhotoClient, never()).listPhotos(anyString());
+    }
+
+    @Test
+    void 없는_여행_장소의_사진은_404() throws Exception {
+        userRepository.save(new User("google", "photo-c10", "나", null));
+
+        mockMvc.perform(get("/api/trip-places/987654321/photos").with(loginAs("photo-c10")))
+                .andExpect(status().isNotFound());
+    }
+
+    private void exhaustPlaceCalls(User user) {
+        for (int i = 0; i < 10_000; i++) {
+            try {
+                dailyQuotaService.consumePlaceCall(user);
+            } catch (DailyQuotaService.QuotaExceededException e) {
+                return;
+            }
+        }
+        throw new AssertionError("장소 호출 한도에 닿지 않음");
     }
 }

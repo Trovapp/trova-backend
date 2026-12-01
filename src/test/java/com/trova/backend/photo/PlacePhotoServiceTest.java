@@ -32,6 +32,11 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,6 +45,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -80,7 +86,7 @@ class PlacePhotoServiceTest {
         usageRepository.deleteAll();
         when(kakaoLocal.searchKeywordNear(anyString(), anyDouble(), anyDouble(), anyInt()))
                 .thenReturn(new KakaoKeywordSearchResponse(List.of()));
-        when(imageFetcher.fetch(anyString())).thenReturn(Optional.of(JPEG));
+        when(imageFetcher.fetch(anyString())).thenReturn(ImageFetcher.Result.ok(JPEG));
     }
 
     @AfterEach
@@ -94,6 +100,11 @@ class PlacePhotoServiceTest {
     }
 
     private PlacePhotoService service(long geminiDailyLimit, int googleCap) {
+        return service(geminiDailyLimit, googleCap, 1_000, 1_000, Duration.ofSeconds(30));
+    }
+
+    private PlacePhotoService service(long geminiDailyLimit, int googleCap, int userDailyLimit, int geminiShare,
+                                      Duration followerWait) {
         Clock clock = new Clock() {
             @Override
             public ZoneId getZone() {
@@ -113,8 +124,10 @@ class PlacePhotoServiceTest {
         KakaoPhotoSelector selector = new KakaoPhotoSelector(kakaoLocal, kakaoImages, imageFetcher,
                 new GeminiPhotoPicker(gemini), apiCallLogService);
         GooglePhotoMonthlyCap cap = new GooglePhotoMonthlyCap(usageRepository, googleCap, clock);
+        PhotoDailyLimits limits = new PhotoDailyLimits(usageRepository, userDailyLimit, geminiShare, clock);
         return new PlacePhotoService(store, selector, google, cap, dailyQuota, aiDashboardService, apiCallLogService,
-                geminiDailyLimit, Duration.ofDays(30), Duration.ofDays(3), Duration.ofMinutes(60), clock);
+                limits, geminiDailyLimit, Duration.ofDays(30), Duration.ofDays(3), Duration.ofMinutes(60), followerWait,
+                clock);
     }
 
     private PlacePhotoService service() {
@@ -246,7 +259,7 @@ class PlacePhotoServiceTest {
     void 앱에서_뜨지_않는_주소는_후보에서_뺀다() {
         Place place = domesticPlace("photo-domestic-7");
         when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(3));
-        when(imageFetcher.fetch("https://img.example.com/photo0.jpg")).thenReturn(Optional.empty());
+        when(imageFetcher.fetch("https://img.example.com/photo0.jpg")).thenReturn(ImageFetcher.Result.rejected());
         geminiPicks("{\"picks\":[0,1]}");
 
         List<PhotoView> photos = service().photos(1L, place);
@@ -324,6 +337,168 @@ class PlacePhotoServiceTest {
         verify(kakaoImages).search("연남토마 연남점 연남동", KakaoPhotoSelector.SEARCH_SIZE);
     }
 
+    @Test
+    void 갱신이_실패하면_60분_동안은_다시_검색하지_않고_그_뒤에_다시_시도한다() {
+        Place place = domesticPlace("photo-domestic-13");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service();
+        List<PhotoView> first = service.photos(1L, place);
+
+        now.set(now.get().plus(Duration.ofDays(31)));
+        when(gemini.generateJson(anyString(), anyList(), anyString())).thenReturn(Optional.empty());
+        assertThat(service.photos(1L, place)).isEqualTo(first);
+        verify(kakaoImages, times(2)).search(anyString(), anyInt());
+
+        now.set(now.get().plus(Duration.ofMinutes(59)));
+        assertThat(service.photos(1L, place)).isEqualTo(first);
+        verify(kakaoImages, times(2)).search(anyString(), anyInt());
+
+        now.set(now.get().plus(Duration.ofMinutes(2)));
+        geminiPicks("{\"picks\":[3,2]}");
+        assertThat(service.photos(1L, place)).extracting(PhotoView::url)
+                .containsExactly("https://img.example.com/photo3.jpg", "https://img.example.com/photo2.jpg");
+        verify(kakaoImages, times(3)).search(anyString(), anyInt());
+    }
+
+    @Test
+    void 갱신_때_이미지_받기가_일시_실패하면_기존_사진을_지우지_않는다() {
+        Place place = domesticPlace("photo-domestic-14");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service();
+        List<PhotoView> first = service.photos(1L, place);
+
+        now.set(now.get().plus(Duration.ofDays(31)));
+        when(imageFetcher.fetch(anyString())).thenReturn(ImageFetcher.Result.failed());
+
+        assertThat(service.photos(1L, place)).isEqualTo(first);
+        assertThat(photoRepository.findByPlaceIdOrderByPositionAsc(place.getId())).hasSize(2);
+        assertThat(searchRepository.findById(place.getId()).orElseThrow().getStatus())
+                .isEqualTo(PlacePhotoSearch.Status.FOUND);
+    }
+
+    @Test
+    void 이미지_받기가_일시_실패해_후보가_모자라면_결과_없음이_아니라_일시_실패로_저장한다() {
+        Place place = domesticPlace("photo-domestic-15");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(3));
+        when(imageFetcher.fetch(anyString())).thenReturn(ImageFetcher.Result.failed());
+
+        assertThat(service().photos(1L, place)).isEmpty();
+        assertThat(searchRepository.findById(place.getId()).orElseThrow().getStatus())
+                .isEqualTo(PlacePhotoSearch.Status.RETRY);
+    }
+
+    @Test
+    void 국내는_새_검색일_때만_사용자_사진_한도를_쓰고_넘으면_검색하지_않는다() {
+        Place first = domesticPlace("photo-domestic-16");
+        Place second = domesticPlace("photo-domestic-17");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service(1_000_000, 900, 1, 1_000, Duration.ofSeconds(30));
+
+        assertThat(service.photos(5L, first)).hasSize(2);
+        // 저장된 결과를 다시 보는 건 한도를 쓰지 않는다.
+        assertThat(service.photos(5L, first)).hasSize(2);
+        // 새 장소 검색은 한도를 넘어 숨기고, 장소 상태는 남기지 않는다(다른 사용자는 검색할 수 있게).
+        assertThat(service.photos(5L, second)).isEmpty();
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        assertThat(searchRepository.findById(second.getId())).isEmpty();
+
+        assertThat(service.photos(6L, second)).hasSize(2);
+    }
+
+    @Test
+    void 사진용_Gemini_하루_몫을_넘으면_새_검색을_숨긴다() {
+        Place first = domesticPlace("photo-domestic-18");
+        Place second = domesticPlace("photo-domestic-19");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service(1_000_000, 900, 1_000, 1, Duration.ofSeconds(30));
+
+        assertThat(service.photos(1L, first)).hasSize(2);
+        assertThat(service.photos(1L, second)).isEmpty();
+
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        assertThat(searchRepository.findById(second.getId()).orElseThrow().getStatus())
+                .isEqualTo(PlacePhotoSearch.Status.RETRY);
+    }
+
+    @Test
+    void 같은_장소를_동시에_요청하면_검색은_한_번이고_결과를_같이_쓴다() throws Exception {
+        Place place = domesticPlace("photo-domestic-20");
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(kakaoImages.search(anyString(), anyInt())).thenAnswer(call -> {
+            entered.countDown();
+            release.await(10, TimeUnit.SECONDS);
+            return kakaoResults(4);
+        });
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<List<PhotoView>> leader = pool.submit(() -> service.photos(1L, place));
+            assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+            AtomicReference<Thread> followerThread = new AtomicReference<>();
+            Future<List<PhotoView>> follower = pool.submit(() -> {
+                followerThread.set(Thread.currentThread());
+                return service.photos(2L, place);
+            });
+            awaitWaiting(followerThread);
+            release.countDown();
+
+            assertThat(leader.get(10, TimeUnit.SECONDS)).hasSize(2);
+            assertThat(follower.get(10, TimeUnit.SECONDS)).isEqualTo(leader.get());
+            verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void 먼저_시작한_검색이_오래_걸리면_기다리던_요청은_마감_뒤_빈_배열() throws Exception {
+        Place place = domesticPlace("photo-domestic-21");
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(kakaoImages.search(anyString(), anyInt())).thenAnswer(call -> {
+            entered.countDown();
+            release.await(10, TimeUnit.SECONDS);
+            return kakaoResults(4);
+        });
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service(1_000_000, 900, 1_000, 1_000, Duration.ofMillis(200));
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<List<PhotoView>> leader = pool.submit(() -> service.photos(1L, place));
+            assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+
+            long start = System.nanoTime();
+            assertThat(service.photos(2L, place)).isEmpty();
+            assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(5));
+
+            release.countDown();
+            // 기다리던 쪽의 마감이 먼저 시작한 요청의 결과를 망가뜨리지 않는다.
+            assertThat(leader.get(10, TimeUnit.SECONDS)).hasSize(2);
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    private static void awaitWaiting(AtomicReference<Thread> thread) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            Thread t = thread.get();
+            if (t != null && (t.getState() == Thread.State.WAITING || t.getState() == Thread.State.TIMED_WAITING)) {
+                return;
+            }
+            Thread.sleep(10);
+        }
+        throw new AssertionError("기다리는 요청이 대기 상태가 되지 않음");
+    }
+
     // ---- 해외 ----
 
     private void googleHasPhotos(String googleId) {
@@ -399,6 +574,68 @@ class PlacePhotoServiceTest {
 
         assertThat(service().photos(1L, place)).isEmpty();
         verify(google, never()).photoUri(anyString(), anyInt());
+    }
+
+    @Test
+    void 구글_월_상한에_이미_닿았으면_사용자_한도를_깎지_않는다() {
+        Place place = overseasPlace("photo-overseas-6");
+        googleHasPhotos("photo-overseas-6");
+        PlacePhotoService service = service(1_000_000, 2);
+
+        assertThat(service.photos(3L, place)).hasSize(2);
+        assertThat(service.photos(3L, place)).isEmpty();
+
+        verify(dailyQuota, times(1)).consumePlaceCall(3L);
+        assertThat(usageRepository.findAll()).filteredOn(u -> u.getUsageKey().startsWith("photo-u:"))
+                .singleElement().extracting(u -> u.getUsed()).isEqualTo(1);
+    }
+
+    @Test
+    void 사용자_사진_하루_한도를_넘으면_구글과_장소_호출_한도를_쓰지_않는다() {
+        Place place = overseasPlace("photo-overseas-7");
+        googleHasPhotos("photo-overseas-7");
+        PlacePhotoService service = service(1_000_000, 900, 2, 1_000, Duration.ofSeconds(30));
+
+        assertThat(service.photos(4L, place)).hasSize(2);
+        assertThat(service.photos(4L, place)).hasSize(2);
+        assertThat(service.photos(4L, place)).isEmpty();
+
+        verify(dailyQuota, times(2)).consumePlaceCall(4L);
+        verify(google, times(4)).photoUri(anyString(), anyInt());
+        // 다른 사용자는 영향 없음
+        assertThat(service.photos(5L, place)).hasSize(2);
+    }
+
+    @Test
+    void 형식이_다른_구글_사진_이름은_버리고_요청하지_않는다() {
+        Place place = overseasPlace("photo-overseas-8");
+        when(google.listPhotos("photo-overseas-8")).thenReturn(List.of(
+                new GooglePhotoRef("places/photo-overseas-8/photos/../../v1/evil", 800, 600, List.of()),
+                new GooglePhotoRef("https://evil.example.com/photos/a", 800, 600, List.of()),
+                new GooglePhotoRef("places/photo-overseas-8/photos/ok1", 800, 600, List.of()),
+                new GooglePhotoRef("places/photo-overseas-8/photos/ok2?key=x", 800, 600, List.of()),
+                new GooglePhotoRef("places/photo-overseas-8/photos/ok3", 800, 600, List.of())));
+        when(google.photoUri(anyString(), anyInt())).thenReturn("https://lh3.googleusercontent.com/x");
+
+        assertThat(service().photos(1L, place)).hasSize(2);
+
+        verify(google).photoUri("places/photo-overseas-8/photos/ok1", PlacePhotoService.GOOGLE_MAX_WIDTH_PX);
+        verify(google).photoUri("places/photo-overseas-8/photos/ok3", PlacePhotoService.GOOGLE_MAX_WIDTH_PX);
+        verify(google, times(2)).photoUri(anyString(), anyInt());
+    }
+
+    @Test
+    void 사진_파일_요청이_일부_실패해_2장이_안_되면_빈_배열() {
+        Place place = overseasPlace("photo-overseas-9");
+        googleHasPhotos("photo-overseas-9");
+        when(google.photoUri("places/photo-overseas-9/photos/a1", PlacePhotoService.GOOGLE_MAX_WIDTH_PX))
+                .thenThrow(new IllegalStateException("google 500"));
+
+        assertThat(service().photos(1L, place)).isEmpty();
+
+        doReturn("http://not-https.example.com/x")
+                .when(google).photoUri("places/photo-overseas-9/photos/a1", PlacePhotoService.GOOGLE_MAX_WIDTH_PX);
+        assertThat(service().photos(1L, place)).isEmpty();
     }
 
     private static byte[] jpeg() {

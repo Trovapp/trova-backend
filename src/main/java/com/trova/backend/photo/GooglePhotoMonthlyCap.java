@@ -52,6 +52,11 @@ public class GooglePhotoMonthlyCap {
         return usageRepository.reserve(key, count, monthlyCap) == 1;
     }
 
+    /** 잡지 않고 남은 양만 본다 — 상한에 닿았으면 사용자 한도를 깎기 전에 멈추려고. */
+    public boolean hasRoom(int count) {
+        return usedThisMonth() + count <= monthlyCap;
+    }
+
     public int usedThisMonth() {
         return usageRepository.findById(currentKey()).map(u -> u.getUsed()).orElse(0);
     }

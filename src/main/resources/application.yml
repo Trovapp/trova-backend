@@ -198,6 +198,10 @@ app:
     kakao-found-ttl-days: ${APP_PHOTOS_KAKAO_FOUND_TTL_DAYS:30}
     kakao-none-ttl-days: ${APP_PHOTOS_KAKAO_NONE_TTL_DAYS:3}
     kakao-retry-ttl-minutes: ${APP_PHOTOS_KAKAO_RETRY_TTL_MINUTES:60}
+    # 사진 조회 중 외부 호출(국내 새 검색·해외 사진 파일)이 일어나는 요청의 사용자별 하루 상한(한국 날짜)
+    user-daily-limit: ${APP_PHOTOS_USER_DAILY_LIMIT:20}
+    # Gemini 하루 한도(영상 분석과 공유) 중 사진 고르기가 쓸 수 있는 몫(태평양 자정 리셋)
+    gemini-daily-share: ${APP_PHOTOS_GEMINI_DAILY_SHARE:200}
   kakao:
     rest-api-key: ${KAKAO_REST_API_KEY:}
   google:

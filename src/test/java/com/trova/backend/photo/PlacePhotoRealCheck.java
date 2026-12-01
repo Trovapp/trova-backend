@@ -31,7 +31,7 @@ import static org.mockito.Mockito.mock;
 
 /**
  * 실제 키로 돌리는 확인(T51) — 기본 테스트에서는 건너뛴다. TROVA_PHOTO_REAL_CHECK=1과 키 환경 변수를 줄 때만 돈다.
- * DB를 쓰지 않는다. 결과는 docs/photo-check/에 사람이 보는 표(HTML)로 남긴다(키는 쓰지 않는다).
+ * DB를 쓰지 않는다. 결과는 build/photo-check/(gitignore)에 사람이 보는 표(HTML)로 남긴다(키는 쓰지 않는다). 레포에 올리지 않는다.
  *
  * 국내: 카카오 로컬 키워드 검색으로 장소를 정한 뒤 KakaoPhotoSelector를 그대로 돌린다(카카오·Gemini 호출).
  * 해외: 구글 Text Search로 장소 ID를 찾고 사진 2장씩 받는다(사진 파일 요청 = 장소 수 × 2).
@@ -105,7 +105,8 @@ class PlacePhotoRealCheck {
         }
         String html = page("국내 50곳 카카오 사진 거르기 (" + LocalDate.now() + ")",
                 "사진을 보여 준 장소 " + found + "/" + DOMESTIC.size() + ", 보여 준 사진 " + shown + "장", rows.toString());
-        Path out = Path.of("docs", "photo-check", "kakao-50.html");
+        // 제3자 블로그 주소가 수백 건 담기므로 레포(public)에 넣지 않는다 — build/ 아래(gitignore)에만 쓴다.
+        Path out = Path.of("build", "photo-check", "kakao-50.html");
         Files.createDirectories(out.getParent());
         Files.writeString(out, html, StandardCharsets.UTF_8);
         System.out.println("PHOTO_CHECK written " + out.toAbsolutePath() + " found=" + found + " shown=" + shown);
