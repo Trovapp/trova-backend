@@ -3438,6 +3438,8 @@ Linux ARM64·JDK 21에서 외부 네트워크를 끄고 최종 소스의 `./grad
 
 ## 2026-12-01 분석 동의 버전 v2 (#585)
 
-앱 PR #298이 동의 버전을 `analytics-2026-12-01-v2`로 올려, 서버도 v2를 돌려주고 동의마다 버전(`consent_version`, 기존 행 기본 v1)을 기록하게 했다. 오래된 버전의 동의는 GET에서 false·ID null로 돌려주고, 남은 이전 ID는 첫 조회 때 삭제 대기에 넣는다. 스토어의 v1 앱이 보내는 v1 PUT은 400 대신 받아 v1으로 기록하고 ID 없이 false로 응답한다(서버 먼저 배포해도 기존 앱에 저장 오류가 뜨지 않게, [ADR 0066](adr/0066-analytics-consent-version-v2.md)). 다시 묻기용 `APP_CONSENT_PRIVACY_VERSION`은 v2 앱 출시 뒤에 올리도록 코드 기본값을 그대로 뒀다.
+앱 PR #298이 동의 버전을 `analytics-2026-12-01-v2`로 올려, 서버도 v2를 돌려주고 동의마다 버전(`consent_version`, 기존 행 기본 v1)을 기록하게 했다. 오래된 버전의 동의는 GET에서 false·ID null로 돌려주고, 남은 이전 ID는 첫 조회 때 삭제 대기에 넣는다. PUT도 CAS 확인 전에 같은 무효화를 거치고, 409로 끝나도 무효화는 커밋한다. 처음엔 v1 PUT을 받아 기록했지만, 검수에서 스토어 v1 앱이 응답 버전이 v1이 아니면 GET부터 확인 실패를 띄우고 저장을 시도하지 않는다는 점(앱 parseConsent)을 확인해 빼고 400을 유지했다([ADR 0066](adr/0066-analytics-consent-version-v2.md)). 그래서 v1 앱은 업데이트 전까지 설정 패널에 확인 실패 문구가 뜨고 수집이 멈추며(DELETE는 정상), 서버 v2 배포는 v2 앱 출시 직전에 한다. 다시 묻기용 `APP_CONSENT_PRIVACY_VERSION`은 v2 앱 출시 뒤 v1 앱 비율이 줄어든 뒤에 올리도록 코드 기본값을 그대로 뒀다.
 
 새 `AnalyticsConsentVersionTest` 8건은 구현 전 실패(기존 계약 테스트 포함 12건)를 확인한 뒤 통과했다. 응답 버전 가리기 제거·GET 무효화 제거·버전이 바뀌어도 ID 유지·v1 PUT 거절의 변형 4개는 각각 해당 테스트가 잡았다. Windows `./gradlew build`는 1,807건 중 실패 2건(기존 `AuxiliaryRunnerInterruptTest`·`AuxiliaryRunnerLifecycleTest`, 파이프라인 프로세스 정리)이었고, 두 클래스만 다시 돌리면 통과했다. 운영·개발 DB에는 DDL을 실행하지 않았다.
+
+검수 반영: v1 PUT 수용 테스트 2건을 빼고 v1 PUT 400, 조회 전 PUT의 무효화 뒤 409, 트랜잭션 밖에서 409로 끝나도 삭제 대기 커밋을 확인하는 테스트를 넣어 8건이 됐다. 변형 3개(`noRollbackFor` 제거 / PUT 앞 무효화 제거 / v1 PUT 다시 받기)는 각각 해당 테스트가 잡았다. Windows `./gradlew build`는 1,807건 중 `AuxiliaryRunnerInterruptTest` 1건만 실패했고 그 클래스만 다시 돌리면 통과했다.

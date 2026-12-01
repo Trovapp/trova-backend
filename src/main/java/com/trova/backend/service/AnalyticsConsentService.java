@@ -17,8 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class AnalyticsConsentService {
     /** 앱 PR #298: 세션 임시 번호·사용 시간·화면 이름·OS를 수집 항목에 넣어 버전을 올렸다. */
     public static final String VERSION = "analytics-2026-12-01-v2";
-    /** 스토어의 기존 앱이 보내는 버전. 오류 없이 받아 기록하되 수집은 허용하지 않는다(#585). */
-    static final String LEGACY_VERSION = "analytics-2026-11-26-v1";
     private final UserRepository users;
     private final AnalyticsConsentRepository consents;
     private final AnalyticsDeletionJobRepository deletions;
@@ -36,19 +34,26 @@ public class AnalyticsConsentService {
     public record State(String consentVersion, long revision, boolean usageConsent, boolean transferConsent,
                         UUID analyticsId, boolean noticeReady) {}
 
-    /** 오래된 버전의 동의에 남은 분석 ID는 처음 조회할 때 철회와 같이 삭제 대기에 넣고 끊는다. */
+    /**
+     * 조회지만 쓰기 트랜잭션이다: 오래된 동의를 처음 조회할 때 이전 ID를 삭제 대기에 넣고 끊는다.
+     * 대부분의 조회는 무효화할 게 없으므로 존재 검사 쿼리 하나로 거르고, 그때만 사용자 잠금을 잡는다.
+     */
     @Transactional
     public State get(Long userId) {
-        if (consents.existsByUserIdAndConsentVersionNotAndAnalyticsIdIsNotNull(userId, VERSION)) {
-            lockUser(userId);
-            consents.findById(userId).ifPresent(consent -> {
-                if (!VERSION.equals(consent.getConsentVersion()) && consent.getAnalyticsId() != null) {
-                    enqueueDeletion(consent);
-                    consent.change(consent.getConsentVersion(), false, false, null, null);
-                }
-            });
-        }
+        invalidateStale(userId);
         return state(consents.findById(userId).orElseGet(() -> new AnalyticsConsent(userId)));
+    }
+
+    /** 오래된 버전의 동의에 남은 분석 ID는 철회와 같이 삭제 대기에 넣고 끊는다(revision +1). 잠금 전에 엔티티를 읽지 않는다. */
+    private void invalidateStale(Long userId) {
+        if (!consents.existsByUserIdAndConsentVersionNotAndAnalyticsIdIsNotNull(userId, VERSION)) return;
+        lockUser(userId);
+        consents.findById(userId).ifPresent(consent -> {
+            if (!VERSION.equals(consent.getConsentVersion()) && consent.getAnalyticsId() != null) {
+                enqueueDeletion(consent);
+                consent.change(consent.getConsentVersion(), false, false, null, null);
+            }
+        });
     }
 
     @Transactional
@@ -67,9 +72,10 @@ public class AnalyticsConsentService {
         return revision < 0 || revision > 9_007_199_254_740_991L;
     }
 
-    @Transactional
+    /** 오래된 동의 무효화는 CAS 409로 끝나도 남긴다(조회와 같은 결과). 409는 무효화 뒤에만 쓰기 없이 던진다. */
+    @Transactional(noRollbackFor = ResponseStatusException.class)
     public State put(Long userId, Selection request) {
-        if (request == null || !(VERSION.equals(request.consentVersion()) || LEGACY_VERSION.equals(request.consentVersion()))
+        if (request == null || !VERSION.equals(request.consentVersion())
                 || request.expectedRevision() == null
                 || invalidRevision(request.expectedRevision())
                 || request.usageConsent() == null || request.transferConsent() == null) {
@@ -79,6 +85,7 @@ public class AnalyticsConsentService {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
         lockUser(userId);
+        invalidateStale(userId);
         String version = request.consentVersion();
         boolean usage = request.usageConsent();
         boolean transfer = request.transferConsent();
@@ -90,7 +97,7 @@ public class AnalyticsConsentService {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
         if (!consent.matches(version, usage, transfer)) {
-            UUID next = nextAnalyticsId(consent, version, usage, transfer);
+            UUID next = nextAnalyticsId(consent, usage, transfer);
             if (consent.getAnalyticsId() != null && !consent.getAnalyticsId().equals(next)) enqueueDeletion(consent);
             consent.change(version, usage, transfer, next, request.expectedRevision());
             consents.save(consent);
@@ -132,8 +139,8 @@ public class AnalyticsConsentService {
     }
 
     /** 현재 버전의 양쪽 동의에만 ID를 둔다. 같은 현재 버전 세대면 기존 ID를 유지하고, 버전이 바뀌면 새로 발급한다. */
-    private UUID nextAnalyticsId(AnalyticsConsent consent, String version, boolean usage, boolean transfer) {
-        if (!VERSION.equals(version) || !usage || !transfer) return null;
+    private UUID nextAnalyticsId(AnalyticsConsent consent, boolean usage, boolean transfer) {
+        if (!usage || !transfer) return null;
         if (VERSION.equals(consent.getConsentVersion()) && consent.getAnalyticsId() != null) return consent.getAnalyticsId();
         return UUID.randomUUID();
     }

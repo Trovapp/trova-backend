@@ -12,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -27,7 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** 분석 동의 v2(#585): 동의별 버전 기록, 오래된 동의 무효화, 기존 앱(v1) PUT 호환. */
+/** 분석 동의 v2(#585): 동의별 버전 기록, 오래된 동의 무효화, 기존 앱(v1) PUT은 400. */
 @SpringBootTest(properties = "app.analytics.notice-ready=true")
 @AutoConfigureMockMvc
 @Transactional
@@ -90,49 +91,41 @@ class AnalyticsConsentVersionTest {
     }
 
     @Test
-    void 조회_전에_v2_PUT이_와도_v1_ID를_삭제_대기에_넣고_새_ID를_발급한다() throws Exception {
+    void 조회_전에_v2_PUT이_와도_조회와_같이_v1_ID를_먼저_끊고_새_revision으로만_저장한다() throws Exception {
         User user = user();
         UUID oldId = UUID.randomUUID();
         legacyRow(user, oldId);
-        JsonNode again = putConsent(user, V2, 3, true, true);
+        mvc.perform(put(PATH).with(as(user)).contentType(MediaType.APPLICATION_JSON).content(body(V2, 3, true, true)))
+                .andExpect(status().isConflict());
+        assertThat(pending(oldId)).isEqualTo(1);
+        JsonNode again = putConsent(user, V2, 4, true, true);
+        assertThat(again.get("revision").asLong()).isEqualTo(5);
         assertThat(UUID.fromString(again.get("analyticsId").asText())).isNotEqualTo(oldId);
         assertThat(pending(oldId)).isEqualTo(1);
     }
 
     @Test
-    void 기존_앱의_v1_PUT은_오류_없이_받아_v1로_기록하고_수집은_허용하지_않는다() throws Exception {
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void PUT이_409로_끝나도_v1_ID의_삭제_대기는_커밋된다() throws Exception {
         User user = user();
-        JsonNode saved = putConsent(user, V1, 0, true, true);
-        assertThat(saved.get("consentVersion").asText()).isEqualTo(V2);
-        assertThat(saved.get("revision").asLong()).isEqualTo(1);
-        assertThat(saved.get("usageConsent").asBoolean()).isFalse();
-        assertThat(saved.get("transferConsent").asBoolean()).isFalse();
-        assertThat(saved.get("analyticsId").isNull()).isTrue();
-        assertThat(storedVersion(user)).isEqualTo(V1);
-        assertThat(jdbc.queryForObject("select count(*) from analytics_consents where user_id = ? and analytics_id is null",
-                Long.class, user.getId())).isEqualTo(1);
-        assertThat(putConsent(user, V1, 0, true, true)).isEqualTo(saved);
-        mvc.perform(get(PATH).param("expectedRevision", "1").with(as(user))).andExpect(status().isConflict());
-        mvc.perform(get(PATH).with(as(user))).andExpect(jsonPath("$.revision").value(1))
-                .andExpect(jsonPath("$.usageConsent").value(false));
-
-        JsonNode upgraded = putConsent(user, V2, 1, true, true);
-        assertThat(upgraded.get("usageConsent").asBoolean()).isTrue();
-        assertThat(upgraded.get("analyticsId").isNull()).isFalse();
-        assertThat(storedVersion(user)).isEqualTo(V2);
+        UUID oldId = UUID.randomUUID();
+        legacyRow(user, oldId);
+        mvc.perform(put(PATH).with(as(user)).contentType(MediaType.APPLICATION_JSON).content(body(V2, 3, false, false)))
+                .andExpect(status().isConflict());
+        assertThat(pending(oldId)).isEqualTo(1);
+        mvc.perform(get(PATH).with(as(user))).andExpect(jsonPath("$.revision").value(4))
+                .andExpect(jsonPath("$.analyticsId").isEmpty());
     }
 
     @Test
-    void 기존_앱의_v1_철회_선택과_DELETE도_받는다() throws Exception {
+    void 기존_앱의_v1_PUT은_400이고_아무것도_기록하지_않는다() throws Exception {
         User user = user();
-        UUID id = UUID.fromString(putConsent(user, V2, 0, true, true).get("analyticsId").asText());
-        JsonNode off = putConsent(user, V1, 1, false, false);
-        assertThat(off.get("usageConsent").asBoolean()).isFalse();
-        assertThat(pending(id)).isEqualTo(1);
-        mvc.perform(delete(PATH).with(as(user))).andExpect(status().isNoContent());
-        mvc.perform(delete(PATH).with(as(user))).andExpect(status().isNoContent());
-        mvc.perform(get(PATH).with(as(user))).andExpect(jsonPath("$.revision").value(2));
-        assertThat(pending(id)).isEqualTo(1);
+        mvc.perform(put(PATH).with(as(user)).contentType(MediaType.APPLICATION_JSON).content(body(V1, 0, false, false)))
+                .andExpect(status().isBadRequest());
+        mvc.perform(put(PATH).with(as(user)).contentType(MediaType.APPLICATION_JSON).content(body(V1, 0, true, true)))
+                .andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("select count(*) from analytics_consents where user_id = ?",
+                Long.class, user.getId())).isZero();
     }
 
     @Test

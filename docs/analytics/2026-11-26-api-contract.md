@@ -14,9 +14,10 @@
 ### 동의 버전 v2 (#585, [ADR 0066](../adr/0066-analytics-consent-version-v2.md))
 
 앱 PR #298이 수집 항목을 늘려 버전을 `analytics-2026-12-01-v2`로 올렸다. 서버는 동의마다 버전을 저장하고, 응답의 `consentVersion`은 항상 v2다.
-저장된 버전이 v2가 아니면 GET은 양쪽 false·`analyticsId` null을 돌려주고, 남은 이전 ID는 철회와 같이 삭제 대기에 넣는다(revision +1).
-v2로 다시 동의하면 새 ID를 발급한다. 스토어의 기존 앱이 보내는 v1 PUT은 400 대신 받아 v1으로 기록하되 ID는 발급하지 않고 응답은 false다. 그 밖의 버전은 400이다.
-기존 동의자에게 다시 묻기는 `APP_CONSENT_PRIVACY_VERSION`을 v2 앱 출시·개정 방침 게시 뒤에 올려서 한다(서버 코드 기본값은 그대로).
+저장된 버전이 v2가 아니면 GET은 양쪽 false·`analyticsId` null을 돌려주고, 남은 이전 ID는 철회와 같이 삭제 대기에 넣는다(revision +1). PUT도 CAS 확인 전에 같은 무효화를 거친다(409로 끝나도 무효화는 남는다).
+v2로 다시 동의하면 새 ID를 발급한다. PUT은 v2만 받고 v1을 포함한 그 밖의 버전은 400이다.
+서버 v2 배포 뒤 v1 앱은 업데이트 전까지 사용 분석 설정 패널에 확인 실패 문구가 뜨고 수집은 멈춘다(fail-closed, 응답 버전이 v1이 아니라서). 철회(DELETE)는 정상이다. 그래서 서버 v2 배포는 v2 앱 출시 직전에 한다.
+기존 동의자에게 다시 묻기는 `APP_CONSENT_PRIVACY_VERSION`을 v2 앱 출시·개정 방침 게시 뒤, v1 앱 비율이 충분히 줄어든 뒤에 올려서 한다(서버 코드 기본값은 그대로).
 
 PUT 요청은 `consentVersion`, `expectedRevision`, `usageConsent`, `transferConsent`를 모두 요구한다.
 버전/누락/음수 또는 JS 안전 정수 초과 revision은 400, CAS 충돌과 고지 미완료 상태의 동의는 409다.
