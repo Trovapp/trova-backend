@@ -192,6 +192,16 @@ app:
     # 서버가 영상을 내려받는 분석(인스타그램)의 동시 실행 수, 0이면 제한 없음(#345). 몰아 받으면 CPU와 인스타그램 차단이 함께 늘었다.
     download-concurrency: ${PIPELINE_DOWNLOAD_CONCURRENCY:1}
     gemini-api-key: ${GEMINI_API_KEY:}
+  # 장소 상세 사진(T51, ADR 0065). 구글 사진 파일 요청은 월 무료 1,000회 중 900회까지, 국내 카카오 결과는 링크만 저장해 재사용한다.
+  photos:
+    google-monthly-cap: ${APP_PHOTOS_GOOGLE_MONTHLY_CAP:900}
+    kakao-found-ttl-days: ${APP_PHOTOS_KAKAO_FOUND_TTL_DAYS:30}
+    kakao-none-ttl-days: ${APP_PHOTOS_KAKAO_NONE_TTL_DAYS:3}
+    kakao-retry-ttl-minutes: ${APP_PHOTOS_KAKAO_RETRY_TTL_MINUTES:60}
+    # 사진 조회 중 외부 호출(국내 새 검색·해외 사진 파일)이 일어나는 요청의 사용자별 하루 상한(한국 날짜)
+    user-daily-limit: ${APP_PHOTOS_USER_DAILY_LIMIT:20}
+    # Gemini 하루 한도(영상 분석과 공유) 중 사진 고르기가 쓸 수 있는 몫(태평양 자정 리셋)
+    gemini-daily-share: ${APP_PHOTOS_GEMINI_DAILY_SHARE:200}
   kakao:
     rest-api-key: ${KAKAO_REST_API_KEY:}
   google:
