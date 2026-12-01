@@ -53,6 +53,14 @@ class PhotoCandidateRulesTest {
     }
 
     @Test
+    void Gemini가_번호를_문자열로_답해도_고른_사진으로_읽는다() {
+        GeminiPhotoPicker.Picks picks = GeminiPhotoPicker.parse(
+                "{\"picks\":[\"2\",\" 0 \",\"x\",\"7\"],\"reasons\":{\"2\":\"정문\"}}", 5).orElseThrow();
+
+        assertThat(picks.picks()).containsExactly(2, 0);
+    }
+
+    @Test
     void Gemini_답을_읽을_수_없으면_빈_값() {
         assertThat(GeminiPhotoPicker.parse("사진 0과 1이 좋아요", 3)).isEmpty();
         assertThat(GeminiPhotoPicker.parse("{\"reasons\":{}}", 3)).isEmpty();

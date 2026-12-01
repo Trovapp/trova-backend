@@ -76,11 +76,9 @@ public class GeminiPhotoPicker {
             }
             Set<Integer> picks = new LinkedHashSet<>();
             for (JsonNode node : picksNode) {
-                if (node.canConvertToInt()) {
-                    int index = node.asInt();
-                    if (index >= 0 && index < count && picks.size() < MAX_PICKS) {
-                        picks.add(index);
-                    }
+                Integer index = toIndex(node);
+                if (index != null && index >= 0 && index < count && picks.size() < MAX_PICKS) {
+                    picks.add(index);
                 }
             }
             Map<Integer, String> reasons = new HashMap<>();
@@ -96,6 +94,21 @@ public class GeminiPhotoPicker {
             log.warn("사진 고르기 응답을 읽지 못함: {}", e.getMessage());
             return Optional.empty();
         }
+    }
+
+    // 프롬프트의 reasons 키가 문자열("번호")이라 picks도 ["2","5"]처럼 문자열로 오는 경우가 있다(실제 확인에서 15곳이 0장 처리됨).
+    private static Integer toIndex(JsonNode node) {
+        if (node.isNumber() && node.canConvertToInt()) {
+            return node.asInt();
+        }
+        if (node.isTextual()) {
+            try {
+                return Integer.parseInt(node.asText().trim());
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return null;
     }
 
     private static String stripFence(String text) {
