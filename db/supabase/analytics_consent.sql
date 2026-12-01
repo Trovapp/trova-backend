@@ -17,6 +17,10 @@ CREATE TABLE IF NOT EXISTS public.analytics_deletion_jobs (
     created_at timestamp without time zone NOT NULL
 );
 
+-- #585 / ADR 0066: 동의별 문구 버전. 기존 행은 기본값으로 v1이 채워진다(Postgres는 기본값 있는 NOT NULL 추가 시 기존 행을 채움).
+ALTER TABLE public.analytics_consents
+    ADD COLUMN IF NOT EXISTS consent_version varchar(64) DEFAULT 'analytics-2026-11-26-v1' NOT NULL;
+
 -- ADR 0048: 기본 이벤트 트리거와 별개로 명시 적용 시에도 직접 API 노출을 막는다.
 ALTER TABLE public.analytics_consents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.analytics_deletion_jobs ENABLE ROW LEVEL SECURITY;

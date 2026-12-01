@@ -79,7 +79,7 @@ class AnalyticsContractTest {
     }
 
     private String body(long revision, boolean usage, boolean transfer) {
-        return "{\"consentVersion\":\"analytics-2026-11-26-v1\",\"expectedRevision\":"
+        return "{\"consentVersion\":\"analytics-2026-12-01-v2\",\"expectedRevision\":"
                 + revision + ",\"usageConsent\":" + usage + ",\"transferConsent\":" + transfer + "}";
     }
 
@@ -144,7 +144,7 @@ class AnalyticsContractTest {
     void 버전과_누락된_필드를_거절하고_가입_판정_불가시_생략한다() throws Exception {
         User user = user();
         mvc.perform(put(PATH).with(as(user)).contentType(MediaType.APPLICATION_JSON)
-                .content(body(0, true, true).replace("analytics-2026-11-26-v1", "old")))
+                .content(body(0, true, true).replace("analytics-2026-12-01-v2", "old")))
                 .andExpect(status().isBadRequest());
         mvc.perform(put(PATH).with(as(user)).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());

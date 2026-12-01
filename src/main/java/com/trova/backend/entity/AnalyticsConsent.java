@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import org.hibernate.annotations.ColumnDefault;
 
 /** 사용자 행 잠금을 얻은 뒤에만 변경한다. 분석 ID는 이 전용 연결에만 보관한다. */
 @Entity
@@ -26,6 +27,10 @@ public class AnalyticsConsent {
     private LocalDateTime updatedAt;
     @Column(name = "last_put_revision")
     private Long lastPutRevision;
+    /** 사용자가 고른 동의 문구의 버전. 버전 도입 전(v1 앱) 행은 DDL 기본값으로 v1이 채워진다(#585). */
+    @ColumnDefault("'analytics-2026-11-26-v1'")
+    @Column(name = "consent_version", nullable = false, length = 64)
+    private String consentVersion;
 
     protected AnalyticsConsent() {}
 
@@ -38,17 +43,23 @@ public class AnalyticsConsent {
         return usageConsent == usage && transferConsent == transfer;
     }
 
-    public boolean isRetry(long expected, boolean usage, boolean transfer) {
-        return lastPutRevision != null && lastPutRevision == expected && matches(usage, transfer);
+    public boolean matches(String version, boolean usage, boolean transfer) {
+        return version.equals(consentVersion) && matches(usage, transfer);
     }
 
-    public void change(boolean usage, boolean transfer, Long expectedRevision) {
+    public boolean isRetry(long expected, String version, boolean usage, boolean transfer) {
+        return lastPutRevision != null && lastPutRevision == expected && matches(version, usage, transfer);
+    }
+
+    /** analyticsId는 호출자가 정한다. 바뀌는 이전 ID는 호출자가 먼저 삭제 대기에 등록한다. */
+    public void change(String version, boolean usage, boolean transfer, UUID nextAnalyticsId, Long expectedRevision) {
         if (revision >= 9_007_199_254_740_991L) {
             throw new IllegalStateException("분석 동의 revision 상한");
         }
+        consentVersion = version;
         usageConsent = usage;
         transferConsent = transfer;
-        analyticsId = usage && transfer ? (analyticsId == null ? UUID.randomUUID() : analyticsId) : null;
+        analyticsId = nextAnalyticsId;
         revision++;
         lastPutRevision = expectedRevision;
         updatedAt = LocalDateTime.now();
@@ -58,4 +69,5 @@ public class AnalyticsConsent {
     public boolean isUsageConsent() { return usageConsent; }
     public boolean isTransferConsent() { return transferConsent; }
     public UUID getAnalyticsId() { return analyticsId; }
+    public String getConsentVersion() { return consentVersion; }
 }
