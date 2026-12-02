@@ -1,0 +1,238 @@
+[
+ {
+  "label": "c4-caps-rep1-u10",
+  "users": 10,
+  "t0": 1796209124.244147,
+  "t1": 1796209342.867211,
+  "requests": 0,
+  "p50_ms": 6398.110114,
+  "p95_ms": 22520.486327099985,
+  "p99_ms": 29736.212991999997,
+  "max_ms": 30001.270666,
+  "over_30s": 2,
+  "retry_after": 0,
+  "sessions": 14,
+  "sse_held": 9,
+  "sse_bad": {
+   "ok": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0
+  },
+  "ok": 187,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 20,
+  "by_step": {
+   "home": {
+    "p95_ms": 12120.34402965,
+    "count": 0,
+    "ok": 112,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trip": {
+    "p95_ms": 18669.544871449994,
+    "count": 0,
+    "ok": 50,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "place_detail": {
+    "p95_ms": 29702.9974794,
+    "count": 0,
+    "ok": 17,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 1
+   },
+   "photo": {
+    "p95_ms": 10003.336442400001,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 18
+   },
+   "memo": {
+    "p95_ms": 20155.157287,
+    "count": 0,
+    "ok": 6,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "order": {
+    "p95_ms": 17888.88594345,
+    "count": 0,
+    "ok": 2,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "gap": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "alternatives": {
+    "p95_ms": 30001.270666,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 1
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "pending": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 106.4736557006836
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 35.6875
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 19.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 146.375
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 111.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 2.195
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 8.309112121717185
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 6.228719731422177
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9963636363636363
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.8408004362815398
+    }
+   ]
+  },
+  "rss": "506844 kB",
+  "nmt_total_mib": 0.0,
+  "threads": "113",
+  "cgroup_mib": 552.515625,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 529.2,
+  "cpu_pct_avg": 12.311142857142856,
+  "pids_max": 204,
+  "bad_ratio": 1.0
+ }
+]

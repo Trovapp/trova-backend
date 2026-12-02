@@ -1,0 +1,238 @@
+[
+ {
+  "label": "c5-c1only-rep2-u10",
+  "users": 10,
+  "t0": 1796212540.380193,
+  "t1": 1796212718.6902888,
+  "requests": 0,
+  "p50_ms": 8398.630573,
+  "p95_ms": 18172.707917199998,
+  "p99_ms": 24577.746070599995,
+  "max_ms": 30000.711042,
+  "over_30s": 1,
+  "retry_after": 0,
+  "sessions": 14,
+  "sse_held": 10,
+  "sse_bad": {
+   "ok": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0
+  },
+  "ok": 196,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 21,
+  "by_step": {
+   "home": {
+    "p95_ms": 14513.645011049999,
+    "count": 0,
+    "ok": 112,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trip": {
+    "p95_ms": 16265.089872899995,
+    "count": 0,
+    "ok": 55,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "place_detail": {
+    "p95_ms": 22854.6080325,
+    "count": 0,
+    "ok": 20,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "photo": {
+    "p95_ms": 10004.455990749999,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 20
+   },
+   "memo": {
+    "p95_ms": 18459.3900178,
+    "count": 0,
+    "ok": 5,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "order": {
+    "p95_ms": 5864.6613901,
+    "count": 0,
+    "ok": 3,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "gap": {
+    "p95_ms": 15436.272008,
+    "count": 0,
+    "ok": 1,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "alternatives": {
+    "p95_ms": 30000.711042,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 1
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "pending": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 113.0867919921875
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 29.375
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.0625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 135.25
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 144.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 4.804
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 11.77038972813696
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 7.119905067932429
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 8.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 1.0
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.8980972489267792
+    }
+   ]
+  },
+  "rss": "449736 kB",
+  "nmt_total_mib": 409.48046875,
+  "threads": "135",
+  "cgroup_mib": 498.484375,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 461.1,
+  "cpu_pct_avg": 12.51142857142857,
+  "pids_max": 172,
+  "bad_ratio": 1.0
+ }
+]
