@@ -33,6 +33,8 @@ COOLDOWN = 20
 BREAK_RATIO = 0.20
 WARMUP_USERS = 5
 WARMUP_SECONDS = 150
+HEAVY_WARMUP_USERS = 3
+HEAVY_WARMUP_SECONDS = 90
 STEPS = ["home", "trip", "place_detail", "photo", "memo", "order", "gap", "alternatives", "share", "pending"]
 CLASSES = ["ok", "c4xx", "c429", "c503", "c5xx", "timeout"]
 
@@ -246,13 +248,15 @@ def k6_values(path):
     def val(name, field):
         return m.get(name, {}).get("values", {}).get(field)
 
-    row = {"requests": val("lat_all", "count") or 0, "p50_ms": val("lat_all", "med"), "p95_ms": val("lat_all", "p(95)"),
+    # 요청 수는 결과 종류별 Counter의 합으로 센다. Trend(lat_*)에는 count가 없다(summaryTrendStats에 넣지 않음) —
+    # 첫 실행은 이것을 읽어 요청 0 → '5xx+응답 없음 100%'로 잘못 멈췄다.
+    row = {"requests": sum(val("n_" + c, "count") or 0 for c in CLASSES), "p50_ms": val("lat_all", "med"), "p95_ms": val("lat_all", "p(95)"),
            "p99_ms": val("lat_all", "p(99)"), "max_ms": val("lat_all", "max"), "over_30s": val("n_over_30s", "count") or 0,
            "retry_after": val("n_retry_after", "count") or 0, "sessions": val("n_sessions", "count") or 0,
            "sse_held": val("n_sse_held", "count") or 0, "sse_bad": {c: val("n_sse_" + c, "count") or 0 for c in CLASSES}}
     for c in CLASSES:
         row[c] = val("n_" + c, "count") or 0
-    row["by_step"] = {s: {"p95_ms": val("lat_" + s, "p(95)"), "count": val("lat_" + s, "count") or 0,
+    row["by_step"] = {s: {"p95_ms": val("lat_" + s, "p(95)"), "count": sum(val(f"n_{s}_{c}", "count") or 0 for c in CLASSES),
                           **{c: val(f"n_{s}_{c}", "count") or 0 for c in CLASSES}} for s in STEPS}
     return row
 
@@ -336,6 +340,17 @@ def main():
         state = app_state(env)
         if not state.get("Running"):
             meta["stopped"] = f"예열 중 앱 종료(OOMKilled={state.get('OOMKilled')}, exit={state.get('ExitCode')})"
+            raise RuntimeError(meta["stopped"])
+        # 첫 실행은 예열에서 사진·장소 상세를 빼서, 사진 경로(이미지 디코딩·축소)의 JIT가 0.125 CPU 첫 단계에서 일어났다.
+        # 사진 경로도 1 CPU에서 한 번 데운다(적은 인원·짧게). 이 예열의 결과는 판정에 쓰지 않는다.
+        log(f"사진 경로 예열 {HEAVY_WARMUP_SECONDS}초(1 CPU, {HEAVY_WARMUP_USERS}명, 무거운 일 포함)")
+        sampler.stage = "warmup-heavy"
+        p = run_k6(env, f"{a.config}-rep{a.rep}-warmup-heavy", HEAVY_WARMUP_USERS, HEAVY_WARMUP_SECONDS, 16000, True)
+        (out / "k6-warmup-heavy.log").write_text(k6_wait(p, HEAVY_WARMUP_SECONDS + 240))
+        meta["warmup_heavy"] = k6_values(out / f"k6-{a.config}-rep{a.rep}-warmup-heavy.json")
+        state = app_state(env)
+        if not state.get("Running"):
+            meta["stopped"] = f"사진 경로 예열 중 앱 종료(OOMKilled={state.get('OOMKilled')}, exit={state.get('ExitCode')})"
             raise RuntimeError(meta["stopped"])
         snapshot(env, out, "01a-after-warmup-1cpu")
         docker("update", "--cpus", "0.125", app_id(env))

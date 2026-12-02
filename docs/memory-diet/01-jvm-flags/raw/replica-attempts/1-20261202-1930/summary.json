@@ -1,0 +1,1832 @@
+[
+ {
+  "run": "run-c1-base-1",
+  "config": "c1-base",
+  "rep": 1,
+  "stopped": "10명에서 5xx+응답 없음 100% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "JDK_JAVA_OPTIONS=-XX:+UseG1GC",
+  "vm_flags_check": {
+   "UseG1GC": true,
+   "UseSerialGC": false,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": false,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 21.768396854400635,
+  "startup": {
+   "rss_mib": 452.96875,
+   "nmt_mib": 435.380859375,
+   "outside_nmt_mib": 17.587890625,
+   "힙": 144.0,
+   "클래스·메타": 135.2314453125,
+   "코드 캐시": 30.4521484375,
+   "스레드": 6.6748046875,
+   "GC": 39.9267578125,
+   "JIT": 8.8447265625,
+   "기타": 70.2509765625,
+   "cgroup_mib": 509.30859375,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "67",
+   "metaspace_used_mib": 130.6962890625
+  },
+  "warm_idle": {
+   "rss_mib": 495.24609375,
+   "nmt_mib": 457.9951171875,
+   "outside_nmt_mib": 37.2509765625,
+   "힙": 144.0,
+   "클래스·메타": 146.0517578125,
+   "코드 캐시": 46.0869140625,
+   "스레드": 8.232421875,
+   "GC": 40.28125,
+   "JIT": 0.404296875,
+   "기타": 72.9384765625,
+   "cgroup_mib": 553.35546875,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "76",
+   "metaspace_used_mib": 141.734375
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 0,
+    "sessions": 11,
+    "p50_ms": 9462.029212500001,
+    "p95_ms": 24404.413563999995,
+    "p99_ms": 29999.05608275,
+    "c5xx": 0,
+    "timeout": 21,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 10,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 1,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 517.39453125,
+    "nmt_mib": 475.494140625,
+    "container_max_mib": 588.1,
+    "cpu_pct_avg": 12.491333333333333,
+    "threads": "184",
+    "app_running": true,
+    "gc_count": 27,
+    "gc_max_ms": 5802.766,
+    "gc_sum_ms": 21336.523,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 16015.914928499998,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 27941.167782899996,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 25990.701692149996,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10010.2619608,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 18,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 20107.0133404,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 27,
+   "max_ms": 5802.766,
+   "sum_ms": 21336.523
+  },
+  "rss_max_load_mib": 517.39453125,
+  "container_max_load_mib": 588.1,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 0,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 0,
+   "API 오류 status=5": 0,
+   "HikariPool": 4,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 0,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c1-base-2",
+  "config": "c1-base",
+  "rep": 2,
+  "stopped": "10명에서 5xx+응답 없음 100% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "JDK_JAVA_OPTIONS=-XX:+UseG1GC",
+  "vm_flags_check": {
+   "UseG1GC": true,
+   "UseSerialGC": false,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": false,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 19.005570888519287,
+  "startup": {
+   "rss_mib": 454.19921875,
+   "nmt_mib": 425.6806640625,
+   "outside_nmt_mib": 28.5185546875,
+   "힙": 144.0,
+   "클래스·메타": 135.072265625,
+   "코드 캐시": 29.3203125,
+   "스레드": 6.6513671875,
+   "GC": 39.9326171875,
+   "JIT": 0.2607421875,
+   "기타": 70.443359375,
+   "cgroup_mib": 510.421875,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "67",
+   "metaspace_used_mib": 130.63671875
+  },
+  "warm_idle": {
+   "rss_mib": 495.39453125,
+   "nmt_mib": 459.1328125,
+   "outside_nmt_mib": 36.26171875,
+   "힙": 144.0,
+   "클래스·메타": 145.9931640625,
+   "코드 캐시": 46.1875,
+   "스레드": 8.255859375,
+   "GC": 40.298828125,
+   "JIT": 1.4560546875,
+   "기타": 72.94140625,
+   "cgroup_mib": 551.7734375,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "76",
+   "metaspace_used_mib": 141.5625
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 0,
+    "sessions": 12,
+    "p50_ms": 9118.552046,
+    "p95_ms": 30002.10554195,
+    "p99_ms": 30004.24980256,
+    "c5xx": 0,
+    "timeout": 38,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 11,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 505.09375,
+    "nmt_mib": 470.1240234375,
+    "container_max_mib": 536.8,
+    "cpu_pct_avg": 12.388055555555557,
+    "threads": "113",
+    "app_running": true,
+    "gc_count": 20,
+    "gc_max_ms": 26999.414,
+    "gc_sum_ms": 68196.721,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 11582.961009499999,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30003.3062311,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 9,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30004.2419334,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 13,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10007.156229,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 13,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 29832.530328499997,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 30002.642256850002,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 20,
+   "max_ms": 26999.414,
+   "sum_ms": 68196.721
+  },
+  "rss_max_load_mib": 505.09375,
+  "container_max_load_mib": 536.8,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 58,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 12,
+   "API 오류 status=5": 13,
+   "HikariPool": 208,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 0,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c2-arena2-1",
+  "config": "c2-arena2",
+  "rep": 1,
+  "stopped": "10명에서 5xx+응답 없음 100% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseG1GC",
+  "vm_flags_check": {
+   "UseG1GC": true,
+   "UseSerialGC": false,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": false,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 16.171522855758667,
+  "startup": {
+   "rss_mib": 447.078125,
+   "nmt_mib": 438.701171875,
+   "outside_nmt_mib": 8.376953125,
+   "힙": 144.0,
+   "클래스·메타": 135.021484375,
+   "코드 캐시": 28.2919921875,
+   "스레드": 6.6396484375,
+   "GC": 40.1728515625,
+   "JIT": 14.3408203125,
+   "기타": 70.234375,
+   "cgroup_mib": 502.90234375,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "67",
+   "metaspace_used_mib": 130.349609375
+  },
+  "warm_idle": {
+   "rss_mib": 483.3203125,
+   "nmt_mib": 454.5712890625,
+   "outside_nmt_mib": 28.7490234375,
+   "힙": 144.0,
+   "클래스·메타": 145.44921875,
+   "코드 캐시": 42.3427734375,
+   "스레드": 8.275390625,
+   "GC": 40.2734375,
+   "JIT": 1.4296875,
+   "기타": 72.80078125,
+   "cgroup_mib": 539.34765625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "76",
+   "metaspace_used_mib": 141.267578125
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 0,
+    "sessions": 14,
+    "p50_ms": 5885.1969195,
+    "p95_ms": 30002.00372085,
+    "p99_ms": 30005.46777042,
+    "c5xx": 0,
+    "timeout": 34,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 10,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 488.01953125,
+    "nmt_mib": 465.28515625,
+    "container_max_mib": 498.4,
+    "cpu_pct_avg": 12.551666666666668,
+    "threads": "108",
+    "app_running": true,
+    "gc_count": 28,
+    "gc_max_ms": 10098.173,
+    "gc_sum_ms": 26348.128,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 10820.3053303,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30003.1813186,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 8,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30005.6058746,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 9,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10004.5688548,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 17,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 25682.2407026,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 2781.756612,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 28,
+   "max_ms": 10098.173,
+   "sum_ms": 26348.128
+  },
+  "rss_max_load_mib": 488.01953125,
+  "container_max_load_mib": 498.4,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 0,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 20,
+   "API 오류 status=5": 0,
+   "HikariPool": 4,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 0,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c2-arena2-2",
+  "config": "c2-arena2",
+  "rep": 2,
+  "stopped": "10명에서 5xx+응답 없음 100% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseG1GC",
+  "vm_flags_check": {
+   "UseG1GC": true,
+   "UseSerialGC": false,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": false,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 19.15352988243103,
+  "startup": {
+   "rss_mib": 448.6953125,
+   "nmt_mib": 440.6923828125,
+   "outside_nmt_mib": 8.0029296875,
+   "힙": 144.0,
+   "클래스·메타": 134.984375,
+   "코드 캐시": 30.1875,
+   "스레드": 6.6318359375,
+   "GC": 39.9912109375,
+   "JIT": 14.45703125,
+   "기타": 70.4404296875,
+   "cgroup_mib": 504.55078125,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "67",
+   "metaspace_used_mib": 130.419921875
+  },
+  "warm_idle": {
+   "rss_mib": 488.9140625,
+   "nmt_mib": 460.8427734375,
+   "outside_nmt_mib": 28.0712890625,
+   "힙": 144.0,
+   "클래스·메타": 146.1416015625,
+   "코드 캐시": 46.509765625,
+   "스레드": 8.263671875,
+   "GC": 40.33203125,
+   "JIT": 2.732421875,
+   "기타": 72.86328125,
+   "cgroup_mib": 544.734375,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "76",
+   "metaspace_used_mib": 141.7177734375
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 0,
+    "sessions": 12,
+    "p50_ms": 12082.570214,
+    "p95_ms": 30003.0839291,
+    "p99_ms": 30004.45763972,
+    "c5xx": 0,
+    "timeout": 28,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 10,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 492.46484375,
+    "nmt_mib": 472.0751953125,
+    "container_max_mib": 514.6,
+    "cpu_pct_avg": 12.549000000000001,
+    "threads": "120",
+    "app_running": true,
+    "gc_count": 31,
+    "gc_max_ms": 13203.309,
+    "gc_sum_ms": 35303.188,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 21178.91883165,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30004.0400436,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 7,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30004.047300000002,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 9,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10006.557963,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 9,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 30003.164811849998,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 29995.904792,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 31,
+   "max_ms": 13203.309,
+   "sum_ms": 35303.188
+  },
+  "rss_max_load_mib": 492.46484375,
+  "container_max_load_mib": 514.6,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 8,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 11,
+   "API 오류 status=5": 4,
+   "HikariPool": 36,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 0,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c3-serial-1",
+  "config": "c3-serial",
+  "rep": 1,
+  "stopped": "10명에서 5xx+응답 없음 100% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC",
+  "vm_flags_check": {
+   "UseG1GC": false,
+   "UseSerialGC": true,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": false,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 15.812736988067627,
+  "startup": {
+   "rss_mib": 434.2578125,
+   "nmt_mib": 384.947265625,
+   "outside_nmt_mib": 49.310546875,
+   "힙": 137.75,
+   "클래스·메타": 135.791015625,
+   "코드 캐시": 32.19921875,
+   "스레드": 6.4951171875,
+   "GC": 0.4716796875,
+   "JIT": 2.126953125,
+   "기타": 70.11328125,
+   "cgroup_mib": 490.40625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "61",
+   "metaspace_used_mib": 130.9853515625
+  },
+  "warm_idle": {
+   "rss_mib": 489.84765625,
+   "nmt_mib": 425.7958984375,
+   "outside_nmt_mib": 64.0517578125,
+   "힙": 144.0,
+   "클래스·메타": 148.2666015625,
+   "코드 캐시": 51.474609375,
+   "스레드": 8.0458984375,
+   "GC": 0.4951171875,
+   "JIT": 0.5390625,
+   "기타": 72.974609375,
+   "cgroup_mib": 546.390625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "70",
+   "metaspace_used_mib": 142.7822265625
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 0,
+    "sessions": 16,
+    "p50_ms": 4578.44953,
+    "p95_ms": 13837.554198799997,
+    "p99_ms": 30001.16788216,
+    "c5xx": 0,
+    "timeout": 27,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 8,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 512.10546875,
+    "nmt_mib": 447.53125,
+    "container_max_mib": 611.8,
+    "cpu_pct_avg": 12.521428571428572,
+    "threads": "136",
+    "app_running": true,
+    "gc_count": 9,
+    "gc_max_ms": 1503.343,
+    "gc_sum_ms": 8483.411,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 8011.10874745,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 16496.22917439999,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 23122.687952599994,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10005.305671900001,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 23,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 9927.9153487,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 9940.1438404,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": 17742.807639000002,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 30001.100542,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": 6071.257322,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 9,
+   "max_ms": 1503.343,
+   "sum_ms": 8483.411
+  },
+  "rss_max_load_mib": 512.10546875,
+  "container_max_load_mib": 611.8,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 0,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 1,
+   "API 오류 status=5": 0,
+   "HikariPool": 4,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 0,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c3-serial-2",
+  "config": "c3-serial",
+  "rep": 2,
+  "stopped": "10명에서 5xx+응답 없음 100% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC",
+  "vm_flags_check": {
+   "UseG1GC": false,
+   "UseSerialGC": true,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": false,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 25.520742893218994,
+  "startup": {
+   "rss_mib": 443.921875,
+   "nmt_mib": 406.1435546875,
+   "outside_nmt_mib": 37.7783203125,
+   "힙": 144.0,
+   "클래스·메타": 135.744140625,
+   "코드 캐시": 33.6064453125,
+   "스레드": 6.5224609375,
+   "GC": 0.4951171875,
+   "JIT": 15.671875,
+   "기타": 70.103515625,
+   "cgroup_mib": 500.01171875,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "61",
+   "metaspace_used_mib": 130.78515625
+  },
+  "warm_idle": {
+   "rss_mib": 487.33203125,
+   "nmt_mib": 433.953125,
+   "outside_nmt_mib": 53.37890625,
+   "힙": 144.0,
+   "클래스·메타": 148.451171875,
+   "코드 캐시": 53.4365234375,
+   "스레드": 8.1552734375,
+   "GC": 0.4951171875,
+   "JIT": 6.6015625,
+   "기타": 72.8134765625,
+   "cgroup_mib": 543.57421875,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "70",
+   "metaspace_used_mib": 142.92578125
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 0,
+    "sessions": 15,
+    "p50_ms": 9492.947213,
+    "p95_ms": 30000.002625,
+    "p99_ms": 30003.738875,
+    "c5xx": 0,
+    "timeout": 26,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 11,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 500.37890625,
+    "nmt_mib": 440.75,
+    "container_max_mib": 535.9,
+    "cpu_pct_avg": 12.437575757575758,
+    "threads": "115",
+    "app_running": true,
+    "gc_count": 6,
+    "gc_max_ms": 9402.905,
+    "gc_sum_ms": 16215.963,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 18502.5327482,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30000.17681265,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 4,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30002.6867954,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 8,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10004.38957935,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 14,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 22096.1177571,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": 29199.46525,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 6,
+   "max_ms": 9402.905,
+   "sum_ms": 16215.963
+  },
+  "rss_max_load_mib": 500.37890625,
+  "container_max_load_mib": 535.9,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 0,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 1,
+   "API 오류 status=5": 0,
+   "HikariPool": 4,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 0,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c4-caps-1",
+  "config": "c4-caps",
+  "rep": 1,
+  "stopped": "10명에서 5xx+응답 없음 100% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m",
+  "vm_flags_check": {
+   "UseG1GC": false,
+   "UseSerialGC": true,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": true,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 15.925564289093018,
+  "startup": {
+   "rss_mib": 437.09375,
+   "nmt_mib": 388.9130859375,
+   "outside_nmt_mib": 48.1806640625,
+   "힙": 143.56640625,
+   "클래스·메타": 135.41796875,
+   "코드 캐시": 28.916015625,
+   "스레드": 6.5380859375,
+   "GC": 0.4912109375,
+   "JIT": 3.9482421875,
+   "기타": 70.03515625,
+   "cgroup_mib": 493.02734375,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "61",
+   "metaspace_used_mib": 130.6416015625
+  },
+  "warm_idle": {
+   "rss_mib": 474.34765625,
+   "nmt_mib": 412.5439453125,
+   "outside_nmt_mib": 61.8037109375,
+   "힙": 144.0,
+   "클래스·메타": 146.771484375,
+   "코드 캐시": 36.0302734375,
+   "스레드": 8.1318359375,
+   "GC": 0.4951171875,
+   "JIT": 4.623046875,
+   "기타": 72.4921875,
+   "cgroup_mib": 530.84765625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "70",
+   "metaspace_used_mib": 140.9189453125
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 0,
+    "sessions": 14,
+    "p50_ms": 6398.110114,
+    "p95_ms": 22520.486327099985,
+    "p99_ms": 29736.212991999997,
+    "c5xx": 0,
+    "timeout": 20,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 9,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 494.96484375,
+    "nmt_mib": 0.0,
+    "container_max_mib": 529.2,
+    "cpu_pct_avg": 12.311142857142856,
+    "threads": "113",
+    "app_running": true,
+    "gc_count": 7,
+    "gc_max_ms": 2295.898,
+    "gc_sum_ms": 8907.787,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 12120.34402965,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 18669.544871449994,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 29702.9974794,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10003.336442400001,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 18,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 20155.157287,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 17888.88594345,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": 30001.270666,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 7,
+   "max_ms": 2295.898,
+   "sum_ms": 8907.787
+  },
+  "rss_max_load_mib": 494.96484375,
+  "container_max_load_mib": 529.2,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 0,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 0,
+   "API 오류 status=5": 0,
+   "HikariPool": 4,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 1,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c4-caps-2",
+  "config": "c4-caps",
+  "rep": 2,
+  "stopped": "10명에서 5xx+응답 없음 100% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m",
+  "vm_flags_check": {
+   "UseG1GC": false,
+   "UseSerialGC": true,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": true,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 19.29880976676941,
+  "startup": {
+   "rss_mib": 435.578125,
+   "nmt_mib": 385.9052734375,
+   "outside_nmt_mib": 49.6728515625,
+   "힙": 144.0,
+   "클래스·메타": 135.365234375,
+   "코드 캐시": 29.1318359375,
+   "스레드": 6.5224609375,
+   "GC": 0.4951171875,
+   "JIT": 0.353515625,
+   "기타": 70.037109375,
+   "cgroup_mib": 491.40625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "61",
+   "metaspace_used_mib": 130.5478515625
+  },
+  "warm_idle": {
+   "rss_mib": 465.02734375,
+   "nmt_mib": 410.7373046875,
+   "outside_nmt_mib": 54.2900390625,
+   "힙": 144.0,
+   "클래스·메타": 146.8740234375,
+   "코드 캐시": 38.0048828125,
+   "스레드": 8.1513671875,
+   "GC": 0.4951171875,
+   "JIT": 0.6767578125,
+   "기타": 72.53515625,
+   "cgroup_mib": 521.421875,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "70",
+   "metaspace_used_mib": 141.44921875
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 0,
+    "sessions": 17,
+    "p50_ms": 5893.981544,
+    "p95_ms": 17976.878652850002,
+    "p99_ms": 29995.82930752,
+    "c5xx": 0,
+    "timeout": 17,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 9,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 484.48046875,
+    "nmt_mib": 434.87890625,
+    "container_max_mib": 496.2,
+    "cpu_pct_avg": 12.544242424242423,
+    "threads": "180",
+    "app_running": true,
+    "gc_count": 7,
+    "gc_max_ms": 14700.32,
+    "gc_sum_ms": 21896.022,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 16860.52669575,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 22251.99886549999,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 22388.29163799999,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10005.932649,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 13,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 18657.2486545,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": 18758.622286,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": 14373.9347514,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 29996.203291,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 7,
+   "max_ms": 14700.32,
+   "sum_ms": 21896.022
+  },
+  "rss_max_load_mib": 484.48046875,
+  "container_max_load_mib": 496.2,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 0,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 3,
+   "API 오류 status=5": 0,
+   "HikariPool": 4,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 1,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c5-c1only-1",
+  "config": "c5-c1only",
+  "rep": 1,
+  "stopped": "10명에서 5xx+응답 없음 100% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1",
+  "vm_flags_check": {
+   "UseG1GC": false,
+   "UseSerialGC": true,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": true,
+   "TieredStopAtLevel": true
+  },
+  "startup_s_1cpu": 12.729331016540527,
+  "startup": {
+   "rss_mib": 393.7890625,
+   "nmt_mib": 370.7373046875,
+   "outside_nmt_mib": 23.0517578125,
+   "힙": 144.0,
+   "클래스·메타": 128.126953125,
+   "코드 캐시": 19.8662109375,
+   "스레드": 6.3955078125,
+   "GC": 0.4951171875,
+   "JIT": 2.2509765625,
+   "기타": 69.6025390625,
+   "cgroup_mib": 451.44140625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "60",
+   "metaspace_used_mib": 123.2275390625
+  },
+  "warm_idle": {
+   "rss_mib": 426.04296875,
+   "nmt_mib": 392.236328125,
+   "outside_nmt_mib": 33.806640625,
+   "힙": 144.0,
+   "클래스·메타": 136.40625,
+   "코드 캐시": 30.724609375,
+   "스레드": 8.08203125,
+   "GC": 0.4951171875,
+   "JIT": 0.291015625,
+   "기타": 72.2373046875,
+   "cgroup_mib": 484.06640625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "69",
+   "metaspace_used_mib": 131.052734375
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 0,
+    "sessions": 13,
+    "p50_ms": 7501.624754,
+    "p95_ms": 27426.287874599984,
+    "p99_ms": 30004.410405789997,
+    "c5xx": 0,
+    "timeout": 23,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 8,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 433.33203125,
+    "nmt_mib": 0.0,
+    "container_max_mib": 475.8,
+    "cpu_pct_avg": 12.636285714285714,
+    "threads": "116",
+    "app_running": true,
+    "gc_count": 6,
+    "gc_max_ms": 8894.872,
+    "gc_sum_ms": 15852.989,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 16357.56222225,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 25168.756505599995,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30006.600658299998,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 5,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10003.6877212,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 15,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 21822.267188600003,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 30003.030208,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 6,
+   "max_ms": 8894.872,
+   "sum_ms": 15852.989
+  },
+  "rss_max_load_mib": 433.33203125,
+  "container_max_load_mib": 475.8,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 0,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 0,
+   "API 오류 status=5": 0,
+   "HikariPool": 4,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 1,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c5-c1only-2",
+  "config": "c5-c1only",
+  "rep": 2,
+  "stopped": "10명에서 5xx+응답 없음 100% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1",
+  "vm_flags_check": {
+   "UseG1GC": false,
+   "UseSerialGC": true,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": true,
+   "TieredStopAtLevel": true
+  },
+  "startup_s_1cpu": 13.152777910232544,
+  "startup": {
+   "rss_mib": 394.96484375,
+   "nmt_mib": 370.669921875,
+   "outside_nmt_mib": 24.294921875,
+   "힙": 144.0,
+   "클래스·메타": 127.9375,
+   "코드 캐시": 19.4501953125,
+   "스레드": 6.3994140625,
+   "GC": 0.4951171875,
+   "JIT": 2.8125,
+   "기타": 69.5751953125,
+   "cgroup_mib": 454.6640625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "61",
+   "metaspace_used_mib": 123.41796875
+  },
+  "warm_idle": {
+   "rss_mib": 423.19921875,
+   "nmt_mib": 391.208984375,
+   "outside_nmt_mib": 31.990234375,
+   "힙": 144.0,
+   "클래스·메타": 136.330078125,
+   "코드 캐시": 29.603515625,
+   "스레드": 8.078125,
+   "GC": 0.4951171875,
+   "JIT": 0.494140625,
+   "기타": 72.2080078125,
+   "cgroup_mib": 481.09765625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "70",
+   "metaspace_used_mib": 130.9765625
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 0,
+    "sessions": 14,
+    "p50_ms": 8398.630573,
+    "p95_ms": 18172.707917199998,
+    "p99_ms": 24577.746070599995,
+    "c5xx": 0,
+    "timeout": 21,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 10,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 439.1953125,
+    "nmt_mib": 409.48046875,
+    "container_max_mib": 461.1,
+    "cpu_pct_avg": 12.51142857142857,
+    "threads": "135",
+    "app_running": true,
+    "gc_count": 8,
+    "gc_max_ms": 4907.576,
+    "gc_sum_ms": 11139.632,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 14513.645011049999,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 16265.089872899995,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 22854.6080325,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10004.455990749999,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 20,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 18459.3900178,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 5864.6613901,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": 15436.272008,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": 30000.711042,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 8,
+   "max_ms": 4907.576,
+   "sum_ms": 11139.632
+  },
+  "rss_max_load_mib": 439.1953125,
+  "container_max_load_mib": 461.1,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 0,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 0,
+   "API 오류 status=5": 0,
+   "HikariPool": 4,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 1,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ }
+]

@@ -1,0 +1,110 @@
+## nmt
+
+[stderr] 시간 초과 60초
+
+## heap
+1:
+ def new generation   total 44288K, used 1082K [0x00000000f7000000, 0x00000000fa000000, 0x00000000fa000000)
+  eden space 39424K,   0% used [0x00000000f7000000, 0x00000000f7039118, 0x00000000f9680000)
+  from space 4864K,  17% used [0x00000000f9680000, 0x00000000f9755748, 0x00000000f9b40000)
+  to   space 4864K,   0% used [0x00000000f9b40000, 0x00000000f9b40000, 0x00000000fa000000)
+ tenured generation   total 98304K, used 71716K [0x00000000fa000000, 0x0000000100000000, 0x0000000100000000)
+   the space 98304K,  72% used [0x00000000fa000000, 0x00000000fe609038, 0x00000000fe609200, 0x0000000100000000)
+ Metaspace       used 149589K, committed 150912K, reserved 409600K
+  class space    used 19441K, committed 20032K, reserved 212992K
+
+
+## status
+Name:	java
+Umask:	0022
+State:	S (sleeping)
+Tgid:	1
+Ngid:	0
+Pid:	1
+PPid:	0
+TracerPid:	0
+Uid:	0	0	0	0
+Gid:	0	0	0	0
+FDSize:	256
+Groups:	0 
+NStgid:	1
+NSpid:	1
+NSpgid:	1
+NSsid:	1
+Kthread:	0
+VmPeak:	 1048964 kB
+VmSize:	 1048964 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	  496704 kB
+VmRSS:	  496704 kB
+RssAnon:	  472628 kB
+RssFile:	   24076 kB
+RssShmem:	       0 kB
+VmData:	  529288 kB
+VmStk:	     132 kB
+VmExe:	       4 kB
+VmLib:	   22344 kB
+VmPTE:	    1220 kB
+VmSwap:	       0 kB
+HugetlbPages:	       0 kB
+CoreDumping:	0
+THP_enabled:	0
+untag_mask:	0xffffffffffffff
+Threads:	68
+SigQ:	0/31322
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000000000
+SigCgt:	2000000101005ccf
+CapInh:	0000000000000000
+CapPrm:	00000000a80425fb
+CapEff:	00000000a80425fb
+CapBnd:	00000000a80425fb
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	2
+Seccomp_filters:	1
+Speculation_Store_Bypass:	vulnerable
+SpeculationIndirectBranch:	unknown
+Cpus_allowed:	003
+Cpus_allowed_list:	0-1
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	36
+nonvoluntary_ctxt_switches:	17
+
+
+## cgroup
+current 567246848
+peak 718598144
+anon 486318080
+file 77352960
+kernel 4382720
+sock 20480
+shmem 0
+anon_thp 2097152
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+
+
+## mem_detail
+Rss:              496728 kB
+Shared_Clean:       1656 kB
+Private_Dirty:    472668 kB
+Anonymous:        472652 kB
+AnonHugePages:         0 kB
+thp_sys [always] madvise never
+THP_MODE=off
+MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m
+
+
+## children
+java 496748
+sh 1580

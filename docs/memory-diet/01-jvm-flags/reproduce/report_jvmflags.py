@@ -31,6 +31,11 @@ GC_LINE = re.compile(r"^\[([^\]]+)\]\[[^\]]+\]\[info\s*\]\[gc\s*\] GC\(\d+\) Pau
 CHARTS = []
 
 
+def n_total(d):
+    """요청 수 = 결과 종류별 개수의 합. k6 Trend에는 count가 없어서(summaryTrendStats에 없음) 첫 실행의 'requests'는 0으로 남았다."""
+    return sum((d or {}).get(c) or 0 for c in ("ok", "c4xx", "c429", "c503", "c5xx", "timeout"))
+
+
 def kb_mib(v):
     try:
         return int(str(v).split()[0]) / 1024
@@ -113,7 +118,7 @@ def summarize(runs):
         for s in r["stages"]:
             gw = gc_window(r["gc"], s["t0"], s["t1"])
             p = s.get("prom", {})
-            rows.append({"users": s["users"], "requests": s.get("requests"), "sessions": s.get("sessions"),
+            rows.append({"users": s["users"], "requests": s.get("requests") or n_total(s), "sessions": s.get("sessions"),
                          "p50_ms": s.get("p50_ms"), "p95_ms": s.get("p95_ms"), "p99_ms": s.get("p99_ms"),
                          "c5xx": s.get("c5xx"), "timeout": s.get("timeout"), "c429": s.get("c429"), "c503": s.get("c503"),
                          "c4xx": s.get("c4xx"), "sse_held": s.get("sse_held"), "sse_bad": s.get("sse_bad"),
@@ -121,7 +126,7 @@ def summarize(runs):
                          "cpu_pct_avg": s.get("cpu_pct_avg"), "threads": s.get("threads"), "app_running": s.get("app_running"),
                          "gc_count": gw["count"], "gc_max_ms": gw["max_ms"], "gc_sum_ms": gw["sum_ms"],
                          "server_5xx": (p.get("server_5xx") or [{}])[0].get("value") if isinstance(p.get("server_5xx"), list) else None,
-                         "by_step": {k: {"p95_ms": v.get("p95_ms"), "count": v.get("count"), "c5xx": v.get("c5xx"), "timeout": v.get("timeout"),
+                         "by_step": {k: {"p95_ms": v.get("p95_ms"), "count": v.get("count") or n_total(v), "c5xx": v.get("c5xx"), "timeout": v.get("timeout"),
                                          "c4xx": v.get("c4xx")} for k, v in (s.get("by_step") or {}).items()}})
         load_t0 = r["stages"][0]["t0"] if r["stages"] else None
         load_t1 = r["stages"][-1]["t1"] if r["stages"] else None

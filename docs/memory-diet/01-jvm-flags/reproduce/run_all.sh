@@ -3,9 +3,10 @@
 #   빌드(JAR·이미지) → 가짜 서버 인증서·토큰 → 설정별 회차(ABBA) → 표·SVG 차트(report_jvmflags.py) → Chrome으로 PNG(제한 시간) → 내림
 # 운영 서버·운영 DB·실제 외부 API는 건드리지 않는다. 포트는 127.0.0.1(19196 가짜 서버 제어, 19197 Prometheus)만 연다.
 # 이 스크립트는 compose 프로젝트 trova-memdiet-t55만 다룬다(0단계 trova-memdiet-587이 떠 있으면 포트가 겹쳐 멈춘다).
-# 시간 상한: LIMIT_MIN(기본 180분). 회차 하나 약 16~17분.
-#   필수 8회: c1 c2 c3 c4 | c4 c3 c2 c1 (ABBA — 순서 효과를 줄인다) 약 135분
-#   선택 2회: c5 c5 — 남은 시간이 회차 하나 + 정리 몫(약 28분)보다 적으면 건너뛰고 기록한다.
+# 시간 상한: LIMIT_MIN(기본 180분). 회차 하나 약 18~19분(사진 경로 예열 90초 추가).
+# 두 번째 실행(ORDER 기본값): 첫 실행에서 다섯 설정의 예열 뒤 메모리는 쟀다. 부하 비교는 c1·c4·c5 세 설정만 ABBA로 돈다(매니저 지시).
+#   c1 c4 c5 | c5 c4 c1 약 115분. 다른 순서는 ORDER="c1-base:1 c2-arena2:1 ..."로 준다.
+#   남은 시간이 회차 하나 + 정리 몫(약 29분)보다 적으면 그 회차는 건너뛰고 skipped.txt에 기록한다.
 # 사용: bash docs/memory-diet/01-jvm-flags/reproduce/run_all.sh
 set -uo pipefail
 
@@ -18,7 +19,7 @@ COMPOSE=(docker compose -f "$HERE/compose.yml" -p "$PROJECT")
 LIMIT_MIN="${LIMIT_MIN:-180}"
 START=$(date +%s)
 DEADLINE=$((START + LIMIT_MIN * 60 - 300))
-RUN_MIN=17
+RUN_MIN=19
 # 상한은 0단계 재검수에서 바로잡은 값: 659 + (복제 630.6 − 운영 525.5 = 105.1) ≈ 764MiB. 기준 회차도 같은 상한으로 다시 잰다.
 export APP_MEMORY="${APP_MEMORY:-764m}"
 # 운영과 같은 THP 조건(java에만 THP 끔). 0단계 조건(THP always)과 비교하려면 THP_MODE=always.
@@ -118,7 +119,7 @@ run_rep() {  # 설정 이름, 회차
 fits() {  # 남은 시간이 회차 하나 + 정리 몫(10분)보다 많은가
   [ $(( $(date +%s) + (RUN_MIN + 10) * 60 )) -le $((START + LIMIT_MIN * 60)) ]
 }
-for item in c1-base:1 c2-arena2:1 c3-serial:1 c4-caps:1 c4-caps:2 c3-serial:2 c2-arena2:2 c1-base:2 c5-c1only:1 c5-c1only:2; do
+for item in ${ORDER:-c1-base:1 c4-caps:1 c5-c1only:1 c5-c1only:2 c4-caps:2 c1-base:2}; do
   cfg="${item%%:*}"; rep="${item##*:}"
   if fits; then
     run_rep "$cfg" "$rep"

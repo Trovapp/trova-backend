@@ -1,0 +1,13 @@
+time="2026-12-02T19:46:19+09:00" level=warning msg="No services to build"
+time="2026-12-02T19:46:19+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-t55-k6-run-61a4774df0e2 Creating 
+ Container trova-memdiet-t55-k6-run-61a4774df0e2 Created 
+time="2026-12-02T10:47:12Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-02T10:47:31Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-02T10:47:31Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-02T10:47:48Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-02T10:48:00Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-02T10:48:03Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-02T10:48:43Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-02T10:48:51Z" level=warning msg="Request Failed" error="request timeout"
+c3-serial-rep1-warmup: users=5 sse=3 sessions=22 reqs=0 p95=1092ms ok=268 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=8

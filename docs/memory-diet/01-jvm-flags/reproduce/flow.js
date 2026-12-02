@@ -26,6 +26,7 @@ const HEAVY = (__ENV.HEAVY || '1') === '1';
 const LABEL = __ENV.LABEL || 'stage';
 const OFFSET = Number(__ENV.OFFSET || 0);
 const DURATION = __ENV.DURATION || '120s';
+const RAMP_S = Number(__ENV.RAMP_S || 30);
 const BASE = 'http://app:8080';
 
 const STEPS = ['home', 'trip', 'place_detail', 'photo', 'memo', 'order', 'gap', 'alternatives', 'share', 'pending'];
@@ -125,6 +126,8 @@ export function user() {
   const vu = exec.vu.idInTest;
   const u = userId(vu);
   const it = exec.vu.iterationInScenario;
+  // 사람들은 한꺼번에 앱을 열지 않는다. 단계 시작 뒤 0~RAMP_S초 사이에 흩어서 들어온다(첫 실행은 전원이 0초에 동시에 시작).
+  if (it === 0 && RAMP_S > 0) sleep(Math.random() * RAMP_S);
   sessions.add(1);
   // 1. 앱 열기 → 홈(HomeScreen useQuery 5개 + 시작 때 사용자·동의·알림)
   batch([
@@ -191,6 +194,7 @@ export function sse() {
   // k6는 두 시나리오의 VU 번호를 한 줄로 나눠 준다(보통 users 1..USERS, sse 그 뒤). USERS로 나눈 나머지로 앞쪽 사용자에 붙인다.
   const j = ((exec.vu.idInTest - 1) % USERS) + 1;
   const u = userId(j);
+  if (exec.vu.iterationInScenario === 0 && RAMP_S > 0) sleep(Math.random() * RAMP_S);
   const hold = 20 + Math.random() * 70;
   const r = http.get(`${BASE}/api/trips/${u}/events`, {
     headers: {Authorization: `Bearer ${tokens[u - 1]}`, Accept: 'text/event-stream'},
@@ -207,7 +211,7 @@ export function handleSummary(data) {
   out[`/out/k6-${LABEL}.json`] = JSON.stringify(data);
   const m = data.metrics;
   const v = (k, f) => (m[k] && m[k].values[f] !== undefined ? m[k].values[f] : 0);
-  out.stdout = `${LABEL}: users=${USERS} sse=${SSE_USERS} sessions=${v('n_sessions', 'count')} reqs=${v('lat_all', 'count')} ` +
+  out.stdout = `${LABEL}: users=${USERS} sse=${SSE_USERS} sessions=${v('n_sessions', 'count')} reqs=${CLASSES.reduce((a, c) => a + v('n_' + c, 'count'), 0)} ` +
     `p95=${v('lat_all', 'p(95)').toFixed(0)}ms ok=${v('n_ok', 'count')} 4xx=${v('n_c4xx', 'count')} 429=${v('n_c429', 'count')} ` +
     `503=${v('n_c503', 'count')} 5xx=${v('n_c5xx', 'count')} timeout=${v('n_timeout', 'count')} sse_held=${v('n_sse_held', 'count')}\n`;
   return out;
