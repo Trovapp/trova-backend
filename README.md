@@ -182,9 +182,9 @@ export API_DOCS_ENABLED=true   # /swagger-ui.html
 
 ## 다음 개선
 
-- **서버 메모리 아끼기 시리즈 — 진행 중** ([PR #588](https://github.com/Trovapp/trova-backend/pull/588), 머지 전 · 문서 위치 `docs/memory-diet/`)
-  - 0단계 기준 측정에서, **복제 조건**(앱 CPU 0.125, 외부 API는 가짜 서버, Mac arm64)에서는 사진·영상 분석이 섞인 부하가 3~10 VU에서 끝났습니다(8회 중 7회 java 종료, 1회 멈춤). 조회만이면 50 VU까지 5xx 0이었습니다.
-  - 복제에서 `MALLOC_ARENA_MAX=2` 하나로 java RSS 631 → 491MiB. 운영 기대치는 약 25~50MiB로 **추정**이며 아직 운영에서 확인하지 않았습니다.
-  - 운영에 같은 일이 난다는 근거는 아직 없습니다. 다음 단계는 JVM 옵션 → 풀 크기 → 무거운 작업 동시 실행 제한과 429/503 정상 거절 순서입니다.
+- **서버 메모리 아끼기 시리즈 — 진행 중** ([시리즈 목차](docs/memory-diet/README.md))
+  - 0단계 발견: 복제(앱 0.125 CPU·가짜 외부 API·맥 arm64)에서 `MALLOC_ARENA_MAX=2`로 java RSS 631 → 491MiB, 사진·영상 분석이 섞인 부하는 8회 중 7회 java 종료(1회 멈춤) ([0단계 기준 측정](docs/memory-diet/00-baseline/README.md))
+  - 조회만이면 같은 복제에서 50 VU까지 5xx 0이었습니다. 운영의 RSS 절감 기대치(약 25~50MiB)와 운영에서 같은 종료가 날지는 **추정**이며 아직 운영에서 확인하지 않았습니다.
+  - 다음 단계는 JVM 옵션 → 풀 크기 → 무거운 작업 동시 실행 제한과 429/503 정상 거절 순서입니다.
 - 격리 부하 테스트에서 나온 경로별 개선안(상세 조회 할당 줄이기, SSE 슬롯 해제, 빈 시간 추천 캐시 등): [개선안](docs/monitoring/2026-11-25-load-test/improvements.md) · [부하 테스트 보고서](docs/monitoring/2026-11-25-load-test/README.md)
 - GitHub Actions로 `./gradlew build` 자동 실행
