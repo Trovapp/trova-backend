@@ -4,7 +4,7 @@
 
 > 인스타그램, 유튜브 여행 영상 링크를 공유하면 영상에 나온 장소를 찾아 지도와 여행 일정으로 정리해 주는 서비스의 백엔드
 
-[소개 사이트](https://trovapp.github.io/start/) · 앱(iOS, Android, PWA)과 프론트엔드는 별도 레포
+[소개 사이트](https://trovapp.github.io/start/) · 앱(Android 앱, PWA. 아이폰은 PWA로 제공)과 프론트엔드는 별도 레포
 
 ## 📱 앱 화면
 
@@ -16,15 +16,15 @@
 
 <img src="docs/readme/architecture.png" alt="Trova 인프라 구성" width="100%" />
 
-1GB 메모리 무료 서버 한 대에 API와 Python 분석만 올리고, DB와 대기열과 관측은 바깥 무료 서비스에 맡겼다. 브로커를 같은 서버에 띄울 메모리가 없어서다([ADR 0005](docs/adr/0005-deploy-e2-micro-systemd.md), [0021](docs/adr/0021-share-job-queue-kafka-optional.md)). 그림에 없는 연동으로 날씨(OpenWeather), 서울 혼잡도, Expo 푸시가 있다.
+1GB 메모리 무료 서버 한 대에 Caddy, API, Python 분석만 올리고, DB와 대기열과 관측은 바깥 무료 서비스에 맡겼다. 브로커를 같은 서버에 띄울 메모리가 없어서다([ADR 0005](docs/adr/0005-deploy-e2-micro-systemd.md), [0021](docs/adr/0021-share-job-queue-kafka-optional.md)). 그림에 없는 연동으로 날씨(OpenWeather), 서울 혼잡도, Expo 푸시가 있다.
 
 ## 🔧 백엔드에서 신경 쓴 것
 
 - **비동기 분석 대기열**: 영상 분석 요청은 작업을 저장하고 대기열에 넣은 뒤 바로 202로 응답한다. 운영은 무료 Kafka, 브로커가 실패하면 서버 안 대기열로 넘긴다. 저장됐지만 대기열에 없는 작업은 다시 보내고, 같은 작업을 두 번 받아도 한 번만 처리한다([ADR 0021](docs/adr/0021-share-job-queue-kafka-optional.md), [0043](docs/adr/0043-job-handoff-outbox-or-sweeper.md)).
 - **무료 한도 안에서 운영**: API 비용 0원이 원칙이다([ADR 0002](docs/adr/0002-cost-zero-free-tiers.md)). Gemini 무료 한도를 지키려고 사용자별 하루 한도를 두고, Java 쪽 Gemini 재시도는 우리 코드 한 곳에서만 한다([ADR 0020](docs/adr/0020-spring-ai-for-gemini-calls.md)).
-- **측정으로 결정**: 성능에 관한 결정은 운영이나 격리 환경에서 잰 기록과 원본을 레포에 남기고 링크했다. 결정은 ADR 65건으로 남겼다([목록](docs/adr/README.md)).
-- 유튜브 영상 분석 성공: 기존 3개 시도, 모두 실패(봇 차단 등) → 새 방식 25개 중 22개 성공(운영 서버, 같은 쇼츠 샘플, [2026-09-30 측정](docs/benchmarks/2026-09-30-youtube-direct-gemini.md))
-- 여행 상세 API 평균 응답: 267 → 105ms(운영 서버, 배포 전후 각 약 20분 QA 계정 2개 수동 조회, 35 → 42건(추정치), [P4 운영 전후](docs/monitoring/2026-11-19-p4-metrics/README.md))
+- **측정으로 결정**: 성능에 관한 결정은 운영이나 격리 환경에서 잰 기록과 원본을 레포에 남기고 링크했다. 결정은 ADR 65건으로 남겼다([목록](docs/adr/README.md)). 운영 측정 예(조건은 아래 접힌 "측정 조건"):
+  - 유튜브 영상 분석 성공: 기존 3개 시도, 모두 실패(봇 차단 등) → 새 방식 25개 중 22개 성공(운영 서버, 같은 쇼츠 샘플, [2026-09-30 측정](docs/benchmarks/2026-09-30-youtube-direct-gemini.md))
+  - 여행 상세 API 평균 응답: 267 → 105ms(운영 서버, 배포 전후 각 약 20분 QA 계정 2개 수동 조회, 35 → 42건(추정치), 부하 시험 아님, [P4 운영 전후](docs/monitoring/2026-11-19-p4-metrics/README.md))
 
 ## 🤖 AI 활용 개발 방식
 
@@ -98,7 +98,7 @@ sequenceDiagram
     participant API as API (컨트롤러)
     participant Q as 대기열 (async 또는 Kafka)
     participant S as 분석 서비스
-    participant Py as Python 파이프라인
+    participant Py as Python 스크립트
     participant G as Gemini
     participant K as 카카오 로컬
 
@@ -128,7 +128,7 @@ sequenceDiagram
     Note over App,S: 초안이 끝나면 앱에 푸시
 ```
 
-요청은 `SharesController`에서 `DailyQuotaService`로 한도를 확인하고 `ProcessingJob`을 저장한 뒤 `ShareJobQueue`에 넣는다. 분석은 `PlaceExtractionService`가 맡고, 동시에 돌리는 수는 서버 안 대기열의 실행기와 Kafka 리스너 모두 코드 설정값 2개다. 카카오 검색 뒤에는 `PlaceSelectionRunner`와 `PlaceVerificationRunner`가 Python 스크립트로 Gemini를 불러 후보를 고르고 불확실한 장소를 검증한다. 진행 중에는 찾은 장소 이름을 `FoundPlaceNameStore`에 올려 `GET /api/places/pending` 응답에 보여 준다. 저장됐지만 대기열에 없는 작업은 `StuckJobRequeueService`가 다시 보내고, 같은 작업을 두 번 받아도 한 번만 처리한다([ADR 0021](docs/adr/0021-share-job-queue-kafka-optional.md), [0043](docs/adr/0043-job-handoff-outbox-or-sweeper.md)). Python 쪽 Gemini 호출은 429와 일시 오류에서 지수 백오프로 다시 시도한다(`pipeline-test/extract_places.py`).
+요청은 `SharesController`에서 `DailyQuotaService`로 한도를 확인하고 `ProcessingJob`을 저장한 뒤 `ShareJobQueue`에 넣는다. 분석은 `PlaceExtractionService`가 맡는다. 카카오 검색 뒤에는 `PlaceSelectionRunner`와 `PlaceVerificationRunner`가 각각 별도 Python 스크립트(`select_place_match.py`, `verify_places.py`)로 Gemini를 불러 후보를 고르고 불확실한 장소를 검증한다. 진행 중에는 찾은 장소 이름을 `FoundPlaceNameStore`에 올려 `GET /api/places/pending` 응답에 보여 준다. 저장됐지만 대기열에 없는 작업은 `StuckJobRequeueService`가 다시 보내고, 같은 작업을 두 번 받아도 한 번만 처리한다([ADR 0021](docs/adr/0021-share-job-queue-kafka-optional.md), [0043](docs/adr/0043-job-handoff-outbox-or-sweeper.md)). Python 쪽 Gemini 호출은 429와 일시 오류에서 지수 백오프로 다시 시도한다(`pipeline-test/extract_places.py`).
 
 </details>
 
@@ -214,4 +214,4 @@ export API_DOCS_ENABLED=true   # /swagger-ui.html
 - [docs/memory-diet](docs/memory-diet/README.md): 서버 메모리 아끼기 시리즈
 - [docs/monitoring](docs/monitoring/): 운영과 격리 환경 측정 기록
 
-<sub>그림의 아이콘: [Simple Icons](https://simpleicons.org) 13.21.0 (CC0 1.0). 그림 원본은 [docs/readme/](docs/readme/)에 있다.</sub>
+<sub>그림의 아이콘: [Simple Icons](https://simpleicons.org) 13.21.0 (CC0 1.0). 로고는 각 상표권자 소유다. 그림 원본은 [docs/readme/](docs/readme/)에 있다.</sub>
