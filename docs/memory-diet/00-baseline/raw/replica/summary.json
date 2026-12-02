@@ -542,7 +542,7 @@
    "warmup_container_mem_max_mib": 617,
    "startup_s_1cpu": 15.869788885116577,
    "stopped": null,
-   "error": "TimeoutExpired: Command '['docker', 'compose', '-f', '/Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T53/docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds",
+   "error": "TimeoutExpired: Command '['docker', 'compose', '-f', 'docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds",
    "max_vus_without_5xx_or_timeout": null,
    "first_5xx_vus": null,
    "first_timeout_vus": null,

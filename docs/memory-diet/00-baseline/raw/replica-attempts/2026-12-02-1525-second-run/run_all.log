@@ -1,6 +1,6 @@
 15:25:35 [run_all] 시작: HEAD b4dda77, 상한 150분
 15:25:36 [run_all] JAR 빌드
--rw-r--r--@ 1 gimtaehyeong  staff  110472160 Dec  2 15:25 /Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T53/build/libs/trova-backend-0.0.1-SNAPSHOT.jar
+-rw-r--r--@ 1 user  staff  110472160 Dec  2 15:25 build/libs/trova-backend-0.0.1-SNAPSHOT.jar
 15:25:42 [run_all] 이미지 빌드
  Image trova-memdiet-587-app Building 
 #1 [internal] load local bake definitions
@@ -67,7 +67,7 @@ Certificate was added to keystore
 15:34:41 회차 1 끝: 예열(3 VU, 1 CPU) 중 앱 종료(OOMKilled=True, exit=137) 
 15:34:41 [run_all] 표·차트 생성
 Traceback (most recent call last):
-  File "/Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T53/docs/memory-diet/00-baseline/reproduce/report_memdiet.py", line 24, in <module>
+  File "docs/memory-diet/00-baseline/reproduce/report_memdiet.py", line 24, in <module>
     matplotlib.use("Agg")
     ^^^^^^^^^^^^^^
 AttributeError: module 'matplotlib' has no attribute 'use'

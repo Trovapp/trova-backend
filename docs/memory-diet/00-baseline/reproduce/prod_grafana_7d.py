@@ -1,10 +1,13 @@
-"""운영 Grafana Cloud(Prometheus)에서 최근 7일 지표를 읽어 raw/prod/grafana-7d.json·csv로 저장한다.
+"""운영 Grafana Cloud(Prometheus)에서 최근 7일 지표를 읽어 raw/prod/grafana-7d.json.gz·csv로 저장한다.
+
+json은 6만 줄이 넘어 리뷰 diff를 가리므로 gzip으로 저장한다(`gzip -dc grafana-7d.json.gz`로 읽음).
 
 - 읽기 전용(GET query/query_range). 키는 ~/.trova-grafana.env에서 읽고 출력·저장하지 않는다.
 - 실행: /private/tmp/trova-534-report-venv/bin/python docs/memory-diet/00-baseline/reproduce/prod_grafana_7d.py
 """
 import base64
 import csv
+import gzip
 import json
 import time
 import urllib.parse
@@ -57,6 +60,7 @@ INSTANT = {
     "rss_max_7d_mib": f"max(max_over_time(host_process_memory_rss_bytes{{{J}}}[7d]))/1048576",
     "mem_available_min_7d_mib": f"min(min_over_time(host_memory_available_bytes{{{J}}}[7d]))/1048576",
     "swap_used_max_7d_mib": f"max(max_over_time(host_swap_used_bytes{{{J}}}[7d]))/1048576",
+    # 이름은 threads_max_7d지만 live가 아니라 peak 지표다(문서에는 "스레드 peak 최대"로 씀)
     "threads_max_7d": f"max(max_over_time(jvm_threads_peak_threads{{{J}}}[7d])) or max(max_over_time(jvm_threads_peak{{{J}}}[7d]))",
     "hikari_pending_max_7d": f"max(max_over_time(hikaricp_connections_pending{{{J}}}[7d]))",
     "hikari_active_max_7d": f"max(max_over_time(hikaricp_connections_active{{{J}}}[7d]))",
@@ -105,7 +109,8 @@ def main():
         except Exception as e:
             result["instant"][name] = {"error": type(e).__name__}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "grafana-7d.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
+    with gzip.open(OUT / "grafana-7d.json.gz", "wt", encoding="utf-8") as f:
+        f.write(json.dumps(result, ensure_ascii=False, indent=1))
     names = [n for n, v in result["range"].items() if isinstance(v, list) and v]
     times = sorted({t for n in names for t, _ in result["range"][n]})
     index = {n: dict(result["range"][n]) for n in names}

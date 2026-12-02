@@ -1,6 +1,6 @@
 """저장된 원본만 읽어 요약 표·차트를 만든다(네트워크 없음, 표준 라이브러리만, #587).
 
-입력: raw/replica/run-*/(stages.json, meta.json, snapshots.jsonl, docker-stats.jsonl), raw/prod/grafana-7d.json
+입력: raw/replica/run-*/(stages.json, meta.json, snapshots.jsonl, docker-stats.jsonl), raw/prod/grafana-7d.json.gz
 출력: raw/replica/summary.json·summary.csv·summary.md, img/*.svg와 img/charts.txt(PNG 변환 목록 — run_all.sh가 Chrome으로 PNG를 만든다)
 실행: python3 docs/memory-diet/00-baseline/reproduce/report_memdiet.py
 
@@ -8,6 +8,7 @@
 설치 없이 돌려야 해서 바꿨다. 차트 하나가 실패해도 표와 다른 차트는 남긴다.
 """
 import csv
+import gzip
 import html
 import json
 import math
@@ -420,10 +421,11 @@ def chart_timeline(runs):
 
 
 def chart_prod():
-    path = RAW / "prod" / "grafana-7d.json"
+    path = RAW / "prod" / "grafana-7d.json.gz"
     if not path.exists():
         return
-    rng = json.loads(path.read_text())["range"]
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        rng = json.load(f)["range"]
 
     def series(name, label, color):
         v = rng.get(name)

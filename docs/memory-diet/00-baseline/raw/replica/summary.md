@@ -4,7 +4,7 @@
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|---|
 | calib-default-1 | 1200m | - | light | - | None | None | None | None | None | None | 보정 회차 — 단계 부하 없음 |
 | calib-arena2-1 | 1200m | MALLOC_ARENA_MAX=2 | light | - | None | None | None | None | None | None | 보정 회차 — 단계 부하 없음 |
-| main-1 | 752m | - | light | full | None | None | None | None | None | None | TimeoutExpired: Command '['docker', 'compose', '-f', '/Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T53/docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds |
+| main-1 | 752m | - | light | full | None | None | None | None | None | None | TimeoutExpired: Command '['docker', 'compose', '-f', 'docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds |
 | main-2 | 752m | - | light | full | None | None | 10 | None | None | 10 | 10 VU에서 앱 종료(OOMKilled=True, exit=137) |
 | bigphoto-1 | 752m | - | photo | full | None | None | 10 | None | None | 10 | 10 VU에서 앱 종료(OOMKilled=True, exit=137) |
 | light-1 | 752m | - | light | light | 50 | 150 | 100 | None | None | None | 150 VU에서 5xx+응답 없음 26% — 이후 단계 생략 |

@@ -107,7 +107,7 @@
   }
  },
  "cpus_after_warmup": "125000000",
- "error": "TimeoutExpired: Command '['docker', 'compose', '-f', '/Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T53/docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds",
+ "error": "TimeoutExpired: Command '['docker', 'compose', '-f', 'docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds",
  "final_state": {
   "Status": "running",
   "Running": true,

@@ -1,6 +1,6 @@
 17:05:29 [run_all] 시작: HEAD 2ec65d7, 상한 150분
 17:05:29 [run_all] JAR 빌드
--rw-r--r--@ 1 gimtaehyeong  staff  110472159 Dec  2 17:05 /Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T53/build/libs/trova-backend-0.0.1-SNAPSHOT.jar
+-rw-r--r--@ 1 user  staff  110472159 Dec  2 17:05 build/libs/trova-backend-0.0.1-SNAPSHOT.jar
 17:05:36 [run_all] 이미지 빌드
  Image trova-memdiet-587-app Building 
 #1 [internal] load local bake definitions
@@ -71,8 +71,8 @@ Certificate was added to keystore
 17:16:59 스냅숏 01a-after-warmup-1cpu: NMT 합계 462MiB, RSS 645332 kB, 스레드 75, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 688MiB(상한 닿음 0회), 상세 {'Rss': 645332, 'Shared_Clean': 1352, 'Private_Dirty': 621660, 'Anonymous': 621648, 'AnonHugePages': 370688, 'maps_lines': 513, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
 17:18:17 스냅숏 01-warm-idle: NMT 합계 460MiB, RSS 648072 kB, 스레드 73, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 691MiB(상한 닿음 0회), 상세 {'Rss': 648072, 'Shared_Clean': 1352, 'Private_Dirty': 624404, 'Anonymous': 624388, 'AnonHugePages': 370688, 'maps_lines': 513, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
 17:18:17 단계 main-rep1-vu10 시작
-17:19:57 오류: TimeoutExpired: Command '['docker', 'compose', '-f', '/Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T53/docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds
-17:20:03 회차 1 끝: 모든 단계 완료 TimeoutExpired: Command '['docker', 'compose', '-f', '/Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T53/docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds
+17:19:57 오류: TimeoutExpired: Command '['docker', 'compose', '-f', 'docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds
+17:20:03 회차 1 끝: 모든 단계 완료 TimeoutExpired: Command '['docker', 'compose', '-f', 'docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds
 17:20:03 [run_all] 회차 main-2 시작(사진 600KiB, 상한 752m, --warmup-mix light --stage-mix full)
 17:20:03 회차 main-2: 깨끗이 내림 (상한 752m, 예열 light, 단계 full, 추가 환경 '없음')
 17:20:23 기동 완료 16초(1 CPU)
@@ -153,7 +153,7 @@ Certificate was added to keystore
   "first_429_vus": null,
   "first_app_dead_vus": null,
   "stopped": null,
-  "error": "TimeoutExpired: Command '['docker', 'compose', '-f', '/Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T53/docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds"
+  "error": "TimeoutExpired: Command '['docker', 'compose', '-f', 'docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds"
  },
  {
   "rep": "main-2",

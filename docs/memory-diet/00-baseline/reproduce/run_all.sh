@@ -108,7 +108,7 @@ docker run --rm -v "$CERT_DIR:/certs" trova-memdiet-587-app keytool -importcert 
 # 3. 회차
 #   (가) 보정 2회: 상한 1200MiB(죽지 않게), 무거운 일 없는 예열만. 복제 RSS가 운영보다 왜·얼마나 큰지 잰다.
 #       calib-default = 운영과 같은 glibc 기본값, calib-arena2 = MALLOC_ARENA_MAX=2(아레나 탓인지 가림, 1단계 후보 근거도 됨).
-#   (나) 본 측정 2회: 상한 = 659 + (복제 RSS - 운영 RSS 538)(calib_limit.py), 사진 600KiB, 예열 light, 단계 full.
+#   (나) 본 측정 2회: 상한 = 659 + (복제 RSS - 운영 RSS 525.5)(calib_limit.py — 세 번째 실행은 538로 잘못 넣어 752MiB, 바른 값은 약 764MiB), 사진 600KiB, 예열 light, 단계 full.
 #   (다) 큰 사진 1회: 3200KiB(앱 상한 4MiB 안), 예열에 사진만 더함(photo) — 첫 실행에서 사진으로 죽은 조건을 추이와 함께 다시 본다.
 #   (라) 본 측정 두 번 모두 첫 단계도 못 버티면: 조회·메모만(light) 단계 부하로 최소 기준값을 확보한다.
 FAILED=0

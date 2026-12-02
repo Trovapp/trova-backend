@@ -8,7 +8,7 @@
 
 | 단계 | 날짜 | 내용 | 핵심 숫자 | 기록 |
 |---|---|---|---|---|
-| 0 | 2026-12-02 | 기준 측정(운영 읽기 + 격리 복제 부하·NMT) | 운영 java RSS 526MiB 중 힙 144MiB, 메타스페이스 167MiB, 서버 여유 102MiB. 복제: 사진·영상 분석이 섞이면 10 VU에서 java 종료, 조회만이면 50 VU까지 5xx 0·150 VU에서 DB 대기 500. `MALLOC_ARENA_MAX=2`로 복제 RSS 631→491MiB | [00-baseline](00-baseline/README.md) |
+| 0 | 2026-12-02 | 기준 측정(운영 읽기 + 격리 복제 부하·NMT) | 운영 java RSS 526MiB 중 힙 144MiB, 메타스페이스 167MiB, 서버 여유 133MiB(05:05 UTC 읽기). 복제(0.125 CPU·가짜 외부 API·맥 arm64): 사진·영상 분석이 섞이면 3~10 VU에서 8회 중 7회 java 종료(1회 멈춤), 조회만이면 50 VU까지 5xx 0·150 VU에서 DB 대기 500. `MALLOC_ARENA_MAX=2`로 복제 RSS 631→491MiB(운영 기대 약 25~50MiB, 추정) | [00-baseline](00-baseline/README.md) |
 | 1 | 예정 | JVM 옵션(코드 캐시·GC·malloc 아레나 등) | — | — |
 | 2 | 예정 | 풀 줄이기(Tomcat·HttpClient·Kafka 소비자 등) | — | — |
 | 3 | 예정 | 무거운 작업 동시 실행 제한(사진·영상 분석) + 정상 거절 | — | — |
