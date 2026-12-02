@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- README 소개 그림 원본. PNG 다시 만들기: docs/readme/README.md 참고 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1000px; height: 500px; }
+  body {
+    position: relative; overflow: hidden;
+    font-family: "Apple SD Gothic Neo", "AppleSDGothicNeo", sans-serif;
+    background: linear-gradient(135deg, #EE6A48 0%, #DE4A2E 55%, #CC3922 100%);
+    color: #F7F1E6;
+  }
+  .glow { position: absolute; right: -120px; top: -160px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 190, 0.35), rgba(255, 220, 190, 0) 70%); }
+  .left { position: absolute; left: 72px; top: 0; height: 500px; display: flex; flex-direction: column; justify-content: center; }
+  .logo { font-size: 104px; font-weight: 800; letter-spacing: -3px; line-height: 1; }
+  .tagline { margin-top: 26px; font-size: 32px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.35; }
+  .desc { margin-top: 18px; font-size: 17px; font-weight: 500; opacity: 0.85; line-height: 1.6; }
+  .chips { margin-top: 26px; display: flex; gap: 8px; }
+  .chip { font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28); }
+  .phone {
+    position: absolute; width: 214px; height: 444px; border-radius: 38px; background: #1C1714;
+    padding: 9px; box-shadow: 0 24px 48px rgba(70, 20, 10, 0.35), 0 4px 10px rgba(70, 20, 10, 0.2);
+  }
+  .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 30px; display: block; background: #F7F1E6; }
+  .p1 { left: 548px; top: 46px; transform: rotate(-4deg); }
+  .p2 { left: 752px; top: 22px; transform: rotate(3deg); }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="left">
+    <div class="logo">Trova</div>
+    <div class="tagline">여행 영상 링크 하나로<br>장소와 일정까지</div>
+    <div class="desc">인스타그램, 유튜브 영상을 공유하면<br>나온 장소를 찾아 지도와 일정으로 정리한다</div>
+    <div class="chips"><span class="chip">iOS</span><span class="chip">Android</span><span class="chip">PWA</span></div>
+  </div>
+  <div class="phone p1"><img src="screens/video-places.png" alt=""></div>
+  <div class="phone p2"><img src="screens/itinerary.png" alt=""></div>
+</body>
+</html>
