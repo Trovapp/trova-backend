@@ -1,6 +1,6 @@
 # P4: 요청당 SQL 수와 JVM 힙 밖 메모리 관측
 
-2026-11-19. [이슈 #475](https://github.com/Trovapp/trova-backend/issues/475), [PR #474](https://github.com/Trovapp/trova-backend/pull/474). 구현·로컬 검증을 마쳤으며 **미머지·미배포**다. 운영 서버·DB·Grafana·Slack에 접근하지 않았고 JVM 옵션·systemd·경보·Cloud 저장본을 바꾸지 않았다. [P1~P3 기록](../2026-11-18-perf-phase1/README.md), ADR 0005·0037·0039~0042·0050과 r26·r27·r28 기록을 따른다.
+2026-11-19. [이슈 #475](https://github.com/Trovapp/trova-backend/issues/475), [PR #474](https://github.com/Trovapp/trova-backend/pull/474). 구현·로컬 검증 뒤 머지돼 2026-11-19 main `69b55fa`로 운영에 배포했다(아래 "운영 배포"). 구현 단계에서는 운영 서버·DB·Grafana·Slack에 접근하지 않았고 JVM 옵션·systemd·경보·Cloud 저장본을 바꾸지 않았다. [P1~P3 기록](../2026-11-18-perf-phase1/README.md), ADR 0005·0037·0039~0042·0050과 r26·r27·r28 기록을 따른다.
 
 ## 선택과 측정 범위
 
