@@ -1,0 +1,163 @@
+# 서버 메모리 아끼기 0단계(#587) 격리 복제. 2026-11-25 부하 도구(docs/monitoring/2026-11-25-load-test/reproduce)를 바탕으로 바꾼 점:
+# - 앱 메모리 상한 = 운영 956MiB - (운영에서 java 밖이 쓰는 양 297MiB) = 659MiB, 스왑 없음(운영 MemorySwapMax=0과 같음). 근거는 README.
+# - 외부 API(Gemini·Google Places·카카오·이미지 서버)는 가짜 서버(mock)로. 앱은 바깥 인터넷에 나갈 수 없다(internal 네트워크만).
+# - 가짜 서버 대역은 198.51.100.0/24(문서용 TEST-NET-2). 앱의 사진 받기 SSRF 검사가 사설 주소를 막기 때문에 사설 대역을 쓰지 않는다.
+# - 복제 앱에만 NMT(-XX:NativeMemoryTracking=summary)와 가짜 서버 인증서 신뢰 설정을 더한다. 운영 JVM 옵션은 그대로.
+# 실행은 run_all.sh가 한다(직접 up 하지 말 것). 포트는 127.0.0.1만 연다.
+name: trova-memdiet-587
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    cpus: 0.75
+    mem_limit: 768m
+    memswap_limit: 768m
+    environment:
+      POSTGRES_DB: loadtest
+      POSTGRES_USER: loadtest
+      POSTGRES_PASSWORD: isolated-587-only
+    networks: [backend]
+    volumes:
+      - ./:/seed:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U loadtest']
+      interval: 3s
+      retries: 60
+  kafka:
+    image: apache/kafka:3.9.1
+    cpus: 0.75
+    mem_limit: 768m
+    memswap_limit: 768m
+    networks: [backend]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+  mock:
+    image: python:3.12-slim
+    cpus: 1
+    mem_limit: 512m
+    memswap_limit: 512m
+    command: [python3, /reproduce/fake_external.py]
+    environment:
+      FAKE_CERT: /certs/fake.pem
+      FAKE_KEY: /certs/fake.key
+    volumes:
+      - ./:/reproduce:ro
+      - ${CERT_DIR:?run_all.sh가 정한다}:/certs:ro
+    ports: ['127.0.0.1:19196:8081']
+    networks:
+      fakeweb:
+        ipv4_address: 198.51.100.10
+        aliases:
+          - generativelanguage.googleapis.com
+          - places.googleapis.com
+          - dapi.kakao.com
+          - img.fakecdn.test
+          - blog.fakeblog.test
+      backend: {}
+      pub: {}
+  app:
+    build: .
+    image: trova-memdiet-587-app
+    cpus: ${APP_CPUS:-0.125}
+    mem_limit: ${APP_MEMORY:-659m}
+    memswap_limit: ${APP_MEMORY:-659m}
+    restart: 'no'
+    networks: [backend, fakeweb]
+    depends_on:
+      db:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      mock:
+        condition: service_started
+    volumes:
+      - ../../../..:/workspace:ro
+      - ${EVIDENCE_DIR:?run_all.sh가 정한다}:/evidence
+      - ${CERT_DIR}:/certs:ro
+    # 앞 6개는 운영 gc.conf와 같다. ActiveProcessorCount=2는 운영 vCPU 2개에 맞춘 것(0.125 CPU 컨테이너에서 JVM이 1개로 보지 않게).
+    command:
+      - java
+      - -Xmx144m
+      - -Xss256k
+      - -XX:+ExitOnOutOfMemoryError
+      - -XX:+UseG1GC
+      - -Xlog:gc*=info,gc+cpu=info,safepoint=info:file=/evidence/gc.log:time,uptime,level,tags:filecount=5,filesize=10m
+      - -XX:ActiveProcessorCount=2
+      - -XX:NativeMemoryTracking=summary
+      - -Djavax.net.ssl.trustStore=/certs/truststore.p12
+      - -Djavax.net.ssl.trustStorePassword=changeit
+      - -Djavax.net.ssl.trustStoreType=PKCS12
+      - -jar
+      - /workspace/build/libs/trova-backend-0.0.1-SNAPSHOT.jar
+    environment:
+      TZ: Asia/Seoul
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/loadtest
+      SPRING_DATASOURCE_USERNAME: loadtest
+      SPRING_DATASOURCE_PASSWORD: isolated-587-only
+      GOOGLE_CLIENT_ID: isolated
+      GOOGLE_CLIENT_SECRET: isolated
+      KAKAO_CLIENT_ID: isolated
+      KAKAO_CLIENT_SECRET: isolated
+      JWT_SECRET: isolated-memdiet-587-secret-never-production-1234567
+      # 가짜 서버만 받는 값이다(실제 키 아님).
+      GEMINI_API_KEY: fake-isolated-587
+      KAKAO_REST_API_KEY: fake-isolated-587
+      GOOGLE_PLACES_API_KEY: fake-isolated-587
+      APP_QUEUE_TYPE: kafka
+      APP_TRIP_EVENTS_TYPE: kafka
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      ACTUATOR_EXPOSE: health,prometheus
+      APP_INSTANCE_NAME: isolated-memdiet-587
+      # 가짜 영상 분석: 운영 실측 파이썬 RSS 81~133MiB, 분석 중앙값 26초에 맞춤(README).
+      PIPELINE_SCRIPT_PATH: /workspace/docs/memory-diet/00-baseline/reproduce/fake_pipeline.py
+      PIPELINE_WORK_DIR: /tmp/pipeline-work
+      FAKE_PIPELINE_MIB: '110'
+      FAKE_PIPELINE_SECONDS: '25'
+      # 운영과 다르게 둔 값(이유는 README "복제 조건"): 부하 발생기 IP가 하나라 IP 한도를 끄고,
+      # 사용자 300명이 운영의 수많은 사용자를 대신하므로 사용자별 하루·주간 한도를 크게 둔다. 초안 자동 생성은 끈다.
+      IP_RATE_LIMIT_PER_MINUTE: '0'
+      QUOTA_SHARES_PER_WEEK: '100000'
+      QUOTA_PLACE_CALLS_PER_DAY: '100000'
+      APP_PHOTOS_USER_DAILY_LIMIT: '100000'
+      APP_PHOTOS_GEMINI_DAILY_SHARE: '1000000'
+      APP_ADMIN_DASHBOARD_GEMINI_DAILY_LIMIT: '1000000'
+      AUTO_DRAFT_ENABLED: 'false'
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    cpus: 0.25
+    mem_limit: 256m
+    memswap_limit: 256m
+    networks: [backend, pub]
+    ports: ['127.0.0.1:19197:9090']
+    volumes: ['./prometheus.yml:/etc/prometheus/prometheus.yml:ro']
+  k6:
+    image: grafana/k6:0.54.0
+    profiles: [load]
+    user: '0:0'
+    cpus: 1
+    mem_limit: 512m
+    memswap_limit: 512m
+    networks: [backend]
+    volumes:
+      - ./:/scripts:ro
+      - ${EVIDENCE_DIR}:/out
+      - ${PRIVATE_DIR:?run_all.sh가 정한다}:/private:ro
+networks:
+  backend:
+    internal: true
+  fakeweb:
+    internal: true
+    ipam:
+      config:
+        - subnet: 198.51.100.0/24
+  pub: {}
