@@ -4,6 +4,8 @@ import com.trova.backend.admin.AiDashboardService;
 import com.trova.backend.entity.Place;
 import com.trova.backend.entity.PlacePhoto;
 import com.trova.backend.entity.PlacePhotoSearch;
+import com.trova.backend.limits.HeavyWorkLimiter;
+import com.trova.backend.limits.HeavyWorkRejectedException;
 import com.trova.backend.photo.GooglePlacePhotoClient.GooglePhotoRef;
 import com.trova.backend.photo.KakaoImageSearchClient.KakaoImage;
 import com.trova.backend.service.ApiCallLogService;
@@ -20,7 +22,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
@@ -37,6 +41,9 @@ import java.util.regex.Pattern;
  * - 사진 전용 사용자별 하루 한도(PhotoDailyLimits)는 외부 호출이 일어날 때만(국내 새 검색, 해외 사진 파일) 깎는다.
  *   국내 새 검색은 영상 분석과 같이 쓰는 Gemini 하루 한도 중 사진용 몫 안에서만 돈다.
  * - 같은 장소 국내 검색이 동시에 들어오면 단일 JVM 안에서 한 번만 돈다(PlaceReviewService와 같은 방식, ADR 0027).
+ * - 국내 새 검색(이미지 최대 12장 받기·줄이기 + Gemini)은 동시 처리 수를 제한한다(#593, ADR 0066). 자리가 없으면 전에 고른
+ *   사진(갱신할 때가 지났어도)을 그대로 주고, 없으면 HeavyWorkRejectedException(503 + Retry-After)을 던진다. 저장된 결과를
+ *   돌려주는 요청과 해외 구글 사진(이미지를 받지 않음)은 세지 않는다. 거절은 한도를 쓰지 않고 상태도 저장하지 않는다.
  */
 @Service
 public class PlacePhotoService {
@@ -56,6 +63,7 @@ public class PlacePhotoService {
     private final AiDashboardService aiDashboardService;
     private final ApiCallLogService apiCallLogService;
     private final PhotoDailyLimits photoLimits;
+    private final HeavyWorkLimiter photoWorkLimiter;
     private final long geminiDailyLimit;
     private final Duration foundTtl;
     private final Duration noneTtl;
@@ -77,24 +85,26 @@ public class PlacePhotoService {
             AiDashboardService aiDashboardService,
             ApiCallLogService apiCallLogService,
             PhotoDailyLimits photoLimits,
+            HeavyWorkLimiter photoWorkLimiter,
             @Value("${app.admin.dashboard.gemini-daily-limit:1000}") long geminiDailyLimit,
             @Value("${app.photos.kakao-found-ttl-days:30}") long foundTtlDays,
             @Value("${app.photos.kakao-none-ttl-days:3}") long noneTtlDays,
             @Value("${app.photos.kakao-retry-ttl-minutes:60}") long retryTtlMinutes
     ) {
         this(store, kakaoPhotoSelector, googlePlacePhotoClient, googlePhotoMonthlyCap, dailyQuotaService,
-                aiDashboardService, apiCallLogService, photoLimits, geminiDailyLimit, Duration.ofDays(foundTtlDays),
-                Duration.ofDays(noneTtlDays), Duration.ofMinutes(retryTtlMinutes), FOLLOWER_WAIT,
-                Clock.systemDefaultZone());
+                aiDashboardService, apiCallLogService, photoLimits, photoWorkLimiter, geminiDailyLimit,
+                Duration.ofDays(foundTtlDays), Duration.ofDays(noneTtlDays), Duration.ofMinutes(retryTtlMinutes),
+                FOLLOWER_WAIT, Clock.systemDefaultZone());
     }
 
     PlacePhotoService(
             PlacePhotoStore store, KakaoPhotoSelector kakaoPhotoSelector, GooglePlacePhotoClient googlePlacePhotoClient,
             GooglePhotoMonthlyCap googlePhotoMonthlyCap, DailyQuotaService dailyQuotaService,
             AiDashboardService aiDashboardService, ApiCallLogService apiCallLogService, PhotoDailyLimits photoLimits,
-            long geminiDailyLimit, Duration foundTtl, Duration noneTtl, Duration retryTtl, Duration followerWait,
-            Clock clock
+            HeavyWorkLimiter photoWorkLimiter, long geminiDailyLimit, Duration foundTtl, Duration noneTtl,
+            Duration retryTtl, Duration followerWait, Clock clock
     ) {
+        this.photoWorkLimiter = photoWorkLimiter;
         this.store = store;
         this.kakaoPhotoSelector = kakaoPhotoSelector;
         this.googlePlacePhotoClient = googlePlacePhotoClient;
@@ -111,13 +121,15 @@ public class PlacePhotoService {
         this.clock = clock;
     }
 
-    /** 0~3장. 실패·없음·한도 초과는 모두 빈 목록. */
+    /** 0~3장. 실패·없음·한도 초과는 모두 빈 목록. 동시 처리 상한에 닿았고 보여 줄 사진도 없으면 HeavyWorkRejectedException. */
     public List<PhotoView> photos(Long userId, Place place) {
         try {
             if (KoreaRegion.isDomestic(place.getAddress(), place.getLatitude(), place.getLongitude())) {
                 return sharedKakaoPhotos(userId, place);
             }
             return googlePhotos(userId, place);
+        } catch (HeavyWorkRejectedException e) {
+            throw e;
         } catch (RuntimeException e) {
             log.warn("장소 사진 조회 실패(placeId={}) — 사진 없이 반환합니다", place.getId(), e);
             return List.of();
@@ -132,10 +144,19 @@ public class PlacePhotoService {
         if (existing != null) {
             // 먼저 시작한 요청의 결과를 같이 쓴다. 그 요청이 실패했거나 followerWait 안에 끝나지 않으면 빈 목록(사진은 부가 정보).
             // copy()에 마감을 건다 — 원본에 걸면 먼저 시작한 요청의 결과까지 시간 초과로 바뀐다.
-            return existing.copy()
-                    .orTimeout(followerWait.toMillis(), TimeUnit.MILLISECONDS)
-                    .exceptionally(error -> List.of())
-                    .join();
+            // 먼저 시작한 요청이 동시 처리 상한으로 거절됐으면 같이 거절한다(503 + Retry-After).
+            try {
+                return existing.copy()
+                        .orTimeout(followerWait.toMillis(), TimeUnit.MILLISECONDS)
+                        .join();
+            } catch (CompletionException e) {
+                if (e.getCause() instanceof HeavyWorkRejectedException rejected) {
+                    throw rejected;
+                }
+                return List.of();
+            } catch (CancellationException e) {
+                return List.of();
+            }
         }
         try {
             List<PhotoView> result = kakaoPhotos(userId, place);
@@ -158,6 +179,24 @@ public class PlacePhotoService {
                     : List.of();
         }
 
+        // 새 검색은 무겁다(이미지 받기·줄이기 + Gemini) — 한도를 쓰기 전에 자리부터 잡는다.
+        HeavyWorkLimiter.Permit permit = photoWorkLimiter.tryAcquire();
+        if (permit == null) {
+            List<PhotoView> old = search.filter(s -> s.getStatus() == PlacePhotoSearch.Status.FOUND)
+                    .map(s -> toViews(store.findPhotos(place.getId())))
+                    .orElse(List.of());
+            if (!old.isEmpty()) {
+                return old;
+            }
+            throw photoWorkLimiter.rejection();
+        }
+        try (permit) {
+            return newKakaoSearch(userId, place, search, now);
+        }
+    }
+
+    private List<PhotoView> newKakaoSearch(Long userId, Place place, Optional<PlacePhotoSearch> search,
+                                           LocalDateTime now) {
         // 새 검색(저장 결과 없음·만료)일 때만 한도를 쓴다. 공유 한도(Gemini)를 먼저 보고, 사용자 한도는 마지막에 깎는다.
         if (geminiLimitReached()) {
             return keepOldOrHide(place.getId(), search.orElse(null), now, "Gemini 하루 한도");

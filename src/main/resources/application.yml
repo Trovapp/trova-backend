@@ -202,6 +202,13 @@ app:
     user-daily-limit: ${APP_PHOTOS_USER_DAILY_LIMIT:20}
     # Gemini 하루 한도(영상 분석과 공유) 중 사진 고르기가 쓸 수 있는 몫(태평양 자정 리셋)
     gemini-daily-share: ${APP_PHOTOS_GEMINI_DAILY_SHARE:200}
+  # 무거운 요청의 동시 처리 상한(#593, ADR 0066). 넘치면 wait-ms만 기다린 뒤 503 + Retry-After로 바로 거절한다.
+  heavy-limits:
+    retry-after-seconds: ${APP_HEAVY_RETRY_AFTER_SECONDS:10}
+    photo:
+      # 장소 사진의 새 검색(카카오 이미지 최대 12장 받기·줄이기 + Gemini). 저장된 사진을 돌려주는 요청은 세지 않는다.
+      max-concurrent: ${APP_HEAVY_PHOTO_MAX_CONCURRENT:2}
+      wait-ms: ${APP_HEAVY_PHOTO_WAIT_MS:50}
   kakao:
     rest-api-key: ${KAKAO_REST_API_KEY:}
   google:

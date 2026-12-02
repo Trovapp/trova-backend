@@ -69,6 +69,42 @@ class ImageFetcherImplTest {
                 body.write(new byte[]{'h', 'i'});
             }
         });
+        server.createContext("/big-declared", exchange -> {
+            // 길이 헤더가 상한(4MiB)을 넘는다 — 받는 쪽이 끊으면 쓰기가 실패한다.
+            exchange.getResponseHeaders().add("Content-Type", "image/jpeg");
+            exchange.sendResponseHeaders(200, ImageFetcherImpl.MAX_BYTES + 1L);
+            try (OutputStream body = exchange.getResponseBody()) {
+                byte[] block = new byte[64 * 1024];
+                for (long sent = 0; sent <= ImageFetcherImpl.MAX_BYTES; sent += block.length) {
+                    body.write(block, 0, (int) Math.min(block.length, ImageFetcherImpl.MAX_BYTES + 1L - sent));
+                }
+            } catch (IOException e) {
+                // 클라이언트가 끊으면 끝
+            }
+        });
+        server.createContext("/big-chunked", exchange -> {
+            // 길이 헤더 없이(청크) 상한보다 많이 보낸다.
+            exchange.getResponseHeaders().add("Content-Type", "image/jpeg");
+            exchange.sendResponseHeaders(200, 0);
+            try (OutputStream body = exchange.getResponseBody()) {
+                byte[] block = new byte[64 * 1024];
+                for (long sent = 0; sent <= ImageFetcherImpl.MAX_BYTES; sent += block.length) {
+                    body.write(block);
+                }
+            } catch (IOException e) {
+                // 클라이언트가 끊으면 끝
+            }
+        });
+        server.createContext("/many-chunks", exchange -> {
+            // 600KiB를 7바이트 무늬로 나눠 보낸다 — 조각을 합친 결과가 정확해야 한다.
+            exchange.getResponseHeaders().add("Content-Type", "image/png");
+            exchange.sendResponseHeaders(200, 0);
+            try (OutputStream body = exchange.getResponseBody()) {
+                for (int i = 0; i < 600 * 1024; i++) {
+                    body.write(i % 7);
+                }
+            }
+        });
         server.createContext("/down", exchange -> {
             exchange.sendResponseHeaders(503, -1);
             exchange.close();
@@ -93,6 +129,27 @@ class ImageFetcherImplTest {
 
         assertThat(result.status()).isEqualTo(ImageFetcher.Status.OK);
         assertThat(result.bytes()).containsExactly(1, 2, 3);
+    }
+
+    @Test
+    void 크기_상한을_넘는_이미지는_길이_헤더가_있든_없든_거절한다() {
+        assertThat(fetcher(Duration.ofSeconds(5)).fetch(base + "/big-declared").status())
+                .isEqualTo(ImageFetcher.Status.REJECTED);
+        assertThat(fetcher(Duration.ofSeconds(5)).fetch(base + "/big-chunked").status())
+                .isEqualTo(ImageFetcher.Status.REJECTED);
+    }
+
+    @Test
+    void 여러_조각으로_온_본문을_빠짐없이_한_배열로_합친다() {
+        ImageFetcher.Result result = fetcher(Duration.ofSeconds(5)).fetch(base + "/many-chunks");
+
+        assertThat(result.status()).isEqualTo(ImageFetcher.Status.OK);
+        assertThat(result.bytes()).hasSize(600 * 1024);
+        for (int i = 0; i < result.bytes().length; i++) {
+            if (result.bytes()[i] != i % 7) {
+                throw new AssertionError("위치 " + i + "의 바이트가 다름");
+            }
+        }
     }
 
     @Test
