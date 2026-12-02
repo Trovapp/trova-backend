@@ -77,7 +77,7 @@ c5에서는 C1만 쓰면서 NMT 밖도 c1 수준으로 돌아왔다. 원인(C2 �
 반영 절차(사용자 결정 뒤에만):
 1. 원본을 drop-in 폴더 **밖**에 백업한다(`.conf`로 끝나는 파일을 폴더 안에 두면 systemd가 같이 읽는다).
    `sudo cp /etc/systemd/system/trova-backend.service.d/gc.conf /opt/trova-backend/gc.conf.bak-g1-144m`
-2. `gc.conf`를 아래 내용으로 바꾼다.
+2. `gc.conf`를 아래 내용으로 바꾼다. 폴더는 root만 쓸 수 있으므로 `sudo ... > gc.conf` 리다이렉션이 아니라 `sudo tee /etc/systemd/system/trova-backend.service.d/gc.conf`에 내용을 넣어 쓴다(또는 내용을 홈 폴더 파일로 만든 뒤 `sudo cp`).
 
 ```
 # /etc/systemd/system/trova-backend.service.d/gc.conf
@@ -95,13 +95,13 @@ ExecStart=/usr/bin/java -Xmx144m -Xss256k -XX:+ExitOnOutOfMemoryError -XX:+UseSe
 3. 실제 프로세스: `systemctl show -p MainPID --value trova-backend`로 PID를 얻고,
    - `tr '\0' ' ' < /proc/<PID>/cmdline`에 `-XX:+UseSerialGC`·`-XX:TieredStopAtLevel=1`이 있다.
    - `sudo -u trova jcmd <PID> VM.flags`에 `-XX:+UseSerialGC`·`-XX:TieredStopAtLevel=1`·`-XX:ReservedCodeCacheSize=83886080`이 있고 `UseG1GC`가 없다.
-   - `sudo tr '\0' '\n' < /proc/<PID>/environ | grep MALLOC_ARENA_MAX` → `MALLOC_ARENA_MAX=2`. (`EnvironmentFile`의 `.env`가 같은 이름을 정하면 그 값이 이긴다. 0단계·1단계 운영 읽기에서 `MALLOC_*`는 없었다.)
-4. `/actuator/health`가 UP이고, java RSS(`ps -o rss= -p <PID>`)를 반영 전 값(521MiB)과 비교해 남긴다.
+   - `sudo cat /proc/<PID>/environ | tr '\0' '\n' | grep MALLOC_ARENA_MAX` → `MALLOC_ARENA_MAX=2`. (`environ`은 `trova`만 읽을 수 있어서 `sudo tr ... < /proc/<PID>/environ`처럼 리다이렉션으로 읽으면 SSH 사용자의 셸이 파일을 열어 `Permission denied`가 난다. `sudo cat`이 직접 읽게 한다. `EnvironmentFile`의 `.env`가 같은 이름을 정하면 그 값이 이긴다. 1단계 운영 읽기에서 `MALLOC_*`는 없었다.)
+4. `/actuator/health`가 UP인지 본다. java RSS(`ps -o rss= -p <PID>`)는 재시작 직후 값이 아니라 반영 전 값(521MiB, 가동 21시간 32분)과 비슷한 가동 시간(예: 하루 뒤)에 다시 읽어 비교해 남긴다.
 
 **되돌리기**:
 1. `sudo cp /opt/trova-backend/gc.conf.bak-g1-144m /etc/systemd/system/trova-backend.service.d/gc.conf`
 2. `sudo systemctl daemon-reload && sudo systemctl restart trova-backend`
-3. 위 확인 2·3을 다시 해서 `-XX:+UseG1GC`가 돌아오고 `UseSerialGC`·`TieredStopAtLevel`·`MALLOC_ARENA_MAX`가 없어졌는지 본다. `/actuator/health` UP을 확인한다.
+3. 위 확인 2·3을 다시 해서 `-XX:+UseG1GC`가 돌아오고 `UseSerialGC`·`TieredStopAtLevel`·`MALLOC_ARENA_MAX`가 없어졌는지 본다. `MALLOC_ARENA_MAX`는 `sudo cat` 명령이 오류 없이 끝났고(`Permission denied` 등이 없고) 출력이 비었을 때만 없어진 것으로 본다. `/actuator/health` UP을 확인한다.
 
 **왜 조건부인가 — 처음 정한 판정 기준을 다 지키지는 못했다.**
 - **기준을 지킨 것**
