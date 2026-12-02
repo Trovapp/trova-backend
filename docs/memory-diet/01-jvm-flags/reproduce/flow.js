@@ -189,7 +189,7 @@ export function user() {
   think(5, 20);
 }
 
-// 여행 화면을 연 사용자의 SSE. 앱(네이티브)처럼 Authorization 헤더로 연결하고 20~90초 유지한 뒤 끊고 3~15초 뒤 다시 연다.
+// SSE 연결(사용자 수 × SSE_RATIO개, user 시나리오와 별도라 여행 화면을 열었는지와 상관없이 연결). 앱(네이티브)처럼 Authorization 헤더로 연결하고 20~90초 유지한 뒤 끊고 3~15초 뒤 다시 연다.
 export function sse() {
   // k6는 두 시나리오의 VU 번호를 한 줄로 나눠 준다(보통 users 1..USERS, sse 그 뒤). USERS로 나눈 나머지로 앞쪽 사용자에 붙인다.
   const j = ((exec.vu.idInTest - 1) % USERS) + 1;

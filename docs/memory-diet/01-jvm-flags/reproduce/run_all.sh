@@ -5,7 +5,7 @@
 # 이 스크립트는 compose 프로젝트 trova-memdiet-t55만 다룬다(0단계 trova-memdiet-587이 떠 있으면 포트가 겹쳐 멈춘다).
 # 시간 상한: LIMIT_MIN(기본 180분). 회차 하나 약 18~19분(사진 경로 예열 90초 추가).
 # 두 번째 실행(ORDER 기본값): 첫 실행에서 다섯 설정의 예열 뒤 메모리는 쟀다. 부하 비교는 c1·c4·c5 세 설정만 ABBA로 돈다(매니저 지시).
-#   c1 c4 c5 | c5 c4 c1 약 115분. 다른 순서는 ORDER="c1-base:1 c2-arena2:1 ..."로 준다.
+#   c1 c4 c5 | c5 c4 c1 — 두 번째 실행 실제 99분(처음 어림은 약 115분). 다른 순서는 ORDER="c1-base:1 c2-arena2:1 ..."로 준다.
 #   남은 시간이 회차 하나 + 정리 몫(약 29분)보다 적으면 그 회차는 건너뛰고 skipped.txt에 기록한다.
 # 사용: bash docs/memory-diet/01-jvm-flags/reproduce/run_all.sh
 set -uo pipefail

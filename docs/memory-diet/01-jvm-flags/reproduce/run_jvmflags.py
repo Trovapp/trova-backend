@@ -5,7 +5,8 @@
 - 설정: APP_EXTRA_ENV(configs/*.env)의 JDK_JAVA_OPTIONS·MALLOC_ARENA_MAX. 기동 직후 VM.flags로 실제 적용을 확인해 meta에 남긴다.
 - 스냅숏에 THP 상태(/proc/<pid>/status THP_enabled, smaps AnonHugePages)를 같이 남긴다.
 
-순서: 깨끗이 내림 → 기동(1 CPU) → 스냅숏 → seed → 예열 150초(1 CPU, 5명, 무거운 일 없음) → 0.125 CPU → 60초 쉼 → 스냅숏
+순서: 깨끗이 내림 → 기동(1 CPU) → 스냅숏 → seed → 예열 150초(1 CPU, 5명, 무거운 일 없음)
+→ 사진 경로 예열 90초(1 CPU, 3명, 사진 포함, 판정에 안 씀) → 0.125 CPU → 60초 쉼 → 스냅숏
 → 단계(단계마다 80초에 스냅숏, 끝나면 Prometheus 집계, 20초 쉼) → 앱 종료나 (5xx+응답 없음) 20% 이상이면 멈춤 → 로그 저장 → 내림.
 사용: python3 run_jvmflags.py --config c1-base --rep 1 --out <절대 경로> --deadline <epoch초>
 """
