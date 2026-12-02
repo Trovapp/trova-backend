@@ -4,6 +4,19 @@
 
 운영 서버는 **읽기만** 했다(설정 변경·재시작·배포·운영 DB 쓰기·운영 부하 없음). 부하는 맥의 격리 복제에서만 걸었고, 외부 API는 가짜 서버로 바꿔 비용·무료 한도를 쓰지 않았다.
 
+## 핵심 발견 — 사진 API가 몇 개만 겹쳐도 java를 죽일 수 있다
+
+첫 복제 실행(2026-12-02 14:31~14:41)에서 **두 회차 모두 예열(1 CPU, 10 VU) 시작 2~17초 만에 앱이 죽었다.** 5xx나 429/503이 아니라 프로세스 종료였다.
+
+- 회차 2: `HttpClient-3-Worker-0: Retried waiting for GCLocker too often allocating 345150 words`(약 2.6MiB) → `Terminating due to java.lang.OutOfMemoryError: Java heap space`(exit 3). 직전 GC 로그에서 힙 144MiB 중 **큰 배열(Humongous) 영역이 68MiB**였다.
+- 회차 1: 같은 Humongous 증가 + Full GC 10번 뒤, 컨테이너 상한 659MiB를 넘어 커널이 강제 종료(OOMKilled, exit 137). 기동 직후 RSS가 이미 594MiB였다.
+- 원인 경로: 사진 API(`PlacePhotoController.java:53`)가 요청 스레드에서 **동시 개수 제한 없이** 이미지를 최대 12장 받는다(`KakaoPhotoSelector.java:94`). 한 장을 받는 동안 바이트 전체(앱 상한 4MiB, `ImageFetcherImpl.java:35`)를 `ByteArrayOutputStream`에 모으는데, 이게 G1에서 Humongous 객체가 된다. 몇 개 요청만 겹쳐도 144MiB 힙이 찬다.
+- 조건 탓이 섞인 부분: 가짜 이미지가 3.2MiB로 큰 편이었고, 예열이 10 VU 동시 시작이었으며, 컨테이너가 CPU 10개를 봤다. 그래서 재실행은 사진 600KiB(본 측정)와 3.2MiB(이 발견 재확인)로 나누고, CPU 2개만 보이게 하고, 예열을 3 VU로 바꿨다.
+- 운영도 같은 코드·같은 힙 144MiB다. 큰 사진이 걸린 장소 몇 곳을 여러 사람이 동시에 열면 같은 일이 날 수 있다(사진 API는 2026-12-01 출시, 아직 운영 OOM 기록은 없음).
+- 원본: [첫 실행 기록](raw/replica-attempts/2026-12-02-1431-first-run/)(GC 로그·가려진 앱 로그·스냅숏).
+
+→ **3단계 1순위**: 사진 동시 처리 제한, 이미지를 힙에 통째로 올리지 않기, 넘치면 사진 없이 또는 503 + `Retry-After`(아래 C·D).
+
 ## 한눈 요약
 
 | 항목 | 값 | 어디서 |
@@ -103,7 +116,7 @@
 | 2 | Tomcat 최대 스레드 200 → 예: 40 + 대기열 상한 | 운영 7일 스레드 최대 256 | 스레드 스택·스레드별 버퍼 | 줄이면 몰릴 때 대기 — 3단계 거절과 같이 |
 | 2 | HttpClient 하나로 묶기 | 선택기 스레드 9개(`HttpClient-N-SelectorManager`) | 스레드 약 8개↓ | |
 | 2 | DB 연결 대기 시간 30초 → 짧게 | 운영 대기 최대 120개, 풀 10 모두 사용 | 응답 없음 대신 빠른 503 | |
-| 3 | 사진 API 동시 처리 상한 | 요청당 이미지 최대 12장 × 최대 4MiB를 144MiB 힙에 올림 | ⏳ | 넘치면 503 + `Retry-After` |
+| **3 (1순위)** | 사진 API: 동시 처리 제한 + 이미지를 힙에 통째로 올리지 않기(받는 즉시 줄여 읽거나 크기 제한을 낮춤) + 넘치면 사진 없이/503 + `Retry-After` | 첫 실행에서 예열 2~17초 만에 힙 OOM·컨테이너 OOM(Humongous 68MiB/힙 144MiB). 요청당 이미지 최대 12장 × 최대 4MiB | 프로세스 종료를 없앰(가장 큰 위험) | 사진이 늦게 뜨거나 빠질 수 있음 — 앱은 빈 목록이면 사진 칸을 숨긴다 |
 | 3 | 영상 분석 파이썬 동시 1개(메모리 여유 기준) | Kafka 동시 2, 파이썬 1개 81~133MiB | 최대 약 130MiB↓ | 분석 대기 늘어남 |
 
 ## D. 사람이 몰려도 5xx 대신 정상 거절(429/503 + `Retry-After`)로 가려면 막을 곳
@@ -112,7 +125,7 @@
 |---|---|---|---|
 | 1 | DB 연결 대기 — `src/main/resources/application.yml:21`(Hikari 기본값: 풀 10, 대기 30초), 처리기 없음 | 30초 기다린 뒤 `SQLTransientConnectionException` → **500**. 운영 7일 대기 최대 120 | 대기 시간을 짧게 + `CannotGetJdbcConnectionException`을 503 + `Retry-After`로(`TaskRejectionHandler.java:18` 옆) |
 | 2 | Tomcat 요청 줄 — `application.yml:8`(최대 스레드·accept-count 기본값) | 200개가 바쁘면 연결이 쌓여 클라이언트 시간 초과(**응답 없음**) | 동시 처리 상한을 두고 넘치면 즉시 503(필터에서 세마포어) |
-| 3 | 사진 — `PlacePhotoController.java:53` → `KakaoPhotoSelector.java:94`(이미지 받기 최대 12번), `ImageDownscaler.java:34`, `KakaoPhotoSelector.java:122`(Gemini) | 요청 스레드에서 동시 개수 제한 없이 이미지 디코딩 → 힙 압박 | 동시 N개 넘으면 사진 없이(빈 목록) 또는 503 + `Retry-After` |
+| 3 | 사진 — `PlacePhotoController.java:53` → `KakaoPhotoSelector.java:94`(이미지 받기 최대 12번), `ImageDownscaler.java:34`, `KakaoPhotoSelector.java:122`(Gemini) | 요청 스레드에서 동시 개수 제한 없이 이미지를 통째로 힙에 받음 → **힙 OOM으로 java 종료**(첫 복제 실행 2회 모두) | 동시 N개 넘으면 사진 없이(빈 목록) 또는 503 + `Retry-After`, 이미지는 스트림으로 줄여 읽기 — **가장 먼저** |
 | 4 | 영상 분석 — `application.yml:132`(Kafka 동시 2), `PipelineRunner.java:123`(다운로드만 1개 제한) | 파이썬 2개가 힙 밖 메모리 약 260MiB까지 | 메모리 여유를 보고 시작, 아니면 대기열에 남김(이미 Kafka에 있음) |
 | 5 | 작업 거절 — `TaskRejectionHandler.java:20` | 503, **`Retry-After` 없음** | 헤더 추가 |
 | 6 | 하루 한도 — `QuotaExceededHandler.java:17` | 429, **`Retry-After` 없음** | 한국 자정까지 초 |
