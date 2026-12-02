@@ -29,6 +29,8 @@ STAGE_SECONDS = 60
 NMT_AT = 40  # 단계 시작 뒤 몇 초에 NMT를 찍을지
 COOLDOWN = 20
 BREAK_RATIO = 0.20
+WARMUP_VUS = 3
+WARMUP_SECONDS = 150
 
 
 def log(*args):
@@ -279,11 +281,14 @@ def main():
     ap.add_argument("--rep", type=int, required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--deadline", type=float, required=True)
+    ap.add_argument("--scenario", default="main")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, EVIDENCE_DIR=str(out))
-    meta = {"rep": a.rep, "started": time.time(), "stages_planned": STAGES, "stage_seconds": STAGE_SECONDS}
+    meta = {"rep": a.rep, "scenario": a.scenario, "fake_image_kib": os.environ.get("FAKE_IMAGE_KIB", "600"),
+            "started": time.time(), "stages_planned": STAGES, "stage_seconds": STAGE_SECONDS,
+            "warmup_vus": WARMUP_VUS, "warmup_seconds": WARMUP_SECONDS}
     rows = []
     sampler = None
     try:
@@ -301,9 +306,15 @@ def main():
         (out / "seed-output.txt").write_text((seed.stdout or "") + (seed.stderr or ""))
         if seed.returncode != 0:
             raise RuntimeError("seed 실패 — seed-output.txt 참고")
-        log("예열 2분(1 CPU, 10 VU)")
-        p = run_k6(env, f"rep{a.rep}-warmup", 10, 120, 15000)
-        (out / "k6-warmup.log").write_text(p.communicate(timeout=400)[0])
+        # 첫 실행(10 VU 동시 시작)은 예열 중 사진 요청이 몰려 앱이 죽었다 — 예열은 3 VU로 완만하게, 기능 경로만 한 번씩 데운다.
+        log(f"예열 {WARMUP_SECONDS}초(1 CPU, {WARMUP_VUS} VU)")
+        p = run_k6(env, f"{a.scenario}-rep{a.rep}-warmup", WARMUP_VUS, WARMUP_SECONDS, 15000)
+        (out / "k6-warmup.log").write_text(p.communicate(timeout=WARMUP_SECONDS + 300)[0])
+        meta["warmup"] = k6_values(out / f"k6-{a.scenario}-rep{a.rep}-warmup.json")
+        state = app_state(env)
+        if not state.get("Running"):
+            meta["stopped"] = f"예열({WARMUP_VUS} VU, 1 CPU) 중 앱 종료(OOMKilled={state.get('OOMKilled')}, exit={state.get('ExitCode')})"
+            raise RuntimeError(meta["stopped"])
         docker("update", "--cpus", "0.125", app_id(env))
         meta["cpus_after_warmup"] = docker("inspect", "-f", "{{.HostConfig.NanoCpus}}", app_id(env)).stdout.strip()
         time.sleep(60)
@@ -315,7 +326,7 @@ def main():
             if time.time() + STAGE_SECONDS + 200 > a.deadline:
                 meta["stopped"] = f"시간 상한으로 {vus} VU 전에 멈춤"
                 break
-            label = f"rep{a.rep}-vu{vus}"
+            label = f"{a.scenario}-rep{a.rep}-vu{vus}"
             sampler.stage = label
             log(f"단계 {label} 시작")
             t0 = time.time()
@@ -361,9 +372,12 @@ def main():
             time.sleep(COOLDOWN)
         if app_state(env).get("Running"):
             snapshot(env, out, "99-after")
-    except Exception as e:  # 실패도 기록하고 내린다
-        meta["error"] = f"{type(e).__name__}: {e}"
-        log("오류:", meta["error"])
+    except Exception as e:  # 실패도 기록하고 내린다. 예열 중 앱 종료는 측정 결과(stopped)이지 도구 오류가 아니다.
+        if str(e) != meta.get("stopped"):
+            meta["error"] = f"{type(e).__name__}: {e}"
+            log("오류:", meta["error"])
+        else:
+            log("결과:", meta["stopped"])
     finally:
         if sampler:
             sampler.stop_flag.set()

@@ -50,6 +50,8 @@ services:
     environment:
       FAKE_CERT: /certs/fake.pem
       FAKE_KEY: /certs/fake.key
+      # 가짜 사진 파일 크기(KiB). 본 측정 600(블로그 사진 보통 크기 가정), 큰 사진 확인 회차 3200(앱 상한 4MiB 안).
+      FAKE_IMAGE_KIB: ${FAKE_IMAGE_KIB:-600}
     volumes:
       - ./:/reproduce:ro
       - ${CERT_DIR:?run_all.sh가 정한다}:/certs:ro
@@ -69,6 +71,9 @@ services:
     build: .
     image: trova-memdiet-587-app
     cpus: ${APP_CPUS:-0.125}
+    # 운영 vCPU 2개처럼 CPU 2개만 보이게 한다. 안 그러면 glibc가 맥 Docker VM의 CPU 10개 기준으로 malloc 아레나를 더 만들 수 있다(추정).
+    # 첫 실행: 기동 직후 RSS 594~598MiB 중 NMT가 잡은 것 442MiB — 운영 16시간 뒤 RSS 526MiB보다 컸다.
+    cpuset: '0,1'
     mem_limit: ${APP_MEMORY:-659m}
     memswap_limit: ${APP_MEMORY:-659m}
     restart: 'no'

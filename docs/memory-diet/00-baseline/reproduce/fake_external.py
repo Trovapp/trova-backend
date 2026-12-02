@@ -35,11 +35,16 @@ def count(name):
         STATS[name] = STATS.get(name, 0) + 1
 
 
-def png(width, height, seed):
-    """표준 라이브러리만으로 RGB PNG를 만든다. 무늬를 섞어 압축이 잘 안 되게 해 실제 사진 크기(수백 KB~수 MB)에 가깝게 한다."""
+def png(width, height, seed, target_kib):
+    """표준 라이브러리만으로 RGB PNG를 만든다. 위쪽 몇 줄만 압축이 안 되는 무늬로 채워 파일 크기를 target_kib 근처로 맞춘다
+    (한 줄 약 3.5KiB, 나머지 줄은 단색이라 거의 0). 디코딩되는 픽셀 수(1200×900)는 크기와 상관없이 같다."""
+    noisy_rows = min(height, max(1, target_kib * 1024 // (width * 3 + 1)))
     rows = bytearray()
     for y in range(height):
         rows.append(0)
+        if y >= noisy_rows:
+            rows += bytes((y & 255, (y >> 1) & 255, 128)) * width
+            continue
         for x in range(width):
             v = (x * 7 + y * 13 + seed) ^ (x * y + seed * 31)
             rows += bytes(((v) & 255, (v >> 3) & 255, (v >> 5) & 255))
@@ -49,8 +54,11 @@ def png(width, height, seed):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(bytes(rows), 6)) + chunk(b"IEND", b"")
 
 
-BIG = png(1200, 900, 7)
-THUMB = png(240, 180, 3)
+IMAGE_KIB = int(os.environ.get("FAKE_IMAGE_KIB", "600"))
+BIG = png(1200, 900, 7, IMAGE_KIB)
+THUMB = png(240, 180, 3, 40)
+STATS["png_bytes_full"] = len(BIG)
+STATS["png_bytes_thumb"] = len(THUMB)
 
 
 def gemini_text_response(text):

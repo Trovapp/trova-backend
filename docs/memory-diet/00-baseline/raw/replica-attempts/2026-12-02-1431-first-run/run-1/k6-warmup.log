@@ -1,0 +1,229 @@
+time="2026-12-02T14:32:27+09:00" level=warning msg="No services to build"
+ Image grafana/k6:0.54.0 Pulling 
+ 4f4fb700ef54 Pulling fs layer 
+ f2fc57ab4a3d Pulling fs layer 
+ 35dae20296e8 Pulling fs layer 
+ cf04c63912e1 Pulling fs layer 
+ 4f4fb700ef54 Already exists 
+ 4f4fb700ef54 Pull complete 
+ 35dae20296e8 Downloading [=====>                                             ]  3.146MB/28.55MB
+ 35dae20296e8 Downloading [================>                                  ]  9.245MB/28.55MB
+ 35dae20296e8 Downloading [================>                                  ]  9.437MB/28.55MB
+ 35dae20296e8 Downloading [=======================>                           ]  13.63MB/28.55MB
+ cf04c63912e1 Downloading [============>                                      ]  1.049MB/4.088MB
+ 35dae20296e8 Downloading [===============================>                   ]  17.83MB/28.55MB
+ cf04c63912e1 Downloading [============>                                      ]  1.049MB/4.088MB
+ f2fc57ab4a3d Download complete 
+ 35dae20296e8 Downloading [========================================>          ]  23.07MB/28.55MB
+ cf04c63912e1 Downloading [=========================>                         ]  2.097MB/4.088MB
+ 35dae20296e8 Download complete 
+ cf04c63912e1 Downloading [======================================>            ]  3.146MB/4.088MB
+ cf04c63912e1 Download complete 
+ cf04c63912e1 Extracting 1 s
+ cf04c63912e1 Extracting 1 s
+ cf04c63912e1 Extracting 1 s
+ cf04c63912e1 Extracting 1 s
+ cf04c63912e1 Extracting 1 s
+ cf04c63912e1 Extracting 1 s
+ cf04c63912e1 Extracting 1 s
+ cf04c63912e1 Extracting 1 s
+ cf04c63912e1 Extracting 1 s
+ cf04c63912e1 Extracting 1 s
+ cf04c63912e1 Extracting 2 s
+ cf04c63912e1 Extracting 2 s
+ cf04c63912e1 Extracting 2 s
+ f2fc57ab4a3d Pull complete 
+ 35dae20296e8 Extracting 1 s
+ cf04c63912e1 Pull complete 
+ 13af6e608634 Download complete 
+ 35dae20296e8 Extracting 1 s
+ 35dae20296e8 Extracting 1 s
+ 35dae20296e8 Extracting 1 s
+ 35dae20296e8 Extracting 1 s
+ 35dae20296e8 Extracting 1 s
+ 35dae20296e8 Pull complete 
+ Image grafana/k6:0.54.0 Pulled 
+time="2026-12-02T14:32:33+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-587-k6-run-9b897e044bf2 Creating 
+ Container trova-memdiet-587-k6-run-9b897e044bf2 Created 
+time="2026-12-02T05:32:48Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: connection refused"
+time="2026-12-02T05:32:48Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/2007/photos\": dial tcp 172.23.0.6:8080: connect: connection refused"
+time="2026-12-02T05:32:48Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/17004/photos\": dial tcp 172.23.0.6:8080: connect: connection refused"
+time="2026-12-02T05:32:48Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/5\": dial tcp 172.23.0.6:8080: connect: connection refused"
+time="2026-12-02T05:32:48Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/4\": dial tcp 172.23.0.6:8080: connect: connection refused"
+time="2026-12-02T05:32:48Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/18007/photos\": dial tcp 172.23.0.6:8080: connect: connection refused"
+time="2026-12-02T05:32:48Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/16003/photos\": dial tcp 172.23.0.6:8080: connect: connection refused"
+time="2026-12-02T05:32:48Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/4005/photos\": dial tcp 172.23.0.6:8080: connect: connection refused"
+time="2026-12-02T05:32:48Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/5001/photos\": EOF"
+time="2026-12-02T05:32:48Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/3004/photos\": dial tcp 172.23.0.6:8080: connect: connection refused"
+time="2026-12-02T05:33:19Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/5\": dial: i/o timeout"
+time="2026-12-02T05:33:19Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial: i/o timeout"
+time="2026-12-02T05:33:19Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/21/details\": dial: i/o timeout"
+time="2026-12-02T05:33:19Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/9/details\": dial: i/o timeout"
+time="2026-12-02T05:33:19Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial: i/o timeout"
+time="2026-12-02T05:33:19Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/9\": dial: i/o timeout"
+time="2026-12-02T05:33:19Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial: i/o timeout"
+time="2026-12-02T05:33:19Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/19010/photos\": dial: i/o timeout"
+time="2026-12-02T05:33:19Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/2008/photos\": dial: i/o timeout"
+time="2026-12-02T05:33:19Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial: i/o timeout"
+time="2026-12-02T05:33:42Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/7\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:42Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/8\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:42Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:42Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/18009/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:42Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/9\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:42Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/10\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:42Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/2\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:42Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/1/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:42Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/19011/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:42Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/17/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:46Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/18010/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:46Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:46Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/5004/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:46Z" level=warning msg="Request Failed" error="Post \"http://app:8080/api/shares\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:46Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/2\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:46Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/1\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:46Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:46Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:46Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/4\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:46Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/2010/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:49Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:49Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/5\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:49Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/10\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:49Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/2\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:49Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:49Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/19013/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:49Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:49Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/21/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:49Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/18011/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:49Z" level=warning msg="Request Failed" error="Post \"http://app:8080/api/shares\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:52Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/5006/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:52Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/9/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:52Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:52Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/19014/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:52Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/2\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:52Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:52Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:52Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:52Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/4010/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:52Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/14/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:56Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:56Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/16009/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:56Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:56Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:56Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/5/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:56Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/4\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:56Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:56Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/9\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:56Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:33:56Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:00Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/33/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:00Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/16/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:00Z" level=warning msg="Request Failed" error="Post \"http://app:8080/api/shares\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:00Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/3\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:00Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:00Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/21/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:00Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/7\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:00Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:00Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/8\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:00Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:05Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/29/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:05Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:05Z" level=warning msg="Request Failed" error="Post \"http://app:8080/api/shares\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:05Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/19017/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:05Z" level=warning msg="Request Failed" error="Post \"http://app:8080/api/shares\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:05Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/3\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:05Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/5009/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:05Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/6\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:05Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:05Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/1\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:08Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/1017/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:08Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/1\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:08Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/17/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:08Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/7\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:08Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/3\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:08Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/9\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:08Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:08Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/13/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:08Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/10\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:08Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/8\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:12Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/2\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:12Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:12Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/10\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:12Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/6\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:12Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/13/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:12Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/3014/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:12Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:12Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/7\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:12Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:12Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/7\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/10\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/9\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/16014/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/6\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/4\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/2\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/5\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/18018/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/10\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/3\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/1\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/9\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/6\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/8\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/4\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/5\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:21Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/17/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:21Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/10\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:21Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:21Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/18020/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:21Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/25/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:21Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:21Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:21Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/5/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:21Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/4018/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:21Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:25Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/33/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:25Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/1/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:25Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:25Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/2\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:25Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/4\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:25Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:25Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/9/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:25Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/8\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:25Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/7\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:25Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/10\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:28Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:28Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/8\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:28Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:28Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/5016/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:28Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/5\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:28Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/7\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:28Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/3\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:28Z" level=warning msg="Request Failed" error="Post \"http://app:8080/api/shares\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:28Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/9\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:28Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/2\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:31Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/10\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:31Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/9\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:31Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:31Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/1024/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:31Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/7\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:31Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/1\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:31Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:31Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/5\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:31Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/3\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:31Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:34Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/29/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:34Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/5018/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:34Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/21/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:34Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/4\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:34Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:34Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/2\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:34Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:34Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/4022/photos\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:34Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/17/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+time="2026-12-02T05:34:34Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/1/details\": dial tcp 172.23.0.6:8080: connect: no route to host"
+rep1-warmup: reqs=227 rps=1.87 p95=3611ms ok=47 4xx=0 429=0 503=0 5xx=0 timeout=180

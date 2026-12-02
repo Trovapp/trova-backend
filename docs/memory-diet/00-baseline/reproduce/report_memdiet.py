@@ -6,25 +6,33 @@
 """
 import csv
 import json
+import os
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.font_manager as fm  # noqa: E402
-import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "raw"
 IMG = ROOT / "img"
 IMG.mkdir(exist_ok=True)
-FONT = Path("/System/Library/Fonts/Supplemental/AppleGothic.ttf")
-if FONT.exists():
-    fm.fontManager.addfont(str(FONT))
-    plt.rcParams["font.family"] = fm.FontProperties(fname=str(FONT)).get_name()
-plt.rcParams["axes.unicode_minus"] = False
-plt.rcParams.update({"font.size": 12})
+
+# matplotlib가 없으면 표(summary)만 만든다.
+plt = None
+if not os.environ.get("NO_CHARTS"):
+    try:
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.font_manager as fm
+        import matplotlib.pyplot as plt
+    except ImportError:
+        plt = None
+if plt is not None:
+    FONT = Path("/System/Library/Fonts/Supplemental/AppleGothic.ttf")
+    if FONT.exists():
+        fm.fontManager.addfont(str(FONT))
+        plt.rcParams["font.family"] = fm.FontProperties(fname=str(FONT)).get_name()
+    plt.rcParams["axes.unicode_minus"] = False
+    plt.rcParams.update({"font.size": 12})
 KST = timezone(timedelta(hours=9))
 LIMIT_MIB = 659
 
@@ -69,7 +77,8 @@ def load_runs():
         stages = json.loads((d / "stages.json").read_text()) if (d / "stages.json").exists() else []
         snaps = [json.loads(l) for l in (d / "snapshots.jsonl").read_text().splitlines() if l.strip()] if (d / "snapshots.jsonl").exists() else []
         stats = [json.loads(l) for l in (d / "docker-stats.jsonl").read_text().splitlines() if l.strip()] if (d / "docker-stats.jsonl").exists() else []
-        runs.append({"rep": meta.get("rep"), "dir": d.name, "meta": meta, "stages": stages, "snaps": snaps, "stats": stats})
+        label = f"{meta.get('scenario', 'main')}-{meta.get('rep')}"
+        runs.append({"rep": label, "dir": d.name, "meta": meta, "stages": stages, "snaps": snaps, "stats": stats})
     return runs
 
 
@@ -115,7 +124,8 @@ def summarize(runs):
                                                                         "threads": s.get("status", {}).get("Threads"),
                                                                         "python": s.get("python"), "cgroup_mib": round(s.get("cgroup", {}).get("current", 0) / 1048576, 1)}
         reps.append({
-            "rep": r["rep"], "startup_s_1cpu": r["meta"].get("startup_s_1cpu"), "stopped": r["meta"].get("stopped"),
+            "rep": r["rep"], "fake_image_kib": r["meta"].get("fake_image_kib"), "warmup": r["meta"].get("warmup"),
+            "startup_s_1cpu": r["meta"].get("startup_s_1cpu"), "stopped": r["meta"].get("stopped"),
             "error": r["meta"].get("error"), "max_vus_without_5xx_or_timeout": max(clean) if clean else None,
             "first_5xx_vus": first(lambda x: (x["c5xx"] or 0) > 0), "first_timeout_vus": first(lambda x: (x["timeout"] or 0) > 0),
             "first_503_vus": first(lambda x: (x["c503"] or 0) > 0), "first_429_vus": first(lambda x: (x["c429"] or 0) > 0),
@@ -142,7 +152,7 @@ def summarize(runs):
 
 def chart_stages(runs):
     fig, ax = plt.subplots(1, 3, figsize=(17, 4.8))
-    for r, marker in zip(runs, ["o", "s"]):
+    for r, marker in zip(runs, ["o", "s", "^", "D", "v"]):
         st = r["stages"]
         if not st:
             continue
@@ -262,11 +272,15 @@ def chart_prod():
 def main():
     runs = load_runs()
     reps, rows = summarize(runs) if runs else ([], [])
-    if runs:
-        chart_stages(runs)
-        chart_nmt(runs)
-        chart_timeline(runs)
-    chart_prod()
+    if plt is None:
+        print("matplotlib 없음 — 차트 생략, 표만 저장")
+    else:
+        main_runs = [r for r in runs if r["rep"].startswith("main")] or runs
+        if main_runs:
+            chart_stages(runs)
+            chart_nmt(main_runs)
+            chart_timeline(runs)
+        chart_prod()
     print(json.dumps([{k: r[k] for k in ("rep", "max_vus_without_5xx_or_timeout", "first_5xx_vus", "first_timeout_vus",
                                          "first_503_vus", "first_429_vus", "first_app_dead_vus", "stopped", "error")} for r in reps],
                      ensure_ascii=False, indent=1))
