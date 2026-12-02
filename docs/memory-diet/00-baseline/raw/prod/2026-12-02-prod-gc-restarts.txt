@@ -1,0 +1,83 @@
+[2026-12-01T21:45:48.981+0900][0.016s][info][gc     ] Using G1
+[2026-12-01T21:47:46.493+0900][117.527s][info][gc,start    ] GC(139) Pause Full (G1 Compaction Pause)
+[2026-12-01T21:47:47.071+0900][118.105s][info][gc             ] GC(139) Pause Full (G1 Compaction Pause) 144M->52M(144M) 577.718ms
+2026-11-25T09:09:41+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-25T09:12:08+0000 buildlog-backend-e2 java[1096710]: 2026-11-25T18:12:08.183+09:00  INFO 1096710 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 139.512 seconds (process running for 146.22)
+2026-11-25T13:41:17+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-25T13:43:50+0000 buildlog-backend-e2 java[1116544]: 2026-11-25T22:43:50.870+09:00  INFO 1116544 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 145.997 seconds (process running for 153.005)
+2026-11-25T23:59:44+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-26T00:02:16+0000 buildlog-backend-e2 java[1140217]: 2026-11-26T09:02:16.080+09:00  INFO 1140217 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 144.203 seconds (process running for 150.978)
+2026-11-26T01:50:49+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-26T01:53:09+0000 buildlog-backend-e2 java[1142174]: 2026-11-26T10:53:09.765+09:00  INFO 1142174 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 130.786 seconds (process running for 140.259)
+2026-11-26T12:37:56+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-26T12:40:31+0000 buildlog-backend-e2 java[1163355]: 2026-11-26T21:40:31.666+09:00  INFO 1163355 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 143.979 seconds (process running for 155.361)
+2026-11-26T12:43:28+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-26T12:45:41+0000 buildlog-backend-e2 java[1164155]: 2026-11-26T21:45:41.481+09:00  INFO 1164155 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 125.902 seconds (process running for 132.604)
+2026-11-26T14:24:39+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-26T14:26:59+0000 buildlog-backend-e2 java[1165928]: 2026-11-26T23:26:59.183+09:00  INFO 1165928 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 132.813 seconds (process running for 139.912)
+2026-11-27T04:21:44+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T04:24:03+0000 buildlog-backend-e2 java[1179292]: 2026-11-27T13:24:03.364+09:00  INFO 1179292 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 129.687 seconds (process running for 138.96)
+2026-11-27T05:39:57+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T05:42:14+0000 buildlog-backend-e2 java[1180784]: 2026-11-27T14:42:14.763+09:00  INFO 1180784 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 127.814 seconds (process running for 137.091)
+2026-11-27T06:13:42+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T06:16:23+0000 buildlog-backend-e2 java[1181820]: 2026-11-27T15:16:23.974+09:00  INFO 1181820 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 152.804 seconds (process running for 161.57)
+2026-11-27T10:54:40+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T10:57:10+0000 buildlog-backend-e2 java[1187137]: 2026-11-27T19:57:10.963+09:00  INFO 1187137 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 143.49 seconds (process running for 150.549)
+2026-11-27T13:03:21+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T13:05:40+0000 buildlog-backend-e2 java[1190591]: 2026-11-27T22:05:40.676+09:00  INFO 1190591 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 132.0 seconds (process running for 138.781)
+2026-11-27T13:07:16+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T13:09:30+0000 buildlog-backend-e2 java[1191360]: 2026-11-27T22:09:30.765+09:00  INFO 1191360 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 127.281 seconds (process running for 134.08)
+2026-11-27T13:09:52+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T13:12:04+0000 buildlog-backend-e2 java[1191566]: 2026-11-27T22:12:04.190+09:00  INFO 1191566 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 124.611 seconds (process running for 131.195)
+2026-11-27T13:28:34+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T13:31:02+0000 buildlog-backend-e2 java[1193536]: 2026-11-27T22:31:02.982+09:00  INFO 1193536 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 141.802 seconds (process running for 147.892)
+2026-11-27T13:33:21+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T13:35:33+0000 buildlog-backend-e2 java[1194072]: 2026-11-27T22:35:33.175+09:00  INFO 1194072 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 124.888 seconds (process running for 131.483)
+2026-11-27T13:54:24+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T13:56:50+0000 buildlog-backend-e2 java[1196506]: 2026-11-27T22:56:50.284+09:00  INFO 1196506 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 138.707 seconds (process running for 145.119)
+2026-11-27T14:13:13+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T14:15:38+0000 buildlog-backend-e2 java[1197216]: 2026-11-27T23:15:38.379+09:00  INFO 1197216 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 138.713 seconds (process running for 145.084)
+2026-11-27T14:35:27+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-27T14:38:04+0000 buildlog-backend-e2 java[1200281]: 2026-11-27T23:38:04.175+09:00  INFO 1200281 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 146.495 seconds (process running for 155.99)
+2026-11-28T02:48:38+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-28T02:50:58+0000 buildlog-backend-e2 java[1209384]: 2026-11-28T11:50:58.676+09:00  INFO 1209384 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 132.089 seconds (process running for 140.077)
+2026-11-28T02:53:10+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-28T02:55:25+0000 buildlog-backend-e2 java[1209608]: 2026-11-28T11:55:25.685+09:00  INFO 1209608 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 128.216 seconds (process running for 135.023)
+2026-11-28T03:16:18+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-28T03:18:42+0000 buildlog-backend-e2 java[1212701]: 2026-11-28T12:18:42.683+09:00  INFO 1212701 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 136.702 seconds (process running for 143.521)
+2026-11-28T06:26:05+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-28T06:28:37+0000 buildlog-backend-e2 java[1218119]: 2026-11-28T15:28:37.084+09:00  INFO 1218119 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 142.298 seconds (process running for 150.816)
+2026-11-28T06:30:31+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-28T06:32:56+0000 buildlog-backend-e2 java[1218348]: 2026-11-28T15:32:56.562+09:00  INFO 1218348 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 137.082 seconds (process running for 144.857)
+2026-11-28T06:53:38+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-28T06:56:12+0000 buildlog-backend-e2 java[1221121]: 2026-11-28T15:56:12.974+09:00  INFO 1221121 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 143.412 seconds (process running for 154.805)
+2026-11-28T08:55:27+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-28T08:57:54+0000 buildlog-backend-e2 java[1223737]: 2026-11-28T17:57:54.374+09:00  INFO 1223737 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 136.191 seconds (process running for 146.387)
+2026-11-28T17:10:29+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-28T17:12:53+0000 buildlog-backend-e2 java[1230002]: 2026-11-29T02:12:53.167+09:00  INFO 1230002 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 133.59 seconds (process running for 143.0)
+2026-11-28T17:16:21+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-28T17:18:35+0000 buildlog-backend-e2 java[1230246]: 2026-11-29T02:18:35.982+09:00  INFO 1230246 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 126.595 seconds (process running for 133.878)
+2026-11-28T17:35:48+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-28T17:38:11+0000 buildlog-backend-e2 java[1232742]: 2026-11-29T02:38:11.884+09:00  INFO 1232742 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 135.309 seconds (process running for 142.692)
+2026-11-29T14:15:09+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-29T14:17:29+0000 buildlog-backend-e2 java[1248153]: 2026-11-29T23:17:29.263+09:00  INFO 1248153 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 132.682 seconds (process running for 139.666)
+2026-11-29T14:21:36+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-29T14:23:57+0000 buildlog-backend-e2 java[1248409]: 2026-11-29T23:23:57.268+09:00  INFO 1248409 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 134.194 seconds (process running for 140.801)
+2026-11-29T14:34:19+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-29T14:36:37+0000 buildlog-backend-e2 java[1250311]: 2026-11-29T23:36:37.278+09:00  INFO 1250311 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 131.213 seconds (process running for 137.91)
+2026-11-30T01:44:38+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-30T01:47:02+0000 buildlog-backend-e2 java[1259278]: 2026-11-30T10:47:02.567+09:00  INFO 1259278 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 136.585 seconds (process running for 143.878)
+2026-11-30T02:02:51+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-30T02:05:12+0000 buildlog-backend-e2 java[1261644]: 2026-11-30T11:05:12.579+09:00  INFO 1261644 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 133.514 seconds (process running for 140.657)
+2026-11-30T07:06:34+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-30T07:08:52+0000 buildlog-backend-e2 java[1267758]: 2026-11-30T16:08:52.482+09:00  INFO 1267758 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 128.411 seconds (process running for 137.11)
+2026-11-30T07:29:37+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-30T07:31:49+0000 buildlog-backend-e2 java[1268769]: 2026-11-30T16:31:49.586+09:00  INFO 1268769 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 124.219 seconds (process running for 131.921)
+2026-11-30T07:51:14+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-30T07:53:28+0000 buildlog-backend-e2 java[1269684]: 2026-11-30T16:53:28.189+09:00  INFO 1269684 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 125.736 seconds (process running for 132.984)
+2026-11-30T08:21:20+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-30T08:23:41+0000 buildlog-backend-e2 java[1270666]: 2026-11-30T17:23:41.368+09:00  INFO 1270666 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 133.684 seconds (process running for 140.583)
+2026-11-30T08:41:00+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-11-30T08:43:23+0000 buildlog-backend-e2 java[1271651]: 2026-11-30T17:43:23.974+09:00  INFO 1271651 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 133.187 seconds (process running for 142.308)
+2026-12-01T12:45:48+0000 buildlog-backend-e2 systemd[1]: trova-backend.service: Main process exited, code=exited, status=143/n/a
+2026-12-01T12:48:19+0000 buildlog-backend-e2 java[1292772]: 2026-12-01T21:48:19.278+09:00  INFO 1292772 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 138.195 seconds (process running for 150.311)
