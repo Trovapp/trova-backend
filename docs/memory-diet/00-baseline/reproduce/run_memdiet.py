@@ -135,7 +135,12 @@ def snapshot(env, out, name):
         "status": ["cat", f"/proc/{pid}/status"],
         "cgroup": ["sh", "-c", "echo current $(cat /sys/fs/cgroup/memory.current); echo peak $(cat /sys/fs/cgroup/memory.peak 2>/dev/null);"
                    " grep -E '^(anon|file|kernel|sock|shmem) ' /sys/fs/cgroup/memory.stat; cat /sys/fs/cgroup/memory.events"],
-        "children": ["sh", "-c", "for s in /proc/[0-9]*/status; do n=$(grep -m1 '^Name:' $s | cut -f2); r=$(grep -m1 '^VmRSS:' $s | tr -s ' ' | cut -d' ' -f2); echo \"$n $r\"; done"],
+        # RSS가 NMT보다 얼마나 큰지(추적 밖 = glibc malloc 아레나·라이브러리 등) 가리는 근거. 운영에서 읽은 항목과 같은 것.
+        "mem_detail": ["sh", "-c", f"cat /proc/{pid}/smaps_rollup; echo maps_lines $(wc -l < /proc/{pid}/maps);"
+                       " echo nproc $(nproc); echo cpus_online $(getconf _NPROCESSORS_ONLN); uname -m; ldd --version | head -1;"
+                       " echo thp $(cat /sys/kernel/mm/transparent_hugepage/enabled 2>/dev/null);"
+                       f" tr '\\0' '\\n' < /proc/{pid}/environ | grep -E '^MALLOC_|^GLIBC_TUNABLES' || echo malloc_env none"],
+        "children": ["sh", "-c","for s in /proc/[0-9]*/status; do n=$(grep -m1 '^Name:' $s | cut -f2); r=$(grep -m1 '^VmRSS:' $s | tr -s ' ' | cut -d' ' -f2); echo \"$n $r\"; done"],
     }.items():
         r = exec_app(env, *cmd, timeout=90)
         texts[key] = (r.stdout or "") + (("\n[stderr] " + r.stderr[-300:]) if r.returncode else "")
@@ -149,6 +154,17 @@ def snapshot(env, out, name):
     snap["cgroup"] = cg
     py = [int(l.split()[1]) for l in texts["children"].splitlines() if l.startswith("python") and len(l.split()) == 2 and l.split()[1].isdigit()]
     snap["python"] = {"count": len(py), "rss_kb_sum": sum(py)}
+    md = {}
+    for line in texts["mem_detail"].splitlines():
+        parts = line.replace(":", " ").split()
+        if len(parts) >= 2 and parts[0] in ("Rss", "Anonymous", "AnonHugePages", "Private_Dirty", "Shared_Clean",
+                                            "maps_lines", "nproc", "cpus_online"):
+            md[parts[0]] = int(parts[1]) if parts[1].isdigit() else parts[1]
+        elif parts and parts[0] in ("aarch64", "x86_64"):
+            md["arch"] = parts[0]
+        elif line.startswith(("MALLOC_", "GLIBC_TUNABLES", "malloc_env", "thp ")) or "GLIBC" in line:
+            md.setdefault("notes", []).append(line.strip())
+    snap["mem_detail"] = md
     m = re.search(r"total (\d+)K, used (\d+)K", texts["heap"])
     if m:
         snap["heap_kb"] = {"committed": int(m.group(1)), "used": int(m.group(2))}
@@ -160,7 +176,8 @@ def snapshot(env, out, name):
     with (out / "snapshots.jsonl").open("a") as f:
         f.write(json.dumps(snap, ensure_ascii=False) + "\n")
     total = snap["nmt"].get("Total", {}).get("committed_kb", 0) // 1024
-    log(f"스냅숏 {name}: NMT 합계 {total}MiB, RSS {snap['status'].get('VmRSS')}, 스레드 {snap['status'].get('Threads')}, 파이썬 {snap['python']}")
+    log(f"스냅숏 {name}: NMT 합계 {total}MiB, RSS {snap['status'].get('VmRSS')}, 스레드 {snap['status'].get('Threads')}, 파이썬 {snap['python']},"
+        f" cgroup {snap['cgroup'].get('current', 0) // 1048576}MiB(상한 닿음 {snap['cgroup'].get('max')}회), 상세 {md}")
     return snap
 
 
@@ -250,9 +267,10 @@ def k6_values(path):
     return row
 
 
-def run_k6(env, label, vus, seconds, offset):
+def run_k6(env, label, vus, seconds, offset, mix="full"):
     return subprocess.Popen(["docker", "compose", "-f", COMPOSE, "-p", PROJECT, "--profile", "load", "run", "--rm",
                              "-e", f"VUS={vus}", "-e", f"DURATION={seconds}s", "-e", f"LABEL={label}", "-e", f"OFFSET={offset}",
+                             "-e", f"MIX={mix}",
                              "k6", "run", "--quiet", "/scripts/load.js"], env=env, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True)
 
@@ -282,45 +300,63 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--deadline", type=float, required=True)
     ap.add_argument("--scenario", default="main")
+    ap.add_argument("--warmup-mix", default="light", help="예열 부하 혼합(load.js MIX)")
+    ap.add_argument("--stage-mix", default="full", help="단계 부하 혼합(load.js MIX)")
+    ap.add_argument("--calibrate", action="store_true", help="예열 뒤 쉼 스냅숏까지만(단계 부하 없음)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, EVIDENCE_DIR=str(out))
     meta = {"rep": a.rep, "scenario": a.scenario, "fake_image_kib": os.environ.get("FAKE_IMAGE_KIB", "600"),
-            "started": time.time(), "stages_planned": STAGES, "stage_seconds": STAGE_SECONDS,
-            "warmup_vus": WARMUP_VUS, "warmup_seconds": WARMUP_SECONDS}
+            "started": time.time(), "stages_planned": [] if a.calibrate else STAGES, "stage_seconds": STAGE_SECONDS,
+            "warmup_vus": WARMUP_VUS, "warmup_seconds": WARMUP_SECONDS, "warmup_mix": a.warmup_mix,
+            "stage_mix": None if a.calibrate else a.stage_mix, "calibrate": a.calibrate,
+            "app_memory": os.environ.get("APP_MEMORY", "659m"),
+            "app_extra_env": Path(os.environ["APP_EXTRA_ENV"]).read_text().strip() if os.environ.get("APP_EXTRA_ENV") else ""}
     rows = []
     sampler = None
     try:
-        log(f"회차 {a.rep}: 깨끗이 내림")
+        log(f"회차 {a.scenario}-{a.rep}: 깨끗이 내림 (상한 {meta['app_memory']}, 예열 {a.warmup_mix}, 단계 {meta['stage_mix']},"
+            f" 추가 환경 '{meta['app_extra_env'] or '없음'}')")
         dc("--profile", "load", "down", "-v", "--remove-orphans", env=env, check=False)
         dc("up", "-d", "db", "kafka", "mock", "prometheus", env=env)
-        t_up = time.time()
         dc("up", "-d", "app", env=dict(env, APP_CPUS="1"))
+        # 첫 두 실행은 예열 중 죽어 추이가 없었다 — 기동부터 docker stats(5초)를 남긴다.
+        sampler = StatsSampler(env, out / "docker-stats.jsonl")
+        sampler.stage = "boot"
+        sampler.start()
         meta["startup_s_1cpu"] = wait_healthy(env, 900)
         log(f"기동 완료 {meta['startup_s_1cpu']:.0f}초(1 CPU)")
         meta["java_version"] = (exec_app(env, "jcmd", java_pid(env), "VM.version").stdout or "").strip().splitlines()[1:3]
         meta["app_limits"] = docker("inspect", "-f", "{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} {{.HostConfig.NanoCpus}}", app_id(env)).stdout.strip()
         snapshot(env, out, "00-startup")
-        seed = dc("exec", "-T", "db", "psql", "-U", "loadtest", "-d", "loadtest", "-f", "/seed/seed.sql", env=env, check=False, timeout=600)
+        sampler.stage = "seed"
+        seed =dc("exec", "-T", "db", "psql", "-U", "loadtest", "-d", "loadtest", "-f", "/seed/seed.sql", env=env, check=False, timeout=600)
         (out / "seed-output.txt").write_text((seed.stdout or "") + (seed.stderr or ""))
         if seed.returncode != 0:
             raise RuntimeError("seed 실패 — seed-output.txt 참고")
-        # 첫 실행(10 VU 동시 시작)은 예열 중 사진 요청이 몰려 앱이 죽었다 — 예열은 3 VU로 완만하게, 기능 경로만 한 번씩 데운다.
-        log(f"예열 {WARMUP_SECONDS}초(1 CPU, {WARMUP_VUS} VU)")
-        p = run_k6(env, f"{a.scenario}-rep{a.rep}-warmup", WARMUP_VUS, WARMUP_SECONDS, 15000)
+        # 첫 실행(10 VU 동시 시작)은 예열 중 사진 요청이 몰려 앱이 죽었다 — 예열은 3 VU로 완만하게.
+        # 두 번째 실행(3 VU, 사진·공유 포함)도 예열 35초쯤 죽었다 — 기본 예열은 무거운 일 없이(light) 기능 경로만 데우고,
+        # 무거운 일은 단계 부하에서 docker stats·스냅숏과 함께 본다. 큰 사진 회차만 예열에 사진을 넣는다(--warmup-mix photo).
+        log(f"예열 {WARMUP_SECONDS}초(1 CPU, {WARMUP_VUS} VU, {a.warmup_mix})")
+        sampler.stage = f"warmup-{a.warmup_mix}"
+        p = run_k6(env, f"{a.scenario}-rep{a.rep}-warmup", WARMUP_VUS, WARMUP_SECONDS, 15000, a.warmup_mix)
         (out / "k6-warmup.log").write_text(p.communicate(timeout=WARMUP_SECONDS + 300)[0])
         meta["warmup"] = k6_values(out / f"k6-{a.scenario}-rep{a.rep}-warmup.json")
         state = app_state(env)
         if not state.get("Running"):
-            meta["stopped"] = f"예열({WARMUP_VUS} VU, 1 CPU) 중 앱 종료(OOMKilled={state.get('OOMKilled')}, exit={state.get('ExitCode')})"
+            meta["stopped"] = (f"예열({WARMUP_VUS} VU, 1 CPU, {a.warmup_mix}) 중 앱 종료(OOMKilled={state.get('OOMKilled')},"
+                               f" exit={state.get('ExitCode')}, 종료 시각 {state.get('FinishedAt')})")
             raise RuntimeError(meta["stopped"])
+        snapshot(env, out, "01a-after-warmup-1cpu")
         docker("update", "--cpus", "0.125", app_id(env))
         meta["cpus_after_warmup"] = docker("inspect", "-f", "{{.HostConfig.NanoCpus}}", app_id(env)).stdout.strip()
+        sampler.stage = "idle"
         time.sleep(60)
         snapshot(env, out, "01-warm-idle")
-        sampler = StatsSampler(env, out / "docker-stats.jsonl")
-        sampler.start()
+        if a.calibrate:
+            meta["stopped"] = "보정 회차 — 단계 부하 없음"
+            raise RuntimeError(meta["stopped"])
         offset = 0
         for i, vus in enumerate(STAGES):
             if time.time() + STAGE_SECONDS + 200 > a.deadline:
@@ -330,7 +366,7 @@ def main():
             sampler.stage = label
             log(f"단계 {label} 시작")
             t0 = time.time()
-            p = run_k6(env, label, vus, STAGE_SECONDS, offset)
+            p = run_k6(env, label, vus, STAGE_SECONDS, offset, a.stage_mix)
             offset += vus * 1000
             time.sleep(NMT_AT)
             snap = None

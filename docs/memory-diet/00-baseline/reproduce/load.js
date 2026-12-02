@@ -26,14 +26,20 @@ export const options = {
   summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(95)', 'p(99)'],
 };
 
+// MIX: full(기본, 전부) · light(조회·메모만 — 무거운 일 없음) · photo(light+사진) · share(light+영상 공유).
+// 일부만 고르면 남은 것끼리 같은 비율로 나눈다. 예열·보정·대체 회차가 고른다.
+const WEIGHTS = {detail: 40, trips: 15, places: 15, memo: 15, photo: 12, share: 3};
+const MIX = __ENV.MIX || 'full';
+const ACTIVE = NAMES.filter((n) => MIX === 'full' || ['detail', 'trips', 'places', 'memo'].includes(n) || n === MIX);
+const TOTAL = ACTIVE.reduce((a, n) => a + WEIGHTS[n], 0);
+
 function pick() {
-  const x = Math.random() * 100;
-  if (x < 40) return 'detail';
-  if (x < 55) return 'trips';
-  if (x < 70) return 'places';
-  if (x < 85) return 'memo';
-  if (x < 97) return 'photo';
-  return 'share';
+  let x = Math.random() * TOTAL;
+  for (const n of ACTIVE) {
+    if (x < WEIGHTS[n]) return n;
+    x -= WEIGHTS[n];
+  }
+  return ACTIVE[ACTIVE.length - 1];
 }
 
 function classify(status) {
