@@ -1,0 +1,12 @@
+time="2026-12-02T17:29:33+09:00" level=warning msg="No services to build"
+time="2026-12-02T17:29:33+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-587-k6-run-42c09976b758 Creating 
+ Container trova-memdiet-587-k6-run-42c09976b758 Created 
+time="2026-12-02T08:30:33Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/3001/photos\": request timeout"
+time="2026-12-02T08:30:43Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/9003/photos\": request timeout"
+time="2026-12-02T08:30:44Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/4004/photos\": request timeout"
+time="2026-12-02T08:30:45Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/5005/photos\": request timeout"
+time="2026-12-02T08:30:50Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/6005/photos\": request timeout"
+time="2026-12-02T08:30:50Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/10005/photos\": request timeout"
+time="2026-12-02T08:30:55Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/1006/photos\": request timeout"
+bigphoto-rep1-vu10: reqs=49 rps=0.51 p95=60007ms ok=42 4xx=0 429=0 503=0 5xx=0 timeout=7

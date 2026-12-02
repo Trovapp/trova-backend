@@ -1,0 +1,111 @@
+[
+ {
+  "label": "rep1-vu10",
+  "vus": 10,
+  "t0": 1796189736.4755158,
+  "t1": 1796189797.495866,
+  "requests": 600,
+  "rps": 9.947904310348818,
+  "p50_ms": 0,
+  "p95_ms": 0,
+  "p99_ms": 0,
+  "max_ms": 0,
+  "over_30s": 0,
+  "retry_after": 0,
+  "status_500": 0,
+  "ok": 0,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 600,
+  "by_name": {
+   "detail": {
+    "p95_ms": 0,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 244
+   },
+   "trips": {
+    "p95_ms": 0,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 85
+   },
+   "places": {
+    "p95_ms": 0,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 78
+   },
+   "memo": {
+    "p95_ms": 0,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 94
+   },
+   "photo": {
+    "p95_ms": 0,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 80
+   },
+   "share": {
+    "p95_ms": 0,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 19
+   }
+  },
+  "app_running": false,
+  "oom_killed": true,
+  "exit_code": 137,
+  "prom": {
+   "heap_used_max_mib": [],
+   "heap_committed_max_mib": [],
+   "nonheap_committed_mib_by_id": [],
+   "threads_live_max": [],
+   "threads_peak": [],
+   "gc_pause_max_s": [],
+   "gc_pause_total_s": [],
+   "gc_count": [],
+   "hikari_active_max": [],
+   "hikari_pending_max": [],
+   "hikari_timeouts": [],
+   "hikari_acquire_max_s": [],
+   "executor_queued_max_by_name": [],
+   "executor_active_max_by_name": [],
+   "kafka_lag_max_by_topic": [],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": []
+  },
+  "container_mem_max_mib": 0.0,
+  "pids_max": 0,
+  "bad_ratio": 1.0
+ }
+]

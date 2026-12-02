@@ -1,0 +1,140 @@
+{
+ "rep": 1,
+ "scenario": "main",
+ "fake_image_kib": "600",
+ "started": 1796192744.9126148,
+ "stages_planned": [
+  10,
+  25,
+  50,
+  100,
+  150,
+  200,
+  300,
+  400
+ ],
+ "stage_seconds": 60,
+ "warmup_vus": 3,
+ "warmup_seconds": 150,
+ "startup_s_1cpu": 18.864404916763306,
+ "java_version": [
+  "OpenJDK 64-Bit Server VM version 21.0.13+9-LTS",
+  "JDK 21.0.13"
+ ],
+ "app_limits": "691011584 691011584 1000000000",
+ "warmup": {
+  "requests": 121,
+  "rps": 0.7986116271029569,
+  "p50_ms": 3.206916,
+  "p95_ms": 4958.412711,
+  "p99_ms": 5548.937236,
+  "max_ms": 6681.975739,
+  "over_30s": 0,
+  "retry_after": 0,
+  "status_500": 0,
+  "ok": 60,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 61,
+  "by_name": {
+   "detail": {
+    "p95_ms": 63.437066799999855,
+    "count": 0,
+    "ok": 26,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 28
+   },
+   "trips": {
+    "p95_ms": 113.2643374999999,
+    "count": 0,
+    "ok": 9,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 6
+   },
+   "places": {
+    "p95_ms": 58.381489599999995,
+    "count": 0,
+    "ok": 10,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 12
+   },
+   "memo": {
+    "p95_ms": 114.81135009999994,
+    "count": 0,
+    "ok": 7,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 8
+   },
+   "photo": {
+    "p95_ms": 6061.30601735,
+    "count": 0,
+    "ok": 7,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 5
+   },
+   "share": {
+    "p95_ms": 70.32416219999999,
+    "count": 0,
+    "ok": 1,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 2
+   }
+  }
+ },
+ "stopped": "예열(3 VU, 1 CPU) 중 앱 종료(OOMKilled=True, exit=137)",
+ "final_state": {
+  "Status": "exited",
+  "Running": false,
+  "Paused": false,
+  "Restarting": false,
+  "OOMKilled": true,
+  "Dead": false,
+  "Pid": 0,
+  "ExitCode": 137,
+  "Error": "",
+  "StartedAt": "2026-12-02T06:25:48.82090221Z",
+  "FinishedAt": "2026-12-02T06:26:45.273600417Z"
+ },
+ "log_counts": {
+  "OutOfMemoryError": 0,
+  "Terminating due to": 0,
+  "SQLTransientConnectionException": 0,
+  "Connection is not available": 0,
+  "TaskRejectedException": 0,
+  "RejectedExecutionException": 0,
+  "AsyncRequestTimeoutException": 0,
+  "SocketTimeoutException": 0,
+  "API 오류 status=5": 0,
+  "HikariPool": 4,
+  "Killed": 0
+ },
+ "fake_external_calls": {
+  "png_bytes_full": 501395,
+  "png_bytes_thumb": 34593,
+  "kakao_keyword": 8,
+  "kakao_image_search": 8,
+  "image_full": 64,
+  "gemini_generate": 8
+ },
+ "finished": 1796192922.826726
+}

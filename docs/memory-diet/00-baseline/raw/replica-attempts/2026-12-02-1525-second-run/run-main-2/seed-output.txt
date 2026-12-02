@@ -1,0 +1,42 @@
+CREATE EXTENSION
+ALTER TABLE
+INSERT 0 300
+INSERT 0 300
+INSERT 0 300
+INSERT 0 300
+INSERT 0 1200
+INSERT 0 20000
+ setval 
+--------
+    300
+(1 row)
+
+ setval 
+--------
+    300
+(1 row)
+
+ setval 
+--------
+    300
+(1 row)
+
+ setval 
+--------
+   1200
+(1 row)
+
+ setval 
+--------
+  20000
+(1 row)
+
+ANALYZE
+  ?column?   | count 
+-------------+-------
+ users       |   300
+ trips       |   300
+ trip_places |  1200
+ places      | 20000
+(4 rows)
+

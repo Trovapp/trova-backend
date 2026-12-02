@@ -1,0 +1,282 @@
+## date
+Wed Dec  2 05:05:11 UTC 2026
+ 05:05:11 up 62 days, 17:10,  0 users,  load average: 0.68, 0.19, 0.09
+## free -m
+               total        used        free      shared  buff/cache   available
+Mem:             956         679          79           0         197         133
+Swap:           2047         114        1933
+## swapon
+NAME      TYPE SIZE   USED PRIO
+/swapfile file   2G 114.8M   -2
+## vmstat 1 5
+procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 0  0 117528  80156   3488 200192   17   11   306    22    3    1  0  0 97  1  1
+ 0  1 117528  80156   3488 200192    0    0     0   312  352  287  0  0 99  1  1
+ 0  0 117528  80156   3488 200192   32    0    32   628  474  452  0  0 99  0  0
+ 0  0 117528  80156   3488 200192    0    0     0     0  286  240  0  0 100  0  0
+ 0  0 117528  80156   3488 200192    0    0     0     8  328  256  1  0 100  0  0
+## ps java
+    PID   RSS    VSZ NLWP     ELAPSED CMD
+1292772 538072 2885080 88    16:19:27 /usr/bin/java -Xmx144m -Xss256k -XX:+ExitOnOutOfMemoryError -XX:+UseG1GC -Xlog:gc*=info,gc+cpu=info,safepoint=info:file=/opt/trova-backend/gc-logs/gc.log:time,uptime,level,tags:filecount=5,filesize=10m -jar /opt/trova-backend/app.jar
+## status
+VmPeak:	 2887892 kB
+VmSize:	 2885080 kB
+VmHWM:	  552576 kB
+VmRSS:	  538072 kB
+RssAnon:	  528636 kB
+RssFile:	    9436 kB
+VmSwap:	       0 kB
+Threads:	88
+## smaps_rollup
+f7000000-7fff7b678000 ---p 00000000 00:00 0                              [rollup]
+Rss:              538072 kB
+Pss:              537153 kB
+Pss_Dirty:        528648 kB
+Pss_Anon:         528636 kB
+Pss_File:           8517 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1060 kB
+Shared_Dirty:          0 kB
+Private_Clean:      8364 kB
+Private_Dirty:    528648 kB
+Referenced:       533800 kB
+Anonymous:        528636 kB
+KSM:                   0 kB
+LazyFree:              0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+## top rss
+    PID   RSS COMMAND
+1292772 538072 java
+    397 27684 multipathd
+ 131990 22044 systemd-journal
+    718 20576 caddy
+    777 13392 iscsid
+ 773591 11532 snapd
+   1068 10844 gomon
+    722 10760 fail2ban-server
+1307281 10900 sshd
+1307284  9896 systemd
+1307338  7996 sshd
+   1096  6956 oci-wlp
+      1  7224 systemd
+    731  7428 updater
+    764  6964 udisksd
+   5175  5896 packagekitd
+    760  5852 systemd-logind
+1307285  5096 (sd-pam)
+    825  4740 polkitd
+ 131988  4516 systemd-resolve
+    719  4188 dbus-daemon
+    725  3960 networkd-dispat
+    807  3792 unattended-upgr
+ 132079  3864 systemd-timesyn
+## meminfo
+MemTotal:         979596 kB
+MemFree:           77636 kB
+MemAvailable:     136364 kB
+Buffers:            3748 kB
+Cached:           189568 kB
+SwapCached:        28784 kB
+Active:           304992 kB
+Inactive:         446088 kB
+Active(anon):     233796 kB
+Inactive(anon):   338520 kB
+Active(file):      71196 kB
+Inactive(file):   107568 kB
+Unevictable:       34684 kB
+Mlocked:           34684 kB
+SwapTotal:       2097148 kB
+SwapFree:        1979620 kB
+Zswap:                 0 kB
+Zswapped:              0 kB
+Dirty:               548 kB
+Writeback:             0 kB
+AnonPages:        591136 kB
+Mapped:            92148 kB
+Shmem:               276 kB
+KReclaimable:      12472 kB
+Slab:              72648 kB
+SReclaimable:      12472 kB
+SUnreclaim:        60176 kB
+KernelStack:        4704 kB
+PageTables:         6696 kB
+SecPageTables:         0 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     2586944 kB
+Committed_AS:    1415868 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:       24220 kB
+VmallocChunk:          0 kB
+Percpu:             1376 kB
+HardwareCorrupted:     0 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:         0 kB
+FilePmdMapped:         0 kB
+Unaccepted:            0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:      148392 kB
+DirectMap2M:      894976 kB
+DirectMap1G:           0 kB
+## services
+UNIT                                                       LOAD   ACTIVE SUB     DESCRIPTION
+caddy.service                                              loaded active running Caddy
+cron.service                                               loaded active running Regular background program processing daemon
+dbus.service                                               loaded active running D-Bus System Message Bus
+fail2ban.service                                           loaded active running Fail2Ban Service
+getty@tty1.service                                         loaded active running Getty on tty1
+irqbalance.service                                         loaded active running irqbalance daemon
+iscsid.service                                             loaded active running iSCSI initiator daemon (iscsid)
+multipathd.service                                         loaded active running Device-Mapper Multipath Device Controller
+networkd-dispatcher.service                                loaded active running Dispatcher daemon for systemd-networkd
+packagekit.service                                         loaded active running PackageKit Daemon
+polkit.service                                             loaded active running Authorization Manager
+rpcbind.service                                            loaded active running RPC bind portmap service
+rsyslog.service                                            loaded active running System Logging Service
+serial-getty@ttyS0.service                                 loaded active running Serial Getty on ttyS0
+snap.oracle-cloud-agent.oracle-cloud-agent-updater.service loaded active running Service for snap application oracle-cloud-agent.oracle-cloud-agent-updater
+snap.oracle-cloud-agent.oracle-cloud-agent.service         loaded active running Service for snap application oracle-cloud-agent.oracle-cloud-agent
+snapd.service                                              loaded active running Snap Daemon
+ssh.service                                                loaded active running OpenBSD Secure Shell server
+systemd-journald.service                                   loaded active running Journal Service
+systemd-logind.service                                     loaded active running User Login Management
+systemd-networkd.service                                   loaded active running Network Configuration
+systemd-resolved.service                                   loaded active running Network Name Resolution
+systemd-timesyncd.service                                  loaded active running Network Time Synchronization
+systemd-udevd.service                                      loaded active running Rule-based Manager for Device Events and Files
+trova-backend.service                                      loaded active running Trova backend (Spring Boot)
+udisks2.service                                            loaded active running Disk Manager
+unattended-upgrades.service                                loaded active running Unattended Upgrades Shutdown
+user@1001.service                                          loaded active running User Manager for UID 1001
+
+LOAD   = Reflects whether the unit definition was properly loaded.
+ACTIVE = The high-level unit activation state, i.e. generalization of SUB.
+SUB    = The low-level unit activation state, values depend on unit type.
+28 loaded units listed.
+## journal
+Archived and active journals take up 1.1G in the file system.
+## unit
+# /etc/systemd/system/trova-backend.service
+[Unit]
+Description=Trova backend (Spring Boot)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=trova
+Group=trova
+WorkingDirectory=/opt/trova-backend
+EnvironmentFile=/opt/trova-backend/.env
+ExecStart=/usr/bin/java -Xmx384m -Xss256k -XX:+ExitOnOutOfMemoryError -jar /opt/trova-backend/app.jar
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+NoNewPrivileges=yes
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+
+# /etc/systemd/system/trova-backend.service.d/gc.conf
+[Service]
+ExecStart=
+ExecStart=/usr/bin/java -Xmx144m -Xss256k -XX:+ExitOnOutOfMemoryError -XX:+UseG1GC -Xlog:gc*=info,gc+cpu=info,safepoint=info:file=/opt/trova-backend/gc-logs/gc.log:time,uptime,level,tags:filecount=5,filesize=10m -jar /opt/trova-backend/app.jar
+
+# /etc/systemd/system/trova-backend.service.d/memory-swap.conf
+# Trova #331: java 메모리가 스왑으로 밀려나 GC가 수 초 멈추는 것을 막는다(2026-11-06). 되돌리기: 이 파일 삭제 후 daemon-reload, restart
+[Service]
+MemorySwapMax=0
+
+# /etc/systemd/system/trova-backend.service.d/pipeline.conf
+[Service]
+Environment=PIPELINE_NICE=0
+## heap_info
+1292772:
+ garbage-first heap   total 147456K, used 103526K [0x00000000f7000000, 0x0000000100000000)
+  region size 1024K, 28 young (28672K), 1 survivors (1024K)
+ Metaspace       used 169034K, committed 170688K, reserved 1245184K
+  class space    used 21093K, committed 21888K, reserved 1048576K
+## flags
+1292772:
+-XX:CICompilerCount=2 -XX:ConcGCThreads=1 -XX:+ExitOnOutOfMemoryError -XX:G1ConcRefinementThreads=2 -XX:G1EagerReclaimRemSetThreshold=12 -XX:G1HeapRegionSize=1048576 -XX:G1RemSetArrayOfCardsEntries=12 -XX:G1RemSetHowlMaxNumBuckets=8 -XX:G1RemSetHowlNumBuckets=4 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=16777216 -XX:MarkStackSize=4194304 -XX:MaxHeapSize=150994944 -XX:MaxNewSize=90177536 -XX:MinHeapDeltaBytes=1048576 -XX:MinHeapSize=8388608 -XX:NonNMethodCodeHeapSize=5826188 -XX:NonProfiledCodeHeapSize=122916026 -XX:ProfiledCodeHeapSize=122916026 -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SoftMaxHeapSize=150994944 -XX:-THPStackMitigation -XX:ThreadStackSize=256 -XX:+UseCompressedOops -XX:+UseG1GC 
+## codecache
+1292772:
+CodeHeap 'non-profiled nmethods': size=120036Kb used=19196Kb max_used=19196Kb free=100839Kb
+ bounds [0x00007f7c742c7000, 0x00007f7c75597000, 0x00007f7c7b800000]
+CodeHeap 'profiled nmethods': size=120032Kb used=34384Kb max_used=37489Kb free=85647Kb
+ bounds [0x00007f7c6c800000, 0x00007f7c6eca0000, 0x00007f7c73d38000]
+CodeHeap 'non-nmethods': size=5692Kb used=2244Kb max_used=2310Kb free=3447Kb
+ bounds [0x00007f7c73d38000, 0x00007f7c73fa8000, 0x00007f7c742c7000]
+CodeCache: size=245760Kb, used=55824Kb, max_used=58995Kb, free=189933Kb
+ total_blobs=18161, nmethods=16975, adapters=1089, full_count=0
+Compilation: enabled, stopped_count=0, restarted_count=0
+## threads by name
+     12 http-nio-127.0.
+      6 micrometer-kafk
+      5 org.springframe
+      5 kafka-coordinat
+      5 ThreadPoolTaskS
+      3 Cleaner
+      2 trip-event
+      2 java
+      2 HttpClient-1-Wo
+      2 GC Thread
+      2 ForkJoinPool-1-
+      2 Catalina-utilit
+      1 trip-kafka
+      1 ship-and-ping-c
+      1 ship-and-ping
+      1 scheduling
+      1 pipeline
+      1 otlp-metrics-pu
+      1 kafka-producer-
+      1 container
+      1 Write-Updater
+      1 Write-Poller
+      1 VirtualThread-u
+      1 VM Thread
+      1 VM Periodic Tas
+      1 Signal Dispatch
+      1 Service Thread
+      1 Reference Handl
+      1 Read-Updater
+      1 Read-Poller
+      1 Notification Th
+      1 Monitor Deflati
+      1 Java2D Disposer
+      1 HttpClient-9-Se
+      1 HttpClient-8-Se
+      1 HttpClient-7-Se
+      1 HttpClient-6-Se
+      1 HttpClient-5-Se
+      1 HttpClient-4-Se
+      1 HttpClient-3-Se
+      1 HttpClient-2-Se
+      1 HttpClient-1-Se
+      1 HikariPool-1:ho
+      1 G1 Service
+      1 G1 Refine
+      1 G1 Main Marker
+      1 G1 Conc
+      1 Finalizer
+      1 Common-Cleaner
+      1 C2 CompilerThre
+      1 C1 CompilerThre
+      1 Attach Listener
