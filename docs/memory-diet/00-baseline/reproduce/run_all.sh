@@ -14,7 +14,6 @@ BASE="$REPO/docs/memory-diet/00-baseline"
 RAW="$BASE/raw/replica"
 PROJECT=trova-memdiet-587
 COMPOSE=(docker compose -f "$HERE/compose.yml" -p "$PROJECT")
-PY=/private/tmp/trova-534-report-venv/bin/python
 LIMIT_MIN="${LIMIT_MIN:-150}"
 START=$(date +%s)
 DEADLINE=$((START + LIMIT_MIN * 60 - 300))
@@ -117,7 +116,7 @@ run_rep() {  # 시나리오 이름, 회차, 사진 KiB, 나머지는 run_memdiet
   local name="$1" rep="$2" kib="$3" dir="$RAW/run-$1-$2"
   shift 3
   say "회차 $name-$rep 시작(사진 ${kib}KiB, 상한 ${APP_MEMORY:-659m}, $*)"
-  FAKE_IMAGE_KIB="$kib" "$PY_RUN" "$HERE/run_memdiet.py" --scenario "$name" --rep "$rep" --out "$dir" --deadline "$DEADLINE" "$@" || FAILED=1
+  APP_MEMORY="${APP_MEMORY:-659m}" APP_EXTRA_ENV="$APP_EXTRA_ENV" FAKE_IMAGE_KIB="$kib" "$PY_RUN" "$HERE/run_memdiet.py" --scenario "$name" --rep "$rep" --out "$dir" --deadline "$DEADLINE" "$@" || FAILED=1
   grep -q '"error"' "$dir/meta.json" 2>/dev/null && FAILED=1
   ls "$dir"/gc.log* >/dev/null 2>&1 && gzip -f "$dir"/gc.log*
 }
@@ -147,7 +146,7 @@ if [ -x "$CHROME" ] && [ -f "$BASE/img/charts.txt" ]; then
   while read -r name w h; do
     [ -f "$BASE/img/$name.svg" ] || continue
     "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$WORK/chrome-svg" --hide-scrollbars \
-      --force-device-scale-factor=2 --window-size="$w,$h" --screenshot="$BASE/img/$name.png" "file://$BASE/img/$name.svg" >/dev/null 2>&1 \
+      --force-device-scale-factor=2 --window-size="$w,$h" --screenshot="$BASE/img/$name.png" "file://$BASE/img/$name.svg" </dev/null >/dev/null 2>&1 \
       && say "차트 PNG: img/$name.png" || say "차트 PNG 실패: $name (SVG는 남음)"
   done < "$BASE/img/charts.txt"
 else
