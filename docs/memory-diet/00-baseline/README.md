@@ -20,6 +20,22 @@
   복제 java가 운영(16시간 뒤 526~538MiB)보다 기동만으로 60MiB 이상 큰 것은 조건 차이다. 맥 arm64 Docker, JDK 21.0.13(운영 21.0.12), NMT 자체 약 8MiB 등이 섞였다.
   NMT 밖(RSS − NMT)이 복제 144MiB로 크다. 그래서 세 번째 실행은 먼저 보정 회차로 이 차이를 재서 상한에 더한다(아래 B "복제 조건").
   원본: [두 번째 실행 기록](raw/replica-attempts/2026-12-02-1525-second-run/).
+- 세 번째 실행(17:05~17:47, 상한 보정 752MiB)에서는 섞인 부하(사진·공유 포함)가 **세 회차 모두 첫 단계 10 VU를 못 넘겼다**. main-2와 bigphoto-1은 OOMKilled, main-1은 상한 직전(770MiB)에서 `jcmd`도 응답하지 않아 멈췄다.
+  이번에는 힙이 아니었다. 사진 600KiB에서 Humongous는 0~1영역이었다.
+  쉼 상태 컨테이너 약 690MiB 위에 영상 분석 파이썬(가짜 110MiB)이 뜨고, 사진 요청 여러 개가 카카오 연결 시간 초과(0.125 CPU)로 붙잡혀 있는 동안 메모리가 30초 만에 645→781MiB로 올랐다.
+  → 메모리를 가장 크게 흔드는 것은 **무거운 일 두 가지(사진, 영상 분석 파이썬)가 겹치는 순간**이다. 둘 다 동시 개수를 메모리 기준으로 막아야 한다(C 3단계).
+
+## 한눈 결론
+
+1. **java 종료(5xx보다 나쁨)가 먼저 온다.**
+   - 사진·영상 분석 같은 무거운 일이 몇 개만 겹쳐도 사용자 10명에서 프로세스가 죽었다(복제 6회 중 6회).
+   - 조회·메모만이면 50명까지 5xx 0이다.
+2. **조회만 늘리면 DB 연결 줄이 먼저 막힌다.**
+   - 100명에서 응답 없음, 150명에서 500 39건이 났다. 500은 모두 Hikari 연결 대기 30초 초과였다.
+   - 메모리는 버텼다(최대 681MiB).
+3. **메모리 1순위는 malloc 아레나다.**
+   - 복제에서 `MALLOC_ARENA_MAX=2` 하나로 java RSS가 631→491MiB(−140MiB)로 줄었다.
+   - 단, 복제는 THP가 `always`라 부풀려진 값이다. 운영 기대치는 수십 MiB로 보고, 운영 전후로 확인한다.
 
 → **3단계 1순위**: 사진 동시 처리 제한, 이미지를 힙에 통째로 올리지 않기, 넘치면 사진 없이 또는 503 + `Retry-After`(아래 C·D).
 
@@ -33,9 +49,11 @@
 | 운영 스왑 사용 | 111~114MiB (7일 최대 200MiB), java는 0(`MemorySwapMax=0`) | `swapon`, `/proc/<pid>/status` |
 | 운영 p95 (7일, SSE 제외) | 2.03초 | Grafana |
 | 운영 5xx (7일) | 50건 / 요청 53.7만 — 부하와 무관(아래) | Grafana, 운영 로그 |
-| 복제 영역별 메모리(NMT) | ⏳ 측정 중 | 복제 |
-| 복제: 오류 없이 버틴 최대 사용자 | ⏳ 측정 중 | 복제 |
-| 복제: 처음 망가진 지점과 방식 | ⏳ 측정 중 | 복제 |
+| 복제 영역별 메모리(NMT, 예열 뒤 쉼) | 힙 144 / 클래스·메타 144 / 코드 48 / GC 40 / 스레드 8 / 기타(심볼 등) 72 = NMT 460MiB, **NMT 밖 170MiB**, RSS 631MiB | 복제 보정 회차 |
+| 복제: `MALLOC_ARENA_MAX=2` | RSS 631→**491MiB**, NMT 밖 170→31MiB, 컨테이너 700→548MiB(같은 예열) | 복제 보정 회차 2개 |
+| 복제: 오류 없이 버틴 최대 사용자 | 조회·메모만: **50 VU**(p95 12.1초, 0.125 CPU) / 사진·공유 섞음: 10 VU 미만 | 복제 |
+| 복제: 처음 망가진 지점과 방식 | 섞음: **10 VU에서 컨테이너 OOM**(java 종료, 3회 모두). 조회만: 100 VU 응답 없음 6, 150 VU **500 39건(DB 연결 대기 30초 초과)**·응답 없음 65 | 복제 |
+| 정상 거절(429/503) | 모든 회차 0건 — 과부하 때 정상 거절 경로가 없다 | 복제 |
 
 ## A. 운영 기준값 (읽기만, 2026-12-02 05:04 UTC)
 
@@ -56,7 +74,7 @@
 
 ### 최근 7일 (Grafana Cloud, 2026-11-25 05:00 ~ 12-02 05:00 UTC)
 
-![운영 7일](img/prod-grafana-7d.png)
+![운영 7일](img/prod-grafana-7d.svg)
 
 | 지표 | 7일 값 | 메모 |
 |---|---|---|
@@ -75,7 +93,60 @@
 
 ## B. 복제에서 메모리 내역과 과부하 때 동작
 
-⏳ 복제 측정(`reproduce/run_all.sh`) 결과로 채운다.
+세 번째 실행(2026-12-02 17:05~17:47, 커밋 2ec65d7) 결과다. 회차별 표: [summary.md](raw/replica/summary.md)(원본 [summary.json](raw/replica/summary.json)·[summary.csv](raw/replica/summary.csv)·`run-*/`).
+
+### B-1. 복제 java 메모리는 어디에 있나 (NMT)
+
+![NMT](img/replica-nmt.svg)
+
+| 시점(보정 회차, 상한 1200MiB) | RSS | NMT 합계 | NMT 밖 | 힙 | 클래스·메타 | 코드 | GC | 스레드 | 기타 | AnonHugePages |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 기동 직후, glibc 기본값 | 589 | 440 | 149 | 144 | 135 | 30 | 40 | 7 | 70 | 354 |
+| 예열 뒤 쉼, glibc 기본값 | **631** | 460 | **170** | 144 | 144 | 48 | 40 | 8 | 72 | 364 |
+| 기동 직후, `MALLOC_ARENA_MAX=2` | 454 | 438 | 16 | 144 | 135 | 29 | 40 | 7 | 70 | 212 |
+| 예열 뒤 쉼, `MALLOC_ARENA_MAX=2` | **491** | 460 | **31** | 144 | 144 | 50 | 41 | 8 | 72 | 220 |
+
+(MiB. "기타" = 심볼 49 + NMT 자체 8 + 내부·모듈 등.) 회차 간 차이: 기동 직후 RSS 578~589, 예열 뒤 쉼 631~634(사진 예열 회차만 658)로 5회 모두 비슷했다.
+
+- **NMT 안(JVM이 아는 몫)은 아레나 설정과 상관없이 460MiB로 같다.** 차이는 전부 NMT 밖(glibc malloc 아레나)에서 났다(170→31MiB).
+- 복제 환경: arm64, glibc 2.43, 온라인 CPU 10개(보이는 CPU 2개), **THP `[always]`**. 운영 java는 AnonHugePages 0이다.
+  THP가 아레나의 64MiB 영역을 큰 페이지로 채워 복제의 NMT 밖 몫을 부풀린 것으로 본다(추정). 복제 RSS가 운영보다 컸던 이유도 이것이다.
+- 운영 추정: 운영 RSS 538에서 같은 영역들(힙 144, 메타스페이스 167, 코드 58, GC·스레드·심볼 약 120)을 빼면 NMT 밖은 **약 40~60MiB**다. 운영에서 아레나를 줄여 얻을 수 있는 것도 이 범위로 본다. NMT를 운영에서 켜지 않아 추정이다.
+- 운영보다 작게 잡힌 것: 메타스페이스 committed(`GC.heap_info` 기준, 클래스 공간 포함)가 복제 쉼 141MiB, 운영 167MiB다. 운영은 16시간 동안 더 많은 기능 경로를 탔다.
+
+### B-2. 사진·공유를 섞으면 10 VU에서 java가 죽는다
+
+![컨테이너 메모리 추이](img/replica-memory-timeline.svg)
+
+| 회차 | 상한 | 결과 | 무엇이 올렸나(docker stats 5초·앱 로그) |
+|---|---|---|---|
+| main-1 | 752MiB | 10 VU 40초쯤 컨테이너 770MiB. `jcmd`가 60초 안에 응답하지 않아 도구가 멈춤 | 693→771MiB(30초) |
+| main-2 | 752MiB | 10 VU에서 **OOMKilled**(exit 137). 요청 83 중 응답 없음 10, 30초 넘음 9 | 17:24:46 영상 분석 시작(파이썬) → 사진 요청 7개가 카카오 연결 시간 초과로 붙잡힘 → 645→781MiB(30초) |
+| bigphoto-1 | 752MiB | 예열(사진 포함)에서 이미 상한에 28번 닿음 → 10 VU에서 **OOMKilled**. GC 최대 19.3초 | 690→777MiB, 프로세스 수 86→111 |
+
+- 첫 실행(사진 3.2MiB, 10 VU 예열)은 **힙 OOM**(Humongous 68MiB)이었다. 세 번째 실행(사진 600KiB)은 힙 Humongous 0~1영역으로, **컨테이너 메모리**가 넘쳤다.
+  둘 다 무거운 일의 동시 개수 제한이 없어서 생겼다.
+- 운영으로 옮기면: java 538MiB + 분석 파이썬 81~133MiB = 619~671MiB다. 서비스 몫 659MiB(A)와 거의 같다. 분석 하나와 사진 몇 개가 겹치면 운영도 여유가 없다.
+- 0.125 CPU에서는 사진 요청이 TLS 연결을 못 끝내(카카오 `Connect timed out`) 오래 붙잡힌다. 그동안 받은 이미지와 스레드가 메모리를 쥐고 있다. 운영 vCPU 2에서는 덜하겠지만 동시 개수 제한이 없는 것은 같다.
+
+### B-3. 조회·메모만이면 50 VU까지 5xx 0, 이후 DB 연결 줄에서 막힌다
+
+![단계 부하](img/replica-stages.svg)
+
+| VU | 요청 | p95 | 500 | 응답 없음(60초) | 30초 넘음 | 컨테이너 최대 | 스레드 | DB 대기 최대 | GC 최대 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 319 | 2.8초 | 0 | 0 | 0 | 658MiB | 63 | 1 | 1.4초 |
+| 25 | 450 | 12.3초 | 0 | 0 | 0 | 667MiB | 79 | 3 | 0.9초 |
+| 50 | 481 | 12.1초 | 0 | 0 | 0 | 673MiB | 104 | 16 | 1.0초 |
+| 100 | 417 | 36.0초 | 0 | 6 | 42 | 677MiB | 153 | — | 1.3초 |
+| 150 | 403 | 60.0초 | **39** | **65** | 184 | 681MiB | 217 | 대기 75(로그) | — |
+
+- **150 VU 500 39건의 예외는 모두 DB 연결 대기 초과다.** 앱 로그에는 `HikariPool-1 - Connection is not available, request timed out after 30000ms (total=10, active=10, idle=0, waiting=75)`가 89줄 있다.
+  이것이 `DataAccessResourceFailureException`·`CannotCreateTransactionException`으로 바뀌어 처리기 없이 500이 된다.
+  429·503은 0건이다. Hikari 로그 키워드는 1,293줄, `SQLTransientConnectionException` 147건이다.
+- 메모리는 버텼다. 컨테이너 최대 681MiB, cgroup이 상한에 13번 닿았지만 페이지 캐시를 돌려받아 살았다. 스레드는 73→217개로 늘었고, NMT 스레드 영역은 8→30MiB였다.
+- **지연은 메모리와 따로 봐야 한다.** 10 VU에서 이미 p95 2.8초다. 앱 CPU가 0.125(운영 vCPU 2의 일부만 쓰는 2026-11-25 도구 조건)라 CPU 탓이 크다.
+  운영 7일 p95는 2.03초다. 이 표의 지연 숫자는 "복제 조건에서의 상대 비교"로만 쓴다.
 
 ### 복제 조건
 
@@ -116,27 +187,28 @@ docker stats는 기동부터 5초마다 남긴다.
 
 ## C. 1~3단계 후보와 기대 효과
 
-⏳ 복제 NMT 숫자로 근거를 채운다. 지금은 운영 숫자 근거만 적는다.
+순서는 "위험이 큰 것 먼저, 같은 단계 안에서는 코드 변경 없이 되는 것 먼저"다. 각 단계는 이 문서의 숫자를 전으로 두고 같은 도구로 후를 잰다.
 
 | 단계 | 후보 | 근거 숫자 | 기대 효과 | 조심할 점 |
 |---|---|---|---|---|
-| 1 | 코드 캐시 상한(`-XX:ReservedCodeCacheSize=64m`), 필요하면 `-XX:TieredStopAtLevel=1` | 코드 캐시 사용 58MiB(최대 59), profiled 37MiB | 상한은 RSS 변화 적음(안전장치). C1만 쓰면 profiled 몫 약 30MiB↓ | C1만 쓰면 CPU·지연 증가 → 같은 부하로 비교 |
-| 1 | malloc 아레나 제한(`MALLOC_ARENA_MAX=2`) | RSS − (힙+메타+코드) ≈ 155MiB 중 NMT로 안 잡히는 몫 | ⏳ | 효과는 복제 NMT vs RSS 차이로 판단 |
-| 1 | GC 바꾸기(Serial) 또는 G1 자료구조 줄이기 | ⏳ NMT GC 영역 | ⏳ | GC 멈춤 시간 비교 필수 |
-| 1 | 메타스페이스: 안 쓰는 자동 설정·라이브러리 끄기 | 메타스페이스 167MiB, 클래스 공간 21MiB | 클래스 수에 비례 | 상한(`MaxMetaspaceSize`)만 걸면 OOM 위험 — 사용량 자체를 줄여야 |
-| 2 | Tomcat 최대 스레드 200 → 예: 40 + 대기열 상한 | 운영 7일 스레드 최대 256 | 스레드 스택·스레드별 버퍼 | 줄이면 몰릴 때 대기 — 3단계 거절과 같이 |
+| **1 (1순위)** | malloc 아레나 제한(`MALLOC_ARENA_MAX=2`, systemd drop-in 환경 변수 하나) | 복제 RSS 631→491MiB, NMT 밖 170→31MiB, NMT 안은 460 그대로(B-1) | 복제 −140MiB. 운영은 THP 차이로 **약 40~60MiB 범위 추정** | 복제 THP `always` 때문에 부풀려진 값이다. 운영 적용 전후 RSS로 확인한다. 아레나가 줄면 malloc 잠금 경합이 늘 수 있어 p95를 같이 본다 |
+| 1 | 코드 캐시 상한(`-XX:ReservedCodeCacheSize=64m`), 필요하면 `-XX:TieredStopAtLevel=1` | 코드 캐시 운영 58MiB(최대 59), 복제 쉼 48~50MiB | 상한은 RSS 변화 적음(안전장치). C1만 쓰면 profiled 몫 약 30MiB↓ | C1만 쓰면 CPU·지연 증가 — 0.125 CPU 복제에서 이미 p95가 큼 |
+| 1 | GC 자료구조 줄이기(Serial GC 비교 또는 G1 영역 크기) | NMT GC 영역 40~42MiB(힙 144MiB의 28%) | Serial이면 수십 MiB↓(추정) | GC 멈춤 비교 필수(복제 GC 최대 0.9~1.4초, 운영 7일 최대 1.49초) |
+| 1 | 메타스페이스: 안 쓰는 자동 설정·라이브러리 끄기 | 운영 167MiB, 복제 쉼 141MiB(클래스 2.6만 개) | 클래스 수에 비례 | 상한(`MaxMetaspaceSize`)만 걸면 OOM 위험 — 사용량 자체를 줄여야 |
+| 2 | DB 연결 대기 시간 30초 → 짧게(예: 3~5초) + 처리기에서 503 | 복제 150 VU **500 39건 전부 Hikari 30초 대기 초과**(waiting 75), 운영 7일 대기 최대 120 | 500·응답 없음 → 빠른 503 | 풀 크기를 늘리기보다 대기 상한 — DB(Supabase) 연결 한도도 있음 |
+| 2 | Tomcat 최대 스레드 200 → 예: 40 + 대기열 상한 | 복제 스레드 73→217개, NMT 스레드 8→30MiB. 운영 7일 최대 256 | 스레드 스택·스레드별 버퍼 약 20MiB↓ | 줄이면 몰릴 때 대기 — 3단계 거절과 같이 |
 | 2 | HttpClient 하나로 묶기 | 선택기 스레드 9개(`HttpClient-N-SelectorManager`) | 스레드 약 8개↓ | |
-| 2 | DB 연결 대기 시간 30초 → 짧게 | 운영 대기 최대 120개, 풀 10 모두 사용 | 응답 없음 대신 빠른 503 | |
-| **3 (1순위)** | 사진 API: 동시 처리 제한 + 이미지를 힙에 통째로 올리지 않기(받는 즉시 줄여 읽거나 크기 제한을 낮춤) + 넘치면 사진 없이/503 + `Retry-After` | 첫 실행에서 예열 2~17초 만에 힙 OOM·컨테이너 OOM(Humongous 68MiB/힙 144MiB). 요청당 이미지 최대 12장 × 최대 4MiB | 프로세스 종료를 없앰(가장 큰 위험) | 사진이 늦게 뜨거나 빠질 수 있음 — 앱은 빈 목록이면 사진 칸을 숨긴다 |
-| 3 | 영상 분석 파이썬 동시 1개(메모리 여유 기준) | Kafka 동시 2, 파이썬 1개 81~133MiB | 최대 약 130MiB↓ | 분석 대기 늘어남 |
+| **3 (1순위)** | 사진 API: 동시 처리 제한 + 이미지를 힙에 통째로 올리지 않기(받는 즉시 줄여 읽거나 크기 제한을 낮춤) + 넘치면 사진 없이/503 + `Retry-After` | 첫 실행 힙 OOM(Humongous 68MiB/힙 144MiB). 세 번째 실행 10 VU 컨테이너 OOM 3회(사진 요청 7개가 붙잡힌 채 645→781MiB). 요청당 이미지 최대 12장 × 최대 4MiB | 프로세스 종료를 없앰(가장 큰 위험) | 사진이 늦게 뜨거나 빠질 수 있음 — 앱은 빈 목록이면 사진 칸을 숨긴다 |
+| **3 (2순위)** | 영상 분석 파이썬: 메모리 여유를 보고 시작(동시 1개), 아니면 대기열에 남김 | 세 번째 실행 OOM은 분석 시작 직후. 파이썬 1개 81~133MiB, 운영 java 538 + 파이썬 = 619~671MiB(서비스 몫 659) | 최대 약 130MiB 몰림 제거 | 분석 대기 늘어남(이미 Kafka에 있어 잃지는 않음) |
+| 3 | 전체 동시 처리 상한(필터 세마포어) → 넘치면 503 + `Retry-After` | 모든 회차 429/503 0건, 100 VU부터 응답 없음 | 응답 없음 → 정상 거절 | 상한값은 2단계 뒤 다시 잰다 |
 
 ## D. 사람이 몰려도 5xx 대신 정상 거절(429/503 + `Retry-After`)로 가려면 막을 곳
 
 | # | 곳 | 지금 동작 | 바꿀 방향 |
 |---|---|---|---|
-| 1 | DB 연결 대기 — `src/main/resources/application.yml:21`(Hikari 기본값: 풀 10, 대기 30초), 처리기 없음 | 30초 기다린 뒤 `SQLTransientConnectionException` → **500**. 운영 7일 대기 최대 120 | 대기 시간을 짧게 + `CannotGetJdbcConnectionException`을 503 + `Retry-After`로(`TaskRejectionHandler.java:18` 옆) |
+| 1 | DB 연결 대기 — `src/main/resources/application.yml:21`(Hikari 기본값: 풀 10, 대기 30초), 처리기 없음 | 30초 기다린 뒤 `SQLTransientConnectionException` → **500**. 복제 150 VU 500 39건이 전부 이것(B-3). 운영 7일 대기 최대 120 | 대기 시간을 짧게 + `CannotGetJdbcConnectionException`을 503 + `Retry-After`로(`TaskRejectionHandler.java:18` 옆) |
 | 2 | Tomcat 요청 줄 — `application.yml:8`(최대 스레드·accept-count 기본값) | 200개가 바쁘면 연결이 쌓여 클라이언트 시간 초과(**응답 없음**) | 동시 처리 상한을 두고 넘치면 즉시 503(필터에서 세마포어) |
-| 3 | 사진 — `PlacePhotoController.java:53` → `KakaoPhotoSelector.java:94`(이미지 받기 최대 12번), `ImageDownscaler.java:34`, `KakaoPhotoSelector.java:122`(Gemini) | 요청 스레드에서 동시 개수 제한 없이 이미지를 통째로 힙에 받음 → **힙 OOM으로 java 종료**(첫 복제 실행 2회 모두) | 동시 N개 넘으면 사진 없이(빈 목록) 또는 503 + `Retry-After`, 이미지는 스트림으로 줄여 읽기 — **가장 먼저** |
+| 3 | 사진 — `PlacePhotoController.java:53` → `KakaoPhotoSelector.java:94`(이미지 받기 최대 12번), `ImageDownscaler.java:34`, `KakaoPhotoSelector.java:122`(Gemini) | 요청 스레드에서 동시 개수 제한 없이 이미지를 통째로 힙에 받음 → **힙 OOM으로 java 종료**(첫 복제 실행 2회 모두), 세 번째 실행에서는 분석 파이썬과 겹쳐 컨테이너 OOM | 동시 N개 넘으면 사진 없이(빈 목록) 또는 503 + `Retry-After`, 이미지는 스트림으로 줄여 읽기 — **가장 먼저** |
 | 4 | 영상 분석 — `application.yml:132`(Kafka 동시 2), `PipelineRunner.java:123`(다운로드만 1개 제한) | 파이썬 2개가 힙 밖 메모리 약 260MiB까지 | 메모리 여유를 보고 시작, 아니면 대기열에 남김(이미 Kafka에 있음) |
 | 5 | 작업 거절 — `TaskRejectionHandler.java:20` | 503, **`Retry-After` 없음** | 헤더 추가 |
 | 6 | 하루 한도 — `QuotaExceededHandler.java:17` | 429, **`Retry-After` 없음** | 한국 자정까지 초 |
@@ -148,9 +220,31 @@ docker stats는 기동부터 5초마다 남긴다.
 ## 재현 방법
 
 ```bash
-bash docs/memory-diet/00-baseline/reproduce/run_all.sh   # 약 60~75분, 상한 LIMIT_MIN=120
+bash docs/memory-diet/00-baseline/reproduce/run_all.sh   # 측정 약 42분(세 번째 실행 17:05~17:47), 상한 LIMIT_MIN=150
 ```
 
+- 순서: JAR·이미지 빌드 → 보정 2회(상한 1200MiB, glibc 기본 / `MALLOC_ARENA_MAX=2`) → 상한 계산([calib_limit.py](reproduce/calib_limit.py)) → 본 측정 2회·큰 사진 1회 → (본 측정이 첫 단계도 못 버티면) 조회·메모만 대체 회차 → 표·SVG 차트 → Chrome으로 PNG(제한 시간 있음) → 내림.
+- 차트는 표준 라이브러리로 그린 SVG(`img/*.svg`)가 원본이다. PNG는 Chrome 변환 결과다.
 - 운영 읽기: `ssh … 'free -m; swapon --show; vmstat 1 5; ps …; cat /proc/<pid>/status; jcmd <pid> GC.heap_info; jcmd <pid> VM.flags; jcmd <pid> Compiler.codecache'`(쓰기·멈춤 명령 없음, NMT 안 켬).
 - Grafana 7일: [prod_grafana_7d.py](reproduce/prod_grafana_7d.py)(키는 `~/.trova-grafana.env`에서 읽고 출력하지 않음).
 - 표·차트: [report_memdiet.py](reproduce/report_memdiet.py)(저장된 원본만 읽음).
+
+## 캡처
+
+| 파일 | 내용 |
+|---|---|
+| [img/prod-grafana-7d.svg](img/prod-grafana-7d.svg) | 운영 7일 8개 패널(힙·메모리·GC·p95·5xx/429·스레드·DB·헬스 체크·steal) |
+| [img/replica-nmt.svg](img/replica-nmt.svg) | 복제 JVM 영역별 메모리 + NMT 밖(아레나) — 기본값 대 `MALLOC_ARENA_MAX=2` |
+| [img/replica-memory-timeline.svg](img/replica-memory-timeline.svg) | 회차별 컨테이너 메모리 5초 추이(기동→예열→단계, OOM 순간 포함) |
+| [img/replica-stages.svg](img/replica-stages.svg) · [png](img/replica-stages.png) | 단계별 p95·오류 비율·메모리 |
+| [img/local-admin-server.png](img/local-admin-server.png) | 로컬 관리자 대시보드 서버·AI 화면(2026-12-02 15:34) |
+
+## 못 한 것과 이유
+
+- **PNG 3장**(prod-grafana-7d, replica-nmt, replica-memory-timeline): 헤드리스 Chrome이 SVG 변환에서 끝나지 않고 멈춰 매니저가 중단했다. SVG는 있고, PDF 단계에서 변환한다. `run_all.sh`에 제한 시간을 두었다.
+- **섞인 부하의 단계별 한계**: 섞인 부하는 10 VU에서 모두 죽어서 25 VU 이상의 p95·오류는 조회·메모만 회차로만 있다. 3단계(무거운 일 동시 제한) 뒤 같은 도구로 다시 잰다.
+- **main-1의 단계 기록**: 10 VU 중 `jcmd`가 60초 응답 없음(컨테이너 770MiB)으로 도구가 멈춰 stages.json이 없다. docker stats·k6 원본은 있다.
+- **같은 조건 2회 반복**: 본 측정(main) 2회는 모두 10 VU에서 끝났다. 조회·메모만 회차는 1회다(추가 측정 없이 마무리하기로 함).
+- **운영 NMT·THP 설정**: 운영에서는 NMT를 켜지 않았다(지시). THP 설정 파일도 읽지 않았다. 운영 NMT 밖 몫(40~60MiB)은 추정이다. 1단계 전후 비교 때 `/sys/kernel/mm/transparent_hugepage/enabled`를 읽기만 해서 확인한다.
+- **복제와 운영의 차이**: arm64·JDK 21.0.13(운영 x86·21.0.12), DB·Kafka 로컬, 0.125 CPU. 지연 숫자는 운영과 바로 비교하지 않는다.
+- **DB 대기 120(운영 11-27)의 원인 작업**: 기록이 없어 찾지 못했다.

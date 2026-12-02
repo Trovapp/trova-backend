@@ -1,0 +1,11 @@
+{
+ "limit_mib": 752,
+ "offset_mib": 93,
+ "replica_rss_mib": 630.6,
+ "replica_nmt_mib": 460.1,
+ "replica_rss_minus_nmt_mib": 170.5,
+ "snapshot": "01-warm-idle",
+ "prod_rss_mib": 538,
+ "base_limit_mib": 659,
+ "reason": "복제 RSS 631MiB - 운영 RSS 538MiB = +93MiB를 659MiB에 더함"
+}

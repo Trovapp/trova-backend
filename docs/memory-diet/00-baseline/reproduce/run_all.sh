@@ -142,12 +142,34 @@ fi
 say "표·차트 생성"
 python3 "$HERE/report_memdiet.py" || FAILED=1
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+# 헤드리스 Chrome은 가끔 끝나지 않는다(세 번째 실행에서 SVG 변환 중, 앞 실행들은 관리자 캡처에서 몇 시간 멈춤).
+# 맥에는 timeout 명령이 없어서, 초가 지나면 그 프로필(user-data-dir)을 쓰는 Chrome 프로세스를 모두 끈다.
+chrome_shot() {  # 제한 초, 프로필 폴더, 나머지는 Chrome 인자
+  local secs="$1" profile="$2"
+  shift 2
+  "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" </dev/null >/dev/null 2>&1 &
+  local pid=$!
+  (
+    i=0
+    while [ "$i" -lt "$secs" ]; do
+      sleep 1
+      kill -0 "$pid" 2>/dev/null || exit 0
+      i=$((i + 1))
+    done
+    pkill -9 -f "user-data-dir=$profile" 2>/dev/null
+  ) &
+  local killer=$!
+  wait "$pid"
+  local rc=$?
+  wait "$killer" 2>/dev/null
+  return $rc
+}
 if [ -x "$CHROME" ] && [ -f "$BASE/img/charts.txt" ]; then
   while read -r name w h; do
     [ -f "$BASE/img/$name.svg" ] || continue
-    "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$WORK/chrome-svg" --hide-scrollbars \
-      --force-device-scale-factor=2 --window-size="$w,$h" --screenshot="$BASE/img/$name.png" "file://$BASE/img/$name.svg" </dev/null >/dev/null 2>&1 \
-      && say "차트 PNG: img/$name.png" || say "차트 PNG 실패: $name (SVG는 남음)"
+    chrome_shot 60 "$WORK/chrome-svg-$name" --hide-scrollbars --force-device-scale-factor=2 --window-size="$w,$h" \
+      --screenshot="$BASE/img/$name.png" "file://$BASE/img/$name.svg" \
+      && say "차트 PNG: img/$name.png" || say "차트 PNG 실패 또는 60초 초과: $name (SVG는 남음)"
   done < "$BASE/img/charts.txt"
 else
   say "Chrome이 없거나 차트 목록이 없음 — SVG만 남김"
@@ -155,9 +177,9 @@ fi
 
 # 5. 로컬 관리자 대시보드(서버·AI 화면) 캡처 — 꺼져 있으면 생략하고 기록
 if curl -s -m 5 -o /dev/null http://127.0.0.1:4317/ && [ -x "$CHROME" ]; then
-  "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$WORK/chrome" --window-size=1440,2400 \
-    --virtual-time-budget=20000 --screenshot="$BASE/img/local-admin-server.png" "http://127.0.0.1:4317/#/server" >/dev/null 2>&1 \
-    && say "관리자 대시보드 캡처 저장" || say "관리자 대시보드 캡처 실패"
+  chrome_shot 90 "$WORK/chrome-admin" --window-size=1440,2400 --virtual-time-budget=20000 \
+    --screenshot="$BASE/img/local-admin-server.png" "http://127.0.0.1:4317/#/server" \
+    && say "관리자 대시보드 캡처 저장" || say "관리자 대시보드 캡처 실패 또는 90초 초과"
 else
   say "관리자 대시보드(127.0.0.1:4317)가 꺼져 있어 캡처 생략" | tee "$RAW/admin-capture-skipped.txt"
 fi

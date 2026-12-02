@@ -71,3 +71,6 @@ Traceback (most recent call last):
     matplotlib.use("Agg")
     ^^^^^^^^^^^^^^
 AttributeError: module 'matplotlib' has no attribute 'use'
+17:55:37 [run_all] 시간 상한 150분 초과 — 멈춤
+18:11:21 [run_all] 중단 신호
+18:11:21 [run_all] 정리: 프로젝트 trova-memdiet-587 내림, 임시 폴더 삭제

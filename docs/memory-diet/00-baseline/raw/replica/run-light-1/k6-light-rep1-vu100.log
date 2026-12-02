@@ -1,0 +1,11 @@
+time="2026-12-02T17:41:36+09:00" level=warning msg="No services to build"
+time="2026-12-02T17:41:36+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-587-k6-run-ec848d05b9cb Creating 
+ Container trova-memdiet-587-k6-run-ec848d05b9cb Created 
+time="2026-12-02T08:42:37Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/53/details\": request timeout"
+time="2026-12-02T08:42:37Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places\": request timeout"
+time="2026-12-02T08:42:47Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/16\": request timeout"
+time="2026-12-02T08:42:51Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/53\": request timeout"
+time="2026-12-02T08:43:02Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/70\": request timeout"
+time="2026-12-02T08:43:14Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips/27\": request timeout"
+light-rep1-vu100: reqs=417 rps=4.25 p95=35999ms ok=411 4xx=0 429=0 503=0 5xx=0 timeout=6
