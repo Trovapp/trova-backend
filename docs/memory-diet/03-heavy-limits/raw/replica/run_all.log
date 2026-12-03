@@ -196,12 +196,12 @@ JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspace
 02:37:09 스냅숏 99-after: NMT 478MiB, RSS 543536 kB, THP 0, AnonHuge 0kB, 스레드 86, cgroup 589MiB(상한 닿음 0회)
 02:37:13 회차 before-c1-base-2 끝: 25명에서 5xx+응답 없음 20% — 이후 단계 생략 
 02:37:13 [run_all] 표·차트 생성
-회차 8개 요약, 차트 3개: /Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T56/docs/memory-diet/03-heavy-limits/raw/replica/summary.md
+회차 8개 요약, 차트 3개: docs/memory-diet/03-heavy-limits/raw/replica/summary.md
 docs/memory-diet/03-heavy-limits/reproduce/run_all.sh: line 169: 31719 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
 02:38:14 [run_all] 차트 PNG 실패 또는 60초 초과: heavy-rss (SVG는 남음)
 docs/memory-diet/03-heavy-limits/reproduce/run_all.sh: line 169: 31890 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
 02:39:15 [run_all] 차트 PNG 실패 또는 60초 초과: heavy-nmt (SVG는 남음)
 docs/memory-diet/03-heavy-limits/reproduce/run_all.sh: line 169: 32037 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
 02:40:15 [run_all] 차트 PNG 실패 또는 60초 초과: heavy-latency (SVG는 남음)
-02:40:15 [run_all] 끝: 126분, 실패 표시 0, 건너뜀: 없음. 로그 /Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T56/docs/memory-diet/03-heavy-limits/raw/replica/run_all.log
+02:40:15 [run_all] 끝: 126분, 실패 표시 0, 건너뜀: 없음. 로그 docs/memory-diet/03-heavy-limits/raw/replica/run_all.log
 02:40:15 [run_all] 정리: 프로젝트 trova-memdiet-t56 내림, 임시 폴더·before 작업 폴더 삭제
