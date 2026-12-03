@@ -31,6 +31,8 @@ class HeavyWorkLimitsYamlTest {
         assertThat(props.getProperty("app.heavy-limits.photo.backfill-capacity"))
                 .isEqualTo("${APP_HEAVY_PHOTO_BACKFILL_CAPACITY:4}");
         assertThat(props.getProperty("app.heavy-limits.photo.request-wait-ms"))
-                .isEqualTo("${APP_HEAVY_PHOTO_REQUEST_WAIT_MS:5000}");
+                .isEqualTo("${APP_HEAVY_PHOTO_REQUEST_WAIT_MS:2000}");
+        assertThat(props.getProperty("app.heavy-limits.photo.wait-retry-after-seconds"))
+                .isEqualTo("${APP_HEAVY_PHOTO_WAIT_RETRY_AFTER_SECONDS:8}");
     }
 }

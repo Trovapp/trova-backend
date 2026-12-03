@@ -36,8 +36,29 @@ class HeavyWorkLimiterTest {
         assertThat(third).isNull();
         assertThat(waited).isLessThan(Duration.ofSeconds(1));
         assertThat(registry.get("trova.heavy.active").tag("lane", "photo").gauge().value()).isEqualTo(2.0);
-        assertThat(registry.get("trova.heavy.rejected").tag("lane", "photo").counter().count()).isEqualTo(1.0);
+        assertThat(rejected("busy")).isEqualTo(1.0);
+        assertThat(rejected("wait_timeout")).isZero();
         assertThat(registry.get("trova.heavy.max").tag("lane", "photo").gauge().value()).isEqualTo(2.0);
+    }
+
+    private double rejected(String reason) {
+        return registry.get("trova.heavy.rejected").tag("lane", "photo").tag("reason", reason).counter().count();
+    }
+
+    @Test
+    void 기다리다_마감한_거절은_까닭별로_세고_짧은_Retry_After를_담는다() {
+        HeavyWorkLimiter limiter = new HeavyWorkLimiter("photo", 1, Duration.ofMillis(30), 30, 8, registry);
+
+        HeavyWorkRejectedException timeout = limiter.rejection(HeavyWorkLimiter.Reason.WAIT_TIMEOUT);
+        HeavyWorkRejectedException backfill = limiter.rejection(HeavyWorkLimiter.Reason.BACKFILL_RUNNING);
+        HeavyWorkRejectedException busy = limiter.rejection();
+
+        assertThat(timeout.retryAfterSeconds()).isEqualTo(8);
+        assertThat(backfill.retryAfterSeconds()).isEqualTo(30);
+        assertThat(busy.retryAfterSeconds()).isEqualTo(30);
+        assertThat(rejected("wait_timeout")).isEqualTo(1.0);
+        assertThat(rejected("backfill_running")).isEqualTo(1.0);
+        assertThat(rejected("busy")).as("tryAcquire 뒤의 rejection()은 다시 세지 않는다").isZero();
     }
 
     @Test
@@ -70,7 +91,7 @@ class HeavyWorkLimiterTest {
         HeavyWorkLimiter.Permit held = limiter.tryAcquire();
 
         assertThat(limiter.acquire(Duration.ofMillis(30))).as("요청이 자리를 잡고 있으면 상한을 넘지 않는다").isNull();
-        assertThat(registry.get("trova.heavy.rejected").tag("lane", "photo").counter().count()).isZero();
+        assertThat(rejected("busy")).isZero();
 
         held.close();
         HeavyWorkLimiter.Permit background = limiter.acquire(Duration.ofMillis(30));
@@ -108,7 +129,7 @@ class HeavyWorkLimiterTest {
             HeavyWorkLimiter.Permit backgroundPermit = background.get(5, TimeUnit.SECONDS);
             assertThat(backgroundPermit).as("요청이 돌려준 뒤에는 뒤 작업이 받는다").isNotNull();
             backgroundPermit.close();
-            assertThat(registry.get("trova.heavy.rejected").tag("lane", "photo").counter().count()).isZero();
+            assertThat(rejected("busy")).isZero();
         } finally {
             pool.shutdownNow();
         }

@@ -21,6 +21,7 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -527,7 +528,9 @@ class PlacePhotoServiceTest {
     void 같은_장소_10개가_동시에_와도_새_검색은_한_번이고_모든_요청이_마감_안에_503으로_끝난다() throws Exception {
         // #603 재현: 복제 몰림 측정(photo_cold-10)에서 10개 모두 앱 10초 시간 초과, 503 0건이었다.
         // 새 검색이 마감(여기서 500ms)보다 오래 걸려도(0.125 CPU) 어느 요청도 검색 끝까지 묶이지 않아야 한다.
-        limiter = limiter(2);
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        // 자리 없음 거절은 Retry-After 10, 기다리다 마감한 거절은 3(검색이 곧 끝나므로 짧게, 검수 M1).
+        limiter = new HeavyWorkLimiter("photo", 2, Duration.ofMillis(20), 10, 3, registry);
         Place place = domesticPlace("photo-domestic-burst");
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
@@ -565,8 +568,13 @@ class PlacePhotoServiceTest {
                 assertThat((Duration) pair[1]).as("요청은 마감 + 여유 안에 끝난다").isLessThan(Duration.ofSeconds(2));
                 assertThat(pair[0]).as("검색이 끝나지 않았으니 빈 사진이 아니라 503(앱이 Retry-After 뒤 다시 묻는다)")
                         .isInstanceOf(HeavyWorkRejectedException.class);
+                assertThat(((HeavyWorkRejectedException) pair[0]).retryAfterSeconds())
+                        .as("검색은 계속 도니 짧게 뒤에 다시 묻게 한다").isEqualTo(3);
             }
             verify(kakaoImages, times(1)).search(anyString(), anyInt());
+            assertThat(registry.get("trova.heavy.rejected").tag("reason", "wait_timeout").counter().count())
+                    .as("마감 503도 지표에 남는다(검수 M2)").isEqualTo(users);
+            assertThat(registry.get("trova.heavy.rejected").tag("reason", "busy").counter().count()).isZero();
 
             release.countDown();
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
@@ -709,6 +717,82 @@ class PlacePhotoServiceTest {
         doReturn(ImageFetcher.Result.ok(JPEG)).when(imageFetcher).fetch(anyString());
         assertThat(service.photos(1L, second)).as("상한 1에서 자리가 반납돼야 다음 새 검색이 된다").hasSize(2);
         assertThat(backfillTasks).isEmpty();
+    }
+
+    @Test
+    void 새_검색이_예외로_끝나면_일시_실패를_저장해_다시_물어도_한도를_또_쓰지_않는다() {
+        // 검수 L3: 503을 받은 앱이 Retry-After 뒤 다시 물을 때 저장된 것이 없으면 새 검색으로 사용자 한도를 또 쓴다.
+        Place place = domesticPlace("photo-domestic-37");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        when(imageFetcher.fetch(anyString())).thenThrow(new IllegalStateException("fetch 실패"));
+        // 사용자 1의 하루 한도 1 — 다시 물을 때 새 검색으로 들어가면 한도가 모자라 빈 배열이고 검색도 안 하지만,
+        // 저장된 일시 실패가 있으면 아예 새 검색 단계에 가지 않는다(카카오 1회).
+        PlacePhotoService service = service(1_000_000, 900, 1, 1_000, Duration.ofSeconds(30));
+
+        assertThat(service.photos(1L, place)).isEmpty();
+        assertThat(searchRepository.findById(place.getId())).get()
+                .extracting(PlacePhotoSearch::getStatus).isEqualTo(PlacePhotoSearch.Status.RETRY);
+
+        doReturn(ImageFetcher.Result.ok(JPEG)).when(imageFetcher).fetch(anyString());
+        assertThat(service.photos(1L, place)).as("60분 동안은 저장된 일시 실패").isEmpty();
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        now.set(now.get().plus(Duration.ofMinutes(61)));
+        assertThat(service.photos(2L, place)).as("그 뒤에는 다시 검색한다").hasSize(2);
+    }
+
+    @Test
+    void 새_검색_중_Error가_나도_자리를_돌려주고_요청은_빈_배열로_끝난다() {
+        limiter = limiter(1);
+        Place first = domesticPlace("photo-domestic-38");
+        Place second = domesticPlace("photo-domestic-39");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        when(imageFetcher.fetch(anyString())).thenThrow(new OutOfMemoryError("테스트용"));
+        PlacePhotoService service = service();
+
+        assertThat(service.photos(1L, first)).isEmpty();
+
+        doReturn(ImageFetcher.Result.ok(JPEG)).when(imageFetcher).fetch(anyString());
+        assertThat(service.photos(1L, second)).as("Error여도 자리는 돌아온다").hasSize(2);
+    }
+
+    @Test
+    void 실행기가_닫혀_있으면_자리를_돌려주고_503을_준다() {
+        limiter = limiter(1);
+        Place place = domesticPlace("photo-domestic-40");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service();
+        searchExecutor.shutdown();
+
+        assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+
+        HeavyWorkLimiter.Permit permit = limiter.tryAcquire();
+        assertThat(permit).as("거절 전에 자리를 돌려줬다").isNotNull();
+        permit.close();
+        verify(kakaoImages, never()).search(anyString(), anyInt());
+        assertThat(searchRepository.findById(place.getId())).as("검색하지 않았으니 저장도 없다").isEmpty();
+    }
+
+    @Test
+    void 실행기_스레드의_검색도_요청의_추적_정보를_로그에_남긴다() {
+        Place place = domesticPlace("photo-domestic-41");
+        AtomicReference<String> seen = new AtomicReference<>();
+        when(kakaoImages.search(anyString(), anyInt())).thenAnswer(call -> {
+            seen.set(MDC.get("traceId"));
+            return kakaoResults(4);
+        });
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service();
+
+        MDC.put("traceId", "trace-603");
+        try {
+            assertThat(service.photos(1L, place)).hasSize(2);
+        } finally {
+            MDC.remove("traceId");
+        }
+        assertThat(seen.get()).isEqualTo("trace-603");
     }
 
     @Test

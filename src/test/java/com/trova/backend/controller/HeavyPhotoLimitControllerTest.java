@@ -132,7 +132,8 @@ class HeavyPhotoLimitControllerTest {
     void 사진_새_검색_자리가_없으면_바로_503과_Retry_After를_주고_가벼운_요청은_그대로_200() throws Exception {
         userRepository.save(new User("google", "heavy-1", "무거운유저", null));
         Place place = domestic("heavy-1-place");
-        double rejectedBefore = meterRegistry.get("trova.heavy.rejected").tag("lane", "photo").counter().count();
+        double rejectedBefore = meterRegistry.get("trova.heavy.rejected").tag("lane", "photo").tag("reason", "busy")
+                .counter().count();
 
         HeavyWorkLimiter.Permit held = photoWorkLimiter.tryAcquire();
         assertThat(held).as("상한 1을 테스트가 먼저 잡는다(다른 요청이 처리 중인 상태)").isNotNull();
@@ -152,7 +153,7 @@ class HeavyPhotoLimitControllerTest {
         } finally {
             held.close();
         }
-        assertThat(meterRegistry.get("trova.heavy.rejected").tag("lane", "photo").counter().count())
+        assertThat(meterRegistry.get("trova.heavy.rejected").tag("lane", "photo").tag("reason", "busy").counter().count())
                 .isEqualTo(rejectedBefore + 1);
 
         // 상한 안이면 정상: 같은 요청이 200과 사진을 받는다.

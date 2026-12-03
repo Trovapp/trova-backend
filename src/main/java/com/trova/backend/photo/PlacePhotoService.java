@@ -12,6 +12,7 @@ import com.trova.backend.service.ApiCallLogService;
 import com.trova.backend.service.DailyQuotaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +23,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
@@ -52,8 +54,9 @@ import java.util.regex.Pattern;
  *   쓰되 기다리는 요청에 양보하고, 같은 한도(사용자·Gemini)를 지킨다. 뒤 작업이 찾는 중인 장소 요청은 기다리지 않고 거절한다.
  *   앱이 Retry-After 뒤에 다시 물으면 저장된 결과를 받는다.
  * - 자리를 받은 새 검색도 요청 스레드에서 하지 않는다(#603). 실행기(photoSearchExecutor)에서 끝까지 돌려 저장하고, 요청은
- *   그 검색과 같은 장소를 기다리는 요청 모두 requestWait(기본 5초)까지만 기다린다. 넘으면 503 + Retry-After — 0.125 CPU에서
- *   새 검색이 10초를 넘어 같은 장소 10개가 모두 앱 시간 초과(503 0건)였던 복제 몰림 측정의 고침.
+ *   그 검색과 같은 장소를 기다리는 요청 모두 requestWait(기본 2초)까지만 기다린다. 넘으면 503 + 짧은 Retry-After(기본 8초,
+ *   검색이 곧 끝나므로) — 0.125 CPU에서 새 검색이 10초를 넘어 같은 장소 10개가 모두 앱 시간 초과(503 0건)였던 복제 몰림
+ *   측정의 고침. 자리 없음 거절의 Retry-After(30초)는 그대로다.
  */
 @Service
 public class PlacePhotoService {
@@ -105,7 +108,7 @@ public class PlacePhotoService {
             @Value("${app.photos.kakao-found-ttl-days:30}") long foundTtlDays,
             @Value("${app.photos.kakao-none-ttl-days:3}") long noneTtlDays,
             @Value("${app.photos.kakao-retry-ttl-minutes:60}") long retryTtlMinutes,
-            @Value("${app.heavy-limits.photo.request-wait-ms:5000}") long requestWaitMs
+            @Value("${app.heavy-limits.photo.request-wait-ms:2000}") long requestWaitMs
     ) {
         this(store, kakaoPhotoSelector, googlePlacePhotoClient, googlePhotoMonthlyCap, dailyQuotaService,
                 aiDashboardService, apiCallLogService, photoLimits, photoWorkLimiter, backfill, searchExecutor,
@@ -166,7 +169,7 @@ public class PlacePhotoService {
             if (existing instanceof BackfillFuture && !existing.isDone()) {
                 // 뒤 작업이 찾는 중이면 요청 스레드를 그 작업이 끝날 때까지 붙잡지 않고 바로 거절한다
                 // (ADR 0066 2항). Retry-After 뒤 다시 물으면 저장된 결과를 받는다.
-                throw photoWorkLimiter.rejection();
+                throw photoWorkLimiter.rejection(HeavyWorkLimiter.Reason.BACKFILL_RUNNING);
             }
             // 먼저 시작한 요청(또는 그 검색)의 결과를 같이 쓴다 — 같은 장소 새 검색은 한 번만 돈다.
             return awaitSearch(existing);
@@ -200,12 +203,14 @@ public class PlacePhotoService {
             }
             // 새 검색은 요청 스레드 밖에서 끝까지 돈다(#603). 요청은 requestWait만 기다리고, 넘으면 503 + Retry-After —
             // 0.125 CPU에서 검색이 10초를 넘어도 앱 시간 초과까지 묶이지 않는다. 결과는 저장돼 다시 물으면 바로 받는다.
+            // 실행기 스레드 로그도 이 요청의 추적 정보(MDC)를 남기게 넘긴다.
+            Map<String, String> mdc = MDC.getCopyOfContextMap();
             try {
-                searchExecutor.execute(() -> runSearch(permit, own, userId, place, search, now));
+                searchExecutor.execute(() -> runSearch(permit, own, userId, place, search, now, mdc));
                 handedOff = true;
             } catch (RejectedExecutionException e) {
                 permit.close();
-                HeavyWorkRejectedException rejected = photoWorkLimiter.rejection();
+                HeavyWorkRejectedException rejected = photoWorkLimiter.rejection(HeavyWorkLimiter.Reason.EXECUTOR_CLOSED);
                 own.completeExceptionally(rejected);
                 throw rejected;
             }
@@ -224,9 +229,9 @@ public class PlacePhotoService {
     }
 
     /**
-     * 진행 중인 새 검색을 requestWait까지만 기다린다. 끝나지 않았으면 503 + Retry-After(검색은 계속 돌아 저장한다 — 앱은
-     * Retry-After 뒤 다시 물어 저장된 결과를 받는다, ADR 0066). 동시 처리 상한으로 거절됐으면 같이 거절하고, 검색이 실패했으면
-     * 빈 목록(사진은 부가 정보). copy()에 마감을 건다 — 원본에 걸면 검색 결과까지 시간 초과로 바뀐다.
+     * 진행 중인 새 검색을 requestWait까지만 기다린다. 끝나지 않았으면 503 + 짧은 Retry-After(reason=wait_timeout으로 센다 —
+     * 검색은 계속 돌아 저장하므로 앱은 곧 다시 물어 저장된 결과를 받는다, ADR 0066). 동시 처리 상한으로 거절됐으면 같이 거절하고,
+     * 검색이 실패했으면 빈 목록(사진은 부가 정보). copy()에 마감을 건다 — 원본에 걸면 검색 결과까지 시간 초과로 바뀐다.
      */
     private List<PhotoView> awaitSearch(CompletableFuture<List<PhotoView>> search) {
         try {
@@ -238,7 +243,7 @@ public class PlacePhotoService {
                 throw rejected;
             }
             if (e.getCause() instanceof TimeoutException) {
-                throw photoWorkLimiter.rejection();
+                throw photoWorkLimiter.rejection(HeavyWorkLimiter.Reason.WAIT_TIMEOUT);
             }
             return List.of();
         } catch (CancellationException e) {
@@ -246,24 +251,50 @@ public class PlacePhotoService {
         }
     }
 
-    /** 실행기 스레드: 자리를 쥔 채 새 검색을 끝까지 하고, 자리를 먼저 돌려준 뒤 결과를 알린다(기다리던 요청이 바로 다음 검색을 할 수 있게). */
+    /**
+     * 실행기 스레드: 자리를 쥔 채 새 검색을 끝까지 하고, 자리를 먼저 돌려준 뒤 결과를 알린다(기다리던 요청이 바로 다음 검색을 할 수
+     * 있게). 검색이 예외로 끝나면 일시 실패(RETRY)를 저장한다 — 503을 받은 앱이 다시 물을 때 새 검색으로 한도를 또 쓰지 않게.
+     * Error(OOM 등)는 ERROR로 남기고 결과를 실패로 알린 뒤 다시 던진다(삼키지 않음).
+     */
     private void runSearch(HeavyWorkLimiter.Permit permit, CompletableFuture<List<PhotoView>> own, Long userId,
-                           Place place, Optional<PlacePhotoSearch> search, LocalDateTime now) {
+                           Place place, Optional<PlacePhotoSearch> search, LocalDateTime now, Map<String, String> mdc) {
+        Map<String, String> previousMdc = MDC.getCopyOfContextMap();
+        setMdc(mdc);
         List<PhotoView> result = null;
         Throwable failure = null;
         try {
             result = newKakaoSearch(userId, place, search, now);
-        } catch (RuntimeException | Error e) {
-            log.warn("장소 사진 새 검색 실패(placeId={}) — 사진 없이 반환합니다", place.getId(), e);
+        } catch (RuntimeException e) {
+            log.warn("장소 사진 새 검색 실패(placeId={}) — 일시 실패로 저장하고 사진 없이 반환합니다", place.getId(), e);
+            try {
+                result = keepOldOrHide(place.getId(), search.orElse(null), now, "새 검색 예외");
+            } catch (RuntimeException storeFailure) {
+                log.warn("장소 사진 일시 실패 저장도 실패(placeId={})", place.getId(), storeFailure);
+                failure = e;
+            }
+        } catch (Error e) {
+            log.error("장소 사진 새 검색 중 Error(placeId={})", place.getId(), e);
             failure = e;
         } finally {
             permit.close();
             inFlight.remove(place.getId(), own);
+            setMdc(previousMdc);
         }
         if (failure == null) {
             own.complete(result);
+            return;
+        }
+        own.completeExceptionally(failure);
+        if (failure instanceof Error error) {
+            throw error;
+        }
+    }
+
+    private static void setMdc(Map<String, String> context) {
+        if (context == null) {
+            MDC.clear();
         } else {
-            own.completeExceptionally(failure);
+            MDC.setContextMap(context);
         }
     }
 

@@ -27,8 +27,15 @@
   - 재현 테스트 `같은_장소_10개가_동시에_와도_새_검색은_한_번이고_모든_요청이_마감_안에_503으로_끝난다`: 수정 전 `TimeoutException`으로 실패, 수정 뒤 통과. 10개 모두 2초 안에 503, 카카오 검색 1번, 검색이 끝나면 다시 물을 때 200 + 사진 2장.
   - 사진·제한기 테스트 통과: `PlacePhotoServiceTest` 43, `PlacePhotoControllerTest` 10, `HeavyPhotoLimitControllerTest` 1, `HeavyWorkLimiterTest` 6, `HeavyWorkLimitsYamlTest` 1, `PhotoBackfillQueueTest` 4, photo 패키지 나머지.
   - 변이 4개를 넣었다가 되돌렸고 모두 잡혔다. M1 마감에 503 대신 빈 목록(2개 실패), M2 검색을 요청 스레드에서(2개 실패), M3 같은 장소 묶기 끔(3개 실패), M4 넘긴 뒤에도 진행 중 검색을 실패로 바꿈(새 테스트 1개 실패).
-  - 전체 `./gradlew build`는 측정이 끝난 뒤에 돌린다(PR 본문에 결과).
-- 남은 것: 복제에서 `photo_cold`·`photo_warm`을 다시 재기. 0.125 CPU에서 한 명만 요청해도 5.4초라, 기본 5초면 첫 조회가 503 → 30초 뒤 저장된 결과가 될 수 있다. 다시 잰 값으로 `request-wait-ms`와 `Retry-After`(30초)를 조정할지 정한다. `photo_warm-100`의 50건 시간 초과는 저장된 사진 응답이라 이 고침의 범위가 아니다(CPU 포화).
+  - 전체 `./gradlew build`(측정 끝난 뒤): 통과(PR 댓글).
+- 수정 뒤 복제 재측정(5초 대기, Retry-After 30, 2회차, 51분, [photo-recheck-603](memory-diet/04-burst/photo-recheck-603.md)): `photo_cold` 10·25명은 모두 503(수정 전 모두 시간 초과). 하지만 503 응답도 p95 7~9초였다(요청이 CPU 앞에서 줄 섬). 50·100명과 `photo_warm` 100명은 저장된 결과 응답까지 시간 초과라 0.125 CPU 한계로 남는다. 혼자 첫 요청도 약 5.05초에 503이었다.
+- 검수 반영(두 번째 커밋, 검수 보고서 중간 3·낮음 6):
+  - M1·L5: 대기 기본 5초 → 2초, 마감 503의 Retry-After는 `wait-retry-after-seconds`(기본 8초)로 따로 둠. 자리 없음 거절은 30초 유지(사용자 결정 2026-12-03). 맞바꿈(혼자 첫 조회는 2초 뒤 503, 약 10초 뒤 사진)은 ADR 0066에 적음.
+  - M2: `trova.heavy.rejected`에 `reason` 라벨(busy·wait_timeout·backfill_running·executor_closed). 마감 503도 센다.
+  - M3: 테스트 추가 — 실행기 닫힘이면 자리 반납 + 503, 검색 예외·Error 뒤 자리 반납, 실행기 빈 설정(스레드 수·코어 타임아웃·데몬·이름), 마감 503의 짧은 Retry-After와 wait_timeout 10건. 마감 503의 HTTP 형식은 자리 없음 503과 같은 핸들러라 MockMvc 테스트는 더하지 않았다(`@Transactional` 없는 컨트롤러 테스트를 새로 만들어야 함).
+  - L1: 실행기가 꺼질 때 진행 중 검색을 최대 15초 기다린다(`PhotoSearchExecutor.shutdownAndAwait`). L2: CLAUDE.md 요약 한 구절. L3: 검색 예외면 RETRY(60분)를 저장해 다시 물어도 한도를 또 쓰지 않는다. L4: 실행기 스레드에 요청 MDC를 넘긴다. L6: Error는 ERROR로 남기고 결과를 실패로 알린 뒤 다시 던진다.
+  - 확인(로컬, 맥): `PlacePhotoServiceTest` 47, `HeavyWorkLimiterTest` 7, `PhotoSearchExecutorTest` 4, `HeavyPhotoLimitControllerTest` 1 등 통과. 전체 `./gradlew test`는 PR 댓글.
+- 남은 것: 2초·8초 값은 다시 재지 않았다. 다음 복제 측정에서 `photo_cold` 503 응답 p95와 첫 조회 뒤 사진이 보이기까지의 시간을 본다. 50·100명 시간 초과는 CPU 한계라 이 고침의 범위가 아니다.
 
 ## 2026-12-03 서버 메모리 아끼기 1·3단계 운영 배포 (#597, T58)
 
