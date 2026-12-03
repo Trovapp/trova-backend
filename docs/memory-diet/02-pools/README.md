@@ -13,7 +13,7 @@
   - 후A 50명에서 k6가 받은 "DB 혼잡 503"(`Retry-After: 5`)은 67건·103건이었다. 30초 대기 뒤 500이 나던 자리다.
   - 그러나 이 503도 5초 안에 도착한 것은 0~1건이었다. 요청이 연결을 기다리기 전에 이미 CPU와 GC에서 늦어진 것으로 보인다.
   - 5xx는 여섯 회차 모든 단계에서 0건이었다. 앱이 죽은 회차도 없었다.
-- **스레드 40(후B)은 메모리를 줄였지만 응답 없음을 줄였다는 근거는 없다.** 그래서 **스레드 상한을 되돌렸다**(`8c807ebc`). [ADR 0037](../../adr/0037-prod-jvm-memory-and-capacity-decisions.md)("Tomcat 스레드 상한은 넣지 않는다")은 그대로 두고 새 ADR도 쓰지 않았다.
+- **스레드 40(후B)은 메모리를 줄였지만 응답 없음을 줄였다는 근거는 없다.** 그래서 **스레드 상한을 되돌렸다**. [ADR 0037](../../adr/0037-prod-jvm-memory-and-capacity-decisions.md)("Tomcat 스레드 상한은 넣지 않는다")은 그대로 두고 새 ADR도 쓰지 않았다.
   - 50명 단계의 전체 스레드는 108·113개였다(스레드 200은 153~262개). NMT 스레드 영역은 14.5·15.2MiB였다(스레드 200은 23.4~36.7MiB). 부하 중 RSS 최대는 455·454MiB였다(스레드 200은 474~481MiB).
   - Hikari 대기 초과는 거의 사라졌다(회차 전체 10·4줄, 스레드 200은 283~609줄). 그런데 응답 없음은 그대로였다. 기다리는 곳이 DB 연결에서 다른 곳(스레드 대기 줄·CPU·GC)으로 옮겨 갔을 뿐으로 보인다.
 - **병목은 CPU 0.125와 힙 144MiB의 GC다.** 풀 조정으로는 풀리지 않는다.
@@ -35,7 +35,7 @@
 | 지표 `trova.db.pool.busy`(503을 준 수) | `DbPoolBusyHandler` | Grafana에서 DB 혼잡 거절 수를 본다 |
 | Retry-After 초(`APP_DB_BUSY_RETRY_AFTER_SECONDS`, 기본 5) | `application.yml` | 무거운 경로(30초)보다 짧게 했다. 연결 대기는 금방 풀린다 |
 
-되돌린 것: Tomcat `threads.max` 40(`7dce3839`에서 넣고 `8c807ebc`에서 뺌). 이제 기본값 200이다. 시험할 때는 환경 변수 `SERVER_TOMCAT_THREADS_MAX`로 바꾼다.
+되돌린 것: Tomcat `threads.max` 40(같은 PR에서 넣었다가 측정 뒤 뺌). 이제 기본값 200이다. 시험할 때는 환경 변수 `SERVER_TOMCAT_THREADS_MAX`로 바꾼다.
 `max-connections`·`accept-count`는 처음부터 바꾸지 않았다. 바꿀 근거가 없었고, SSE는 스레드 없이 연결만 쓰기 때문이다.
 
 ### 테스트와 변형 확인
@@ -47,7 +47,7 @@
 
 ## 전후 비교 (같은 실행, 107분, c5)
 
-before = 3단계 브랜치 `33353f9f`(대기 30초, 스레드 200). after = 이 브랜치 `66c9a46b`(대기 3초 + 503, 스레드 기본 40).
+before = 3단계 브랜치 `33353f9f`(대기 30초, 스레드 200). after = 이 브랜치 `66c9a46b`(대기 3초 + 503, 스레드 기본 40). 둘 다 main에 합치기 전 해시다. 이 브랜치는 측정 뒤 main(3단계 squash `1c411cab`) 위로 rebase했다. 그 squash에는 33353f9f 뒤의 3단계 검수 반영(사진 경로)이 더 들어 있다.
 - 후A = after JAR + `SERVER_TOMCAT_THREADS_MAX=200`: 대기 3초 + 503만 바꾼 것.
 - 후B = after JAR 기본값: 여기에 스레드 40까지 더한 것.
 
@@ -139,7 +139,8 @@ waiting 최대는 같은 단계의 Hikari 줄(대기 초과 줄, 풀 상태 줄)
 - 회차 이름: `before-c5-c1only` = 전, `after-c5-c1only-t200` = 후A, `after-c5-c1only` = 후B.
 - JAR 해시: [raw/replica/jars.txt](raw/replica/jars.txt), 실행 정보: [run_all-meta.json](raw/replica/run_all-meta.json), 로그: [run_all.log](raw/replica/run_all.log)
 - 다시 재기: `docs/memory-diet/02-pools/reproduce/run_all.sh`(docker 필요, 운영 접근 없음). before JAR는 `BEFORE_REF`(기본 `33353f9f`)에서 임시 워크트리로 빌드한다. after는 지금 HEAD다.
-  - 스레드 기본값을 되돌렸으므로, 후B(스레드 40)를 다시 재려면 `66c9a46b`를 체크아웃한 상태에서 돌린다.
+  - 스레드 기본값을 되돌렸으므로 지금 HEAD로 돌리면 `after-c5-c1only`도 스레드 200이다. 후B(스레드 40)를 다시 재려면 `configs/c5-c1only.env`를 복사해 `SERVER_TOMCAT_THREADS_MAX=40`을 더한 설정 파일을 만들어 쓴다.
+  - 측정 때의 `66c9a46b`·`33353f9f`는 rebase·squash로 브랜치에서 빠진 해시다. JAR 해시는 `jars.txt`에 남아 있다.
   - 표만 다시 만들 때는 `python3 docs/memory-diet/02-pools/reproduce/report_heavy.py`를 쓴다(docker 필요 없음).
 
 ## AI 사용
