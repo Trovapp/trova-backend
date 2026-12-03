@@ -60,6 +60,21 @@ class HeavyWorkLimiterTest {
     }
 
     @Test
+    void 뒤에서_도는_작업은_같은_자리를_기다려_받고_못_받아도_거절로_세지_않는다() {
+        HeavyWorkLimiter limiter = limiter(1);
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+
+        assertThat(limiter.acquire(Duration.ofMillis(30))).as("요청이 자리를 잡고 있으면 상한을 넘지 않는다").isNull();
+        assertThat(registry.get("trova.heavy.rejected").tag("lane", "photo").counter().count()).isZero();
+
+        held.close();
+        HeavyWorkLimiter.Permit background = limiter.acquire(Duration.ofMillis(30));
+        assertThat(background).isNotNull();
+        assertThat(limiter.tryAcquire()).as("뒤 작업도 같은 자리를 쓴다").isNull();
+        background.close();
+    }
+
+    @Test
     void 상한은_1_이상이어야_한다() {
         assertThatThrownBy(() -> limiter(0)).isInstanceOf(IllegalArgumentException.class);
     }

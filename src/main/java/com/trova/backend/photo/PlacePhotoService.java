@@ -44,6 +44,8 @@ import java.util.regex.Pattern;
  * - 국내 새 검색(이미지 최대 12장 받기·줄이기 + Gemini)은 동시 처리 수를 제한한다(#593, ADR 0066). 자리가 없으면 전에 고른
  *   사진(갱신할 때가 지났어도)을 그대로 주고, 없으면 HeavyWorkRejectedException(503 + Retry-After)을 던진다. 저장된 결과를
  *   돌려주는 요청과 해외 구글 사진(이미지를 받지 않음)은 세지 않는다. 거절은 한도를 쓰지 않고 상태도 저장하지 않는다.
+ *   대신 그 장소의 새 검색을 PhotoBackfillQueue에 넣어 뒤에서 한 번 해 둔다(사용자 결정 2026-12-03). 그 작업도 같은 자리를
+ *   기다려 잡고, 같은 한도(사용자·Gemini)를 지킨다. 앱이 Retry-After 뒤에 다시 물으면 저장된 결과를 받는다.
  */
 @Service
 public class PlacePhotoService {
@@ -64,16 +66,20 @@ public class PlacePhotoService {
     private final ApiCallLogService apiCallLogService;
     private final PhotoDailyLimits photoLimits;
     private final HeavyWorkLimiter photoWorkLimiter;
+    private final PhotoBackfillQueue backfill;
     private final long geminiDailyLimit;
     private final Duration foundTtl;
     private final Duration noneTtl;
     private final Duration retryTtl;
     private final Duration followerWait;
+    private final Duration backfillWait;
     private final Clock clock;
     private final ConcurrentHashMap<Long, CompletableFuture<List<PhotoView>>> inFlight = new ConcurrentHashMap<>();
 
     /** 같은 장소를 먼저 검색 중인 요청을 기다리는 최대 시간. 넘으면 사진 없이 돌려준다. */
     static final Duration FOLLOWER_WAIT = Duration.ofSeconds(30);
+    /** 뒤에서 하는 새 검색이 자리를 기다리는 최대 시간. 못 얻으면 버린다(다음 거절 때 다시 넣는다). */
+    static final Duration BACKFILL_WAIT = Duration.ofSeconds(30);
 
     @Autowired
     public PlacePhotoService(
@@ -86,25 +92,28 @@ public class PlacePhotoService {
             ApiCallLogService apiCallLogService,
             PhotoDailyLimits photoLimits,
             HeavyWorkLimiter photoWorkLimiter,
+            PhotoBackfillQueue backfill,
             @Value("${app.admin.dashboard.gemini-daily-limit:1000}") long geminiDailyLimit,
             @Value("${app.photos.kakao-found-ttl-days:30}") long foundTtlDays,
             @Value("${app.photos.kakao-none-ttl-days:3}") long noneTtlDays,
             @Value("${app.photos.kakao-retry-ttl-minutes:60}") long retryTtlMinutes
     ) {
         this(store, kakaoPhotoSelector, googlePlacePhotoClient, googlePhotoMonthlyCap, dailyQuotaService,
-                aiDashboardService, apiCallLogService, photoLimits, photoWorkLimiter, geminiDailyLimit,
+                aiDashboardService, apiCallLogService, photoLimits, photoWorkLimiter, backfill, geminiDailyLimit,
                 Duration.ofDays(foundTtlDays), Duration.ofDays(noneTtlDays), Duration.ofMinutes(retryTtlMinutes),
-                FOLLOWER_WAIT, Clock.systemDefaultZone());
+                FOLLOWER_WAIT, BACKFILL_WAIT, Clock.systemDefaultZone());
     }
 
     PlacePhotoService(
             PlacePhotoStore store, KakaoPhotoSelector kakaoPhotoSelector, GooglePlacePhotoClient googlePlacePhotoClient,
             GooglePhotoMonthlyCap googlePhotoMonthlyCap, DailyQuotaService dailyQuotaService,
             AiDashboardService aiDashboardService, ApiCallLogService apiCallLogService, PhotoDailyLimits photoLimits,
-            HeavyWorkLimiter photoWorkLimiter, long geminiDailyLimit, Duration foundTtl, Duration noneTtl,
-            Duration retryTtl, Duration followerWait, Clock clock
+            HeavyWorkLimiter photoWorkLimiter, PhotoBackfillQueue backfill, long geminiDailyLimit, Duration foundTtl,
+            Duration noneTtl, Duration retryTtl, Duration followerWait, Duration backfillWait, Clock clock
     ) {
         this.photoWorkLimiter = photoWorkLimiter;
+        this.backfill = backfill;
+        this.backfillWait = backfillWait;
         this.store = store;
         this.kakaoPhotoSelector = kakaoPhotoSelector;
         this.googlePlacePhotoClient = googlePlacePhotoClient;
@@ -174,9 +183,7 @@ public class PlacePhotoService {
         LocalDateTime now = LocalDateTime.now(clock);
         Optional<PlacePhotoSearch> search = store.findSearch(place.getId());
         if (search.isPresent() && isFresh(search.get(), now)) {
-            return search.get().getStatus() == PlacePhotoSearch.Status.FOUND
-                    ? toViews(store.findPhotos(place.getId()))
-                    : List.of();
+            return storedViews(place.getId(), search.get());
         }
 
         // 새 검색은 무겁다(이미지 받기·줄이기 + Gemini) — 한도를 쓰기 전에 자리부터 잡는다.
@@ -188,11 +195,57 @@ public class PlacePhotoService {
             if (!old.isEmpty()) {
                 return old;
             }
+            // 거절하되, 그 장소의 새 검색을 뒤에서 한 번 해 둔다(같은 장소 중복·상한 초과면 넣지 않음).
+            backfill.offer(place.getId(), () -> backfillSearch(userId, place));
             throw photoWorkLimiter.rejection();
         }
         try (permit) {
             return newKakaoSearch(userId, place, search, now);
         }
+    }
+
+    /**
+     * 거절한 새 검색을 뒤에서 한다(PhotoBackfillQueue 작업자 스레드). 같은 자리를 backfillWait까지 기다려 잡으므로
+     * 요청 처리와 합쳐도 동시 처리 상한을 넘지 않는다. 그사이 다른 요청이 찾아 뒀거나 찾는 중이면 하지 않는다.
+     */
+    private void backfillSearch(Long userId, Place place) {
+        if (hasFreshResult(place.getId())) {
+            return;
+        }
+        HeavyWorkLimiter.Permit permit = photoWorkLimiter.acquire(backfillWait);
+        if (permit == null) {
+            log.info("사진 뒤에서 찾기: {}ms 안에 자리가 나지 않아 버립니다(placeId={})", backfillWait.toMillis(), place.getId());
+            return;
+        }
+        try (permit) {
+            CompletableFuture<List<PhotoView>> own = new CompletableFuture<>();
+            if (inFlight.putIfAbsent(place.getId(), own) != null) {
+                return;
+            }
+            try {
+                LocalDateTime now = LocalDateTime.now(clock);
+                Optional<PlacePhotoSearch> search = store.findSearch(place.getId());
+                if (search.isPresent() && isFresh(search.get(), now)) {
+                    own.complete(storedViews(place.getId(), search.get()));
+                    return;
+                }
+                own.complete(newKakaoSearch(userId, place, search, now));
+            } catch (RuntimeException | Error error) {
+                own.completeExceptionally(error);
+                throw error;
+            } finally {
+                inFlight.remove(place.getId(), own);
+            }
+        }
+    }
+
+    private boolean hasFreshResult(Long placeId) {
+        Optional<PlacePhotoSearch> search = store.findSearch(placeId);
+        return search.isPresent() && isFresh(search.get(), LocalDateTime.now(clock));
+    }
+
+    private List<PhotoView> storedViews(Long placeId, PlacePhotoSearch search) {
+        return search.getStatus() == PlacePhotoSearch.Status.FOUND ? toViews(store.findPhotos(placeId)) : List.of();
     }
 
     private List<PhotoView> newKakaoSearch(Long userId, Place place, Optional<PlacePhotoSearch> search,

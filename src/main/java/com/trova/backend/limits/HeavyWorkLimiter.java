@@ -53,15 +53,30 @@ public class HeavyWorkLimiter {
 
     /** 자리를 얻으면 Permit(닫으면 돌려줌), 기다린 뒤에도 없으면 null(거절 수를 센다). */
     public Permit tryAcquire() {
+        Permit permit = acquireWithin(waitNanos);
+        if (permit == null) {
+            rejected.increment();
+        }
+        return permit;
+    }
+
+    /**
+     * 뒤에서 도는 작업용: 자리가 날 때까지 maxWait만큼 기다린다(요청 스레드에서 쓰지 않는다). 못 얻으면 null이고 거절 수로 세지 않는다.
+     * 같은 세마포어를 쓰므로 요청 처리와 합쳐도 동시 처리 상한을 넘지 않는다.
+     */
+    public Permit acquire(Duration maxWait) {
+        return acquireWithin(Math.max(0, maxWait.toNanos()));
+    }
+
+    private Permit acquireWithin(long nanos) {
         boolean acquired;
         try {
-            acquired = semaphore.tryAcquire(waitNanos, TimeUnit.NANOSECONDS);
+            acquired = semaphore.tryAcquire(nanos, TimeUnit.NANOSECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             acquired = false;
         }
         if (!acquired) {
-            rejected.increment();
             return null;
         }
         active.incrementAndGet();

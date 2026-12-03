@@ -51,7 +51,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
         "app.heavy-limits.photo.max-concurrent=1",
         "app.heavy-limits.photo.wait-ms=10",
-        "app.heavy-limits.retry-after-seconds=7"
+        "app.heavy-limits.retry-after-seconds=7",
+        // 뒤에서 찾기 작업자가 테스트 트랜잭션 밖에서 돌지 않게 끈다(대기열 동작은 PlacePhotoServiceTest가 본다).
+        "app.heavy-limits.photo.backfill-capacity=0"
 })
 @AutoConfigureMockMvc
 @Transactional

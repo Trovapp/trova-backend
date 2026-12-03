@@ -18,7 +18,7 @@ public class HeavyWorkLimitsConfig {
     public HeavyWorkLimiter photoWorkLimiter(
             @Value("${app.heavy-limits.photo.max-concurrent:2}") int maxConcurrent,
             @Value("${app.heavy-limits.photo.wait-ms:50}") long waitMs,
-            @Value("${app.heavy-limits.retry-after-seconds:10}") int retryAfterSeconds,
+            @Value("${app.heavy-limits.retry-after-seconds:30}") int retryAfterSeconds,
             MeterRegistry registry
     ) {
         return new HeavyWorkLimiter("photo", maxConcurrent, Duration.ofMillis(waitMs), retryAfterSeconds, registry);

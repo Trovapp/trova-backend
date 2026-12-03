@@ -204,11 +204,13 @@ app:
     gemini-daily-share: ${APP_PHOTOS_GEMINI_DAILY_SHARE:200}
   # 무거운 요청의 동시 처리 상한(#593, ADR 0066). 넘치면 wait-ms만 기다린 뒤 503 + Retry-After로 바로 거절한다.
   heavy-limits:
-    retry-after-seconds: ${APP_HEAVY_RETRY_AFTER_SECONDS:10}
+    retry-after-seconds: ${APP_HEAVY_RETRY_AFTER_SECONDS:30}
     photo:
       # 장소 사진의 새 검색(카카오 이미지 최대 12장 받기·줄이기 + Gemini). 저장된 사진을 돌려주는 요청은 세지 않는다.
       max-concurrent: ${APP_HEAVY_PHOTO_MAX_CONCURRENT:2}
       wait-ms: ${APP_HEAVY_PHOTO_WAIT_MS:50}
+      # 거절한 새 검색을 뒤에서 해 두는 대기열 상한(기다림 + 처리 중). 0이면 끔.
+      backfill-capacity: ${APP_HEAVY_PHOTO_BACKFILL_CAPACITY:4}
   kakao:
     rest-api-key: ${KAKAO_REST_API_KEY:}
   google:
