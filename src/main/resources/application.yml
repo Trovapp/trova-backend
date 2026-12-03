@@ -138,6 +138,10 @@ app:
   # 영상 분석이 끝나면 일정 초안을 자동으로 만들지(#136). 문제가 생기면 끌 수 있게 설정으로 둔다.
   auto-draft:
     enabled: ${AUTO_DRAFT_ENABLED:true}
+  # 다른 사용자가 같은 영상을 공유하면 분석은 한 번만(#601, ADR 0067) — 진행 중이면 합류, 최근 성공 결과는 이 기간 재사용.
+  analysis-reuse:
+    enabled: ${ANALYSIS_REUSE_ENABLED:true}
+    window-days: ${ANALYSIS_REUSE_WINDOW_DAYS:7}
   # 사용자별 호출 한도(#33) — 넘으면 429. 링크 공유는 최근 7일 창에서 실패하지 않은 작업만 센다(#431), 장소 API는 한국 시간 하루 기준.
   # Gemini 무료 한도는 전체 사용자 공유, Google Places는 무료 크레딧 초과 시 과금이라 한 사용자가 소진하지 못하게 막는다.
   quota:

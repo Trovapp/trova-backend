@@ -41,11 +41,12 @@ public class PipelineDashboardService {
 
     public record PipelineDashboard(int days, List<DailyJobStats> daily, Long durationP50Seconds,
                                     Long durationP90Seconds, List<ReasonCount> failureReasons, List<StuckJob> stuckJobs,
-                                    DraftStats drafts) {
+                                    DraftStats drafts, long reusedJobs) {
     }
 
+    // reusedFromJobId: 같은 영상의 다른 분석 결과를 재사용해 끝난 작업(#601, ADR 0067) — 분석을 돌리지 않아 처리 시간에서 뺀다.
     public record JobRow(LocalDateTime createdAt, LocalDateTime updatedAt, JobStatus status, String errorMessage,
-                         JobStatus analysisStatus, LocalDateTime analysisFinishedAt) {
+                         JobStatus analysisStatus, LocalDateTime analysisFinishedAt, Long reusedFromJobId) {
 
         /** 분석이 처음 끝난 결과. 분석 뒤 일정 생성이 status를 다시 바꾸므로 있으면 이 값을 쓰고, 열이 생기기 전 작업은 status. */
         JobStatus outcome() {
@@ -71,7 +72,7 @@ public class PipelineDashboardService {
         DashboardPeriod period = DashboardPeriod.of(days);
         List<JobRow> rows = entityManager.createQuery(
                         "select new com.trova.backend.admin.PipelineDashboardService$JobRow(j.createdAt, j.updatedAt, j.status, j.errorMessage, "
-                                + "j.analysisStatus, j.analysisFinishedAt) "
+                                + "j.analysisStatus, j.analysisFinishedAt, j.reusedFromJobId) "
                                 + "from ProcessingJob j where j.createdAt >= :since", JobRow.class)
                 .setParameter("since", period.since())
                 .getResultList();
@@ -85,8 +86,9 @@ public class PipelineDashboardService {
                     dayRows.stream().filter(r -> r.outcome() == JobStatus.FAILED).count()));
         }
 
+        // 처리 시간은 새로 분석한 작업만 — 재사용 작업(수백 ms)이 섞이면 p50/p90이 실제 분석 시간을 반영하지 못한다(#601).
         List<Long> durations = rows.stream()
-                .filter(r -> r.outcome() == JobStatus.DONE)
+                .filter(r -> r.outcome() == JobStatus.DONE && r.reusedFromJobId() == null)
                 .map(r -> Duration.between(r.createdAt(), r.finishedAt()).toSeconds())
                 .toList();
 
@@ -99,7 +101,8 @@ public class PipelineDashboardService {
                 .toList();
 
         return new PipelineDashboard(days, daily, Percentiles.of(durations, 0.5), Percentiles.of(durations, 0.9),
-                failureReasons, stuckJobs(), draftStats(period));
+                failureReasons, stuckJobs(), draftStats(period),
+                rows.stream().filter(r -> r.reusedFromJobId() != null).count());
     }
 
     private DraftStats draftStats(DashboardPeriod period) {
