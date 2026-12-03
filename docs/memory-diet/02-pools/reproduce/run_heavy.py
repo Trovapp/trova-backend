@@ -1,7 +1,7 @@
 """서버 메모리 아끼기 2단계(T57, #594) 복제 측정 한 회차. run_all.sh가 (JAR, 설정, 회차)마다 부른다(사람 입력 없음). 표준 라이브러리만.
 
 3단계 run_heavy.py를 복사했다. 바꾼 점(순서·부하·멈춤 기준은 같다):
-- 프로젝트 이름 trova-memdiet-t57.
+- 프로젝트 이름 trova-memdiet-t57. 스냅숏의 환경 변수 확인에 SERVER_TOMCAT_*(후A의 스레드 200)를 더했다.
 - 스냅숏마다 스레드 덤프(jcmd Thread.print)를 gzip으로 따로 남기고, 요청 처리 스레드(http-nio-*-exec-*)가 그 순간 무엇을
   하고 있었는지 센다: 쉼(일 기다림)·DB 연결 기다림(Hikari)·DB 쿼리·외부 호출 소켓 읽기·잠자기(재시도 대기)·무거운 경로 자리 기다림·그 밖에 실행 중.
   3단계 50명 단계는 앱이 바빠 Prometheus 수집이 비었으므로, 무엇을 기다렸는지를 스레드 덤프와 앱 로그(Hikari)로 본다.
@@ -198,7 +198,7 @@ def snapshot(env, out, name):
                    " grep -E '^(anon|file|kernel|sock|shmem|anon_thp) ' /sys/fs/cgroup/memory.stat; cat /sys/fs/cgroup/memory.events"],
         "mem_detail": ["sh", "-c", f"grep -E '^(Rss|Anonymous|AnonHugePages|Private_Dirty|Shared_Clean):' /proc/{pid}/smaps_rollup;"
                        " echo thp_sys $(cat /sys/kernel/mm/transparent_hugepage/enabled 2>/dev/null);"
-                       f" tr '\\0' '\\n' < /proc/{pid}/environ | grep -E '^(MALLOC_|GLIBC_TUNABLES|JDK_JAVA_OPTIONS|THP_MODE)' || echo env none"],
+                       f" tr '\\0' '\\n' < /proc/{pid}/environ | grep -E '^(MALLOC_|GLIBC_TUNABLES|JDK_JAVA_OPTIONS|THP_MODE|SERVER_TOMCAT_)' || echo env none"],
         "children": ["sh", "-c", "for s in /proc/[0-9]*/status; do n=$(grep -m1 '^Name:' $s | cut -f2); r=$(grep -m1 '^VmRSS:' $s | tr -s ' ' | cut -d' ' -f2); echo \"$n $r\"; done"],
     }.items():
         r = exec_app(env, *cmd, timeout=60)

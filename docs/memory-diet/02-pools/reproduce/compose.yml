@@ -1,7 +1,8 @@
 # 서버 메모리 아끼기 2단계(T57, #594) 격리 복제. 3단계 compose(../../03-heavy-limits/reproduce/compose.yml)를 복사했고 조건은 같다.
 # 3단계와 바꾼 점:
 # - 프로젝트·이미지 이름 t57(3단계 t56과 따로), thp_off_exec.py는 이 폴더의 복사본.
-# - before = 3단계 브랜치(eedfbf32, 변경 전), after = 이 브랜치(DB 연결 대기 3초 + 503, Tomcat 스레드 40).
+# - before = 3단계 브랜치(변경 전), after = 이 브랜치(DB 연결 대기 3초 + 503, Tomcat 스레드 40).
+#   후A(스레드 200)는 같은 after JAR에 env_file(configs/c5-c1only-t200.env)의 SERVER_TOMCAT_THREADS_MAX=200을 준다.
 # - Hikari 풀 상태를 30초마다 앱 로그에 남긴다(-Dlogging.level.com.zaxxer.hikari.pool.HikariPool=DEBUG). 부하가 크면 Prometheus 수집이 실패해서
 #   (3단계 50명 단계는 지표가 비었다) 연결 대기 수를 로그에서 읽는다. before·after 둘 다 같은 설정이다.
 # 아래는 3단계 설명 그대로다.

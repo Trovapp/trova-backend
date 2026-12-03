@@ -3,11 +3,12 @@
 #   JAR 두 개 빌드(before = 3단계 브랜치 BEFORE_REF, after = 지금 HEAD) → 이미지 → 가짜 서버 인증서·토큰
 #   → (JAR, 설정) 회차 ABBA → 표·SVG 차트(report_heavy.py) → Chrome으로 PNG(제한 시간) → 내림
 # 3단계 run_all.sh를 복사했고, 조건(0.125 CPU, THP 끔, 상한 764m, 가짜 외부 API, 사용자 흐름 부하 10·25·50·100명)은 같다.
-# 3단계와 바꾼 점: 경로(02-pools)·프로젝트(t57)·before 기준(3단계 브랜치 eedfbf32), 회차 순서(c5 ABBA 2회를 먼저, 시간이 남으면 c1).
+# 3단계와 바꾼 점: 경로(02-pools)·프로젝트(t57)·before 기준(3단계 브랜치), 묶음 셋(전·후A·후B, c5)과 회차 순서(아래 ORDER).
+# 후A·후B는 같은 after JAR이고 스레드 상한만 configs/*.env의 SERVER_TOMCAT_THREADS_MAX로 바꾼다(이미지 재빌드 없음).
 # 운영 서버·운영 DB·실제 외부 API는 건드리지 않는다. 포트는 127.0.0.1(19196 가짜 서버 제어, 19197 Prometheus)만 연다.
 # 이 스크립트는 compose 프로젝트 trova-memdiet-t57만 다룬다. 포트가 3단계(t56)·1단계(t55)·0단계(587)와 같아 동시에 돌 수 없다(사용 중이면 멈춘다).
 # 시간 상한: LIMIT_MIN(기본 175분). 회차 하나 약 13~19분(모든 단계를 돌면 길다).
-# 회차 순서(ORDER 기본값): before-c5 after-c5 after-c5 before-c5 (ABBA, 필수) → before-c1 after-c1 after-c1 before-c1 (시간이 남으면)
+# 회차 순서(ORDER 기본값): 전 후A 후B | 후B 후A 전 (모두 c5, 6회 약 2시간)
 #   남은 시간이 회차 하나 + 정리 몫보다 적으면 그 회차는 건너뛰고 skipped.txt에 기록한다.
 # 사용: bash docs/memory-diet/02-pools/reproduce/run_all.sh
 set -uo pipefail
@@ -138,7 +139,12 @@ run_rep() {  # JAR, 설정 이름, 회차
 fits() {  # 남은 시간이 회차 하나 + 정리 몫(10분)보다 많은가
   [ $(( $(date +%s) + (RUN_MIN + 10) * 60 )) -le $((START + LIMIT_MIN * 60)) ]
 }
-for item in ${ORDER:-before:c5-c1only:1 after:c5-c1only:1 after:c5-c1only:2 before:c5-c1only:2 before:c1-base:1 after:c1-base:1 after:c1-base:2 before:c1-base:2}; do
+# 묶음 셋(사용자 결정 2026-12-03: 스레드 40이 실제로 도움이 되는지 따로 본다):
+#   before:c5-c1only       = 변경 전(3단계 브랜치, 대기 30초·스레드 200)
+#   after:c5-c1only-t200   = 후A(대기 3초 + 503만, 스레드는 환경 변수로 기본값 200)
+#   after:c5-c1only        = 후B(대기 3초 + 503 + 스레드 40)
+# 순서는 앞뒤를 뒤집어 두 번(ABC CBA) — 시간에 따른 흔들림이 한쪽에 몰리지 않게. c1은 기본에서 뺐다(ORDER로 더할 수 있다).
+for item in ${ORDER:-before:c5-c1only:1 after:c5-c1only-t200:1 after:c5-c1only:1 after:c5-c1only:2 after:c5-c1only-t200:2 before:c5-c1only:2}; do
   jar="${item%%:*}"; rest="${item#*:}"; cfg="${rest%%:*}"; rep="${rest##*:}"
   if fits; then
     run_rep "$jar" "$cfg" "$rep"

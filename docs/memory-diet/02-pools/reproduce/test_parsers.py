@@ -83,5 +83,18 @@ class HikariLogTest(unittest.TestCase):
             self.assertEqual(w, {"timeout_lines": 1, "waiting_max": 82, "stats_lines": 1})
 
 
+class ConfigTest(unittest.TestCase):
+
+    def test_후A는_스레드만_200이고_나머지_JVM_설정은_후B와_같다(self):
+        configs = Path(__file__).resolve().parent / "configs"
+        a = (configs / "c5-c1only-t200.env").read_text().split()
+        b = (configs / "c5-c1only.env").read_text().split()
+        self.assertIn("SERVER_TOMCAT_THREADS_MAX=200", a)
+        self.assertEqual([x for x in a if not x.startswith("SERVER_TOMCAT_")], b)
+        for name in report_heavy.ORDER:
+            cfg = name.split("-", 1)[1]
+            self.assertTrue((configs / f"{cfg}.env").exists(), cfg)
+
+
 if __name__ == "__main__":
     unittest.main()

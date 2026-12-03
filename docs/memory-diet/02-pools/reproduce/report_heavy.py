@@ -31,10 +31,13 @@ RAW = ROOT / "raw" / "replica"
 IMG = ROOT / "img"
 IMG.mkdir(exist_ok=True)
 FONT = "Apple SD Gothic Neo, AppleGothic, Noto Sans KR, sans-serif"
-ORDER = ["before-c5-c1only", "after-c5-c1only", "before-c1-base", "after-c1-base"]
-NAMES = {"before-c1-base": "전(3단계) · c1(G1, 운영)", "after-c1-base": "후(풀 조정) · c1(G1, 운영)",
-         "before-c5-c1only": "전(3단계) · c5(Serial+C1만)", "after-c5-c1only": "후(풀 조정) · c5(Serial+C1만)"}
-COLORS = {"before-c1-base": "#9ECAE9", "after-c1-base": "#4C78A8", "before-c5-c1only": "#FFBF79", "after-c5-c1only": "#F58518"}
+# 묶음 셋(c5): 전 = 3단계 브랜치, 후A = 대기 3초 + 503만(스레드 200, configs/c5-c1only-t200.env), 후B = 여기에 스레드 40.
+ORDER = ["before-c5-c1only", "after-c5-c1only-t200", "after-c5-c1only", "before-c1-base", "after-c1-base"]
+NAMES = {"before-c5-c1only": "전(3단계) · 대기 30초·스레드 200", "after-c5-c1only-t200": "후A · 대기 3초+503·스레드 200",
+         "after-c5-c1only": "후B · 대기 3초+503·스레드 40",
+         "before-c1-base": "전(3단계) · c1(G1)", "after-c1-base": "후B · c1(G1)"}
+COLORS = {"before-c5-c1only": "#BAB0AC", "after-c5-c1only-t200": "#4C78A8", "after-c5-c1only": "#F58518",
+          "before-c1-base": "#9ECAE9", "after-c1-base": "#FFBF79"}
 LOG_TIME = re.compile(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+[+-]\d\d:\d\d)")
 LOG_WAITING = re.compile(r"active=(\d+), idle=(\d+), waiting=(\d+)")
 THREAD_KINDS = ["idle", "db_wait", "db_query", "heavy_wait", "list_wait", "sleep", "external_io", "running", "other"]
@@ -246,7 +249,8 @@ def write_tables(summ):
                             x["gc_count"], x["gc_max_ms"], x["gc_sum_ms"], x["app_running"]])
     L = ["# 2단계(풀 조정) 복제 회차 요약(자동 생성 — report_heavy.py)", "",
          "조건: 앱 0.125 CPU(기동·예열 1 CPU), CPU 2개 노출, 가짜 외부 API, 메모리 상한·THP는 표에 적음. 부하는 사용자 흐름(flow.js), 단위 동시 접속 사용자.",
-         "before = 3단계 브랜치(변경 전: DB 연결 대기 30초, Tomcat 스레드 200), after = 이 브랜치(대기 3초 + 503, 스레드 40). "
+         "전 = 3단계 브랜치(DB 연결 대기 30초, Tomcat 스레드 200), 후A = 이 브랜치 JAR에 SERVER_TOMCAT_THREADS_MAX=200(대기 3초 + 503만), "
+         "후B = 이 브랜치 기본값(대기 3초 + 503 + 스레드 40). 회차 이름의 c5-c1only-t200이 후A, c5-c1only(after)가 후B다. "
          "c1 = G1(운영과 같음), c5 = SerialGC + 코드 캐시·메타 상한 + C1만(1단계 조건부 추천).", "",
          "JAR: " + "; ".join(sorted({s.get("jar_info") or "?" for s in summ})), "",
          "## 무엇을 기다렸나(회차·단계별)", "",
@@ -467,8 +471,8 @@ def chart_latency(summ):
             for a, b in pts:
                 svg.dot(a, b, col, 3)
     for i, c in enumerate([c for c in ORDER if any(s["config"] == c for s in runs)]):
-        svg.line(60 + i * 300, 40, 84 + i * 300, 40, COLORS[c], 3)
-        svg.text(90 + i * 300, 44, NAMES[c], size=12)
+        svg.line(60 + i * 360, 40, 84 + i * 360, 40, COLORS[c], 3)
+        svg.text(90 + i * 360, 44, NAMES[c], size=12)
     svg.text(60, 22, "단계별 응답·오류·거절·GC — 실선 1회차, 점선 2회차(복제 0.125 CPU, 사용자 흐름 부하)", size=15, weight="bold")
     svg.save("pools-latency")
 
