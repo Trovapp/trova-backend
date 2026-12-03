@@ -18,6 +18,7 @@ import com.trova.backend.replan.GeoUtils;
 import com.trova.backend.queue.QueueWaitMetrics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -62,7 +64,26 @@ public class PlaceExtractionService {
     private final Executor geocodingTaskExecutor;
     private final PipelineStageMetrics stageMetrics;
     private final QueueWaitMetrics queueWaitMetrics;
+    private final AnalysisReuseService analysisReuse;
 
+    /** 재사용 없이(작업마다 분석) — 재사용과 상관없는 단위 테스트용. */
+    PlaceExtractionService(
+            ProcessingJobLifecycleService lifecycleService,
+            PipelineRunner pipelineRunner,
+            KakaoGeocodingService kakaoGeocodingService,
+            PlaceSelectionRunner placeSelectionRunner,
+            PlaceVerificationRunner placeVerificationRunner,
+            FoundPlaceNameStore foundPlaceNameStore,
+            AutoDraftService autoDraftService,
+            Executor geocodingTaskExecutor,
+            PipelineStageMetrics stageMetrics,
+            QueueWaitMetrics queueWaitMetrics
+    ) {
+        this(lifecycleService, pipelineRunner, kakaoGeocodingService, placeSelectionRunner, placeVerificationRunner,
+                foundPlaceNameStore, autoDraftService, geocodingTaskExecutor, stageMetrics, queueWaitMetrics, null);
+    }
+
+    @Autowired
     public PlaceExtractionService(
             ProcessingJobLifecycleService lifecycleService,
             PipelineRunner pipelineRunner,
@@ -73,8 +94,10 @@ public class PlaceExtractionService {
             AutoDraftService autoDraftService,
             @Qualifier("geocodingTaskExecutor") Executor geocodingTaskExecutor,
             PipelineStageMetrics stageMetrics,
-            QueueWaitMetrics queueWaitMetrics
+            QueueWaitMetrics queueWaitMetrics,
+            AnalysisReuseService analysisReuse
     ) {
+        this.analysisReuse = analysisReuse;
         this.lifecycleService = lifecycleService;
         this.pipelineRunner = pipelineRunner;
         this.kakaoGeocodingService = kakaoGeocodingService;
@@ -110,6 +133,65 @@ public class PlaceExtractionService {
             log.info("ProcessingJob {} 중복 분석 건너뜀(완료·실패·삭제)", jobId);
             return;
         }
+        // 다른 사용자가 같은 영상을 공유했으면 분석은 한 번만(#601, ADR 0067).
+        String videoKey = VideoKey.of(start.sourceUrl());
+        AnalysisReuseService.Claim claim = analysisReuse == null
+                ? AnalysisReuseService.Claim.DISABLED : analysisReuse.claim(videoKey, jobId);
+        if (claim == AnalysisReuseService.Claim.PARKED) {
+            // 진행 목록에는 "분석 중"으로 보이고, 갱신 시각이 새로워져 멈춘 작업으로 오인되지 않는다.
+            // 같은 영상 분석이 끝나면 AnalysisReuseService.release가 이 작업을 대기열에 다시 넣는다.
+            lifecycleService.updateStage(jobId, ProcessingStage.EXTRACTING);
+            return;
+        }
+        try {
+            if (claim == AnalysisReuseService.Claim.LEADER && completeFromReusable(jobId, videoKey, start)) {
+                return;
+            }
+            analyze(jobId, path, start, claim == AnalysisReuseService.Claim.LEADER ? videoKey : null);
+        } finally {
+            if (claim == AnalysisReuseService.Claim.LEADER) {
+                analysisReuse.release(videoKey, jobId);
+            }
+        }
+    }
+
+    /**
+     * 같은 영상의 성공한 분석 결과가 있으면 AI를 부르지 않고 그 결과로 이 작업을 끝낸다. 재사용하는 것은 영상에서 뽑은 공개
+     * 정보(장소·지오코딩·제목)뿐이고, 장소는 이 작업 사용자의 것으로 새로 만든다. 끝냈으면(또는 더 할 일이 없으면) true.
+     */
+    private boolean completeFromReusable(Long jobId, String videoKey, ProcessingJobLifecycleService.AnalysisStart start) {
+        Optional<AnalysisReuseService.ReusableAnalysis> found =
+                analysisReuse.findReusable(videoKey, start.createdAt(), !start.freshAnalysisRequested());
+        if (found.isEmpty()) {
+            return false;
+        }
+        AnalysisReuseService.ReusableAnalysis reusable = found.get();
+        try {
+            if (reusable.title() != null) {
+                lifecycleService.setTitle(jobId, reusable.title());
+            }
+            if (!lifecycleService.completeReusedAnalysis(jobId, reusable.extracted(), reusable.geocoded(),
+                    reusable.nearbyBranches(), reusable.sourceJobId())) {
+                log.info("ProcessingJob {} 재사용 결과 저장 건너뜀(더 이상 분석 진행 상태가 아님)", jobId);
+                return true;
+            }
+        } catch (RuntimeException e) {
+            log.warn("ProcessingJob {} 같은 영상 결과 재사용 실패 — 새로 분석한다", jobId, e);
+            return false;
+        }
+        analysisReuse.recordReused();
+        log.info("ProcessingJob {} 같은 영상 분석 결과 재사용(원본 작업 {}): {}개 장소, AI 호출 없음",
+                jobId, reusable.sourceJobId(), reusable.extracted().size());
+        try {
+            autoDraftService.startFor(jobId);
+        } catch (RuntimeException e) {
+            log.warn("ProcessingJob {} 자동 초안 시작 실패", jobId, e);
+        }
+        return true;
+    }
+
+    /** reuseKey가 있으면(이 영상의 분석을 맡은 작업) 성공한 결과를 다른 사용자가 재사용할 수 있게 남긴다. */
+    private void analyze(Long jobId, QueuePath path, ProcessingJobLifecycleService.AnalysisStart start, String reuseKey) {
         String sourceUrl = start.sourceUrl();
         PipelineStageMetrics.AnalysisTiming timing = stageMetrics.startAnalysis(jobId);
         try {
@@ -196,6 +278,10 @@ public class PlaceExtractionService {
             lifecycleService.updateStage(jobId, ProcessingStage.SAVING);
             List<GeocodingResult> verified = geocodedList;
             nearbyBranches.keySet().removeIf(i -> verified.get(i).latitude() == null); // 검증으로 좌표를 버린 곳은 표시하지 않는다
+            if (reuseKey != null) {
+                // 사용자 장소로 저장하기 전의 파이프라인 출력만 남긴다 — 사용자가 나중에 고친 내용은 들어가지 않는다.
+                analysisReuse.save(reuseKey, jobId, output.title(), extractedList, geocodedList, nearbyBranches);
+            }
             if (!lifecycleService.completeAnalysis(jobId, extractedList, geocodedList, nearbyBranches)) {
                 log.info("ProcessingJob {} 결과 저장 건너뜀(더 이상 분석 진행 상태가 아님)", jobId);
                 timing.finish(PipelineStageMetrics.Outcome.DISCARDED);

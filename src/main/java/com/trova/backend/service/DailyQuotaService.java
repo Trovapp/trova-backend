@@ -71,8 +71,12 @@ public class DailyQuotaService {
         // createdAt은 서버 기본 시간대의 LocalDateTime으로 저장되므로, 같은 시간대의 지금에서 7일을 뺀 시각과 비교한다.
         LocalDateTime now = LocalDateTime.now(clock);
         LocalDateTime from = now.minusDays(SHARE_WINDOW_DAYS);
+        // 다른 작업의 같은 영상 분석 결과를 재사용해 끝난 작업은 AI를 부르지 않았으므로 세지 않는다(#601, ADR 0067).
         List<ProcessingJob> counted = processingJobRepository
-                .findByUserAndCreatedAtGreaterThanEqualAndStatusNotOrderByCreatedAtAsc(user, from, JobStatus.FAILED);
+                .findByUserAndCreatedAtGreaterThanEqualAndStatusNotOrderByCreatedAtAsc(user, from, JobStatus.FAILED)
+                .stream()
+                .filter(job -> job.getReusedFromJobId() == null)
+                .toList();
         if (counted.size() >= sharesPerWeek) {
             // 가장 오래된 작업이 창 밖으로 나가는 날 자리가 하나 풀린다 — 그날까지 며칠인지 올림해 알려 준다(최소 1일).
             LocalDateTime freesAt = counted.get(0).getCreatedAt().plusDays(SHARE_WINDOW_DAYS);

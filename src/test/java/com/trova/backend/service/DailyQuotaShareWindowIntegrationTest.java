@@ -77,6 +77,23 @@ class DailyQuotaShareWindowIntegrationTest {
     }
 
     @Test
+    void 같은_영상_결과를_재사용한_작업은_한도에_세지_않는다() {
+        // 다른 사용자의 같은 영상 분석 결과로 끝난 작업은 AI를 부르지 않았다(#601, ADR 0067).
+        LocalDateTime now = LocalDateTime.now();
+        for (int i = 0; i < 9; i++) {
+            job(i, JobStatus.DONE, now.minusDays(1));
+        }
+        for (int i = 0; i < 5; i++) {
+            ProcessingJob reused = new ProcessingJob(user, "https://youtu.be/reused-" + i, SourcePlatform.YOUTUBE);
+            ReflectionTestUtils.setField(reused, "status", JobStatus.DONE);
+            reused.markReusedFrom(999L);
+            processingJobRepository.save(reused);
+        }
+
+        assertThatCode(() -> dailyQuotaService.checkShare(user)).doesNotThrowAnyException();
+    }
+
+    @Test
     void 칠일보다_오래된_작업은_세지_않는다() {
         LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < 10; i++) {
