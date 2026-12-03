@@ -20,8 +20,8 @@ RAW="$BASE/raw/replica"
 PROJECT=trova-memdiet-t57
 COMPOSE=(docker compose -f "$HERE/compose.yml" -p "$PROJECT")
 LIMIT_MIN="${LIMIT_MIN:-175}"
-# 3단계 브랜치(fix/#593-heavy-path-limits)의 끝 — 이 브랜치가 그 위에 쌓였다. 문서 커밋이 더 붙어도 코드는 같다.
-BEFORE_REF="${BEFORE_REF:-eedfbf32}"
+# 3단계 브랜치(fix/#593-heavy-path-limits)의 검수 반영 커밋(사진 뒤채움 대기열 포함) — 이 브랜치가 그 위에 쌓였다.
+BEFORE_REF="${BEFORE_REF:-33353f9f}"
 START=$(date +%s)
 DEADLINE=$((START + LIMIT_MIN * 60 - 300))
 RUN_MIN=19

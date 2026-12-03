@@ -97,7 +97,7 @@ function record(step, r) {
   cnt[step + '_' + c].add(1);
   if ((r.status === 429 || r.status === 503) && r.headers['Retry-After']) retryAfter.add(1);
   if (r.status === 503) {
-    // 2단계(T57): 어느 거절인지(Retry-After 값: DB 연결 대기 초과 5초, 무거운 경로 10초 — application.yml 기본값)와 빨리 끝났는지(5초 이하).
+    // 2단계(T57): 어느 거절인지(Retry-After 값: DB 연결 대기 초과 5초, 무거운 경로 30초 — application.yml 기본값)와 빨리 끝났는지(5초 이하).
     if (r.headers['Retry-After'] === '5') c503db.add(1);
     if (r.timings.duration <= 5000) c503fast.add(1);
   }

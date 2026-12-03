@@ -213,7 +213,7 @@ app:
     # Gemini 하루 한도(영상 분석과 공유) 중 사진 고르기가 쓸 수 있는 몫(태평양 자정 리셋)
     gemini-daily-share: ${APP_PHOTOS_GEMINI_DAILY_SHARE:200}
   db-pool:
-    # DB 연결 대기 초과 503의 Retry-After(초, #594). 연결은 보통 수백 ms 안에 돌아오므로 무거운 경로(10초)보다 짧게.
+    # DB 연결 대기 초과 503의 Retry-After(초, #594). 연결은 보통 수백 ms 안에 돌아오므로 무거운 경로(30초)보다 짧게.
     busy-retry-after-seconds: ${APP_DB_BUSY_RETRY_AFTER_SECONDS:5}
   # 무거운 요청의 동시 처리 상한(#593, ADR 0066). 넘치면 wait-ms만 기다린 뒤 503 + Retry-After로 바로 거절한다.
   heavy-limits:
