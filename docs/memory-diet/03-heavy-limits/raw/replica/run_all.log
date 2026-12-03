@@ -1,0 +1,207 @@
+00:33:22 [run_all] 시작: after HEAD f87ca401, before 19038127, 상한 175분, 앱 메모리 764m, THP off
+00:33:23 [run_all] after JAR 빌드(HEAD f87ca401)
+00:33:30 [run_all] before JAR 빌드(19038127, 임시 작업 폴더)
+Note: /private/tmp/trova-memdiet-t56.bD6EiM/before-src/src/main/java/com/trova/backend/controller/BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+before 19038127 sha256:320b5f10251ad5b1
+after f87ca401 sha256:e972485b0f81f019
+00:33:43 [run_all] 이미지 빌드
+ Image trova-memdiet-t56-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 672B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 452B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a
+#5 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/3] WORKDIR /workspace
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers 0.0s done
+#8 exporting manifest sha256:0ea744787f8d98a7f2ed6b01ee990a559ba55b5550115739b826eb5f5ea40129 0.0s done
+#8 exporting config sha256:c635bb6c0bf855397d1ca11af7426630ba3c2977beef03f849d6e9daded887e9
+#8 exporting config sha256:c635bb6c0bf855397d1ca11af7426630ba3c2977beef03f849d6e9daded887e9 0.0s done
+#8 exporting attestation manifest sha256:e06c4bbc4e320978c38fe420db2d657364f46ce6334618ef071e960e3ae763ff 0.0s done
+#8 exporting manifest list sha256:c56fa687b386b6534cf83544c750f59a336b156b7d175faed6d1666b79902970 done
+#8 naming to docker.io/library/trova-memdiet-t56-app:latest done
+#8 unpacking to docker.io/library/trova-memdiet-t56-app:latest done
+#8 DONE 0.1s
+
+#9 resolving provenance for metadata file
+#9 DONE 0.0s
+ Image trova-memdiet-t56-app Built 
+Certificate was added to keystore
+토큰 300개 저장
+00:33:47 [run_all] 회차 before-c1-base-1 시작 (JDK_JAVA_OPTIONS=-XX:+UseG1GC )
+00:33:47 회차 before-c1-base-1: 깨끗이 내림 (상한 764m, THP off, 설정 'JDK_JAVA_OPTIONS=-XX:+UseG1GC')
+00:34:24 기동 완료 32초(1 CPU)
+00:34:28 스냅숏 00-startup: NMT 440MiB, RSS 464204 kB, THP 0, AnonHuge 0kB, 스레드 67, cgroup 509MiB(상한 닿음 0회)
+00:34:30 예열 150초(1 CPU, 5명, 무거운 일 없음)
+00:37:16 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+00:39:00 스냅숏 01a-after-warmup-1cpu: NMT 473MiB, RSS 515932 kB, THP 0, AnonHuge 0kB, 스레드 94, cgroup 562MiB(상한 닿음 0회)
+00:40:19 스냅숏 01-warm-idle: NMT 467MiB, RSS 523652 kB, THP 0, AnonHuge 0kB, 스레드 78, cgroup 564MiB(상한 닿음 0회)
+00:40:19 단계 before-c1-base-rep1-u10 시작
+00:43:49 스냅숏 10-load-u10: NMT 478MiB, RSS 526928 kB, THP 0, AnonHuge 0kB, 스레드 128, cgroup 573MiB(상한 닿음 0회)
+00:43:49 단계 before-c1-base-rep1-u10: 요청 193, 세션 15, p95 30001.113416199998, 5xx 0, 503 0, 429 0, 응답없음 25, SSE 유지 10, 앱 살아 있음, 컨테이너 최대 585MiB
+00:44:09 단계 before-c1-base-rep1-u25 시작
+00:47:53 스냅숏 11-load-u25: NMT 0MiB, RSS 538684 kB, THP 0, AnonHuge 0kB, 스레드 172, cgroup 587MiB(상한 닿음 0회)
+00:47:53 단계 before-c1-base-rep1-u25: 요청 376, 세션 29, p95 30002.30542675, 5xx 0, 503 0, 429 0, 응답없음 99, SSE 유지 18, 앱 살아 있음, 컨테이너 최대 578MiB
+00:49:04 스냅숏 99-after: NMT 484MiB, RSS 539476 kB, THP 0, AnonHuge 0kB, 스레드 98, cgroup 586MiB(상한 닿음 0회)
+00:49:09 회차 before-c1-base-1 끝: 25명에서 5xx+응답 없음 26% — 이후 단계 생략 
+00:49:09 [run_all] 회차 after-c1-base-1 시작 (JDK_JAVA_OPTIONS=-XX:+UseG1GC )
+00:49:09 회차 after-c1-base-1: 깨끗이 내림 (상한 764m, THP off, 설정 'JDK_JAVA_OPTIONS=-XX:+UseG1GC')
+00:49:29 기동 완료 16초(1 CPU)
+00:49:31 스냅숏 00-startup: NMT 439MiB, RSS 466136 kB, THP 0, AnonHuge 0kB, 스레드 67, cgroup 513MiB(상한 닿음 0회)
+00:49:31 예열 150초(1 CPU, 5명, 무거운 일 없음)
+00:52:17 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+00:54:04 스냅숏 01a-after-warmup-1cpu: NMT 474MiB, RSS 515016 kB, THP 0, AnonHuge 0kB, 스레드 87, cgroup 560MiB(상한 닿음 0회)
+00:55:16 스냅숏 01-warm-idle: NMT 468MiB, RSS 515416 kB, THP 0, AnonHuge 0kB, 스레드 78, cgroup 560MiB(상한 닿음 0회)
+00:55:16 단계 after-c1-base-rep1-u10 시작
+00:57:58 스냅숏 10-load-u10: NMT 474MiB, RSS 523892 kB, THP 0, AnonHuge 0kB, 스레드 118, cgroup 570MiB(상한 닿음 0회)
+00:57:58 단계 after-c1-base-rep1-u10: 요청 214, 세션 15, p95 19631.69614304998, 5xx 0, 503 7, 429 0, 응답없음 19, SSE 유지 9, 앱 살아 있음, 컨테이너 최대 540MiB
+00:58:18 단계 after-c1-base-rep1-u25 시작
+01:01:25 스냅숏 11-load-u25: NMT 485MiB, RSS 532560 kB, THP 0, AnonHuge 0kB, 스레드 164, cgroup 580MiB(상한 닿음 0회)
+01:01:25 단계 after-c1-base-rep1-u25: 요청 385, 세션 29, p95 30002.371217, 5xx 0, 503 5, 429 0, 응답없음 70, SSE 유지 22, 앱 살아 있음, 컨테이너 최대 550MiB
+01:01:45 단계 after-c1-base-rep1-u50 시작
+01:04:31 스냅숏 12-load-u50: NMT 515MiB, RSS 555028 kB, THP 0, AnonHuge 0kB, 스레드 274, cgroup 606MiB(상한 닿음 0회)
+01:04:31 단계 after-c1-base-rep1-u50: 요청 648, 세션 72, p95 30007.04456655, 5xx 0, 503 0, 429 0, 응답없음 506, SSE 유지 37, 앱 살아 있음, 컨테이너 최대 619MiB
+01:06:00 스냅숏 99-after: NMT 507MiB, RSS 553112 kB, THP 0, AnonHuge 0kB, 스레드 274, cgroup 604MiB(상한 닿음 0회)
+01:06:05 회차 after-c1-base-1 끝: 50명에서 5xx+응답 없음 78% — 이후 단계 생략 
+01:06:05 [run_all] 회차 after-c5-c1only-1 시작 (MALLOC_ARENA_MAX=2 JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 )
+01:06:05 회차 after-c5-c1only-1: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+01:06:19 기동 완료 10초(1 CPU)
+01:06:20 스냅숏 00-startup: NMT 369MiB, RSS 402732 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 450MiB(상한 닿음 0회)
+01:06:21 예열 150초(1 CPU, 5명, 무거운 일 없음)
+01:09:07 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+01:10:53 스냅숏 01a-after-warmup-1cpu: NMT 405MiB, RSS 445844 kB, THP 0, AnonHuge 0kB, 스레드 81, cgroup 494MiB(상한 닿음 0회)
+01:12:06 스냅숏 01-warm-idle: NMT 403MiB, RSS 445744 kB, THP 0, AnonHuge 0kB, 스레드 71, cgroup 494MiB(상한 닿음 0회)
+01:12:06 단계 after-c5-c1only-rep1-u10 시작
+01:14:26 스냅숏 10-load-u10: NMT 408MiB, RSS 453012 kB, THP 0, AnonHuge 0kB, 스레드 99, cgroup 502MiB(상한 닿음 0회)
+01:14:26 단계 after-c5-c1only-rep1-u10: 요청 341, 세션 22, p95 7482.786587, 5xx 0, 503 26, 429 0, 응답없음 5, SSE 유지 7, 앱 살아 있음, 컨테이너 최대 454MiB
+01:14:46 단계 after-c5-c1only-rep1-u25 시작
+01:17:06 스냅숏 11-load-u25: NMT 417MiB, RSS 462528 kB, THP 0, AnonHuge 0kB, 스레드 130, cgroup 512MiB(상한 닿음 0회)
+01:17:06 단계 after-c5-c1only-rep1-u25: 요청 523, 세션 36, p95 29147.426278199804, 5xx 0, 503 29, 429 0, 응답없음 37, SSE 유지 21, 앱 살아 있음, 컨테이너 최대 464MiB
+01:17:26 단계 after-c5-c1only-rep1-u50 시작
+01:19:51 스냅숏 12-load-u50: NMT 436MiB, RSS 491680 kB, THP 0, AnonHuge 0kB, 스레드 269, cgroup 546MiB(상한 닿음 0회)
+01:19:51 단계 after-c5-c1only-rep1-u50: 요청 718, 세션 78, p95 30006.4561107, 5xx 0, 503 0, 429 0, 응답없음 343, SSE 유지 45, 앱 살아 있음, 컨테이너 최대 551MiB
+01:20:50 스냅숏 99-after: NMT 441MiB, RSS 492304 kB, THP 0, AnonHuge 0kB, 스레드 268, cgroup 547MiB(상한 닿음 0회)
+01:20:54 회차 after-c5-c1only-1 끝: 50명에서 5xx+응답 없음 48% — 이후 단계 생략 
+01:20:54 [run_all] 회차 before-c5-c1only-1 시작 (MALLOC_ARENA_MAX=2 JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 )
+01:20:54 회차 before-c5-c1only-1: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+01:21:08 기동 완료 10초(1 CPU)
+01:21:09 스냅숏 00-startup: NMT 369MiB, RSS 404344 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 452MiB(상한 닿음 0회)
+01:21:10 예열 150초(1 CPU, 5명, 무거운 일 없음)
+01:23:56 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+01:25:46 스냅숏 01a-after-warmup-1cpu: NMT 405MiB, RSS 446244 kB, THP 0, AnonHuge 0kB, 스레드 82, cgroup 495MiB(상한 닿음 0회)
+01:26:57 스냅숏 01-warm-idle: NMT 404MiB, RSS 446116 kB, THP 0, AnonHuge 0kB, 스레드 72, cgroup 494MiB(상한 닿음 0회)
+01:26:57 단계 before-c5-c1only-rep1-u10 시작
+01:29:33 스냅숏 10-load-u10: NMT 413MiB, RSS 461648 kB, THP 0, AnonHuge 0kB, 스레드 122, cgroup 511MiB(상한 닿음 0회)
+01:29:33 단계 before-c5-c1only-rep1-u10: 요청 245, 세션 17, p95 17671.838913799962, 5xx 0, 503 0, 429 0, 응답없음 25, SSE 유지 9, 앱 살아 있음, 컨테이너 최대 471MiB
+01:29:53 단계 before-c5-c1only-rep1-u25 시작
+01:32:32 스냅숏 11-load-u25: NMT 418MiB, RSS 469748 kB, THP 0, AnonHuge 0kB, 스레드 155, cgroup 520MiB(상한 닿음 0회)
+01:32:32 단계 before-c5-c1only-rep1-u25: 요청 453, 세션 34, p95 30001.1074666, 5xx 0, 503 0, 429 0, 응답없음 62, SSE 유지 23, 앱 살아 있음, 컨테이너 최대 473MiB
+01:32:52 단계 before-c5-c1only-rep1-u50 시작
+01:35:31 스냅숏 12-load-u50: NMT 428MiB, RSS 484784 kB, THP 0, AnonHuge 0kB, 스레드 256, cgroup 538MiB(상한 닿음 0회)
+01:35:31 단계 before-c5-c1only-rep1-u50: 요청 812, 세션 66, p95 30003.482271049998, 5xx 0, 503 0, 429 0, 응답없음 166, SSE 유지 39, 앱 살아 있음, 컨테이너 최대 489MiB
+01:36:30 스냅숏 99-after: NMT 438MiB, RSS 488904 kB, THP 0, AnonHuge 0kB, 스레드 276, cgroup 543MiB(상한 닿음 0회)
+01:36:36 회차 before-c5-c1only-1 끝: 50명에서 5xx+응답 없음 20% — 이후 단계 생략 
+01:36:36 [run_all] 회차 before-c5-c1only-2 시작 (MALLOC_ARENA_MAX=2 JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 )
+01:36:36 회차 before-c5-c1only-2: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+01:36:49 기동 완료 10초(1 CPU)
+01:36:51 스냅숏 00-startup: NMT 369MiB, RSS 406204 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 456MiB(상한 닿음 0회)
+01:36:51 예열 150초(1 CPU, 5명, 무거운 일 없음)
+01:39:37 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+01:41:24 스냅숏 01a-after-warmup-1cpu: NMT 406MiB, RSS 445636 kB, THP 0, AnonHuge 0kB, 스레드 83, cgroup 494MiB(상한 닿음 0회)
+01:42:36 스냅숏 01-warm-idle: NMT 404MiB, RSS 445496 kB, THP 0, AnonHuge 0kB, 스레드 72, cgroup 496MiB(상한 닿음 0회)
+01:42:36 단계 before-c5-c1only-rep2-u10 시작
+01:45:30 스냅숏 10-load-u10: NMT 410MiB, RSS 456280 kB, THP 0, AnonHuge 0kB, 스레드 125, cgroup 534MiB(상한 닿음 0회)
+01:45:30 단계 before-c5-c1only-rep2-u10: 요청 245, 세션 17, p95 18570.140625599997, 5xx 0, 503 0, 429 0, 응답없음 27, SSE 유지 6, 앱 살아 있음, 컨테이너 최대 517MiB
+01:45:50 단계 before-c5-c1only-rep2-u25 시작
+01:48:21 스냅숏 11-load-u25: NMT 415MiB, RSS 458456 kB, THP 0, AnonHuge 0kB, 스레드 124, cgroup 624MiB(상한 닿음 0회)
+01:48:21 단계 before-c5-c1only-rep2-u25: 요청 537, 세션 36, p95 30000.2513416, 5xx 0, 503 0, 429 0, 응답없음 67, SSE 유지 22, 앱 살아 있음, 컨테이너 최대 574MiB
+01:48:41 단계 before-c5-c1only-rep2-u50 시작
+01:51:30 스냅숏 12-load-u50: NMT 435MiB, RSS 487932 kB, THP 0, AnonHuge 0kB, 스레드 264, cgroup 542MiB(상한 닿음 0회)
+01:51:30 단계 before-c5-c1only-rep2-u50: 요청 752, 세션 66, p95 30003.70634145, 5xx 0, 503 0, 429 0, 응답없음 255, SSE 유지 40, 앱 살아 있음, 컨테이너 최대 495MiB
+01:52:35 스냅숏 99-after: NMT 441MiB, RSS 488024 kB, THP 0, AnonHuge 0kB, 스레드 267, cgroup 542MiB(상한 닿음 0회)
+01:52:40 회차 before-c5-c1only-2 끝: 50명에서 5xx+응답 없음 34% — 이후 단계 생략 
+01:52:40 [run_all] 회차 after-c5-c1only-2 시작 (MALLOC_ARENA_MAX=2 JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 )
+01:52:40 회차 after-c5-c1only-2: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+01:52:54 기동 완료 10초(1 CPU)
+01:52:55 스냅숏 00-startup: NMT 368MiB, RSS 411304 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 459MiB(상한 닿음 0회)
+01:52:56 예열 150초(1 CPU, 5명, 무거운 일 없음)
+01:55:42 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+01:57:26 스냅숏 01a-after-warmup-1cpu: NMT 405MiB, RSS 456020 kB, THP 0, AnonHuge 0kB, 스레드 82, cgroup 504MiB(상한 닿음 0회)
+01:58:39 스냅숏 01-warm-idle: NMT 404MiB, RSS 455872 kB, THP 0, AnonHuge 0kB, 스레드 71, cgroup 504MiB(상한 닿음 0회)
+01:58:39 단계 after-c5-c1only-rep2-u10 시작
+02:01:23 스냅숏 10-load-u10: NMT 409MiB, RSS 458528 kB, THP 0, AnonHuge 0kB, 스레드 97, cgroup 555MiB(상한 닿음 0회)
+02:01:23 단계 after-c5-c1only-rep2-u10: 요청 296, 세션 20, p95 9471.250625499997, 5xx 0, 503 24, 429 0, 응답없음 5, SSE 유지 8, 앱 살아 있음, 컨테이너 최대 546MiB
+02:01:43 단계 after-c5-c1only-rep2-u25 시작
+02:04:10 스냅숏 11-load-u25: NMT 415MiB, RSS 464388 kB, THP 0, AnonHuge 0kB, 스레드 125, cgroup 630MiB(상한 닿음 0회)
+02:04:10 단계 after-c5-c1only-rep2-u25: 요청 566, 세션 41, p95 21203.657946999996, 5xx 0, 503 32, 429 0, 응답없음 26, SSE 유지 23, 앱 살아 있음, 컨테이너 최대 579MiB
+02:04:30 단계 after-c5-c1only-rep2-u50 시작
+02:07:03 스냅숏 12-load-u50: NMT 434MiB, RSS 486012 kB, THP 0, AnonHuge 0kB, 스레드 250, cgroup 547MiB(상한 닿음 0회)
+02:07:03 단계 after-c5-c1only-rep2-u50: 요청 709, 세션 64, p95 30005.104108400003, 5xx 0, 503 4, 429 0, 응답없음 211, SSE 유지 35, 앱 살아 있음, 컨테이너 최대 491MiB
+02:08:27 스냅숏 99-after: NMT 438MiB, RSS 489384 kB, THP 0, AnonHuge 0kB, 스레드 271, cgroup 556MiB(상한 닿음 0회)
+02:08:31 회차 after-c5-c1only-2 끝: 50명에서 5xx+응답 없음 30% — 이후 단계 생략 
+02:08:31 [run_all] 회차 after-c1-base-2 시작 (JDK_JAVA_OPTIONS=-XX:+UseG1GC )
+02:08:31 회차 after-c1-base-2: 깨끗이 내림 (상한 764m, THP off, 설정 'JDK_JAVA_OPTIONS=-XX:+UseG1GC')
+02:08:51 기동 완료 16초(1 CPU)
+02:08:53 스냅숏 00-startup: NMT 435MiB, RSS 464328 kB, THP 0, AnonHuge 0kB, 스레드 67, cgroup 509MiB(상한 닿음 0회)
+02:08:53 예열 150초(1 CPU, 5명, 무거운 일 없음)
+02:11:39 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+02:13:27 스냅숏 01a-after-warmup-1cpu: NMT 473MiB, RSS 515936 kB, THP 0, AnonHuge 0kB, 스레드 86, cgroup 561MiB(상한 닿음 0회)
+02:14:44 스냅숏 01-warm-idle: NMT 471MiB, RSS 516248 kB, THP 0, AnonHuge 0kB, 스레드 79, cgroup 561MiB(상한 닿음 0회)
+02:14:44 단계 after-c1-base-rep2-u10 시작
+02:17:44 스냅숏 10-load-u10: NMT 475MiB, RSS 525524 kB, THP 0, AnonHuge 0kB, 스레드 119, cgroup 572MiB(상한 닿음 0회)
+02:17:44 단계 after-c1-base-rep2-u10: 요청 216, 세션 18, p95 30001.269792, 5xx 0, 503 8, 429 0, 응답없음 22, SSE 유지 9, 앱 살아 있음, 컨테이너 최대 542MiB
+02:18:04 단계 after-c1-base-rep2-u25 시작
+02:21:30 스냅숏 11-load-u25: NMT 498MiB, RSS 543512 kB, THP 0, AnonHuge 0kB, 스레드 224, cgroup 593MiB(상한 닿음 0회)
+02:21:30 단계 after-c1-base-rep2-u25: 요청 368, 세션 37, p95 30004.60779155, 5xx 0, 503 0, 429 0, 응답없음 103, SSE 유지 21, 앱 살아 있음, 컨테이너 최대 584MiB
+02:23:10 스냅숏 99-after: NMT 494MiB, RSS 546532 kB, THP 0, AnonHuge 0kB, 스레드 146, cgroup 594MiB(상한 닿음 0회)
+02:23:15 회차 after-c1-base-2 끝: 25명에서 5xx+응답 없음 28% — 이후 단계 생략 
+02:23:15 [run_all] 회차 before-c1-base-2 시작 (JDK_JAVA_OPTIONS=-XX:+UseG1GC )
+02:23:15 회차 before-c1-base-2: 깨끗이 내림 (상한 764m, THP off, 설정 'JDK_JAVA_OPTIONS=-XX:+UseG1GC')
+02:23:35 기동 완료 16초(1 CPU)
+02:23:36 스냅숏 00-startup: NMT 437MiB, RSS 466372 kB, THP 0, AnonHuge 0kB, 스레드 67, cgroup 511MiB(상한 닿음 0회)
+02:23:37 예열 150초(1 CPU, 5명, 무거운 일 없음)
+02:26:23 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+02:28:09 스냅숏 01a-after-warmup-1cpu: NMT 467MiB, RSS 515884 kB, THP 0, AnonHuge 0kB, 스레드 90, cgroup 561MiB(상한 닿음 0회)
+02:29:24 스냅숏 01-warm-idle: NMT 467MiB, RSS 516544 kB, THP 0, AnonHuge 0kB, 스레드 77, cgroup 561MiB(상한 닿음 0회)
+02:29:24 단계 before-c1-base-rep2-u10 시작
+02:32:23 스냅숏 10-load-u10: NMT 483MiB, RSS 527368 kB, THP 0, AnonHuge 0kB, 스레드 125, cgroup 574MiB(상한 닿음 0회)
+02:32:23 단계 before-c1-base-rep2-u10: 요청 174, 세션 12, p95 23728.480164649995, 5xx 0, 503 0, 429 0, 응답없음 19, SSE 유지 10, 앱 살아 있음, 컨테이너 최대 551MiB
+02:32:43 단계 before-c1-base-rep2-u25 시작
+02:36:09 스냅숏 11-load-u25: NMT 490MiB, RSS 540080 kB, THP 0, AnonHuge 0kB, 스레드 186, cgroup 588MiB(상한 닿음 0회)
+02:36:09 단계 before-c1-base-rep2-u25: 요청 405, 세션 29, p95 30003.480016999998, 5xx 0, 503 0, 429 0, 응답없음 83, SSE 유지 23, 앱 살아 있음, 컨테이너 최대 559MiB
+02:37:09 스냅숏 99-after: NMT 478MiB, RSS 543536 kB, THP 0, AnonHuge 0kB, 스레드 86, cgroup 589MiB(상한 닿음 0회)
+02:37:13 회차 before-c1-base-2 끝: 25명에서 5xx+응답 없음 20% — 이후 단계 생략 
+02:37:13 [run_all] 표·차트 생성
+회차 8개 요약, 차트 3개: /Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T56/docs/memory-diet/03-heavy-limits/raw/replica/summary.md
+docs/memory-diet/03-heavy-limits/reproduce/run_all.sh: line 169: 31719 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
+02:38:14 [run_all] 차트 PNG 실패 또는 60초 초과: heavy-rss (SVG는 남음)
+docs/memory-diet/03-heavy-limits/reproduce/run_all.sh: line 169: 31890 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
+02:39:15 [run_all] 차트 PNG 실패 또는 60초 초과: heavy-nmt (SVG는 남음)
+docs/memory-diet/03-heavy-limits/reproduce/run_all.sh: line 169: 32037 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
+02:40:15 [run_all] 차트 PNG 실패 또는 60초 초과: heavy-latency (SVG는 남음)
+02:40:15 [run_all] 끝: 126분, 실패 표시 0, 건너뜀: 없음. 로그 /Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T56/docs/memory-diet/03-heavy-limits/raw/replica/run_all.log
+02:40:15 [run_all] 정리: 프로젝트 trova-memdiet-t56 내림, 임시 폴더·before 작업 폴더 삭제
