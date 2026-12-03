@@ -27,7 +27,7 @@ const TRIP_ID = Number(__ENV.TRIP_ID || 1);
 const PLACE_ID = Number(__ENV.PLACE_ID || 7);
 const EDIT_PLACE_ID = Number(__ENV.EDIT_PLACE_ID || 1);
 const PRE_S = Number(__ENV.PRE_S || 10);
-const PROBE_S = Number(__ENV.PROBE_S || 85);
+const PROBE_S = Number(__ENV.PROBE_S || 115);
 const PROBE_USER = Number(__ENV.PROBE_USER || 300);
 const WINDOW_S = 5;
 const WINDOWS = Math.ceil(PROBE_S / WINDOW_S);
@@ -53,7 +53,8 @@ const probeAll = new Trend('lat_probe_all', true);
 const scenarios = {};
 if (MODE === 'click') {
   // per-vu-iterations: VU를 모두 먼저 만들고 startTime에 함께 출발한다 — "같은 순간에 같은 화면".
-  scenarios.burst = {executor: 'per-vu-iterations', exec: 'click', vus: USERS, iterations: 1, startTime: `${PRE_S}s`, maxDuration: '60s', gracefulStop: '5s'};
+  // 홈 8개는 k6 기본 호스트당 6개라 두 번에 나뉜다(각 30초 시간 초과) → 최대 약 60초. 넉넉히 75초.
+  scenarios.burst = {executor: 'per-vu-iterations', exec: 'click', vus: USERS, iterations: 1, startTime: `${PRE_S}s`, maxDuration: '75s', gracefulStop: '5s'};
   scenarios.probe = {executor: 'constant-vus', exec: 'probe', vus: 1, duration: `${PROBE_S}s`, gracefulStop: '12s'};
 } else {
   scenarios.burst = {executor: 'per-vu-iterations', exec: 'share', vus: USERS, iterations: 1, startTime: '1s', maxDuration: '60s', gracefulStop: '5s'};

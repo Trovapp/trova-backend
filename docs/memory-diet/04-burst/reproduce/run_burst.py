@@ -7,7 +7,7 @@ compose는 3단계 파일 + 이 폴더 compose.override.yml, 프로젝트 trova-
 - analysis: 동시 영상 분석. 서로 다른 영상 1·2·3·5·8개를 같은 순간에 공유 → 모두 끝날 때까지(최대 WAIT_CAP초) 기다림.
             같은 영상 동시 공유 두 가지(한 사용자 5번 / 사용자 5명), 분석 5개 + 사용자 흐름 10명(flow.js 120초) 혼합.
 - click:    동시 클릭(몰림). home·trip·photo_cold·photo_warm·coedit 각각 10·25·50·100명이 같은 순간에. 몰림 10초 전부터
-            85초 동안 다른 사용자 한 명이 1초마다 조회해 회복을 본다(burst.js probe).
+            115초 동안 다른 사용자 한 명이 1초마다 조회해 회복을 본다(burst.js probe).
 한 회차 순서: 깨끗이 내림 → 기동(1 CPU) → seed(3단계 seed.sql + seed_burst.sql) → 예열 150초(5명, 무거운 일 없음)
 → 사진 경로 예열 90초(3명) → [analysis: 분석 1개를 1 CPU에서 끝까지] [click: 장소 11 사진 캐시 채우기] → 0.125 CPU → 60초 쉼 → 스냅숏
 → 경우들(경우 사이 20초 쉼) → 스냅숏 → 로그 저장 → 내림.
@@ -42,7 +42,7 @@ CLICK_CASES = ["home", "trip", "photo_cold", "photo_warm", "coedit"]
 COLD_PLACE = {10: 7, 25: 8, 50: 9, 100: 10}
 WARM_PLACE = 11
 CLICK_BREAK = 0.5
-PROBE_S = 85
+PROBE_S = 115  # 몰림 10초 + 가장 긴 몰림(최대 약 75초) + 회복 30초
 PRE_S = 10
 # 분석 경우: (이름, burst.js SHARE_KIND, 공유 수, 첫 사용자, 사용자 흐름 같이?)
 ANALYSIS_CASES = [("a1", "distinct", 1, 201, False), ("a2", "distinct", 2, 202, False), ("a3", "distinct", 3, 204, False),

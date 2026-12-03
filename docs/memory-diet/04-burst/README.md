@@ -48,7 +48,7 @@
 
 ### B. 동시 클릭(몰림) (`run_all.sh click`, 그다음)
 
-N = 10·25·50·100명이 k6 `per-vu-iterations`로 **같은 순간에** 출발한다. 몰림 10초 전부터 85초 동안 다른 사용자 한 명이 1초마다 `/api/trips`를 불러 몰림 전·중·뒤(30초 회복)를 5초 창으로 본다.
+N = 10·25·50·100명이 k6 `per-vu-iterations`로 **같은 순간에** 출발한다. 몰림 10초 전부터 115초 동안 다른 사용자 한 명이 1초마다 `/api/trips`를 불러 몰림 전·중·뒤(30초 회복)를 5초 창으로 본다.
 
 | 경우 | 무엇 |
 |---|---|
@@ -68,7 +68,7 @@ home·trip·coedit은 (5xx+응답 없음) 50% 이상이면 그 경우의 더 큰
 
 ```sh
 bash docs/memory-diet/04-burst/reproduce/run_all.sh analysis   # 약 60~75분(상한 100분)
-bash docs/memory-diet/04-burst/reproduce/run_all.sh click      # 약 100~120분(상한 150분)
+bash docs/memory-diet/04-burst/reproduce/run_all.sh click      # 약 120~140분(상한 170분)
 ```
 
 - 3단계(t56) 측정과 동시에 돌리지 않는다(포트 19196·19197이 같다). 로컬 서버·QA·Gemini 한도는 쓰지 않는다(가짜 외부 API).
