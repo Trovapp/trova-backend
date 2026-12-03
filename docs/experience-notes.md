@@ -5,6 +5,25 @@
 
 ---
 
+## 2026-12-03 서버 메모리 아끼기 1·3단계 운영 배포 (#597, T58)
+
+- 범위: 사용자 승인(2026-12-03, `memdiet-step1-3`)에 따라 3단계 코드(main `4e28c556`, PR #595 포함)와 1단계 c5 JVM 설정을 재시작 한 번으로 운영에 반영했다. [01-jvm-flags](memory-diet/01-jvm-flags/README.md), [03-heavy-limits](memory-diet/03-heavy-limits/README.md)
+- 한 것(2026-12-03 18:11 KST 재시작):
+  - 맥에서 `./gradlew build`(테스트 포함) 통과. JAR sha256 앞 16자 이전 `0f3aebc8458718a2` → 새 `3ddff37a442792b7`, 서버 전송 뒤 해시 일치. 진행 중 작업 0건에서 교체. 백업 `/opt/trova-backend/app.jar.bak-20261203-181031`.
+  - `gc.conf` 한 파일만 고쳤다. 원본은 drop-in 폴더 밖 `/opt/trova-backend/gc.conf.bak-g1-144m`에 백업하고, `sudo tee`로 쓴 뒤 `daemon-reload`만 해 두었다가 JAR 교체 재시작에서 함께 반영했다. 바꾼 것은 `-XX:+UseG1GC` → `-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1`과 `Environment=MALLOC_ARENA_MAX=2` 추가뿐이고 `-Xmx144m -Xss256k -XX:+ExitOnOutOfMemoryError`와 GC 로그 옵션은 그대로다.
+- 확인(운영 서버):
+  - 재시작 후 88초에 UP. devflow 배포 후 확인 3개 정상(인증 없는 공유 401, 세션 쿠키 0, 자동 초안 목록 401).
+  - `ExecStart`를 정하는 drop-in은 `gc.conf`뿐. `systemctl cat` 마지막 `ExecStart`와 `show -p ExecStart`에 `UseSerialGC`·`TieredStopAtLevel=1`이 있고 `UseG1GC`는 없다.
+  - 실제 프로세스: cmdline에 새 옵션, `jcmd VM.flags`에 `+UseSerialGC`·`TieredStopAtLevel=1`·`ReservedCodeCacheSize=83886080`·`MaxMetaspaceSize=268435456`(G1 없음), `environ`에 `MALLOC_ARENA_MAX=2`.
+  - 10분 관찰: ERROR·OOM 로그 0건, 5xx 0건. 실제 사용자 홈 요청(`/api/places`·`/api/trips`·`/api/bookmarks`·`/api/auth/me` 등) 모두 200. 사진 API 요청은 이 10분 동안 들어오지 않아 확인하지 못했다.
+  - GC: Full GC 7회는 모두 기동 중(67초 안, 최대 0.46초)이었고, 그 뒤 Young 멈춤은 약 8ms.
+  - java RSS: 가동 10분 40초에 402MiB(411704KiB). 반영 전은 가동 1일 20시간에 533MiB(545864KiB)라 가동 시간이 달라 바로 비교하지 않는다. 남은 메모리(available)는 135 → 219MiB.
+- 되돌리기(둘 다 함께):
+  1. `sudo cp -p /opt/trova-backend/app.jar.bak-20261203-181031 /opt/trova-backend/app.jar`
+  2. `sudo cp /opt/trova-backend/gc.conf.bak-g1-144m /etc/systemd/system/trova-backend.service.d/gc.conf`
+  3. `sudo systemctl daemon-reload && sudo systemctl restart trova-backend` 뒤 [01-jvm-flags 되돌리기](memory-diet/01-jvm-flags/README.md) 확인 2·3과 UP.
+- 남은 것: 사진 API 실제 요청 1건 확인, 하루 가동 뒤 RSS를 반영 전(533MiB, 1일 20시간)과 비슷한 가동 시간에 다시 읽어 비교, 운영 GC 최대 멈춤 관찰.
+
 ## 2026-12-03 서버 메모리 아끼기 2단계 — DB 연결 대기와 요청 처리 스레드 측정 기록(설정 변경 없음) (#594, T57)
 
 - 범위:
