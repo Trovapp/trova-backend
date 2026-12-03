@@ -78,6 +78,16 @@ public class ProcessingJob {
     @Column(name = "analysis_finished_at")
     private LocalDateTime analysisFinishedAt;
 
+    // 다른 작업의 같은 영상 분석 결과를 재사용해 끝났으면 그 원본 작업 id(#601, ADR 0067). AI를 부르지 않았으므로
+    // 링크 공유 한도에서 빠지고, 관리자 조회에서 재사용 건수를 셀 수 있다. 새로 분석했으면 null.
+    @Column(name = "reused_from_job_id")
+    private Long reusedFromJobId;
+
+    // "다시 분석하기"로 만든 작업이면 true — 최근 결과를 재사용하지 않고 새로 분석한다(진행 중인 분석 합류는 허용).
+    // 예전 행·일반 공유는 null.
+    @Column(name = "fresh_analysis_requested")
+    private Boolean freshAnalysisRequested;
+
     protected ProcessingJob() {
     }
 
@@ -134,6 +144,16 @@ public class ProcessingJob {
         recordAnalysisResult();
     }
 
+    /** 같은 영상의 다른 분석 결과로 끝냈다는 표시(#601). */
+    public void markReusedFrom(Long sourceJobId) {
+        this.reusedFromJobId = sourceJobId;
+    }
+
+    /** "다시 분석하기" — 최근 결과를 재사용하지 않는다(#601). */
+    public void requestFreshAnalysis() {
+        this.freshAnalysisRequested = Boolean.TRUE;
+    }
+
     private void recordAnalysisResult() {
         if (analysisFinishedAt == null) {
             this.analysisStatus = this.status;
@@ -160,4 +180,6 @@ public class ProcessingJob {
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public JobStatus getAnalysisStatus() { return analysisStatus; }
     public LocalDateTime getAnalysisFinishedAt() { return analysisFinishedAt; }
+    public Long getReusedFromJobId() { return reusedFromJobId; }
+    public boolean isFreshAnalysisRequested() { return Boolean.TRUE.equals(freshAnalysisRequested); }
 }

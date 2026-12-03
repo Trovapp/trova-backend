@@ -1,0 +1,5 @@
+time="2026-12-03T22:18:00+09:00" level=warning msg="No services to build"
+time="2026-12-03T22:18:00+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-t59-k6-run-5a3c099643d1 Creating 
+ Container trova-memdiet-t59-k6-run-5a3c099643d1 Created 
+click-2-photo_warm-u50: mode=click case=photo n=50 reqs=50 p95=7118ms max=7260ms ok=50 409=0 503=0 5xx=0 timeout=0 probe_p95=270ms

@@ -1,0 +1,106 @@
+20:04:55 [run_all analysis] 시작: HEAD 57611a33, 운영 기준 4e28c556, 상한 100분, 앱 메모리 764m, THP off, 회차 1 2
+20:04:55 [run_all analysis] JAR 빌드(HEAD 57611a33)
+Note: <repo>/src/main/java/com/trova/backend/controller/BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+main 57611a33(src = 4e28c556) sha256:c123f1c367134aca
+20:05:05 [run_all analysis] 이미지 빌드
+ Image trova-memdiet-t59-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 672B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 452B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a
+#5 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/3] WORKDIR /workspace
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:ba9cbd53ea79f5f173b76f743a04620c89b710472ee3c5fcfd7678f1a6033e1d 0.0s done
+#8 exporting config sha256:a2c3523cd3324fca0f15cf77c5e8fd8995f63062affdc514dd3fec6dc5bf408e 0.0s done
+#8 exporting attestation manifest sha256:7bc98134e4cf7dc302e5178edfe6ea271fd170b23e9916c9020e607fe653b391 0.0s done
+#8 exporting manifest list sha256:d62b03d22e161f507ae3d24c28b562b42dda19e4086f3fdcf681955948f4aa36
+#8 exporting manifest list sha256:d62b03d22e161f507ae3d24c28b562b42dda19e4086f3fdcf681955948f4aa36 0.0s done
+#8 naming to docker.io/library/trova-memdiet-t59-app:latest done
+#8 unpacking to docker.io/library/trova-memdiet-t59-app:latest done
+#8 DONE 0.1s
+
+#9 resolving provenance for metadata file
+#9 DONE 0.0s
+ Image trova-memdiet-t59-app Built 
+Certificate was added to keystore
+토큰 300개 저장
+20:05:09 [run_all analysis] 회차 analysis-1 시작
+20:05:09 회차 analysis-1: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+20:05:27 기동 완료 13초(1 CPU)
+20:05:28 스냅숏 00-startup: NMT 370MiB, RSS 411680 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 461MiB(상한 닿음 0회)
+20:05:30 warmup 150초(1 CPU, 5명)
+20:08:15 warmup-heavy 90초(1 CPU, 3명)
+20:10:30 스냅숏 01a-after-warmup-1cpu: NMT 407MiB, RSS 456108 kB, THP 0, AnonHuge 0kB, 스레드 85, cgroup 505MiB(상한 닿음 0회)
+20:11:40 스냅숏 01-warm-idle: NMT 404MiB, RSS 455976 kB, THP 0, AnonHuge 0kB, 스레드 69, cgroup 504MiB(상한 닿음 0회)
+20:11:40 경우 analysis-1-a1: distinct 1개
+20:12:14 경우 a1: 요청 1, p95 1356.740376, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 1}, 컨테이너 최대 542MiB, 파이썬 최대 1개 125MiB, 앱 살아 있음
+20:12:34 경우 analysis-1-a2: distinct 2개
+20:13:36 경우 a2: 요청 2, p95 1995.78008015, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 2}, 컨테이너 최대 543MiB, 파이썬 최대 1개 125MiB, 앱 살아 있음
+20:13:56 경우 analysis-1-a3: distinct 3개
+20:15:03 경우 a3: 요청 3, p95 2781.6490474, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 3}, 컨테이너 최대 658MiB, 파이썬 최대 2개 250MiB, 앱 살아 있음
+20:15:23 경우 analysis-1-a5: distinct 5개
+20:17:22 경우 a5: 요청 5, p95 1691.5073671999999, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 658MiB, 파이썬 최대 2개 250MiB, 앱 살아 있음
+20:17:42 경우 analysis-1-a8: distinct 8개
+20:20:40 경우 a8: 요청 8, p95 2845.3326054999998, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 8}, 컨테이너 최대 658MiB, 파이썬 최대 2개 250MiB, 앱 살아 있음
+20:21:00 경우 analysis-1-dup_same_user: dup_same_user 5개
+20:21:36 경우 dup_same_user: 요청 5, p95 2877.9637513999996, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 1}, 컨테이너 최대 542MiB, 파이썬 최대 1개 125MiB, 앱 살아 있음
+20:21:56 경우 analysis-1-dup_many_users: dup_many_users 5개
+20:23:29 경우 dup_many_users: 요청 5, p95 2564.5531598000002, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 658MiB, 파이썬 최대 2개 251MiB, 앱 살아 있음
+20:23:49 경우 analysis-1-mixed_a5_flow10: distinct 5개 + 사용자 흐름 10명
+20:26:08 경우 mixed_a5_flow10: 요청 5, p95 3012.7514372, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 660MiB, 파이썬 최대 2개 250MiB, 앱 살아 있음
+20:26:55 스냅숏 99-after: NMT 413MiB, RSS 462836 kB, THP 0, AnonHuge 0kB, 스레드 105, cgroup 513MiB(상한 닿음 0회)
+20:26:59 회차 analysis-1 끝: 경우 8개, 모두 완료 
+20:26:59 [run_all analysis] 회차 analysis-2 시작
+20:26:59 회차 analysis-2: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+20:27:12 기동 완료 10초(1 CPU)
+20:27:14 스냅숏 00-startup: NMT 368MiB, RSS 408632 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 457MiB(상한 닿음 0회)
+20:27:15 warmup 150초(1 CPU, 5명)
+20:30:00 warmup-heavy 90초(1 CPU, 3명)
+20:32:14 스냅숏 01a-after-warmup-1cpu: NMT 407MiB, RSS 452468 kB, THP 0, AnonHuge 0kB, 스레드 85, cgroup 501MiB(상한 닿음 0회)
+20:33:23 스냅숏 01-warm-idle: NMT 404MiB, RSS 452396 kB, THP 0, AnonHuge 0kB, 스레드 69, cgroup 501MiB(상한 닿음 0회)
+20:33:23 경우 analysis-2-a1: distinct 1개
+20:33:58 경우 a1: 요청 1, p95 1427.468126, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 1}, 컨테이너 최대 539MiB, 파이썬 최대 1개 125MiB, 앱 살아 있음
+20:34:18 경우 analysis-2-a2: distinct 2개
+20:35:19 경우 a2: 요청 2, p95 1231.49609715, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 2}, 컨테이너 최대 539MiB, 파이썬 최대 1개 125MiB, 앱 살아 있음
+20:35:39 경우 analysis-2-a3: distinct 3개
+20:36:40 경우 a3: 요청 3, p95 1802.225676, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 3}, 컨테이너 최대 655MiB, 파이썬 최대 2개 250MiB, 앱 살아 있음
+20:37:00 경우 analysis-2-a5: distinct 5개
+20:38:34 경우 a5: 요청 5, p95 2381.729318, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 655MiB, 파이썬 최대 2개 250MiB, 앱 살아 있음
+20:38:54 경우 analysis-2-a8: distinct 8개
+20:40:54 경우 a8: 요청 8, p95 2980.5679202, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 8}, 컨테이너 최대 655MiB, 파이썬 최대 2개 251MiB, 앱 살아 있음
+20:41:14 경우 analysis-2-dup_same_user: dup_same_user 5개
+20:41:50 경우 dup_same_user: 요청 5, p95 2660.7304094, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 1}, 컨테이너 최대 539MiB, 파이썬 최대 1개 125MiB, 앱 살아 있음
+20:42:10 경우 analysis-2-dup_many_users: dup_many_users 5개
+20:43:43 경우 dup_many_users: 요청 5, p95 1915.9288006, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 655MiB, 파이썬 최대 2개 250MiB, 앱 살아 있음
+20:44:03 경우 analysis-2-mixed_a5_flow10: distinct 5개 + 사용자 흐름 10명
+20:46:24 경우 mixed_a5_flow10: 요청 5, p95 2952.3271768, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 658MiB, 파이썬 최대 2개 251MiB, 앱 살아 있음
+20:46:54 스냅숏 99-after: NMT 412MiB, RSS 459828 kB, THP 0, AnonHuge 0kB, 스레드 104, cgroup 509MiB(상한 닿음 0회)
+20:46:57 회차 analysis-2 끝: 경우 8개, 모두 완료 
+20:46:57 [run_all analysis] 요약 생성
+요약: <repo>/docs/memory-diet/04-burst/raw/replica/summary.md
+20:46:57 [run_all analysis] 끝: 42분, 실패 표시 0. 요약 <repo>/docs/memory-diet/04-burst/raw/replica/summary.md, 로그 <repo>/docs/memory-diet/04-burst/raw/replica/analysis/run_all.log
+20:46:57 [run_all analysis] 정리: 프로젝트 trova-memdiet-t59 내림, 임시 폴더 삭제

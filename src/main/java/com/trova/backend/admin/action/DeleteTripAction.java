@@ -1,5 +1,6 @@
 package com.trova.backend.admin.action;
 
+import com.trova.backend.admin.user.TripLabel;
 import com.trova.backend.entity.Itinerary;
 import com.trova.backend.entity.Trip;
 import com.trova.backend.repository.ItineraryRepository;
@@ -37,7 +38,7 @@ public class DeleteTripAction implements AdminActionHandler {
     @Transactional(readOnly = true)
     public ActionPreview preview(Long targetId, Long adminUserId) {
         Trip trip = tripRepository.findById(targetId).orElseThrow(AdminActionException::notFound);
-        return new ActionPreview(action(), trip.getId(), trip.getUser().getId(), impact(trip), trip.getTitle());
+        return new ActionPreview(action(), trip.getId(), trip.getUser().getId(), impact(trip), TripLabel.of(trip.getId()));
     }
 
     @Override

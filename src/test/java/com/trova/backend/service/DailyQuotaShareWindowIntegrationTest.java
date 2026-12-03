@@ -77,6 +77,24 @@ class DailyQuotaShareWindowIntegrationTest {
     }
 
     @Test
+    void 같은_영상_결과를_재사용한_작업도_한도에_센다() {
+        // 재사용이어도 공유 1번 = 한도 1개(사용자 결정 2026-12-03, #601) — 자동 초안이 사용자마다 Gemini를 부른다.
+        LocalDateTime now = LocalDateTime.now();
+        for (int i = 0; i < 5; i++) {
+            job(i, JobStatus.DONE, now.minusDays(1));
+        }
+        for (int i = 0; i < 5; i++) {
+            ProcessingJob reused = new ProcessingJob(user, "https://youtu.be/reused-" + i, SourcePlatform.YOUTUBE);
+            ReflectionTestUtils.setField(reused, "status", JobStatus.DONE);
+            reused.markReusedFrom(999L);
+            processingJobRepository.save(reused);
+        }
+
+        assertThatThrownBy(() -> dailyQuotaService.checkShare(user))
+                .isInstanceOf(DailyQuotaService.QuotaExceededException.class);
+    }
+
+    @Test
     void 칠일보다_오래된_작업은_세지_않는다() {
         LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < 10; i++) {
