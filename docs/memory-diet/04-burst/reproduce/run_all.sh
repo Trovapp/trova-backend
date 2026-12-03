@@ -43,7 +43,7 @@ export CERT_DIR="$WORK/certs" PRIVATE_DIR="$WORK/private" EVIDENCE_DIR="$WORK/ev
 mkdir -p "$CERT_DIR" "$PRIVATE_DIR" "$EVIDENCE_DIR" "$JAR_DIR"
 chmod 700 "$WORK" "$CERT_DIR" "$PRIVATE_DIR"
 
-# 이전 시도가 있으면 지우지 않고 옮겨 둔다(실패 이력도 남긴다).
+# 이전 시도가 있으면 지우지 않고 옮겨 둔다(실패 이력도 남긴다). raw/replica-attempts/는 .gitignore에 있어 커밋되지 않는다.
 if [ -d "$RAW" ]; then
   mkdir -p "$BASE/raw/replica-attempts"
   mv "$RAW" "$BASE/raw/replica-attempts/$GROUP-$(date +%Y%m%d-%H%M%S)"
