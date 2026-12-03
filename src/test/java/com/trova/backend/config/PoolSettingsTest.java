@@ -39,13 +39,15 @@ class PoolSettingsTest {
     }
 
     @Test
-    void 요청_처리_스레드는_최대_40개다() {
+    void 요청_처리_스레드와_연결_수는_기본값을_그대로_쓴다() {
         TomcatServerProperties tomcat = binder.bind("server.tomcat", TomcatServerProperties.class).get();
+        TomcatServerProperties defaults = new TomcatServerProperties();
 
-        assertThat(tomcat.getThreads().getMax()).isEqualTo(40);
-        // 연결 수 상한·대기 줄은 바꾸지 않는다(근거 없음) — SSE 연결이 스레드 없이 연결만 차지하므로 넉넉히 둔다.
-        assertThat(tomcat.getMaxConnections()).isEqualTo(new TomcatServerProperties().getMaxConnections());
-        assertThat(tomcat.getAcceptCount()).isEqualTo(new TomcatServerProperties().getAcceptCount());
+        // 스레드 40은 메모리만 줄고 응답 없음을 줄인 근거가 없어 상한을 두지 않는다(ADR 0037, docs/memory-diet/02-pools).
+        assertThat(tomcat.getThreads().getMax()).isEqualTo(defaults.getThreads().getMax());
+        // 연결 수 상한·대기 줄도 바꾸지 않는다(근거 없음) — SSE 연결이 스레드 없이 연결만 차지하므로 넉넉히 둔다.
+        assertThat(tomcat.getMaxConnections()).isEqualTo(defaults.getMaxConnections());
+        assertThat(tomcat.getAcceptCount()).isEqualTo(defaults.getAcceptCount());
     }
 
     @Test
