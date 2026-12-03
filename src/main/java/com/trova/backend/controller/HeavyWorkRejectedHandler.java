@@ -20,6 +20,6 @@ public class HeavyWorkRejectedHandler {
     public ResponseEntity<Map<String, String>> handle(HeavyWorkRejectedException e) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(e.retryAfterSeconds()))
-                .body(Map.of("code", "HEAVY_WORK_BUSY", "message", "지금 요청이 많아요. 잠시 후 다시 시도해 주세요."));
+                .body(Map.of("code", HeavyWorkRejectedException.CODE, "message", "지금 요청이 많아요. 잠시 후 다시 시도해 주세요."));
     }
 }
