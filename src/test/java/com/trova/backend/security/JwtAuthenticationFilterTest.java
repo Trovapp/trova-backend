@@ -22,7 +22,8 @@ class JwtAuthenticationFilterTest {
     private final JwtService jwtService = new JwtService(SECRET);
     // 정지 목록은 DB를 읽는 reload를 부르지 않으므로 저장소 없이 만든다.
     private final SuspendedUsers suspendedUsers = new SuspendedUsers(null);
-    private final JwtAuthenticationFilter filter = new JwtAuthenticationFilter(jwtService, suspendedUsers);
+    private final AdminWebTokenRevocations revocations = new AdminWebTokenRevocations();
+    private final JwtAuthenticationFilter filter = new JwtAuthenticationFilter(jwtService, suspendedUsers, revocations);
 
     @Mock
     private HttpServletRequest request;
@@ -112,6 +113,33 @@ class JwtAuthenticationFilterTest {
 
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
         verify(chain).doFilter(request, response);
+    }
+
+    @Test
+    void 로그아웃한_관리자의_관리자_웹_토큰은_관리자_API에서_인증되지_않는다() throws Exception {
+        com.trova.backend.entity.User user = userWithId(9L);
+        String token = jwtService.issueAdminWebAt(user, java.time.Instant.now().minusSeconds(5));
+        revocations.revokeAll(9L, java.time.Instant.now());
+        when(request.getHeader("Authorization")).thenReturn("Bearer " + token);
+        when(request.getRequestURI()).thenReturn("/api/admin/dashboard/summary");
+
+        filter.doFilterInternal(request, response, chain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        verify(chain).doFilter(request, response);
+    }
+
+    @Test
+    void 관리자_웹_로그아웃은_같은_사용자의_앱_토큰에_영향이_없다() throws Exception {
+        // 관리자 웹에서 로그아웃해도 휴대폰 앱 로그인은 그대로 — 폐기는 aud=admin-web 토큰에만.
+        when(request.getHeader("Authorization")).thenReturn("Bearer " + tokenFor(10L));
+        revocations.revokeAll(10L, java.time.Instant.now().plusSeconds(60));
+
+        filter.doFilterInternal(request, response, chain);
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        assertThat(auth).isInstanceOf(JwtAuthenticationToken.class);
+        SecurityContextHolder.clearContext();
     }
 
     private com.trova.backend.entity.User userWithId(Long userId) {

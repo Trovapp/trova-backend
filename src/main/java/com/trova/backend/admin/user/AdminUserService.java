@@ -49,6 +49,7 @@ public class AdminUserService {
                           boolean retryable) {
     }
 
+    /** title은 사용자가 쓴 제목이 아니라 가린 이름(TripLabel, #605) — 관리자 웹 호환으로 필드 이름은 그대로. */
     public record TripItem(Long id, String title, LocalDate startDate, LocalDate endDate) {
     }
 
@@ -116,7 +117,7 @@ public class AdminUserService {
         List<TripItem> trips = entityManager.createQuery(
                         "select t from Trip t where t.user = :u order by t.id desc", Trip.class)
                 .setParameter("u", user).setMaxResults(TRIPS).getResultList().stream()
-                .map(t -> new TripItem(t.getId(), t.getTitle(), t.getStartDate(), t.getEndDate()))
+                .map(t -> new TripItem(t.getId(), TripLabel.of(t.getId()), t.getStartDate(), t.getEndDate()))
                 .toList();
         List<DraftItem> autoDrafts = entityManager.createQuery(
                         "select d from TripDraft d where d.user = :u and d.autoCreated = true order by d.id desc",

@@ -22,10 +22,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final SuspendedUsers suspendedUsers;
+    private final AdminWebTokenRevocations adminWebTokenRevocations;
 
-    public JwtAuthenticationFilter(JwtService jwtService, SuspendedUsers suspendedUsers) {
+    public JwtAuthenticationFilter(JwtService jwtService, SuspendedUsers suspendedUsers,
+                                   AdminWebTokenRevocations adminWebTokenRevocations) {
         this.jwtService = jwtService;
         this.suspendedUsers = suspendedUsers;
+        this.adminWebTokenRevocations = adminWebTokenRevocations;
     }
 
     @Override
@@ -39,8 +42,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 JwtService.VerifiedToken verified = jwtService.parse(token);
                 // 관리자 웹 토큰은 관리자 API에서만 인증으로 받는다 — 다른 API에서는 무시해 401(#163).
                 // 정지된 계정은 이미 받은 토큰이라도 인증하지 않는다 — 다음 요청부터 바로 401(#167).
+                // 관리자 웹에서 로그아웃한 관리자의 그 전 관리자 웹 토큰은 받지 않는다 — 401(#605).
                 if ((!verified.adminWeb() || request.getRequestURI().startsWith(ADMIN_API_PREFIX))
-                        && !suspendedUsers.isSuspended(verified.userId())) {
+                        && !suspendedUsers.isSuspended(verified.userId())
+                        && !(verified.adminWeb()
+                                && adminWebTokenRevocations.isRevoked(verified.userId(), verified.issuedAt()))) {
                     request.setAttribute("trova.jwt.expiresAt", verified.expiresAt());
                     SecurityContextHolder.getContext().setAuthentication(
                             new JwtAuthenticationToken(verified.userId(), verified.adminWeb(), verified.issuedAt()));

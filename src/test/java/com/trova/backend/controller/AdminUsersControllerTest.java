@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -214,6 +215,21 @@ class AdminUsersControllerTest {
     }
 
     @Test
+    void 상세_응답_어디에도_여행_제목이_나가지_않는다() throws Exception {
+        User user = newUser("제목가림");
+        tripRepository.save(new Trip(user, "엄마랑 홍길동 생일 여행", LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 2)));
+
+        String body = mockMvc.perform(get("/api/admin/users/" + user.getId()).with(admin()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        // 한글이 제대로 읽혔는지(가린 닉네임) 먼저 본다 — 깨진 글자면 아래 검사가 저절로 통과하므로.
+        assertThat(body).contains("\"nickname\":\"제***\"");
+        assertThat(body).doesNotContain("홍길동").doesNotContain("생일");
+        assertThat(body).contains("\"startDate\":\"2026-12-01\"").contains("\"endDate\":\"2026-12-02\"");
+    }
+
+    @Test
     void 상세는_최근_작업과_다시_실행할_수_있는지_여행과_자동_초안을_준다() throws Exception {
         User user = newUser("상세대상");
         ProcessingJob quota = new ProcessingJob(user, "https://youtu.be/q", SourcePlatform.YOUTUBE);
@@ -246,7 +262,8 @@ class AdminUsersControllerTest {
                 .andExpect(jsonPath("$.recentJobs[2].failureReason").value("AI_QUOTA"))
                 .andExpect(jsonPath("$.recentJobs[2].retryable").value(true))
                 .andExpect(jsonPath("$.trips[0].id").value(trip.getId()))
-                .andExpect(jsonPath("$.trips[0].title").value("부산 여행"))
+                // 여행 제목은 사용자가 쓴 글이라 그대로 내보내지 않는다(#605) — 관리자 웹이 title을 쓰므로 가린 값으로 둔다.
+                .andExpect(jsonPath("$.trips[0].title").value("여행 #" + trip.getId()))
                 .andExpect(jsonPath("$.trips[0].startDate").value("2026-11-01"))
                 .andExpect(jsonPath("$.autoDrafts.length()").value(1))
                 .andExpect(jsonPath("$.autoDrafts[0].id").value(auto.getId()))
