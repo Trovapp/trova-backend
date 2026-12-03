@@ -4,6 +4,7 @@ import com.trova.backend.entity.Place;
 import com.trova.backend.entity.User;
 import com.trova.backend.geocoding.KakaoKeywordSearchResponse;
 import com.trova.backend.geocoding.KakaoLocalApiClient;
+import com.trova.backend.limits.DirectExecutorService;
 import com.trova.backend.limits.HeavyWorkLimiter;
 import com.trova.backend.photo.ImageFetcher;
 import com.trova.backend.photo.KakaoImageSearchClient;
@@ -20,6 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -32,6 +34,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -80,6 +83,13 @@ class HeavyPhotoLimitControllerTest {
     private ImageFetcher imageFetcher;
     @MockitoBean
     private GeminiJsonClient geminiJsonClient;
+    /** 새 검색을 요청 스레드에서 바로 돌린다 — 테스트 트랜잭션 밖(다른 스레드)에서 저장하지 않게(#603 동작은 PlacePhotoServiceTest). */
+    @TestBean(name = "photoSearchExecutor")
+    private ExecutorService photoSearchExecutor;
+
+    static ExecutorService photoSearchExecutor() {
+        return new DirectExecutorService();
+    }
 
     @BeforeEach
     void setUp() throws IOException {
@@ -122,7 +132,8 @@ class HeavyPhotoLimitControllerTest {
     void 사진_새_검색_자리가_없으면_바로_503과_Retry_After를_주고_가벼운_요청은_그대로_200() throws Exception {
         userRepository.save(new User("google", "heavy-1", "무거운유저", null));
         Place place = domestic("heavy-1-place");
-        double rejectedBefore = meterRegistry.get("trova.heavy.rejected").tag("lane", "photo").counter().count();
+        double rejectedBefore = meterRegistry.get("trova.heavy.rejected").tag("lane", "photo").tag("reason", "busy")
+                .counter().count();
 
         HeavyWorkLimiter.Permit held = photoWorkLimiter.tryAcquire();
         assertThat(held).as("상한 1을 테스트가 먼저 잡는다(다른 요청이 처리 중인 상태)").isNotNull();
@@ -142,7 +153,7 @@ class HeavyPhotoLimitControllerTest {
         } finally {
             held.close();
         }
-        assertThat(meterRegistry.get("trova.heavy.rejected").tag("lane", "photo").counter().count())
+        assertThat(meterRegistry.get("trova.heavy.rejected").tag("lane", "photo").tag("reason", "busy").counter().count())
                 .isEqualTo(rejectedBefore + 1);
 
         // 상한 안이면 정상: 같은 요청이 200과 사진을 받는다.

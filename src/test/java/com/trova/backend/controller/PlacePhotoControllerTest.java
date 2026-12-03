@@ -10,6 +10,7 @@ import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.geocoding.KakaoLocalApiClient;
+import com.trova.backend.limits.DirectExecutorService;
 import com.trova.backend.photo.GooglePlacePhotoClient;
 import com.trova.backend.photo.GooglePlacePhotoClient.Author;
 import com.trova.backend.photo.GooglePlacePhotoClient.GooglePhotoRef;
@@ -34,6 +35,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -41,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
 
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -92,6 +95,13 @@ class PlacePhotoControllerTest {
     private PlaceSearchService placeSearchService;
     @Autowired
     private DailyQuotaService dailyQuotaService;
+    /** 새 검색을 요청 스레드에서 바로 돌린다 — 테스트 트랜잭션 밖(다른 스레드)에서 저장하지 않게(#603). */
+    @TestBean(name = "photoSearchExecutor")
+    private ExecutorService photoSearchExecutor;
+
+    static ExecutorService photoSearchExecutor() {
+        return new DirectExecutorService();
+    }
 
     @BeforeEach
     void setUp() {

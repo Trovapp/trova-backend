@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * 운영 설정(main application.yml)의 무거운 경로 키·환경 변수 이름·기본값(#593, ADR 0066).
  * 테스트 클래스패스에서는 test application.yml이 main 것을 가리므로 파일을 직접 읽는다.
- * 기본값은 코드의 @Value 기본값(HeavyWorkLimitsConfig·PhotoBackfillQueue)과 같아야 한다.
+ * 기본값은 코드의 @Value 기본값(HeavyWorkLimitsConfig·PhotoBackfillQueue·PlacePhotoService)과 같아야 한다.
  */
 class HeavyWorkLimitsYamlTest {
 
@@ -30,5 +30,9 @@ class HeavyWorkLimitsYamlTest {
                 .isEqualTo("${APP_HEAVY_PHOTO_WAIT_MS:50}");
         assertThat(props.getProperty("app.heavy-limits.photo.backfill-capacity"))
                 .isEqualTo("${APP_HEAVY_PHOTO_BACKFILL_CAPACITY:4}");
+        assertThat(props.getProperty("app.heavy-limits.photo.request-wait-ms"))
+                .isEqualTo("${APP_HEAVY_PHOTO_REQUEST_WAIT_MS:2000}");
+        assertThat(props.getProperty("app.heavy-limits.photo.wait-retry-after-seconds"))
+                .isEqualTo("${APP_HEAVY_PHOTO_WAIT_RETRY_AFTER_SECONDS:8}");
     }
 }

@@ -5,6 +5,38 @@
 
 ---
 
+## 2026-12-03 같은 장소 사진 몰림 — 10명 모두 10초 응답 없음, 503 0건 (#603, T61)
+
+- 범위: 매니저 지시(T61). 4단계 몰림 측정(복제 click-1, 0.125 CPU, 가짜 외부 API, main `4e28c556` + c5)에서 저장된 사진이 없는 같은 장소를 동시에 요청하면 `photo_cold` 10·25·50·100명 모두 k6 10초 시간 초과, 503 0건, 5xx 0건이었다. ADR 0066대로라면 넘치는 요청은 바로 503 + `Retry-After`여야 했다. 사진 경로만 고친다(같은 영상 재사용 PR #602와 파일이 겹치지 않게).
+- 원인(근거):
+  - `PlacePhotoService.sharedKakaoPhotos`는 같은 장소를 이미 묶고 있었다(single-flight). 첫 요청만 `kakaoPhotos`에서 `HeavyWorkLimiter` 자리를 잡고, 나머지는 `existing.copy().orTimeout(followerWait)`로 결과를 **30초**(`FOLLOWER_WAIT`)까지 기다렸다. 기다리는 요청은 제한기를 거치지 않으니 503이 날 자리가 없었다. 앱 로그에서 이 경우 시각(21:12:37~47 KST)에는 503(`HEAVY_WORK_BUSY`) 줄도 사진 실패 줄도 없다. 사진 503 줄은 예열 때(20:52:18) 1건뿐이다.
+  - 첫 요청은 새 검색(이미지 받기·줄이기 + Gemini)을 요청 스레드에서 끝까지 했다. 0.125 CPU에서 한 명만 요청해도(prime) 5.4초(`meta.json` `photo_prime.max_ms=5362`), 10명이 몰리면 10초를 넘었다. 같은 장소의 저장된 사진을 10명이 받을 때(`photo_warm-10`)도 p95가 1.98초였다.
+  - 그래서 첫 요청은 검색 중, 나머지 9개는 그 결과를 기다리는 중에 10개 모두 10초를 넘겼다. 자리(2개) 중 1개만 썼으므로 제한기 거절도 0이었다. 가짜 카카오 이미지 검색 호출이 회차 전체 14회라 같은 장소 검색은 경우마다 한 번만 돌았다(묶기 자체는 동작).
+  - 제외한 가설: 같은 장소 잠금·synchronized·DB 행 잠금은 없다(장소 단위 `ConcurrentHashMap` future뿐). 거절 대상이 기다린 뒤 시간 초과가 된 것도 아니다(거절된 요청이 없다).
+- 방법 비교:
+  1. 기다리는 요청의 마감만 짧게 → 첫 요청이 여전히 10초를 넘는다. 고르지 않음.
+  2. 첫 요청도 바로 503을 주고 검색은 `PhotoBackfillQueue`로 → 한 명만 요청해도 늘 503 뒤 30초를 기다린다. 체감이 나쁘다.
+  3. **새 검색을 전용 실행기에서 돌리고, 모든 요청은 정해진 시간까지만 기다린다(고름)**. 빠른 검색은 그대로 200, 느리면 503 + `Retry-After`. 검색은 끝까지 돌아 저장하므로 앱(PR #302)이 다시 물으면 바로 받는다. 사용자 결정(ADR 0066 "서버가 뒤에서 찾아 두기 + 앱은 잠시 뒤 다시")과 맞는다.
+- 한 것:
+  - `HeavyWorkLimitsConfig.photoSearchExecutor`: 스레드 수 = 사진 상한(기본 2), 쉬면 30초 뒤 없앰. 작업은 자리를 잡은 뒤에만 넣으므로 동시에 상한 개 이하다.
+  - `PlacePhotoService`: 자리를 잡으면 `runSearch`를 실행기에 넘긴다. 실행기는 자리를 돌려주고 진행 중 표시를 지운 뒤 결과를 알린다. 첫 요청과 같은 장소 요청 모두 `awaitSearch`로 `app.heavy-limits.photo.request-wait-ms`(기본 5000, `APP_HEAVY_PHOTO_REQUEST_WAIT_MS`)까지만 기다리고, 넘으면 503 + `Retry-After`다(전에는 기다리던 요청에 빈 목록 — 앱이 사진 칸을 숨기고 다시 묻지 않았다). 넘긴 뒤 마감에 걸린 요청은 진행 중 검색을 실패로 바꾸지 않는다. 실행기가 거절하면 자리를 돌려주고 503이다.
+  - 저장된 사진 응답, 해외 구글 사진, 자리 없음 거절·뒤에서 찾기는 그대로다.
+  - `@Transactional` 컨트롤러 테스트 2개(`HeavyPhotoLimitControllerTest`, `PlacePhotoControllerTest`)는 `@TestBean`으로 같은 스레드 실행기(`DirectExecutorService`)를 끼워, 테스트 트랜잭션 밖에서 저장하지 않게 했다.
+  - ADR 0066 3항에 보강을 적었다.
+- 확인(로컬, 맥 — 측정 중이라 클래스 단위만):
+  - 재현 테스트 `같은_장소_10개가_동시에_와도_새_검색은_한_번이고_모든_요청이_마감_안에_503으로_끝난다`: 수정 전 `TimeoutException`으로 실패, 수정 뒤 통과. 10개 모두 2초 안에 503, 카카오 검색 1번, 검색이 끝나면 다시 물을 때 200 + 사진 2장.
+  - 사진·제한기 테스트 통과: `PlacePhotoServiceTest` 43, `PlacePhotoControllerTest` 10, `HeavyPhotoLimitControllerTest` 1, `HeavyWorkLimiterTest` 6, `HeavyWorkLimitsYamlTest` 1, `PhotoBackfillQueueTest` 4, photo 패키지 나머지.
+  - 변이 4개를 넣었다가 되돌렸고 모두 잡혔다. M1 마감에 503 대신 빈 목록(2개 실패), M2 검색을 요청 스레드에서(2개 실패), M3 같은 장소 묶기 끔(3개 실패), M4 넘긴 뒤에도 진행 중 검색을 실패로 바꿈(새 테스트 1개 실패).
+  - 전체 `./gradlew build`(측정 끝난 뒤): 통과(PR 댓글).
+- 수정 뒤 복제 재측정(5초 대기, Retry-After 30, 2회차, 51분, [photo-recheck-603](memory-diet/04-burst/photo-recheck-603.md)): `photo_cold` 10·25명은 모두 503(수정 전 모두 시간 초과). 하지만 503 응답도 p95 7~9초였다(요청이 CPU 앞에서 줄 섬). 50·100명과 `photo_warm` 100명은 저장된 결과 응답까지 시간 초과라 0.125 CPU 한계로 남는다. 혼자 첫 요청도 약 5.05초에 503이었다.
+- 검수 반영(두 번째 커밋, 검수 보고서 중간 3·낮음 6):
+  - M1·L5: 대기 기본 5초 → 2초, 마감 503의 Retry-After는 `wait-retry-after-seconds`(기본 8초)로 따로 둠. 자리 없음 거절은 30초 유지(사용자 결정 2026-12-03). 맞바꿈(혼자 첫 조회는 2초 뒤 503, 약 10초 뒤 사진)은 ADR 0066에 적음.
+  - M2: `trova.heavy.rejected`에 `reason` 라벨(busy·wait_timeout·backfill_running·executor_closed). 마감 503도 센다.
+  - M3: 테스트 추가 — 실행기 닫힘이면 자리 반납 + 503, 검색 예외·Error 뒤 자리 반납, 실행기 빈 설정(스레드 수·코어 타임아웃·데몬·이름), 마감 503의 짧은 Retry-After와 wait_timeout 10건. 마감 503의 HTTP 형식은 자리 없음 503과 같은 핸들러라 MockMvc 테스트는 더하지 않았다(`@Transactional` 없는 컨트롤러 테스트를 새로 만들어야 함).
+  - L1: 실행기가 꺼질 때 진행 중 검색을 최대 15초 기다린다(`PhotoSearchExecutor.shutdownAndAwait`). L2: CLAUDE.md 요약 한 구절. L3: 검색 예외면 RETRY(60분)를 저장해 다시 물어도 한도를 또 쓰지 않는다. L4: 실행기 스레드에 요청 MDC를 넘긴다. L6: Error는 ERROR로 남기고 결과를 실패로 알린 뒤 다시 던진다.
+  - 확인(로컬, 맥): `PlacePhotoServiceTest` 47, `HeavyWorkLimiterTest` 7, `PhotoSearchExecutorTest` 4, `HeavyPhotoLimitControllerTest` 1 등 통과. 전체 `./gradlew test`는 PR 댓글.
+- 남은 것: 2초·8초 값은 다시 재지 않았다. 다음 복제 측정에서 `photo_cold` 503 응답 p95와 첫 조회 뒤 사진이 보이기까지의 시간을 본다. 50·100명 시간 초과는 CPU 한계라 이 고침의 범위가 아니다.
+
 ## 2026-12-03 서버 메모리 아끼기 1·3단계 운영 배포 (#597, T58)
 
 - 범위: 사용자 승인(2026-12-03, `memdiet-step1-3`)에 따라 3단계 코드(main `4e28c556`, PR #595 포함)와 1단계 c5 JVM 설정을 재시작 한 번으로 운영에 반영했다. [01-jvm-flags](memory-diet/01-jvm-flags/README.md), [03-heavy-limits](memory-diet/03-heavy-limits/README.md)
