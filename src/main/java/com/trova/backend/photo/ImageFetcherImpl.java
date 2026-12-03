@@ -3,7 +3,6 @@ package com.trova.backend.photo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.Inet6Address;
 import java.net.InetAddress;
@@ -14,6 +13,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.ByteBuffer;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -138,11 +138,18 @@ public class ImageFetcherImpl implements ImageFetcher {
         return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
     }
 
-    /** 200 + image/* 만 본문을 받는다(상한까지). 나머지는 본문을 받지 않고 끊는다. */
+    /**
+     * 200 + image/* 만 본문을 받는다(상한까지). 나머지는 본문을 받지 않고 끊는다.
+     * 길이 헤더(Content-Length)가 이미 상한을 넘으면 본문을 받지 않고 바로 거절한다(#593).
+     */
     private static HttpResponse.BodySubscriber<byte[]> imageBody(HttpResponse.ResponseInfo info) {
         String type = info.headers().firstValue("Content-Type").orElse("");
         boolean image = info.statusCode() == 200 && type.startsWith("image/");
-        return new LimitedBytes(image ? MAX_BYTES : 0);
+        long declared = info.headers().firstValueAsLong("Content-Length").orElse(-1L);
+        if (image && declared > MAX_BYTES) {
+            return new LimitedBytes(MAX_BYTES, true);
+        }
+        return new LimitedBytes(image ? MAX_BYTES : 0, false);
     }
 
     static boolean isPublicHost(URI uri) throws UnknownHostException {
@@ -180,16 +187,23 @@ public class ImageFetcherImpl implements ImageFetcher {
         }
     }
 
-    /** 상한까지만 모으는 본문 구독자. limit이 0이면 바로 끊고 null. 넘으면 끊고 TooLargeException. */
+    /**
+     * 상한까지만 모으는 본문 구독자. limit이 0이면 바로 끊고 null. 넘으면(또는 길이 헤더가 이미 넘으면) 끊고 TooLargeException.
+     * 받은 조각(보통 수십 KiB)을 그대로 모았다가 끝날 때 정확한 크기의 배열 하나로 합친다 — ByteArrayOutputStream처럼 두 배씩
+     * 늘리며 복사하면 600KiB 이미지 하나에 512KiB·1MiB 버퍼와 최종 복사본까지 큰 배열(G1 Humongous)이 3개 생긴다(#593).
+     */
     private static final class LimitedBytes implements HttpResponse.BodySubscriber<byte[]> {
 
         private final int limit;
-        private final ByteArrayOutputStream out = new ByteArrayOutputStream();
+        private final boolean declaredTooLarge;
+        private final List<byte[]> chunks = new ArrayList<>();
+        private int size;
         private final CompletableFuture<byte[]> result = new CompletableFuture<>();
         private Flow.Subscription subscription;
 
-        LimitedBytes(int limit) {
+        LimitedBytes(int limit, boolean declaredTooLarge) {
             this.limit = limit;
+            this.declaredTooLarge = declaredTooLarge;
         }
 
         @Override
@@ -200,6 +214,11 @@ public class ImageFetcherImpl implements ImageFetcher {
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
             this.subscription = subscription;
+            if (declaredTooLarge) {
+                subscription.cancel();
+                result.completeExceptionally(new TooLargeException());
+                return;
+            }
             if (limit == 0) {
                 subscription.cancel();
                 result.complete(null);
@@ -214,25 +233,38 @@ public class ImageFetcherImpl implements ImageFetcher {
                 return;
             }
             for (ByteBuffer buffer : buffers) {
-                if (out.size() + buffer.remaining() > limit) {
+                if (size + buffer.remaining() > limit) {
                     subscription.cancel();
+                    chunks.clear();
                     result.completeExceptionally(new TooLargeException());
                     return;
                 }
                 byte[] chunk = new byte[buffer.remaining()];
                 buffer.get(chunk);
-                out.writeBytes(chunk);
+                chunks.add(chunk);
+                size += chunk.length;
             }
         }
 
         @Override
         public void onError(Throwable throwable) {
+            chunks.clear();
             result.completeExceptionally(throwable);
         }
 
         @Override
         public void onComplete() {
-            result.complete(out.toByteArray());
+            if (result.isDone()) {
+                return;
+            }
+            byte[] body = new byte[size];
+            int offset = 0;
+            for (byte[] chunk : chunks) {
+                System.arraycopy(chunk, 0, body, offset, chunk.length);
+                offset += chunk.length;
+            }
+            chunks.clear();
+            result.complete(body);
         }
     }
 }

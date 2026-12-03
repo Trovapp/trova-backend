@@ -1,5 +1,6 @@
 package com.trova.backend.controller;
 
+import com.trova.backend.limits.HeavyWorkRejectedException;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 import org.slf4j.Logger;
@@ -30,10 +31,18 @@ public final class ApiErrors {
     }
 
     static String logError(int status) {
+        return logError(status, null);
+    }
+
+    /** 의도한 빠른 거절(HEAVY_WORK_BUSY, ADR 0066)은 503이어도 INFO — 붐빌 때 WARN이 쌓여 경보가 오탐하지 않게. */
+    static String logError(int status, String code) {
         String traceId = MDC.get("traceId");
         if (traceId == null) traceId = UUID.randomUUID().toString();
-        if (status >= 500) LOG.warn("API 오류 status={} traceId={}", status, traceId);
-        else LOG.info("API 오류 status={} traceId={}", status, traceId);
+        if (status >= 500 && !HeavyWorkRejectedException.CODE.equals(code)) {
+            LOG.warn("API 오류 status={} traceId={}", status, traceId);
+        } else {
+            LOG.info("API 오류 status={} code={} traceId={}", status, code, traceId);
+        }
         return traceId;
     }
 

@@ -5,6 +5,8 @@ import com.trova.backend.entity.Place;
 import com.trova.backend.entity.PlacePhotoSearch;
 import com.trova.backend.geocoding.KakaoKeywordSearchResponse;
 import com.trova.backend.geocoding.KakaoLocalApiClient;
+import com.trova.backend.limits.HeavyWorkLimiter;
+import com.trova.backend.limits.HeavyWorkRejectedException;
 import com.trova.backend.photo.GooglePlacePhotoClient.Author;
 import com.trova.backend.photo.GooglePlacePhotoClient.GooglePhotoRef;
 import com.trova.backend.photo.KakaoImageSearchClient.KakaoImage;
@@ -15,6 +17,7 @@ import com.trova.backend.repository.PlacePhotoSearchRepository;
 import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.service.ApiCallLogService;
 import com.trova.backend.service.DailyQuotaService;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +43,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -80,6 +84,25 @@ class PlacePhotoServiceTest {
     private final AtomicReference<Instant> now = new AtomicReference<>(Instant.parse("2026-12-01T03:00:00Z"));
     private final List<Long> createdPlaces = new ArrayList<>();
     private static final byte[] JPEG = jpeg();
+    private HeavyWorkLimiter limiter = limiter(10);
+    /** 백그라운드 대기열의 실행기 — 테스트가 runBackfill()로 직접 돌린다. */
+    private final List<Runnable> backfillTasks = new ArrayList<>();
+    private PhotoBackfillQueue backfill = backfill(4);
+    private Duration backfillWait = Duration.ofSeconds(5);
+
+    private PhotoBackfillQueue backfill(int capacity) {
+        return new PhotoBackfillQueue(capacity, backfillTasks::add, new SimpleMeterRegistry());
+    }
+
+    private void runBackfill() {
+        List<Runnable> tasks = new ArrayList<>(backfillTasks);
+        backfillTasks.clear();
+        tasks.forEach(Runnable::run);
+    }
+
+    private static HeavyWorkLimiter limiter(int maxConcurrent) {
+        return new HeavyWorkLimiter("photo", maxConcurrent, Duration.ofMillis(20), 10, new SimpleMeterRegistry());
+    }
 
     @BeforeEach
     void setUp() {
@@ -126,8 +149,8 @@ class PlacePhotoServiceTest {
         GooglePhotoMonthlyCap cap = new GooglePhotoMonthlyCap(usageRepository, googleCap, clock);
         PhotoDailyLimits limits = new PhotoDailyLimits(usageRepository, userDailyLimit, geminiShare, clock);
         return new PlacePhotoService(store, selector, google, cap, dailyQuota, aiDashboardService, apiCallLogService,
-                limits, geminiDailyLimit, Duration.ofDays(30), Duration.ofDays(3), Duration.ofMinutes(60), followerWait,
-                clock);
+                limits, limiter, backfill, geminiDailyLimit, Duration.ofDays(30), Duration.ofDays(3),
+                Duration.ofMinutes(60), followerWait, backfillWait, clock);
     }
 
     private PlacePhotoService service() {
@@ -481,6 +504,336 @@ class PlacePhotoServiceTest {
             release.countDown();
             // 기다리던 쪽의 마감이 먼저 시작한 요청의 결과를 망가뜨리지 않는다.
             assertThat(leader.get(10, TimeUnit.SECONDS)).hasSize(2);
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    // ---- 동시 처리 상한(#593) ----
+
+    @Test
+    void 새_검색이_동시_상한을_넘으면_한도를_쓰지_않고_바로_거절한다() throws Exception {
+        limiter = limiter(1);
+        Place busy = domesticPlace("photo-domestic-30");
+        Place other = domesticPlace("photo-domestic-31");
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(kakaoImages.search(anyString(), anyInt())).thenAnswer(call -> {
+            entered.countDown();
+            release.await(10, TimeUnit.SECONDS);
+            return kakaoResults(4);
+        });
+        geminiPicks("{\"picks\":[0,1]}");
+        // 사용자 2의 사진 하루 한도는 1 — 거절이 한도를 썼다면 풀린 뒤의 다시 시도가 빈 배열이 된다.
+        PlacePhotoService service = service(1_000_000, 900, 1, 1_000, Duration.ofSeconds(30));
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<List<PhotoView>> leader = pool.submit(() -> service.photos(1L, busy));
+            assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+
+            long start = System.nanoTime();
+            assertThatThrownBy(() -> service.photos(2L, other))
+                    .isInstanceOf(HeavyWorkRejectedException.class)
+                    .extracting(e -> ((HeavyWorkRejectedException) e).retryAfterSeconds()).isEqualTo(10);
+            assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(1));
+            assertThat(searchRepository.findById(other.getId())).as("거절은 결과를 저장하지 않는다").isEmpty();
+
+            release.countDown();
+            assertThat(leader.get(10, TimeUnit.SECONDS)).hasSize(2);
+            assertThat(service.photos(2L, other)).as("자리가 나면 다시 시도가 된다(한도를 쓰지 않았다)").hasSize(2);
+            verify(kakaoImages, times(2)).search(anyString(), anyInt());
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void 저장된_사진은_동시_상한에_닿아도_바로_준다() {
+        Place place = domesticPlace("photo-domestic-32");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        limiter = limiter(1);
+        PlacePhotoService service = service();
+        List<PhotoView> first = service.photos(1L, place);
+
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        try {
+            assertThat(service.photos(2L, place)).isEqualTo(first).hasSize(2);
+        } finally {
+            held.close();
+        }
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+    }
+
+    @Test
+    void 붐빌_때는_갱신할_때가_지난_사진이라도_전에_고른_것을_준다() {
+        Place place = domesticPlace("photo-domestic-33");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        limiter = limiter(1);
+        PlacePhotoService service = service();
+        List<PhotoView> first = service.photos(1L, place);
+        now.set(now.get().plus(Duration.ofDays(31)));
+
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        try {
+            assertThat(service.photos(2L, place)).isEqualTo(first).hasSize(2);
+        } finally {
+            held.close();
+        }
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        // 상태를 바꾸지 않아 자리가 나면 다음 조회 때 갱신한다.
+        service.photos(2L, place);
+        verify(kakaoImages, times(2)).search(anyString(), anyInt());
+    }
+
+    @Test
+    void 새_검색이_예외로_끝나도_자리를_돌려줘_다음_새_검색이_된다() {
+        limiter = limiter(1);
+        Place first = domesticPlace("photo-domestic-34");
+        Place second = domesticPlace("photo-domestic-35");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        // 이미지 받기 예외는 선택기가 잡지 않는다 — 자리를 잡은 구간 밖으로 예외가 나간다.
+        when(imageFetcher.fetch(anyString())).thenThrow(new IllegalStateException("fetch 실패"));
+        PlacePhotoService service = service();
+
+        assertThat(service.photos(1L, first)).isEmpty();
+
+        doReturn(ImageFetcher.Result.ok(JPEG)).when(imageFetcher).fetch(anyString());
+        assertThat(service.photos(1L, second)).as("상한 1에서 자리가 반납돼야 다음 새 검색이 된다").hasSize(2);
+        assertThat(backfillTasks).isEmpty();
+    }
+
+    @Test
+    void 먼저_시작한_요청이_거절되면_같은_장소를_기다리던_요청도_같이_거절받는다() throws Exception {
+        Place place = domesticPlace("photo-domestic-36");
+        CountDownLatch acquiring = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        // 먼저 시작한 요청이 자리를 기다리는 동안 다른 요청이 같은 장소를 기다리게 만든다.
+        limiter = new HeavyWorkLimiter("photo", 1, Duration.ofSeconds(5), 10, new SimpleMeterRegistry()) {
+            @Override
+            public Permit tryAcquire() {
+                acquiring.countDown();
+                try {
+                    release.await(10, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return null;
+            }
+        };
+        PlacePhotoService service = service();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<List<PhotoView>> leader = pool.submit(() -> service.photos(1L, place));
+            assertThat(acquiring.await(10, TimeUnit.SECONDS)).isTrue();
+            AtomicReference<Thread> followerThread = new AtomicReference<>();
+            Future<List<PhotoView>> follower = pool.submit(() -> {
+                followerThread.set(Thread.currentThread());
+                return service.photos(2L, place);
+            });
+            awaitWaiting(followerThread);
+            release.countDown();
+
+            assertThatThrownBy(() -> leader.get(10, TimeUnit.SECONDS))
+                    .hasCauseInstanceOf(HeavyWorkRejectedException.class);
+            assertThatThrownBy(() -> follower.get(10, TimeUnit.SECONDS))
+                    .hasCauseInstanceOf(HeavyWorkRejectedException.class);
+            assertThat(backfillTasks).as("대기열에는 한 번만").hasSize(1);
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    // ---- 거절한 새 검색을 뒤에서 해 두기(#593, 사용자 결정 2026-12-03) ----
+
+    @Test
+    void 거절하면_그_장소의_새_검색을_대기열에_넣고_다음_조회_때_결과를_준다() {
+        limiter = limiter(1);
+        Place place = domesticPlace("photo-domestic-40");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service();
+
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        try {
+            assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+        } finally {
+            held.close();
+        }
+        assertThat(backfillTasks).hasSize(1);
+        assertThat(backfill.pending()).isEqualTo(1);
+        verify(kakaoImages, never()).search(anyString(), anyInt());
+
+        runBackfill();
+
+        assertThat(backfill.pending()).isZero();
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        assertThat(service.photos(1L, place)).as("다음 조회는 저장된 결과").hasSize(2);
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+    }
+
+    @Test
+    void 같은_장소를_여러_번_거절해도_대기열에는_한_번만_넣는다() {
+        limiter = limiter(1);
+        Place place = domesticPlace("photo-domestic-41");
+        PlacePhotoService service = service();
+
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        try {
+            for (int i = 0; i < 3; i++) {
+                assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+            }
+        } finally {
+            held.close();
+        }
+        assertThat(backfillTasks).hasSize(1);
+        assertThat(backfill.pending()).isEqualTo(1);
+    }
+
+    @Test
+    void 대기열이_가득_차면_더_넣지_않고_거절만_한다() {
+        limiter = limiter(1);
+        backfill = backfill(2);
+        Place a = domesticPlace("photo-domestic-42");
+        Place b = domesticPlace("photo-domestic-43");
+        Place c = domesticPlace("photo-domestic-44");
+        PlacePhotoService service = service();
+
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        try {
+            for (Place place : List.of(a, b, c)) {
+                assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+            }
+        } finally {
+            held.close();
+        }
+        assertThat(backfillTasks).as("상한 2를 넘는 세 번째는 버린다").hasSize(2);
+        assertThat(backfill.pending()).isEqualTo(2);
+    }
+
+    @Test
+    void 대기열_처리도_동시_상한을_지켜_자리가_없으면_검색하지_않는다() {
+        limiter = limiter(1);
+        backfillWait = Duration.ofMillis(50);
+        Place place = domesticPlace("photo-domestic-45");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service();
+
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        try {
+            assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+            runBackfill();
+        } finally {
+            held.close();
+        }
+        verify(kakaoImages, never()).search(anyString(), anyInt());
+        assertThat(backfill.pending()).as("못 한 작업은 비워 다음 거절 때 다시 넣을 수 있다").isZero();
+        assertThat(searchRepository.findById(place.getId())).isEmpty();
+    }
+
+    @Test
+    void 대기열_검색도_사용자_사진_하루_한도를_지킨다() {
+        limiter = limiter(1);
+        Place used = domesticPlace("photo-domestic-46");
+        Place place = domesticPlace("photo-domestic-47");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service(1_000_000, 900, 1, 1_000, Duration.ofSeconds(30));
+        assertThat(service.photos(9L, used)).hasSize(2);
+
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        try {
+            assertThatThrownBy(() -> service.photos(9L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+        } finally {
+            held.close();
+        }
+        runBackfill();
+
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        assertThat(searchRepository.findById(place.getId())).isEmpty();
+    }
+
+    @Test
+    void 대기열_작업_전에_다른_요청이_찾아_두었으면_다시_검색하지_않는다() {
+        limiter = limiter(1);
+        Place place = domesticPlace("photo-domestic-48");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service();
+
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        try {
+            assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+        } finally {
+            held.close();
+        }
+        assertThat(service.photos(1L, place)).hasSize(2);
+        runBackfill();
+
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+    }
+
+    @Test
+    void 거절한_요청은_진행_중_표시를_지운_뒤에_대기열에_넣어_뒤_작업이_건너뛰지_않는다() {
+        Place place = domesticPlace("photo-domestic-49");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        // 요청은 늘 거절되고(자리 없음), 뒤 작업은 자리를 받는다. 대기열은 넣자마자 같은 스레드에서 돈다 —
+        // 거절한 요청이 자기 진행 중 표시를 지우기 전에 뒤 작업이 돌면, 그 표시를 남의 검색으로 보고 그냥 끝난다(재검수 N3).
+        limiter = new HeavyWorkLimiter("photo", 1, Duration.ofMillis(20), 10, new SimpleMeterRegistry()) {
+            @Override
+            public Permit tryAcquire() {
+                return null;
+            }
+        };
+        backfill = new PhotoBackfillQueue(4, Runnable::run, new SimpleMeterRegistry());
+        PlacePhotoService service = service();
+
+        assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        assertThat(searchRepository.findById(place.getId())).as("뒤 작업이 찾아 저장했다").isPresent();
+    }
+
+    @Test
+    void 뒤_작업이_찾는_중인_장소를_요청하면_기다리지_않고_바로_거절한다() throws Exception {
+        limiter = limiter(1);
+        Place place = domesticPlace("photo-domestic-50");
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(kakaoImages.search(anyString(), anyInt())).thenAnswer(call -> {
+            entered.countDown();
+            release.await(10, TimeUnit.SECONDS);
+            return kakaoResults(4);
+        });
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service(1_000_000, 900, 1_000, 1_000, Duration.ofSeconds(30));
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        try {
+            assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+        } finally {
+            held.close();
+        }
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<?> background = pool.submit(this::runBackfill);
+            assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+
+            // 요청 스레드(Tomcat)를 뒤 작업 끝날 때까지(최대 30초) 붙잡지 않는다 — 503 + Retry-After(재검수 N7, ADR 0066 2항).
+            long start = System.nanoTime();
+            assertThatThrownBy(() -> service.photos(2L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+            assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(5));
+
+            release.countDown();
+            background.get(10, TimeUnit.SECONDS);
+            assertThat(service.photos(2L, place)).as("뒤 작업이 끝난 뒤 다시 물으면 저장된 결과").hasSize(2);
+            verify(kakaoImages, times(1)).search(anyString(), anyInt());
         } finally {
             release.countDown();
             pool.shutdownNow();
