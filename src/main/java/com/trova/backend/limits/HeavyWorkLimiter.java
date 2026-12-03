@@ -20,6 +20,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class HeavyWorkLimiter {
 
+    /** 뒤 작업이 자리를 다시 보는 간격. */
+    static final Duration BACKGROUND_POLL = Duration.ofMillis(100);
+
     private final String lane;
     private final int maxConcurrent;
     private final Semaphore semaphore;
@@ -61,11 +64,28 @@ public class HeavyWorkLimiter {
     }
 
     /**
-     * 뒤에서 도는 작업용: 자리가 날 때까지 maxWait만큼 기다린다(요청 스레드에서 쓰지 않는다). 못 얻으면 null이고 거절 수로 세지 않는다.
-     * 같은 세마포어를 쓰므로 요청 처리와 합쳐도 동시 처리 상한을 넘지 않는다.
+     * 뒤에서 도는 작업용(요청 스레드에서 쓰지 않는다): 자리가 남고 기다리는 요청이 없을 때만 잡는다. 아니면 짧게 쉬었다 다시 보고,
+     * maxWait가 지나면 null이다(거절 수로 세지 않는다). 세마포어 대기 줄에 서지 않으므로, 자리가 나면 기다리던 요청이 먼저
+     * 받는다 — 뒤 작업이 지금 화면을 보는 사용자 요청보다 앞서지 않는다(ADR 0066). 같은 세마포어라 합쳐도 상한을 넘지 않는다.
      */
     public Permit acquire(Duration maxWait) {
-        return acquireWithin(Math.max(0, maxWait.toNanos()));
+        long deadline = System.nanoTime() + Math.max(0, maxWait.toNanos());
+        while (true) {
+            if (!semaphore.hasQueuedThreads() && semaphore.tryAcquire()) {
+                active.incrementAndGet();
+                return new Permit();
+            }
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0) {
+                return null;
+            }
+            try {
+                TimeUnit.NANOSECONDS.sleep(Math.min(remaining, BACKGROUND_POLL.toNanos()));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        }
     }
 
     private Permit acquireWithin(long nanos) {

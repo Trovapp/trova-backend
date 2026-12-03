@@ -45,7 +45,8 @@ import java.util.regex.Pattern;
  *   사진(갱신할 때가 지났어도)을 그대로 주고, 없으면 HeavyWorkRejectedException(503 + Retry-After)을 던진다. 저장된 결과를
  *   돌려주는 요청과 해외 구글 사진(이미지를 받지 않음)은 세지 않는다. 거절은 한도를 쓰지 않고 상태도 저장하지 않는다.
  *   대신 그 장소의 새 검색을 PhotoBackfillQueue에 넣어 뒤에서 한 번 해 둔다(사용자 결정 2026-12-03). 그 작업도 같은 자리를
- *   기다려 잡고, 같은 한도(사용자·Gemini)를 지킨다. 앱이 Retry-After 뒤에 다시 물으면 저장된 결과를 받는다.
+ *   쓰되 기다리는 요청에 양보하고, 같은 한도(사용자·Gemini)를 지킨다. 뒤 작업이 찾는 중인 장소 요청은 기다리지 않고 거절한다.
+ *   앱이 Retry-After 뒤에 다시 물으면 저장된 결과를 받는다.
  */
 @Service
 public class PlacePhotoService {
@@ -151,6 +152,11 @@ public class PlacePhotoService {
         CompletableFuture<List<PhotoView>> own = new CompletableFuture<>();
         CompletableFuture<List<PhotoView>> existing = inFlight.putIfAbsent(place.getId(), own);
         if (existing != null) {
+            if (existing instanceof BackfillFuture && !existing.isDone()) {
+                // 뒤 작업이 찾는 중이면 요청 스레드를 그 작업이 끝날 때까지(최대 followerWait) 붙잡지 않고 바로 거절한다
+                // (ADR 0066 2항). Retry-After 뒤 다시 물으면 저장된 결과를 받는다.
+                throw photoWorkLimiter.rejection();
+            }
             // 먼저 시작한 요청의 결과를 같이 쓴다. 그 요청이 실패했거나 followerWait 안에 끝나지 않으면 빈 목록(사진은 부가 정보).
             // copy()에 마감을 건다 — 원본에 걸면 먼저 시작한 요청의 결과까지 시간 초과로 바뀐다.
             // 먼저 시작한 요청이 동시 처리 상한으로 거절됐으면 같이 거절한다(503 + Retry-After).
@@ -171,6 +177,13 @@ public class PlacePhotoService {
             List<PhotoView> result = kakaoPhotos(userId, place);
             own.complete(result);
             return result;
+        } catch (HeavyWorkRejectedException rejected) {
+            // 자리가 없어 거절 — 그 장소의 새 검색을 뒤에서 한 번 해 둔다(같은 장소 중복·상한 초과면 넣지 않음).
+            // 자기 진행 중 표시를 먼저 지워야 한다. 남아 있으면 뒤 작업이 이 요청을 진행 중인 검색으로 보고 그냥 끝난다.
+            own.completeExceptionally(rejected);
+            inFlight.remove(place.getId(), own);
+            backfill.offer(place.getId(), () -> backfillSearch(userId, place));
+            throw rejected;
         } catch (RuntimeException | Error error) {
             own.completeExceptionally(error);
             throw error;
@@ -195,8 +208,7 @@ public class PlacePhotoService {
             if (!old.isEmpty()) {
                 return old;
             }
-            // 거절하되, 그 장소의 새 검색을 뒤에서 한 번 해 둔다(같은 장소 중복·상한 초과면 넣지 않음).
-            backfill.offer(place.getId(), () -> backfillSearch(userId, place));
+            // 거절한다. 뒤에서 해 두기는 sharedKakaoPhotos가 진행 중 표시를 지운 뒤에 넣는다.
             throw photoWorkLimiter.rejection();
         }
         try (permit) {
@@ -204,9 +216,14 @@ public class PlacePhotoService {
         }
     }
 
+    /** 뒤 작업이 가진 진행 중 표시 — 같은 장소 요청은 이것을 기다리지 않고 바로 거절받는다. */
+    private static final class BackfillFuture extends CompletableFuture<List<PhotoView>> {
+    }
+
     /**
-     * 거절한 새 검색을 뒤에서 한다(PhotoBackfillQueue 작업자 스레드). 같은 자리를 backfillWait까지 기다려 잡으므로
-     * 요청 처리와 합쳐도 동시 처리 상한을 넘지 않는다. 그사이 다른 요청이 찾아 뒀거나 찾는 중이면 하지 않는다.
+     * 거절한 새 검색을 뒤에서 한다(PhotoBackfillQueue 작업자 스레드). 같은 자리를 backfillWait까지 잡으려 하되, 기다리는 요청이
+     * 있으면 양보하므로(HeavyWorkLimiter.acquire) 사용자 요청보다 앞서지 않고 합쳐도 동시 처리 상한을 넘지 않는다.
+     * 그사이 다른 요청이 찾아 뒀거나 찾는 중이면 하지 않는다.
      */
     private void backfillSearch(Long userId, Place place) {
         if (hasFreshResult(place.getId())) {
@@ -218,7 +235,7 @@ public class PlacePhotoService {
             return;
         }
         try (permit) {
-            CompletableFuture<List<PhotoView>> own = new CompletableFuture<>();
+            CompletableFuture<List<PhotoView>> own = new BackfillFuture();
             if (inFlight.putIfAbsent(place.getId(), own) != null) {
                 return;
             }

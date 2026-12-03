@@ -4,6 +4,11 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -72,6 +77,53 @@ class HeavyWorkLimiterTest {
         assertThat(background).isNotNull();
         assertThat(limiter.tryAcquire()).as("뒤 작업도 같은 자리를 쓴다").isNull();
         background.close();
+    }
+
+    @Test
+    void 뒤_작업이_먼저_기다리고_있어도_자리가_나면_기다리던_요청이_먼저_받는다() throws Exception {
+        // 뒤 작업(최대 5초)이 먼저 자리를 기다리고, 그 뒤에 요청(최대 2초)이 기다린다. 자리가 하나 나면 요청이 받아야 한다(재검수 N2).
+        HeavyWorkLimiter limiter = new HeavyWorkLimiter("photo", 1, Duration.ofSeconds(2), 7, registry);
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            AtomicReference<Thread> backgroundThread = new AtomicReference<>();
+            Future<HeavyWorkLimiter.Permit> background = pool.submit(() -> {
+                backgroundThread.set(Thread.currentThread());
+                return limiter.acquire(Duration.ofSeconds(5));
+            });
+            awaitWaiting(backgroundThread);
+            AtomicReference<Thread> requestThread = new AtomicReference<>();
+            Future<HeavyWorkLimiter.Permit> request = pool.submit(() -> {
+                requestThread.set(Thread.currentThread());
+                return limiter.tryAcquire();
+            });
+            awaitWaiting(requestThread);
+
+            held.close();
+
+            HeavyWorkLimiter.Permit requestPermit = request.get(5, TimeUnit.SECONDS);
+            assertThat(requestPermit).as("기다리던 요청이 자리를 먼저 받는다").isNotNull();
+            assertThat(background.isDone()).as("뒤 작업은 요청이 돌려줄 때까지 자리를 받지 못한다").isFalse();
+            requestPermit.close();
+            HeavyWorkLimiter.Permit backgroundPermit = background.get(5, TimeUnit.SECONDS);
+            assertThat(backgroundPermit).as("요청이 돌려준 뒤에는 뒤 작업이 받는다").isNotNull();
+            backgroundPermit.close();
+            assertThat(registry.get("trova.heavy.rejected").tag("lane", "photo").counter().count()).isZero();
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private static void awaitWaiting(AtomicReference<Thread> thread) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            Thread t = thread.get();
+            if (t != null && (t.getState() == Thread.State.WAITING || t.getState() == Thread.State.TIMED_WAITING)) {
+                return;
+            }
+            Thread.sleep(10);
+        }
+        throw new AssertionError("기다리는 쪽이 대기 상태가 되지 않음");
     }
 
     @Test

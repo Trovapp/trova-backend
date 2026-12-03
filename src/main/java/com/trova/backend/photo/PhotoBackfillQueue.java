@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
@@ -17,6 +18,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 붐벼서 거절(503)한 장소 사진 새 검색을 뒤에서 한 번 해 두는 작은 대기열(#593, ADR 0066 — 사용자 결정 2026-12-03).
@@ -37,6 +40,10 @@ public class PhotoBackfillQueue {
 
     public enum Outcome { QUEUED, DUPLICATE, FULL }
 
+    /** 닫을 때 처리 중인 작업을 기다리는 최대 시간. */
+    static final Duration SHUTDOWN_WAIT = Duration.ofSeconds(5);
+
+    private final AtomicBoolean closing = new AtomicBoolean();
     private final Semaphore slots;
     private final Set<Long> pending = ConcurrentHashMap.newKeySet();
     private final Executor executor;
@@ -90,7 +97,9 @@ public class PhotoBackfillQueue {
         try {
             executor.execute(() -> {
                 try {
-                    work.run();
+                    if (!closing.get()) {
+                        work.run();
+                    }
                 } catch (RuntimeException e) {
                     log.warn("사진 뒤에서 찾기 실패(placeId={})", placeId, e);
                 } finally {
@@ -113,10 +122,25 @@ public class PhotoBackfillQueue {
         return pending.size();
     }
 
+    /**
+     * 닫기: 기다리던 작업은 시작하지 않고, 처리 중인 작업은 SHUTDOWN_WAIT까지 끝나기를 기다린다(끊으면 한도만 쓰고 저장하지 못한다).
+     * 그 안에 끝나지 않으면 인터럽트한다. AsyncConfig 실행기들처럼 닫을 때 기다리되(그쪽은 60초), 부가 정보라 짧게 둔다.
+     */
     @PreDestroy
     void shutdown() {
-        if (ownedExecutor != null) {
+        closing.set(true);
+        if (ownedExecutor == null) {
+            return;
+        }
+        ownedExecutor.shutdown();
+        try {
+            if (!ownedExecutor.awaitTermination(SHUTDOWN_WAIT.toMillis(), TimeUnit.MILLISECONDS)) {
+                log.warn("사진 뒤에서 찾기: {}초 안에 끝나지 않아 끊습니다", SHUTDOWN_WAIT.toSeconds());
+                ownedExecutor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
             ownedExecutor.shutdownNow();
+            Thread.currentThread().interrupt();
         }
     }
 }

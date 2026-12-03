@@ -779,6 +779,67 @@ class PlacePhotoServiceTest {
         verify(kakaoImages, times(1)).search(anyString(), anyInt());
     }
 
+    @Test
+    void 거절한_요청은_진행_중_표시를_지운_뒤에_대기열에_넣어_뒤_작업이_건너뛰지_않는다() {
+        Place place = domesticPlace("photo-domestic-49");
+        when(kakaoImages.search(anyString(), anyInt())).thenReturn(kakaoResults(4));
+        geminiPicks("{\"picks\":[0,1]}");
+        // 요청은 늘 거절되고(자리 없음), 뒤 작업은 자리를 받는다. 대기열은 넣자마자 같은 스레드에서 돈다 —
+        // 거절한 요청이 자기 진행 중 표시를 지우기 전에 뒤 작업이 돌면, 그 표시를 남의 검색으로 보고 그냥 끝난다(재검수 N3).
+        limiter = new HeavyWorkLimiter("photo", 1, Duration.ofMillis(20), 10, new SimpleMeterRegistry()) {
+            @Override
+            public Permit tryAcquire() {
+                return null;
+            }
+        };
+        backfill = new PhotoBackfillQueue(4, Runnable::run, new SimpleMeterRegistry());
+        PlacePhotoService service = service();
+
+        assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+
+        verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        assertThat(searchRepository.findById(place.getId())).as("뒤 작업이 찾아 저장했다").isPresent();
+    }
+
+    @Test
+    void 뒤_작업이_찾는_중인_장소를_요청하면_기다리지_않고_바로_거절한다() throws Exception {
+        limiter = limiter(1);
+        Place place = domesticPlace("photo-domestic-50");
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(kakaoImages.search(anyString(), anyInt())).thenAnswer(call -> {
+            entered.countDown();
+            release.await(10, TimeUnit.SECONDS);
+            return kakaoResults(4);
+        });
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service(1_000_000, 900, 1_000, 1_000, Duration.ofSeconds(30));
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+        try {
+            assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+        } finally {
+            held.close();
+        }
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<?> background = pool.submit(this::runBackfill);
+            assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+
+            // 요청 스레드(Tomcat)를 뒤 작업 끝날 때까지(최대 30초) 붙잡지 않는다 — 503 + Retry-After(재검수 N7, ADR 0066 2항).
+            long start = System.nanoTime();
+            assertThatThrownBy(() -> service.photos(2L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+            assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(5));
+
+            release.countDown();
+            background.get(10, TimeUnit.SECONDS);
+            assertThat(service.photos(2L, place)).as("뒤 작업이 끝난 뒤 다시 물으면 저장된 결과").hasSize(2);
+            verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
     private static void awaitWaiting(AtomicReference<Thread> thread) throws InterruptedException {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (System.nanoTime() < deadline) {
