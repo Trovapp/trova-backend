@@ -176,12 +176,12 @@ JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspace
 14:11:07 스냅숏 99-after: NMT 442MiB, RSS 490252 kB, THP 0, AnonHuge 0kB, 스레드 267, cgroup 538MiB(상한 닿음 0회), 요청 스레드 {'all': 267, 'exec': 200, 'idle': 27, 'db_wait': 43, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 1, 'sleep': 2, 'external_io': 6, 'running': 33, 'other': 88}
 14:11:11 회차 before-c5-c1only-2 끝: 50명에서 5xx+응답 없음 31% — 이후 단계 생략 
 14:11:12 [run_all] 표·차트 생성
-회차 6개 요약, 차트 3개: /Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T57/docs/memory-diet/02-pools/raw/replica/summary.md
+회차 6개 요약, 차트 3개: <레포>/docs/memory-diet/02-pools/raw/replica/summary.md
 docs/memory-diet/02-pools/reproduce/run_all.sh: line 178: 71883 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
 14:12:12 [run_all] 차트 PNG 실패 또는 60초 초과: pools-rss (SVG는 남음)
 docs/memory-diet/02-pools/reproduce/run_all.sh: line 178: 73046 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
 14:13:13 [run_all] 차트 PNG 실패 또는 60초 초과: pools-nmt (SVG는 남음)
 docs/memory-diet/02-pools/reproduce/run_all.sh: line 178: 73649 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
 14:14:13 [run_all] 차트 PNG 실패 또는 60초 초과: pools-latency (SVG는 남음)
-14:14:13 [run_all] 끝: 107분, 실패 표시 0, 건너뜀: 없음. 로그 /Users/gimtaehyeong/orca/workspaces/trova-backend/trova-backend-T57/docs/memory-diet/02-pools/raw/replica/run_all.log
+14:14:13 [run_all] 끝: 107분, 실패 표시 0, 건너뜀: 없음. 로그 <레포>/docs/memory-diet/02-pools/raw/replica/run_all.log
 14:14:13 [run_all] 정리: 프로젝트 trova-memdiet-t57 내림, 임시 폴더·before 작업 폴더 삭제
