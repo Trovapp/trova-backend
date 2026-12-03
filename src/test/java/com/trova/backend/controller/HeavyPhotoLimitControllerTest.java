@@ -4,6 +4,7 @@ import com.trova.backend.entity.Place;
 import com.trova.backend.entity.User;
 import com.trova.backend.geocoding.KakaoKeywordSearchResponse;
 import com.trova.backend.geocoding.KakaoLocalApiClient;
+import com.trova.backend.limits.DirectExecutorService;
 import com.trova.backend.limits.HeavyWorkLimiter;
 import com.trova.backend.photo.ImageFetcher;
 import com.trova.backend.photo.KakaoImageSearchClient;
@@ -20,6 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -32,6 +34,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -80,6 +83,13 @@ class HeavyPhotoLimitControllerTest {
     private ImageFetcher imageFetcher;
     @MockitoBean
     private GeminiJsonClient geminiJsonClient;
+    /** 새 검색을 요청 스레드에서 바로 돌린다 — 테스트 트랜잭션 밖(다른 스레드)에서 저장하지 않게(#603 동작은 PlacePhotoServiceTest). */
+    @TestBean(name = "photoSearchExecutor")
+    private ExecutorService photoSearchExecutor;
+
+    static ExecutorService photoSearchExecutor() {
+        return new DirectExecutorService();
+    }
 
     @BeforeEach
     void setUp() throws IOException {

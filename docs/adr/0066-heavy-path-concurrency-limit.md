@@ -38,6 +38,8 @@
      - 결과는 평소처럼 저장되어, 다음 조회 때 자리를 쓰지 않고 바로 나간다.
      - 단일 JVM 범위다. 서버가 꺼지면 대기 중인 작업은 사라진다(다음 거절 때 다시 들어간다).
    - 같은 장소를 기다리던 요청도 같이 거절받는다.
+   - **보강(#603, 2026-12-03)**: 자리를 받은 새 검색도 요청 스레드에서 하지 않는다. 전용 실행기(`photoSearchExecutor`, 스레드 = 상한 개, 쉬면 없앰)에서 끝까지 돌려 저장하고, 그 요청과 같은 장소를 기다리는 요청은 모두 `request-wait-ms`(기본 5초, `APP_HEAVY_PHOTO_REQUEST_WAIT_MS`)까지만 기다린다. 넘으면 빈 목록이 아니라 503 + `Retry-After`다(빈 목록이면 앱이 다시 묻지 않는다). 같은 장소 새 검색은 계속 한 번만 돈다.
+     - 근거: 복제 몰림 측정(click-1, 0.125 CPU)의 `photo_cold` 10·25·50·100명이 모두 앱 10초 시간 초과, 503 0건이었다. 같은 장소는 첫 요청만 자리를 잡고 나머지는 그 결과를 30초까지 기다려(제한기를 거치지 않음) 503이 날 자리가 없었고, 첫 요청의 새 검색은 혼자서도 5.4초(prime), 몰리면 10초를 넘었다.
    - 이 503은 의도한 거절이라 오류 로그를 WARN이 아니라 INFO로 남긴다(붐빌 때 WARN 경보 오탐 방지).
 4. **지표**(Micrometer, `lane` 라벨만): `trova.heavy.active`, `trova.heavy.max`, `trova.heavy.rejected`, `trova.heavy.backfill`(`outcome`=queued·duplicate·full), `trova.heavy.backfill.pending`.
 

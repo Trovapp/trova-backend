@@ -89,6 +89,8 @@ class PlacePhotoServiceTest {
     private final List<Runnable> backfillTasks = new ArrayList<>();
     private PhotoBackfillQueue backfill = backfill(4);
     private Duration backfillWait = Duration.ofSeconds(5);
+    /** 요청이 시작한 새 검색을 돌리는 실행기(운영의 photoSearchExecutor 자리). */
+    private final ExecutorService searchExecutor = Executors.newCachedThreadPool();
 
     private PhotoBackfillQueue backfill(int capacity) {
         return new PhotoBackfillQueue(capacity, backfillTasks::add, new SimpleMeterRegistry());
@@ -113,7 +115,9 @@ class PlacePhotoServiceTest {
     }
 
     @AfterEach
-    void tearDown() {
+    void tearDown() throws InterruptedException {
+        searchExecutor.shutdownNow();
+        searchExecutor.awaitTermination(5, TimeUnit.SECONDS);
         for (Long id : createdPlaces) {
             photoRepository.findByPlaceIdOrderByPositionAsc(id).forEach(photoRepository::delete);
             searchRepository.deleteById(id);
@@ -127,7 +131,7 @@ class PlacePhotoServiceTest {
     }
 
     private PlacePhotoService service(long geminiDailyLimit, int googleCap, int userDailyLimit, int geminiShare,
-                                      Duration followerWait) {
+                                      Duration requestWait) {
         Clock clock = new Clock() {
             @Override
             public ZoneId getZone() {
@@ -149,8 +153,8 @@ class PlacePhotoServiceTest {
         GooglePhotoMonthlyCap cap = new GooglePhotoMonthlyCap(usageRepository, googleCap, clock);
         PhotoDailyLimits limits = new PhotoDailyLimits(usageRepository, userDailyLimit, geminiShare, clock);
         return new PlacePhotoService(store, selector, google, cap, dailyQuota, aiDashboardService, apiCallLogService,
-                limits, limiter, backfill, geminiDailyLimit, Duration.ofDays(30), Duration.ofDays(3),
-                Duration.ofMinutes(60), followerWait, backfillWait, clock);
+                limits, limiter, backfill, searchExecutor, geminiDailyLimit, Duration.ofDays(30), Duration.ofDays(3),
+                Duration.ofMinutes(60), requestWait, backfillWait, clock);
     }
 
     private PlacePhotoService service() {
@@ -481,7 +485,7 @@ class PlacePhotoServiceTest {
     }
 
     @Test
-    void 먼저_시작한_검색이_오래_걸리면_기다리던_요청은_마감_뒤_빈_배열() throws Exception {
+    void 먼저_시작한_검색이_오래_걸리면_기다리던_요청은_마감_뒤_503이고_검색은_끝까지_돌아_저장된다() throws Exception {
         Place place = domesticPlace("photo-domestic-21");
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
@@ -498,12 +502,112 @@ class PlacePhotoServiceTest {
             assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
 
             long start = System.nanoTime();
-            assertThat(service.photos(2L, place)).isEmpty();
+            // 빈 배열이면 앱이 사진 칸을 숨기고 다시 묻지 않는다 — 503 + Retry-After로 다시 묻게 한다(#603).
+            assertThatThrownBy(() -> service.photos(2L, place)).isInstanceOf(HeavyWorkRejectedException.class);
             assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(5));
+            assertThatThrownBy(() -> leader.get(5, TimeUnit.SECONDS))
+                    .as("먼저 시작한 요청도 검색 끝까지 묶이지 않는다")
+                    .hasCauseInstanceOf(HeavyWorkRejectedException.class);
 
             release.countDown();
-            // 기다리던 쪽의 마감이 먼저 시작한 요청의 결과를 망가뜨리지 않는다.
-            assertThat(leader.get(10, TimeUnit.SECONDS)).hasSize(2);
+            // 요청 쪽의 마감이 검색 결과를 망가뜨리지 않는다 — 끝까지 돌아 저장된다.
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while (searchRepository.findById(place.getId()).isEmpty() && System.nanoTime() < deadline) {
+                Thread.sleep(20);
+            }
+            assertThat(service.photos(3L, place)).hasSize(2);
+            verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void 같은_장소_10개가_동시에_와도_새_검색은_한_번이고_모든_요청이_마감_안에_503으로_끝난다() throws Exception {
+        // #603 재현: 복제 몰림 측정(photo_cold-10)에서 10개 모두 앱 10초 시간 초과, 503 0건이었다.
+        // 새 검색이 마감(여기서 500ms)보다 오래 걸려도(0.125 CPU) 어느 요청도 검색 끝까지 묶이지 않아야 한다.
+        limiter = limiter(2);
+        Place place = domesticPlace("photo-domestic-burst");
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(kakaoImages.search(anyString(), anyInt())).thenAnswer(call -> {
+            entered.countDown();
+            release.await(20, TimeUnit.SECONDS);
+            return kakaoResults(4);
+        });
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service(1_000_000, 900, 1_000, 1_000, Duration.ofMillis(500));
+        int users = 10;
+        ExecutorService pool = Executors.newFixedThreadPool(users);
+        CountDownLatch go = new CountDownLatch(1);
+        try {
+            List<Future<Object>> results = new ArrayList<>();
+            for (int i = 0; i < users; i++) {
+                long userId = i + 1;
+                results.add(pool.submit(() -> {
+                    go.await();
+                    long start = System.nanoTime();
+                    Object outcome;
+                    try {
+                        outcome = service.photos(userId, place);
+                    } catch (HeavyWorkRejectedException rejected) {
+                        outcome = rejected;
+                    }
+                    return new Object[]{outcome, Duration.ofNanos(System.nanoTime() - start)};
+                }));
+            }
+            go.countDown();
+            assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+
+            for (Future<Object> result : results) {
+                Object[] pair = (Object[]) result.get(3, TimeUnit.SECONDS);
+                assertThat((Duration) pair[1]).as("요청은 마감 + 여유 안에 끝난다").isLessThan(Duration.ofSeconds(2));
+                assertThat(pair[0]).as("검색이 끝나지 않았으니 빈 사진이 아니라 503(앱이 Retry-After 뒤 다시 묻는다)")
+                        .isInstanceOf(HeavyWorkRejectedException.class);
+            }
+            verify(kakaoImages, times(1)).search(anyString(), anyInt());
+
+            release.countDown();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while (searchRepository.findById(place.getId()).isEmpty() && System.nanoTime() < deadline) {
+                Thread.sleep(20);
+            }
+            assertThat(service.photos(1L, place)).as("검색은 뒤에서 끝나 저장되고, 다시 물으면 그 결과").hasSize(2);
+            verify(kakaoImages, times(1)).search(anyString(), anyInt());
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void 먼저_시작한_요청이_마감으로_503을_받아도_진행_중인_검색은_그대로라_뒤에_기다린_요청은_결과를_받는다() throws Exception {
+        Place place = domesticPlace("photo-domestic-22");
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(kakaoImages.search(anyString(), anyInt())).thenAnswer(call -> {
+            entered.countDown();
+            release.await(10, TimeUnit.SECONDS);
+            return kakaoResults(4);
+        });
+        geminiPicks("{\"picks\":[0,1]}");
+        PlacePhotoService service = service(1_000_000, 900, 1_000, 1_000, Duration.ofSeconds(1));
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            assertThatThrownBy(() -> service.photos(1L, place)).isInstanceOf(HeavyWorkRejectedException.class);
+            assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+
+            AtomicReference<Thread> laterThread = new AtomicReference<>();
+            Future<List<PhotoView>> later = pool.submit(() -> {
+                laterThread.set(Thread.currentThread());
+                return service.photos(2L, place);
+            });
+            awaitWaiting(laterThread);
+            release.countDown();
+
+            assertThat(later.get(5, TimeUnit.SECONDS)).as("마감에 걸린 요청이 진행 중 검색을 실패로 바꾸지 않는다").hasSize(2);
+            verify(kakaoImages, times(1)).search(anyString(), anyInt());
         } finally {
             release.countDown();
             pool.shutdownNow();
