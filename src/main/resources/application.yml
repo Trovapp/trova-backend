@@ -8,8 +8,6 @@ server:
   tomcat:
     remoteip:
       host-header: X-Forwarded-Host
-    # 요청 처리 스레드는 기본값(200)을 쓴다(ADR 0037). 40으로 줄인 회차는 메모리만 줄고 응답 없음은 줄지 않았다
-    # (#594, docs/memory-diet/02-pools). 시험할 때는 환경 변수 SERVER_TOMCAT_THREADS_MAX로 바꾼다.
   servlet:
     session:
       cookie:
@@ -21,11 +19,6 @@ spring:
     timeout-per-shutdown-phase: 60s
   datasource:
     hikari:
-      # 연결 풀 크기는 기본값(10) 그대로 둔다 — 늘려도 CPU가 모자라 빨라지지 않고 Supabase 풀러 연결 수도 아껴야 한다.
-      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
-      # 연결 대기 상한(기본 30초 → 3초, #594). 30초를 기다리면 앱·k6 시간 초과(30초)와 겹쳐 '응답 없음'이 됐다.
-      # 넘치면 DbPoolBusyHandler가 503 + Retry-After로 바로 끝낸다(3단계 복제에서 수집이 된 10·25명 단계의 대기 최대는 0~1).
-      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:3000}
       data-source-properties:
         # Supabase의 커넥션 풀러(PgBouncer, transaction 모드)는 server-side prepared
         # statement를 지원하지 않는다. 풀에서 커넥션을 재사용할 때마다 실제 서버 세션이
@@ -209,9 +202,6 @@ app:
     user-daily-limit: ${APP_PHOTOS_USER_DAILY_LIMIT:20}
     # Gemini 하루 한도(영상 분석과 공유) 중 사진 고르기가 쓸 수 있는 몫(태평양 자정 리셋)
     gemini-daily-share: ${APP_PHOTOS_GEMINI_DAILY_SHARE:200}
-  db-pool:
-    # DB 연결 대기 초과 503의 Retry-After(초, #594). 연결은 보통 수백 ms 안에 돌아오므로 무거운 경로(30초)보다 짧게.
-    busy-retry-after-seconds: ${APP_DB_BUSY_RETRY_AFTER_SECONDS:5}
   # 무거운 요청의 동시 처리 상한(#593, ADR 0066). 넘치면 wait-ms만 기다린 뒤 503 + Retry-After로 바로 거절한다.
   heavy-limits:
     retry-after-seconds: ${APP_HEAVY_RETRY_AFTER_SECONDS:30}
