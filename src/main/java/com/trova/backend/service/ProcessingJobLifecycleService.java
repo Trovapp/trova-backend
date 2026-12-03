@@ -138,6 +138,20 @@ public class ProcessingJobLifecycleService {
         return true;
     }
 
+    /**
+     * 같은 영상 분석에 합류해 기다리던 작업을, 원본의 결정적 실패(비공개·장소 아님·미디어 없음)와 같은 문구로 끝낸다(#601).
+     * 아직 분석 진행 중인 작업만 바꾼다 — 그 사이 다른 경로가 끝냈으면 그대로 둔다. 완료 저장과 같은 행 잠금으로 직렬화한다.
+     */
+    @Transactional
+    public boolean failAnalysisIfInProgress(Long jobId, String rawMessage) {
+        ProcessingJob job = processingJobRepository.findForAnalysisCompletion(jobId).orElse(null);
+        if (job == null || job.getStatus() != JobStatus.PROCESSING || job.getAnalysisStatus() != null) {
+            return false;
+        }
+        job.markAnalysisFailed(truncate(rawMessage));
+        return true;
+    }
+
     /** 같은 사용자가 같은 영상을 전에 분석한 결과 중 위치를 직접 바로잡은 장소. 최근 분석이 앞에 온다. */
     private List<SavedPlace> relocatedInEarlierAnalyses(ProcessingJob job) {
         if (job.getUser() == null) {

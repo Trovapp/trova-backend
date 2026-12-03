@@ -143,14 +143,19 @@ public class PlaceExtractionService {
             lifecycleService.updateStage(jobId, ProcessingStage.EXTRACTING);
             return;
         }
+        // 합류해 기다렸던 작업은 그 시간이 대기열 대기가 아니므로 대기 지표(#249)에 넣지 않는다.
+        boolean joinedBefore = claim == AnalysisReuseService.Claim.LEADER && analysisReuse.consumeJoined(jobId);
+        String terminalFailure = null;
         try {
             if (claim == AnalysisReuseService.Claim.LEADER && completeFromReusable(jobId, videoKey, start)) {
                 return;
             }
-            analyze(jobId, path, start, claim == AnalysisReuseService.Claim.LEADER ? videoKey : null);
+            terminalFailure = analyze(jobId, path, start,
+                    claim == AnalysisReuseService.Claim.LEADER ? videoKey : null, joinedBefore);
         } finally {
             if (claim == AnalysisReuseService.Claim.LEADER) {
-                analysisReuse.release(videoKey, jobId);
+                // 결정적 실패면 기다리던 작업도 같은 문구로 끝내고, 그 밖에는 다시 대기열에 넣는다.
+                analysisReuse.release(videoKey, jobId, terminalFailure);
             }
         }
     }
@@ -190,14 +195,22 @@ public class PlaceExtractionService {
         return true;
     }
 
-    /** reuseKey가 있으면(이 영상의 분석을 맡은 작업) 성공한 결과를 다른 사용자가 재사용할 수 있게 남긴다. */
-    private void analyze(Long jobId, QueuePath path, ProcessingJobLifecycleService.AnalysisStart start, String reuseKey) {
+    /**
+     * reuseKey가 있으면(이 영상의 분석을 맡은 작업) 성공한 결과를 다른 사용자가 재사용할 수 있게 남긴다.
+     * 다시 해도 같은 결정적 실패(비공개·삭제, 장소 아님, 미디어 없음)로 끝났으면 그 실패 문구를, 그 밖에는 null을 돌려준다.
+     */
+    private String analyze(Long jobId, QueuePath path, ProcessingJobLifecycleService.AnalysisStart start, String reuseKey,
+                           boolean joinedBefore) {
         String sourceUrl = start.sourceUrl();
         PipelineStageMetrics.AnalysisTiming timing = stageMetrics.startAnalysis(jobId);
         try {
-            // 작업이 만들어진 뒤 여기까지 기다린 시간(#249) — 대기열 경로별로 비교한다.
-            long waitMs = queueWaitMetrics.recordKnownCreatedAt(start.createdAt(), path);
-            log.info("ProcessingJob {} 파이프라인 시작({}, 대기 {}ms): {}", jobId, path.tag(), waitMs, sourceUrl);
+            if (joinedBefore) {
+                log.info("ProcessingJob {} 파이프라인 시작({}, 같은 영상 분석 합류 뒤 직접 분석): {}", jobId, path.tag(), sourceUrl);
+            } else {
+                // 작업이 만들어진 뒤 여기까지 기다린 시간(#249) — 대기열 경로별로 비교한다.
+                long waitMs = queueWaitMetrics.recordKnownCreatedAt(start.createdAt(), path);
+                log.info("ProcessingJob {} 파이프라인 시작({}, 대기 {}ms): {}", jobId, path.tag(), waitMs, sourceUrl);
+            }
 
             timing.stage(ProcessingStage.EXTRACTING);
             lifecycleService.updateStage(jobId, ProcessingStage.EXTRACTING);
@@ -232,7 +245,7 @@ public class PlaceExtractionService {
                 log.info("ProcessingJob {} 장소 0곳 — 장소 없음으로 실패 처리", jobId);
                 lifecycleService.markAnalysisFailed(jobId, ProcessingJob.NO_PLACES_MESSAGE);
                 timing.finish(PipelineStageMetrics.Outcome.NO_PLACES);
-                return;
+                return null;
             }
 
             List<ExtractedPlace> extractedList = output.places();
@@ -285,7 +298,7 @@ public class PlaceExtractionService {
             if (!lifecycleService.completeAnalysis(jobId, extractedList, geocodedList, nearbyBranches)) {
                 log.info("ProcessingJob {} 결과 저장 건너뜀(더 이상 분석 진행 상태가 아님)", jobId);
                 timing.finish(PipelineStageMetrics.Outcome.DISCARDED);
-                return;
+                return null;
             }
             timing.finish(PipelineStageMetrics.Outcome.SUCCESS);
             log.info("ProcessingJob {} DONE", jobId);
@@ -296,12 +309,15 @@ public class PlaceExtractionService {
             } catch (RuntimeException e) {
                 log.warn("ProcessingJob {} 자동 초안 시작 실패", jobId, e);
             }
+            return null;
         } catch (Exception e) {
             // 실패 상태를 DB에 기록하는 복구 시간은 실패한 단계의 실행 시간과 분리한다.
             timing.finish(PipelineStageMetrics.Outcome.FAILURE);
             log.error("ProcessingJob {} 처리 실패", jobId, e);
             // 하루 한도 소진은 앱이 원인과 다시 가능한 시점을 알려줄 수 있게 정해진 문구로 남긴다(#63).
             String message = e.getMessage() == null ? "" : e.getMessage();
+            // 다시 해도 같은 실패면 합류해 기다리던 작업도 같은 문구로 끝낸다(#601). 하루 한도·속도 제한·시간 초과는 일시적이라 넣지 않는다.
+            String terminal = null;
             if (message.contains(PipelineRunner.DAILY_QUOTA_MARKER)) {
                 lifecycleService.markAnalysisFailed(jobId, ProcessingJob.AI_QUOTA_MESSAGE);
             } else if (message.contains(PipelineRunner.SOURCE_RATE_LIMIT_MARKER)) {
@@ -309,16 +325,20 @@ public class PlaceExtractionService {
                 lifecycleService.markAnalysisFailed(jobId, ProcessingJob.SOURCE_RATE_LIMIT_MESSAGE);
             } else if (message.contains(PipelineRunner.NOT_PLACE_CONTENT_MARKER)) {
                 // 장소를 소개하지 않는 콘텐츠(#206) — 2차 분석 없이 멈췄다.
+                terminal = ProcessingJob.NOT_PLACE_CONTENT_MESSAGE;
                 lifecycleService.markAnalysisFailed(jobId, ProcessingJob.NOT_PLACE_CONTENT_MESSAGE);
             } else if (message.contains(PipelineRunner.NO_MEDIA_MARKER)) {
                 // 사진 게시물에서 사진도 설명도 못 받음(#196) — 다시 해도 같다.
+                terminal = ProcessingJob.NO_MEDIA_MESSAGE;
                 lifecycleService.markAnalysisFailed(jobId, ProcessingJob.NO_MEDIA_MESSAGE);
             } else if (message.contains(PipelineRunner.SOURCE_UNAVAILABLE_MARKER)) {
                 // 비공개·삭제·로그인 필요(#257) — 다시 해도 같다.
+                terminal = ProcessingJob.SOURCE_UNAVAILABLE_MESSAGE;
                 lifecycleService.markAnalysisFailed(jobId, ProcessingJob.SOURCE_UNAVAILABLE_MESSAGE);
             } else {
                 lifecycleService.markAnalysisFailed(jobId, e.getMessage());
             }
+            return terminal;
         } finally {
             timing.close();
             foundPlaceNameStore.clear(jobId);

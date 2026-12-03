@@ -85,6 +85,7 @@ public class AnalysisReuseService {
     }
 
     private final VideoAnalysisResultRepository repository;
+    private final ProcessingJobLifecycleService lifecycleService;
     private final ObjectProvider<ShareJobQueue> shareJobQueue;
     private final boolean enabled;
     private final Duration window;
@@ -92,23 +93,29 @@ public class AnalysisReuseService {
     private final Counter reusedCounter;
     private final Counter parkedCounter;
     private final ConcurrentHashMap<String, Flight> flights = new ConcurrentHashMap<>();
+    // 합류해 기다린 적이 있는 작업 — 다시 처리될 때 대기열 대기 지표에서 뺀다(그 시간은 대기열 대기가 아니다).
+    private final Set<Long> joinedJobs = ConcurrentHashMap.newKeySet();
 
     @Autowired
     public AnalysisReuseService(
             VideoAnalysisResultRepository repository,
+            ProcessingJobLifecycleService lifecycleService,
             ObjectProvider<ShareJobQueue> shareJobQueue,
             MeterRegistry meterRegistry,
             @Value("${app.analysis-reuse.enabled:true}") boolean enabled,
             @Value("${app.analysis-reuse.window-days:7}") int windowDays
     ) {
-        this(repository, shareJobQueue, meterRegistry, enabled, Duration.ofDays(windowDays), Clock.systemDefaultZone());
+        this(repository, lifecycleService, shareJobQueue, meterRegistry, enabled, Duration.ofDays(windowDays),
+                Clock.systemDefaultZone());
     }
 
     AnalysisReuseService(
-            VideoAnalysisResultRepository repository, ObjectProvider<ShareJobQueue> shareJobQueue,
-            MeterRegistry meterRegistry, boolean enabled, Duration window, Clock clock
+            VideoAnalysisResultRepository repository, ProcessingJobLifecycleService lifecycleService,
+            ObjectProvider<ShareJobQueue> shareJobQueue, MeterRegistry meterRegistry, boolean enabled, Duration window,
+            Clock clock
     ) {
         this.repository = repository;
+        this.lifecycleService = lifecycleService;
         this.shareJobQueue = shareJobQueue;
         this.enabled = enabled;
         this.window = window;
@@ -136,6 +143,7 @@ public class AnalysisReuseService {
             synchronized (current) {
                 if (!current.finished) {
                     current.waiters.add(jobId);
+                    joinedJobs.add(jobId);
                     parkedCounter.increment();
                     log.info("ProcessingJob {} 같은 영상 분석(작업 {}) 진행 중 — 끝나면 결과를 받는다", jobId, current.leaderJobId);
                     return Claim.PARKED;
@@ -146,11 +154,23 @@ public class AnalysisReuseService {
         }
     }
 
+    /** 합류해 기다린 적이 있으면 true를 돌려주고 표시를 지운다. */
+    public boolean consumeJoined(Long jobId) {
+        return joinedJobs.remove(jobId);
+    }
+
+    /** 대표가 성공했거나 일시적으로 실패했을 때 — 대기 작업을 대기열에 다시 넣는다. */
+    public void release(String videoKey, Long jobId) {
+        release(videoKey, jobId, null);
+    }
+
     /**
      * 대표가 끝났을 때(성공·실패·예외 모두) 부른다. 결과 저장이 커밋된 뒤에 불러야 다시 처리되는 대기 작업이 결과를 본다.
-     * 대기 작업은 대기열에 다시 넣는다 — 넣지 못하면 멈춘 작업 다시 보내기가 나중에 다시 보낸다.
+     * terminalFailure가 있으면(비공개·장소 아님·미디어 없음처럼 다시 해도 같은 실패) 대기 작업도 같은 문구로 바로 실패 처리한다 —
+     * 다시 넣으면 대기 작업이 하나씩 차례로 같은 분석을 반복해 비용은 그대로고 기다림만 길어진다(PR #602 검수 중간-2).
+     * 그 밖에는 대기 작업을 대기열에 다시 넣는다 — 넣지 못하면 멈춘 작업 다시 보내기가 나중에 다시 보낸다.
      */
-    public void release(String videoKey, Long jobId) {
+    public void release(String videoKey, Long jobId, String terminalFailure) {
         Flight flight = flights.get(videoKey);
         if (flight == null || !flight.leaderJobId.equals(jobId)) {
             return;
@@ -161,6 +181,20 @@ public class AnalysisReuseService {
             waiters = new ArrayList<>(flight.waiters);
         }
         flights.remove(videoKey, flight);
+        if (terminalFailure != null) {
+            for (Long waiter : waiters) {
+                joinedJobs.remove(waiter);
+                try {
+                    if (lifecycleService.failAnalysisIfInProgress(waiter, terminalFailure)) {
+                        log.info("ProcessingJob {} 같은 영상 분석(작업 {})이 다시 해도 같은 이유로 실패 — 같은 문구로 끝냄: {}",
+                                waiter, jobId, terminalFailure);
+                    }
+                } catch (RuntimeException e) {
+                    log.warn("ProcessingJob {} 같은 영상 실패 반영 실패 — 멈춘 작업 다시 보내기에 맡김", waiter, e);
+                }
+            }
+            return;
+        }
         ShareJobQueue queue = shareJobQueue.getIfAvailable();
         for (Long waiter : waiters) {
             try {

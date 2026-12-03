@@ -300,6 +300,150 @@ class SharedVideoAnalysisReuseIntegrationTest {
                         owner.getProviderUserId());
     }
 
+    private double queueWaitCount() {
+        io.micrometer.core.instrument.Timer timer = meterRegistry.find("trova.queue.wait").tag("path", QueuePath.KAFKA.tag()).timer();
+        return timer == null ? 0 : timer.count();
+    }
+
+    /** 첫 작업의 분석을 latch로 붙잡은 채 시작시키고, 분석이 시작될 때까지 기다린다. */
+    private CompletableFuture<Void> startBlockedLeader(ProcessingJob leader, CountDownLatch release, Runnable onRelease) throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        when(pipelineRunner.run(eq(videoUrl), eq(leader.getId()), any())).thenAnswer(inv -> {
+            started.countDown();
+            assertThat(release.await(10, TimeUnit.SECONDS)).isTrue();
+            onRelease.run();
+            return new PipelineOutput("부산 여행 브이로그", List.of(HAEUNDAE, GAMCHEON));
+        });
+        CompletableFuture<Void> future = CompletableFuture.runAsync(
+                () -> placeExtractionService.processNow(leader.getId(), QueuePath.KAFKA));
+        assertThat(started.await(10, TimeUnit.SECONDS)).isTrue();
+        return future;
+    }
+
+    @Test
+    void 원본이_다시_해도_같은_이유로_실패하면_기다리던_작업도_같은_문구로_바로_실패한다() throws Exception {
+        // 비공개·삭제 영상을 대기 작업이 하나씩 다시 분석하면 비용은 그대로고 기다림만 길어진다(PR #602 검수 중간-2).
+        ProcessingJob first = newJob(user("첫사용자"));
+        ProcessingJob waiting1 = newJob(user("기다린1"));
+        ProcessingJob waiting2 = newJob(user("기다린2"));
+        CountDownLatch fail = new CountDownLatch(1);
+        CompletableFuture<Void> leader = startBlockedLeader(first, fail, () -> {
+            throw new PipelineException(PipelineRunner.SOURCE_UNAVAILABLE_MARKER + ": private");
+        });
+        placeExtractionService.processNow(waiting1.getId(), QueuePath.KAFKA);
+        placeExtractionService.processNow(waiting2.getId(), QueuePath.KAFKA);
+
+        fail.countDown();
+        leader.get(10, TimeUnit.SECONDS);
+
+        verify(pipelineRunner, times(1)).run(anyString(), anyLong(), any());
+        verify(shareJobQueue, never()).enqueue(anyLong());
+        for (ProcessingJob job : List.of(first, waiting1, waiting2)) {
+            ProcessingJob reloaded = reload(job);
+            assertThat(reloaded.getStatus()).isEqualTo(JobStatus.FAILED);
+            assertThat(reloaded.getErrorMessage()).isEqualTo(ProcessingJob.SOURCE_UNAVAILABLE_MESSAGE);
+            assertThat(reloaded.isSourceUnavailableFailure()).isTrue();
+        }
+    }
+
+    @Test
+    void 원본이_일시적으로_실패하면_대기_작업_하나만_새로_분석하고_나머지는_다시_합류한다() throws Exception {
+        ProcessingJob first = newJob(user("첫사용자"));
+        List<ProcessingJob> waiting = List.of(newJob(user("대기1")), newJob(user("대기2")), newJob(user("대기3")));
+        CountDownLatch fail = new CountDownLatch(1);
+        CompletableFuture<Void> leader = startBlockedLeader(first, fail, () -> {
+            throw new PipelineException("파이프라인 시간 초과");
+        });
+        for (ProcessingJob job : waiting) {
+            placeExtractionService.processNow(job.getId(), QueuePath.KAFKA);
+        }
+        fail.countDown();
+        leader.get(10, TimeUnit.SECONDS);
+        for (ProcessingJob job : waiting) {
+            verify(shareJobQueue).enqueue(job.getId());
+        }
+        clearInvocations(shareJobQueue);
+
+        // 다시 처리: 첫 대기 작업이 새 대표가 되고(분석을 붙잡아 둠), 나머지 둘은 그 분석에 다시 합류한다.
+        double waitBefore = queueWaitCount();
+        CountDownLatch finish = new CountDownLatch(1);
+        CompletableFuture<Void> newLeader = startBlockedLeader(waiting.get(0), finish, () -> { });
+        // 합류해 기다렸던 시간은 대기열 대기가 아니므로 대기 지표에 넣지 않는다(검수 중간-3).
+        assertThat(queueWaitCount()).isEqualTo(waitBefore);
+        placeExtractionService.processNow(waiting.get(1).getId(), QueuePath.KAFKA);
+        placeExtractionService.processNow(waiting.get(2).getId(), QueuePath.KAFKA);
+        assertThat(reload(waiting.get(1)).getStatus()).isEqualTo(JobStatus.PROCESSING);
+        finish.countDown();
+        newLeader.get(10, TimeUnit.SECONDS);
+        verify(shareJobQueue).enqueue(waiting.get(1).getId());
+        verify(shareJobQueue).enqueue(waiting.get(2).getId());
+        placeExtractionService.processNow(waiting.get(1).getId(), QueuePath.KAFKA);
+        placeExtractionService.processNow(waiting.get(2).getId(), QueuePath.KAFKA);
+
+        // 원본 1번 + 새 대표 1번 = 2번. 나머지 둘은 새 대표의 결과를 재사용했다.
+        verify(pipelineRunner, times(2)).run(anyString(), anyLong(), any());
+        assertThat(reload(waiting.get(0)).getReusedFromJobId()).isNull();
+        assertThat(reload(waiting.get(1)).getReusedFromJobId()).isEqualTo(waiting.get(0).getId());
+        assertThat(reload(waiting.get(2)).getReusedFromJobId()).isEqualTo(waiting.get(0).getId());
+        assertThat(waiting).allSatisfy(job -> assertThat(reload(job).getStatus()).isEqualTo(JobStatus.DONE));
+    }
+
+    @Test
+    void 대기열에_다시_넣다가_하나가_실패해도_나머지_대기_작업은_넣는다() throws Exception {
+        ProcessingJob first = newJob(user("첫사용자"));
+        ProcessingJob rejected = newJob(user("거절될사용자"));
+        ProcessingJob other = newJob(user("다른대기"));
+        org.mockito.Mockito.doThrow(new org.springframework.core.task.TaskRejectedException("queue full"))
+                .when(shareJobQueue).enqueue(rejected.getId());
+        CountDownLatch finish = new CountDownLatch(1);
+        CompletableFuture<Void> leader = startBlockedLeader(first, finish, () -> { });
+        placeExtractionService.processNow(rejected.getId(), QueuePath.KAFKA);
+        placeExtractionService.processNow(other.getId(), QueuePath.KAFKA);
+
+        finish.countDown();
+        leader.get(10, TimeUnit.SECONDS);
+
+        verify(shareJobQueue).enqueue(rejected.getId());
+        verify(shareJobQueue).enqueue(other.getId());
+        // 넣지 못한 작업은 PROCESSING으로 남아 멈춘 작업 다시 보내기(ADR 0043)가 다시 보낸다.
+        assertThat(reload(rejected).getStatus()).isEqualTo(JobStatus.PROCESSING);
+    }
+
+    @Test
+    void 쇼츠_주소와_watch_주소처럼_모양이_달라도_같은_영상이면_재사용한다() {
+        pipelineReturnsPlaces();
+        ProcessingJob first = newJob(user("첫사용자"));
+        placeExtractionService.processNow(first.getId(), QueuePath.KAFKA);
+
+        String videoId = videoUrl.substring(videoUrl.lastIndexOf('/') + 1);
+        ProcessingJob watch = processingJobRepository.save(new ProcessingJob(
+                user("watch사용자"), "https://www.youtube.com/watch?v=" + videoId, SourcePlatform.YOUTUBE));
+        placeExtractionService.processNow(watch.getId(), QueuePath.KAFKA);
+
+        verify(pipelineRunner, times(1)).run(anyString(), anyLong(), any());
+        assertThat(reload(watch).getReusedFromJobId()).isEqualTo(first.getId());
+        assertThat(placesOf(watch)).hasSize(2);
+    }
+
+    @Test
+    void 다시_분석하기_작업도_진행_중인_분석에_합류하면_그_결과를_받는다() throws Exception {
+        ProcessingJob first = newJob(user("첫사용자"));
+        ProcessingJob fresh = new ProcessingJob(user("다시분석"), videoUrl, SourcePlatform.YOUTUBE);
+        fresh.requestFreshAnalysis();
+        processingJobRepository.save(fresh);
+        CountDownLatch finish = new CountDownLatch(1);
+        CompletableFuture<Void> leader = startBlockedLeader(first, finish, () -> { });
+        placeExtractionService.processNow(fresh.getId(), QueuePath.KAFKA);
+
+        finish.countDown();
+        leader.get(10, TimeUnit.SECONDS);
+        placeExtractionService.processNow(fresh.getId(), QueuePath.KAFKA);
+
+        // 이 작업이 만들어진 뒤 끝난 분석이라 그보다 새 결과는 없다 — 새로 돌리지 않는다.
+        verify(pipelineRunner, times(1)).run(anyString(), anyLong(), any());
+        assertThat(reload(fresh).getReusedFromJobId()).isEqualTo(first.getId());
+    }
+
     @Test
     void 다시_분석하기는_최근_결과가_있어도_새로_분석한다() {
         pipelineReturnsPlaces();

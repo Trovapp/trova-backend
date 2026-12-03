@@ -71,12 +71,10 @@ public class DailyQuotaService {
         // createdAt은 서버 기본 시간대의 LocalDateTime으로 저장되므로, 같은 시간대의 지금에서 7일을 뺀 시각과 비교한다.
         LocalDateTime now = LocalDateTime.now(clock);
         LocalDateTime from = now.minusDays(SHARE_WINDOW_DAYS);
-        // 다른 작업의 같은 영상 분석 결과를 재사용해 끝난 작업은 AI를 부르지 않았으므로 세지 않는다(#601, ADR 0067).
+        // 같은 영상 결과를 재사용한 작업도 센다 — 공유 1번 = 한도 1개(사용자 결정 2026-12-03, ADR 0067 §4).
+        // 재사용 작업도 자동 초안에서 Gemini를 부르므로, 빼면 이미 분석된 영상만 골라 상한 없이 공유할 수 있다.
         List<ProcessingJob> counted = processingJobRepository
-                .findByUserAndCreatedAtGreaterThanEqualAndStatusNotOrderByCreatedAtAsc(user, from, JobStatus.FAILED)
-                .stream()
-                .filter(job -> job.getReusedFromJobId() == null)
-                .toList();
+                .findByUserAndCreatedAtGreaterThanEqualAndStatusNotOrderByCreatedAtAsc(user, from, JobStatus.FAILED);
         if (counted.size() >= sharesPerWeek) {
             // 가장 오래된 작업이 창 밖으로 나가는 날 자리가 하나 풀린다 — 그날까지 며칠인지 올림해 알려 준다(최소 1일).
             LocalDateTime freesAt = counted.get(0).getCreatedAt().plusDays(SHARE_WINDOW_DAYS);

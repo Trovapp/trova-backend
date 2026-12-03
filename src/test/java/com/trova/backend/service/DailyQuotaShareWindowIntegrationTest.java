@@ -77,10 +77,10 @@ class DailyQuotaShareWindowIntegrationTest {
     }
 
     @Test
-    void 같은_영상_결과를_재사용한_작업은_한도에_세지_않는다() {
-        // 다른 사용자의 같은 영상 분석 결과로 끝난 작업은 AI를 부르지 않았다(#601, ADR 0067).
+    void 같은_영상_결과를_재사용한_작업도_한도에_센다() {
+        // 재사용이어도 공유 1번 = 한도 1개(사용자 결정 2026-12-03, #601) — 자동 초안이 사용자마다 Gemini를 부른다.
         LocalDateTime now = LocalDateTime.now();
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < 5; i++) {
             job(i, JobStatus.DONE, now.minusDays(1));
         }
         for (int i = 0; i < 5; i++) {
@@ -90,7 +90,8 @@ class DailyQuotaShareWindowIntegrationTest {
             processingJobRepository.save(reused);
         }
 
-        assertThatCode(() -> dailyQuotaService.checkShare(user)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> dailyQuotaService.checkShare(user))
+                .isInstanceOf(DailyQuotaService.QuotaExceededException.class);
     }
 
     @Test
