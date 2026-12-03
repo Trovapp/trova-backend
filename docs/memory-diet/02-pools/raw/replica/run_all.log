@@ -1,0 +1,187 @@
+12:27:06 [run_all] 시작: after HEAD 66c9a46b, before 33353f9f, 상한 175분, 앱 메모리 764m, THP off
+12:27:07 [run_all] after JAR 빌드(HEAD 66c9a46b)
+12:27:12 [run_all] before JAR 빌드(33353f9f, 임시 작업 폴더)
+Note: /private/tmp/trova-memdiet-t57.Q3SRSi/before-src/src/main/java/com/trova/backend/controller/BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+before 33353f9f sha256:ebb7fdcf28c56638
+after 66c9a46b sha256:620519f39e1621b4
+12:27:20 [run_all] 이미지 빌드
+ Image trova-memdiet-t57-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 672B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 452B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a
+#5 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a done
+#5 DONE 0.0s
+
+#6 [2/3] RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/3] WORKDIR /workspace
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:b33db1acdd9905143dd6cb68697d9d5df4b1e0f20354a5c124df9d87f46746ed 0.0s done
+#8 exporting config sha256:d9ff3aef421ada845b8de457bd8c67deb4e1c4f1632b03b29176908a4278d55b done
+#8 exporting attestation manifest sha256:3ca0b40ab190f200cac4908227d7611831694a182cfe1e66a0f0b2abaaf11e93 0.0s done
+#8 exporting manifest list sha256:e34f581b5ad9a63e0ab5ab1f1282488fef009c927af1bde7ccf98407a2e7af76 done
+#8 naming to docker.io/library/trova-memdiet-t57-app:latest done
+#8 unpacking to docker.io/library/trova-memdiet-t57-app:latest done
+#8 DONE 0.1s
+
+#9 resolving provenance for metadata file
+#9 DONE 0.0s
+ Image trova-memdiet-t57-app Built 
+Certificate was added to keystore
+토큰 300개 저장
+12:27:22 [run_all] 회차 before-c5-c1only-1 시작 (MALLOC_ARENA_MAX=2 JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 )
+12:27:22 회차 before-c5-c1only-1: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+12:27:39 기동 완료 10초(1 CPU)
+12:27:41 스냅숏 00-startup: NMT 369MiB, RSS 405596 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 453MiB(상한 닿음 0회), 요청 스레드 {'all': 60, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+12:27:42 예열 150초(1 CPU, 5명, 무거운 일 없음)
+12:30:28 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+12:32:15 스냅숏 01a-after-warmup-1cpu: NMT 406MiB, RSS 451108 kB, THP 0, AnonHuge 0kB, 스레드 85, cgroup 502MiB(상한 닿음 0회), 요청 스레드 {'all': 84, 'exec': 13, 'idle': 13, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+12:33:27 스냅숏 01-warm-idle: NMT 405MiB, RSS 451012 kB, THP 0, AnonHuge 0kB, 스레드 72, cgroup 499MiB(상한 닿음 0회), 요청 스레드 {'all': 71, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+12:33:27 단계 before-c5-c1only-rep1-u10 시작
+12:35:43 스냅숏 10-load-u10: NMT 410MiB, RSS 454976 kB, THP 0, AnonHuge 0kB, 스레드 101, cgroup 504MiB(상한 닿음 0회), 요청 스레드 {'all': 95, 'exec': 25, 'idle': 20, 'db_wait': 0, 'db_query': 1, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 1, 'running': 3, 'other': 0}
+12:35:43 단계 before-c5-c1only-rep1-u10: 요청 358, 세션 23, p95 5473.71718515, 5xx 0, 503 23, 429 0, 응답없음 5, SSE 유지 10, 앱 살아 있음, 컨테이너 최대 540MiB
+12:36:03 단계 before-c5-c1only-rep1-u25 시작
+12:38:45 스냅숏 11-load-u25: NMT 416MiB, RSS 464524 kB, THP 0, AnonHuge 0kB, 스레드 131, cgroup 633MiB(상한 닿음 0회), 요청 스레드 {'all': 134, 'exec': 59, 'idle': 54, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 5, 'running': 0, 'other': 0}
+12:38:45 단계 before-c5-c1only-rep1-u25: 요청 764, 세션 50, p95 9153.92452729997, 5xx 0, 503 60, 429 0, 응답없음 3, SSE 유지 22, 앱 살아 있음, 컨테이너 최대 580MiB
+12:39:05 단계 before-c5-c1only-rep1-u50 시작
+12:41:26 스냅숏 12-load-u50: NMT 426MiB, RSS 472000 kB, THP 0, AnonHuge 0kB, 스레드 153, cgroup 523MiB(상한 닿음 0회), 요청 스레드 {'all': 153, 'exec': 89, 'idle': 68, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 2, 'external_io': 17, 'running': 2, 'other': 0}
+12:41:26 단계 before-c5-c1only-rep1-u50: 요청 1086, 세션 77, p95 29845.07972924997, 5xx 0, 503 69, 429 0, 응답없음 68, SSE 유지 40, 앱 살아 있음, 컨테이너 최대 556MiB
+12:41:46 단계 before-c5-c1only-rep1-u100 시작
+12:44:25 스냅숏 13-load-u100: NMT 445MiB, RSS 492432 kB, THP 0, AnonHuge 0kB, 스레드 265, cgroup 552MiB(상한 닿음 0회), 요청 스레드 {'all': 263, 'exec': 200, 'idle': 0, 'db_wait': 27, 'db_query': 4, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 13, 'running': 30, 'other': 126}
+12:44:25 단계 before-c5-c1only-rep1-u100: 요청 1398, 세션 155, p95 30005.7850375, 5xx 0, 503 0, 429 0, 응답없음 808, SSE 유지 77, 앱 살아 있음, 컨테이너 최대 515MiB
+12:45:39 스냅숏 99-after: NMT 445MiB, RSS 493316 kB, THP 0, AnonHuge 0kB, 스레드 264, cgroup 554MiB(상한 닿음 0회), 요청 스레드 {'all': 263, 'exec': 200, 'idle': 0, 'db_wait': 42, 'db_query': 6, 'heavy_wait': 0, 'list_wait': 24, 'sleep': 15, 'external_io': 9, 'running': 58, 'other': 46}
+12:45:44 회차 before-c5-c1only-1 끝: 100명에서 5xx+응답 없음 58% — 이후 단계 생략 
+12:45:44 [run_all] 회차 after-c5-c1only-t200-1 시작 (MALLOC_ARENA_MAX=2 JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 SERVER_TOMCAT_THREADS_MAX=200 )
+12:45:44 회차 after-c5-c1only-t200-1: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1
+SERVER_TOMCAT_THREADS_MAX=200')
+12:45:57 기동 완료 9초(1 CPU)
+12:45:59 스냅숏 00-startup: NMT 368MiB, RSS 412204 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 460MiB(상한 닿음 0회), 요청 스레드 {'all': 60, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+12:45:59 예열 150초(1 CPU, 5명, 무거운 일 없음)
+12:48:45 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+12:50:32 스냅숏 01a-after-warmup-1cpu: NMT 405MiB, RSS 454300 kB, THP 0, AnonHuge 0kB, 스레드 82, cgroup 503MiB(상한 닿음 0회), 요청 스레드 {'all': 81, 'exec': 14, 'idle': 14, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+12:51:44 스냅숏 01-warm-idle: NMT 403MiB, RSS 454276 kB, THP 0, AnonHuge 0kB, 스레드 71, cgroup 502MiB(상한 닿음 0회), 요청 스레드 {'all': 70, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+12:51:44 단계 after-c5-c1only-t200-rep1-u10 시작
+12:54:18 스냅숏 10-load-u10: NMT 407MiB, RSS 456200 kB, THP 0, AnonHuge 0kB, 스레드 92, cgroup 505MiB(상한 닿음 0회), 요청 스레드 {'all': 90, 'exec': 21, 'idle': 21, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+12:54:18 단계 after-c5-c1only-t200-rep1-u10: 요청 307, 세션 19, p95 7231.399570099997, 5xx 0, 503 22, 429 0, 응답없음 6, SSE 유지 7, 앱 살아 있음, 컨테이너 최대 470MiB
+12:54:38 단계 after-c5-c1only-t200-rep1-u25 시작
+12:57:13 스냅숏 11-load-u25: NMT 416MiB, RSS 466004 kB, THP 0, AnonHuge 0kB, 스레드 131, cgroup 516MiB(상한 닿음 0회), 요청 스레드 {'all': 131, 'exec': 56, 'idle': 52, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 2, 'external_io': 2, 'running': 0, 'other': 0}
+12:57:13 단계 after-c5-c1only-t200-rep1-u25: 요청 494, 세션 36, p95 25930.788882099987, 5xx 0, 503 28, 429 0, 응답없음 23, SSE 유지 22, 앱 살아 있음, 컨테이너 최대 581MiB
+12:57:33 단계 after-c5-c1only-t200-rep1-u50 시작
+13:00:54 스냅숏 12-load-u50: NMT 431MiB, RSS 484944 kB, THP 0, AnonHuge 0kB, 스레드 248, cgroup 539MiB(상한 닿음 0회), 요청 스레드 {'all': 247, 'exec': 182, 'idle': 14, 'db_wait': 24, 'db_query': 3, 'heavy_wait': 0, 'list_wait': 10, 'sleep': 1, 'external_io': 5, 'running': 87, 'other': 38}
+13:00:54 단계 after-c5-c1only-t200-rep1-u50: 요청 757, 세션 76, p95 30004.747725, 5xx 0, 503 67, 429 0, 응답없음 266, SSE 유지 42, 앱 살아 있음, 컨테이너 최대 494MiB
+13:02:18 스냅숏 99-after: NMT 437MiB, RSS 484788 kB, THP 0, AnonHuge 0kB, 스레드 224, cgroup 538MiB(상한 닿음 0회), 요청 스레드 {'all': 216, 'exec': 153, 'idle': 117, 'db_wait': 1, 'db_query': 3, 'heavy_wait': 0, 'list_wait': 2, 'sleep': 2, 'external_io': 2, 'running': 19, 'other': 7}
+13:02:23 회차 after-c5-c1only-t200-1 끝: 50명에서 5xx+응답 없음 35% — 이후 단계 생략 
+13:02:23 [run_all] 회차 after-c5-c1only-1 시작 (MALLOC_ARENA_MAX=2 JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 )
+13:02:23 회차 after-c5-c1only-1: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+13:02:36 기동 완료 10초(1 CPU)
+13:02:38 스냅숏 00-startup: NMT 369MiB, RSS 410476 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 458MiB(상한 닿음 0회), 요청 스레드 {'all': 60, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+13:02:39 예열 150초(1 CPU, 5명, 무거운 일 없음)
+13:05:25 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+13:07:11 스냅숏 01a-after-warmup-1cpu: NMT 405MiB, RSS 453760 kB, THP 0, AnonHuge 0kB, 스레드 79, cgroup 502MiB(상한 닿음 0회), 요청 스레드 {'all': 78, 'exec': 13, 'idle': 13, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+13:08:27 스냅숏 01-warm-idle: NMT 404MiB, RSS 453680 kB, THP 0, AnonHuge 0kB, 스레드 71, cgroup 502MiB(상한 닿음 0회), 요청 스레드 {'all': 70, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+13:08:27 단계 after-c5-c1only-rep1-u10 시작
+13:11:24 스냅숏 10-load-u10: NMT 412MiB, RSS 458456 kB, THP 0, AnonHuge 0kB, 스레드 107, cgroup 509MiB(상한 닿음 0회), 요청 스레드 {'all': 105, 'exec': 38, 'idle': 37, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 1, 'running': 0, 'other': 0}
+13:11:24 단계 after-c5-c1only-rep1-u10: 요청 287, 세션 20, p95 11403.287392499999, 5xx 0, 503 15, 429 0, 응답없음 7, SSE 유지 10, 앱 살아 있음, 컨테이너 최대 458MiB
+13:11:44 단계 after-c5-c1only-rep1-u25 시작
+13:14:48 스냅숏 11-load-u25: NMT 413MiB, RSS 460860 kB, THP 0, AnonHuge 0kB, 스레드 114, cgroup 623MiB(상한 닿음 0회), 요청 스레드 {'all': 113, 'exec': 40, 'idle': 37, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 3, 'running': 0, 'other': 0}
+13:14:48 단계 after-c5-c1only-rep1-u25: 요청 473, 세션 35, p95 30001.6655078, 5xx 0, 503 21, 429 0, 응답없음 45, SSE 유지 26, 앱 살아 있음, 컨테이너 최대 576MiB
+13:15:08 단계 after-c5-c1only-rep1-u50 시작
+13:18:36 스냅숏 12-load-u50: NMT 413MiB, RSS 465512 kB, THP 0, AnonHuge 0kB, 스레드 108, cgroup 529MiB(상한 닿음 0회), 요청 스레드 {'all': 109, 'exec': 40, 'idle': 30, 'db_wait': 0, 'db_query': 1, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 8, 'running': 1, 'other': 0}
+13:18:36 단계 after-c5-c1only-rep1-u50: 요청 728, 세션 82, p95 30005.1490374, 5xx 0, 503 0, 429 0, 응답없음 297, SSE 유지 43, 앱 살아 있음, 컨테이너 최대 595MiB
+13:18:57 스냅숏 99-after: NMT 413MiB, RSS 465524 kB, THP 0, AnonHuge 0kB, 스레드 110, cgroup 528MiB(상한 닿음 0회), 요청 스레드 {'all': 103, 'exec': 35, 'idle': 32, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 2, 'running': 1, 'other': 0}
+13:19:01 회차 after-c5-c1only-1 끝: 50명에서 5xx+응답 없음 41% — 이후 단계 생략 
+13:19:01 [run_all] 회차 after-c5-c1only-2 시작 (MALLOC_ARENA_MAX=2 JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 )
+13:19:01 회차 after-c5-c1only-2: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+13:19:18 기동 완료 13초(1 CPU)
+13:19:20 스냅숏 00-startup: NMT 371MiB, RSS 407748 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 455MiB(상한 닿음 0회), 요청 스레드 {'all': 60, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+13:19:21 예열 150초(1 CPU, 5명, 무거운 일 없음)
+13:22:07 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+13:23:53 스냅숏 01a-after-warmup-1cpu: NMT 407MiB, RSS 451200 kB, THP 0, AnonHuge 0kB, 스레드 88, cgroup 500MiB(상한 닿음 0회), 요청 스레드 {'all': 87, 'exec': 17, 'idle': 17, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+13:25:07 스냅숏 01-warm-idle: NMT 404MiB, RSS 451060 kB, THP 0, AnonHuge 0kB, 스레드 71, cgroup 499MiB(상한 닿음 0회), 요청 스레드 {'all': 70, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+13:25:07 단계 after-c5-c1only-rep2-u10 시작
+13:27:37 스냅숏 10-load-u10: NMT 412MiB, RSS 455744 kB, THP 0, AnonHuge 0kB, 스레드 115, cgroup 505MiB(상한 닿음 0회), 요청 스레드 {'all': 113, 'exec': 39, 'idle': 38, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 1, 'other': 0}
+13:27:37 단계 after-c5-c1only-rep2-u10: 요청 327, 세션 21, p95 10002.3529115, 5xx 0, 503 23, 429 0, 응답없음 5, SSE 유지 8, 앱 살아 있음, 컨테이너 최대 572MiB
+13:27:57 단계 after-c5-c1only-rep2-u25 시작
+13:30:36 스냅숏 11-load-u25: NMT 414MiB, RSS 459232 kB, THP 0, AnonHuge 0kB, 스레드 116, cgroup 625MiB(상한 닿음 0회), 요청 스레드 {'all': 115, 'exec': 40, 'idle': 34, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 3, 'external_io': 2, 'running': 1, 'other': 0}
+13:30:36 단계 after-c5-c1only-rep2-u25: 요청 642, 세션 43, p95 13624.134514599995, 5xx 0, 503 48, 429 0, 응답없음 7, SSE 유지 21, 앱 살아 있음, 컨테이너 최대 574MiB
+13:30:56 단계 after-c5-c1only-rep2-u50 시작
+13:33:31 스냅숏 12-load-u50: NMT 416MiB, RSS 462136 kB, THP 0, AnonHuge 0kB, 스레드 113, cgroup 536MiB(상한 닿음 0회), 요청 스레드 {'all': 111, 'exec': 40, 'idle': 20, 'db_wait': 0, 'db_query': 1, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 10, 'external_io': 5, 'running': 4, 'other': 0}
+13:33:32 단계 after-c5-c1only-rep2-u50: 요청 792, 세션 59, p95 30002.2599128, 5xx 0, 503 2, 429 0, 응답없음 137, SSE 유지 42, 앱 살아 있음, 컨테이너 최대 491MiB
+13:33:52 단계 after-c5-c1only-rep2-u100 시작
+13:37:44 스냅숏 13-load-u100: NMT 416MiB, RSS 464828 kB, THP 0, AnonHuge 0kB, 스레드 106, cgroup 519MiB(상한 닿음 0회), 요청 스레드 {'error': 124}
+13:37:44 단계 after-c5-c1only-rep2-u100: 요청 1380, 세션 144, p95 30004.59158095, 5xx 0, 503 0, 429 0, 응답없음 606, SSE 유지 87, 앱 살아 있음, 컨테이너 최대 556MiB
+13:39:30 스냅숏 99-after: NMT 415MiB, RSS 466388 kB, THP 0, AnonHuge 0kB, 스레드 107, cgroup 521MiB(상한 닿음 0회), 요청 스레드 {'all': 100, 'exec': 35, 'idle': 31, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 4, 'running': 0, 'other': 0}
+13:39:35 회차 after-c5-c1only-2 끝: 100명에서 5xx+응답 없음 44% — 이후 단계 생략 
+13:39:35 [run_all] 회차 after-c5-c1only-t200-2 시작 (MALLOC_ARENA_MAX=2 JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 SERVER_TOMCAT_THREADS_MAX=200 )
+13:39:35 회차 after-c5-c1only-t200-2: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1
+SERVER_TOMCAT_THREADS_MAX=200')
+13:39:49 기동 완료 10초(1 CPU)
+13:39:51 스냅숏 00-startup: NMT 369MiB, RSS 405692 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 453MiB(상한 닿음 0회), 요청 스레드 {'all': 60, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+13:39:51 예열 150초(1 CPU, 5명, 무거운 일 없음)
+13:42:37 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+13:44:24 스냅숏 01a-after-warmup-1cpu: NMT 405MiB, RSS 446728 kB, THP 0, AnonHuge 0kB, 스레드 79, cgroup 426MiB(상한 닿음 0회), 요청 스레드 {'all': 78, 'exec': 13, 'idle': 12, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 1, 'running': 0, 'other': 0}
+13:45:37 스냅숏 01-warm-idle: NMT 404MiB, RSS 446660 kB, THP 0, AnonHuge 0kB, 스레드 72, cgroup 427MiB(상한 닿음 0회), 요청 스레드 {'all': 71, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+13:45:37 단계 after-c5-c1only-t200-rep2-u10 시작
+13:48:03 스냅숏 10-load-u10: NMT 409MiB, RSS 449792 kB, THP 0, AnonHuge 0kB, 스레드 96, cgroup 430MiB(상한 닿음 0회), 요청 스레드 {'all': 97, 'exec': 28, 'idle': 27, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 1, 'running': 0, 'other': 0}
+13:48:03 단계 after-c5-c1only-t200-rep2-u10: 요청 342, 세션 23, p95 6487.397414849997, 5xx 0, 503 24, 429 0, 응답없음 4, SSE 유지 12, 앱 살아 있음, 컨테이너 최대 453MiB
+13:48:23 단계 after-c5-c1only-t200-rep2-u25 시작
+13:50:57 스냅숏 11-load-u25: NMT 417MiB, RSS 463940 kB, THP 0, AnonHuge 0kB, 스레드 130, cgroup 445MiB(상한 닿음 0회), 요청 스레드 {'all': 129, 'exec': 59, 'idle': 59, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+13:50:58 단계 after-c5-c1only-t200-rep2-u25: 요청 740, 세션 51, p95 10090.44690704999, 5xx 0, 503 55, 429 0, 응답없음 4, SSE 유지 22, 앱 살아 있음, 컨테이너 최대 467MiB
+13:51:18 단계 after-c5-c1only-t200-rep2-u50 시작
+13:53:58 스냅숏 12-load-u50: NMT 431MiB, RSS 486904 kB, THP 0, AnonHuge 0kB, 스레드 237, cgroup 470MiB(상한 닿음 0회), 요청 스레드 {'all': 234, 'exec': 164, 'idle': 70, 'db_wait': 27, 'db_query': 4, 'heavy_wait': 0, 'list_wait': 9, 'sleep': 3, 'external_io': 4, 'running': 40, 'other': 7}
+13:53:58 단계 after-c5-c1only-t200-rep2-u50: 요청 847, 세션 74, p95 30003.419429600002, 5xx 0, 503 105, 429 0, 응답없음 181, SSE 유지 36, 앱 살아 있음, 컨테이너 최대 502MiB
+13:54:42 스냅숏 99-after: NMT 435MiB, RSS 487076 kB, THP 0, AnonHuge 0kB, 스레드 170, cgroup 469MiB(상한 닿음 0회), 요청 스레드 {'all': 169, 'exec': 105, 'idle': 98, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 1, 'external_io': 6, 'running': 0, 'other': 0}
+13:54:46 회차 after-c5-c1only-t200-2 끝: 50명에서 5xx+응답 없음 21% — 이후 단계 생략 
+13:54:46 [run_all] 회차 before-c5-c1only-2 시작 (MALLOC_ARENA_MAX=2 JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 )
+13:54:46 회차 before-c5-c1only-2: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+13:54:59 기동 완료 9초(1 CPU)
+13:55:01 스냅숏 00-startup: NMT 363MiB, RSS 402300 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 444MiB(상한 닿음 0회), 요청 스레드 {'all': 60, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+13:55:01 예열 150초(1 CPU, 5명, 무거운 일 없음)
+13:57:47 사진 경로 예열 90초(1 CPU, 3명, 무거운 일 포함)
+13:59:34 스냅숏 01a-after-warmup-1cpu: NMT 406MiB, RSS 444540 kB, THP 0, AnonHuge 0kB, 스레드 81, cgroup 489MiB(상한 닿음 0회), 요청 스레드 {'all': 80, 'exec': 14, 'idle': 14, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+14:00:48 스냅숏 01-warm-idle: NMT 405MiB, RSS 445192 kB, THP 0, AnonHuge 0kB, 스레드 73, cgroup 488MiB(상한 닿음 0회), 요청 스레드 {'all': 71, 'exec': 10, 'idle': 10, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 0, 'running': 0, 'other': 0}
+14:00:48 단계 before-c5-c1only-rep2-u10 시작
+14:03:35 스냅숏 10-load-u10: NMT 411MiB, RSS 450236 kB, THP 0, AnonHuge 0kB, 스레드 110, cgroup 494MiB(상한 닿음 0회), 요청 스레드 {'all': 110, 'exec': 41, 'idle': 40, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 1, 'running': 0, 'other': 0}
+14:03:35 단계 before-c5-c1only-rep2-u10: 요청 198, 세션 14, p95 29998.62670625, 5xx 0, 503 0, 429 0, 응답없음 30, SSE 유지 8, 앱 살아 있음, 컨테이너 최대 472MiB
+14:03:55 단계 before-c5-c1only-rep2-u25 시작
+14:06:48 스냅숏 11-load-u25: NMT 417MiB, RSS 457796 kB, THP 0, AnonHuge 0kB, 스레드 132, cgroup 502MiB(상한 닿음 0회), 요청 스레드 {'all': 132, 'exec': 67, 'idle': 66, 'db_wait': 0, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 0, 'external_io': 1, 'running': 0, 'other': 0}
+14:06:49 단계 before-c5-c1only-rep2-u25: 요청 417, 세션 28, p95 30003.3845, 5xx 0, 503 7, 429 0, 응답없음 77, SSE 유지 20, 앱 살아 있음, 컨테이너 최대 476MiB
+14:07:09 단계 before-c5-c1only-rep2-u50 시작
+14:09:56 스냅숏 12-load-u50: NMT 436MiB, RSS 485892 kB, THP 0, AnonHuge 0kB, 스레드 262, cgroup 535MiB(상한 닿음 0회), 요청 스레드 {'all': 259, 'exec': 194, 'idle': 2, 'db_wait': 58, 'db_query': 3, 'heavy_wait': 0, 'list_wait': 0, 'sleep': 9, 'external_io': 1, 'running': 44, 'other': 77}
+14:09:56 단계 before-c5-c1only-rep2-u50: 요청 775, 세션 77, p95 30003.835357999997, 5xx 0, 503 1, 429 0, 응답없음 244, SSE 유지 46, 앱 살아 있음, 컨테이너 최대 540MiB
+14:11:07 스냅숏 99-after: NMT 442MiB, RSS 490252 kB, THP 0, AnonHuge 0kB, 스레드 267, cgroup 538MiB(상한 닿음 0회), 요청 스레드 {'all': 267, 'exec': 200, 'idle': 27, 'db_wait': 43, 'db_query': 0, 'heavy_wait': 0, 'list_wait': 1, 'sleep': 2, 'external_io': 6, 'running': 33, 'other': 88}
+14:11:11 회차 before-c5-c1only-2 끝: 50명에서 5xx+응답 없음 31% — 이후 단계 생략 
+14:11:12 [run_all] 표·차트 생성
+회차 6개 요약, 차트 3개: <레포>/docs/memory-diet/02-pools/raw/replica/summary.md
+docs/memory-diet/02-pools/reproduce/run_all.sh: line 178: 71883 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
+14:12:12 [run_all] 차트 PNG 실패 또는 60초 초과: pools-rss (SVG는 남음)
+docs/memory-diet/02-pools/reproduce/run_all.sh: line 178: 73046 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
+14:13:13 [run_all] 차트 PNG 실패 또는 60초 초과: pools-nmt (SVG는 남음)
+docs/memory-diet/02-pools/reproduce/run_all.sh: line 178: 73649 Killed: 9               "$CHROME" --headless=new --disable-gpu --no-first-run --user-data-dir="$profile" "$@" < /dev/null > /dev/null 2>&1
+14:14:13 [run_all] 차트 PNG 실패 또는 60초 초과: pools-latency (SVG는 남음)
+14:14:13 [run_all] 끝: 107분, 실패 표시 0, 건너뜀: 없음. 로그 <레포>/docs/memory-diet/02-pools/raw/replica/run_all.log
+14:14:13 [run_all] 정리: 프로젝트 trova-memdiet-t57 내림, 임시 폴더·before 작업 폴더 삭제
