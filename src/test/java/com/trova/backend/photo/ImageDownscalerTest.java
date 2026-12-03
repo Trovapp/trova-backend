@@ -25,6 +25,17 @@ class ImageDownscalerTest {
     }
 
     @Test
+    void 픽셀_수는_상한_안이어도_한_변이_너무_길면_디코딩하지_않고_빈_값() throws IOException {
+        // 40,000,000×1은 픽셀 수(4천만)는 상한과 같지만, PNG 리더가 원본 폭으로 줄 버퍼를 잡아 힙을 넘길 수 있다.
+        assertThat(ImageDownscaler.toSmallJpeg(pngHeaderOnly(40_000_000, 1))).isEmpty();
+        assertThat(ImageDownscaler.toSmallJpeg(png(new BufferedImage(50_000, 1, BufferedImage.TYPE_BYTE_GRAY)))).isEmpty();
+        assertThat(ImageDownscaler.toSmallJpeg(png(new BufferedImage(1, 50_000, BufferedImage.TYPE_BYTE_GRAY)))).isEmpty();
+        // 상한과 같은 변은 줄인다.
+        assertThat(ImageDownscaler.toSmallJpeg(png(new BufferedImage(ImageDownscaler.MAX_SIDE_PX, 4,
+                BufferedImage.TYPE_BYTE_GRAY)))).isPresent();
+    }
+
+    @Test
     void 픽셀_수가_상한과_같으면_줄이고_하나라도_넘으면_건너뛴다() throws IOException {
         byte[] image = png(new BufferedImage(1000, 1000, BufferedImage.TYPE_INT_RGB));
 
@@ -72,9 +83,11 @@ class ImageDownscalerTest {
     }
 
     @Test
-    void 가로_1200_세로_900_사진_한_장을_줄일_때_힙_할당은_3MiB_아래다() throws IOException {
+    void 가로_1200_세로_900_사진_한_장을_줄일_때_힙_할당은_5MiB_아래다() throws IOException {
         // 가짜 외부 API·1단계 측정과 같은 크기. 고치기 전에는 원본 그대로(1200×900×3 = 3.1MiB) 한 배열로 폈고,
         // 이 테스트 기준 한 장에 9,186,808바이트를 할당했다(고친 뒤 1,912,672바이트, 맥 arm64 Temurin 21, #593).
+        // 할당량은 JDK·OS의 ImageIO 내부 버퍼에 따라 달라진다. 기준은 고친 뒤 값의 2배 넘게 여유를 두되, 예전 방식으로
+        // 되돌린 변이(8,074,992바이트)는 여전히 잡는 5MiB로 둔다. 화질·배열 크기는 subsamplingStep·decodedBytes 테스트가 본다.
         byte[] source = png(pattern(1200, 900));
         ImageDownscaler.toSmallJpeg(source); // ImageIO 첫 로딩 몫은 빼고 잰다
 
@@ -87,7 +100,7 @@ class ImageDownscalerTest {
         BufferedImage decoded = ImageIO.read(new ByteArrayInputStream(small.get()));
         assertThat(decoded.getWidth()).isEqualTo(384);
         assertThat(decoded.getHeight()).isEqualTo(288);
-        assertThat(used).isLessThan(3L * 1024 * 1024);
+        assertThat(used).isLessThan(5L * 1024 * 1024);
     }
 
     private static BufferedImage pattern(int width, int height) {

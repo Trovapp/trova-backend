@@ -21,7 +21,8 @@ import java.util.Optional;
 /**
  * Gemini에 보낼 작은 JPEG(긴 변 384px)로 줄인다 — 입력 토큰과 전송량을 줄인다. 읽을 수 없는 형식(webp 등)이면 빈 값.
  *
- * 외부 이미지라 디코딩 전에 헤더의 가로·세로를 먼저 본다. 픽셀 수가 MAX_PIXELS를 넘으면 건너뛰고(압축 폭탄·초고해상도),
+ * 외부 이미지라 디코딩 전에 헤더의 가로·세로를 먼저 본다. 픽셀 수가 MAX_PIXELS를 넘거나 한 변이 MAX_SIDE_PX를 넘으면
+ * 건너뛰고(압축 폭탄·초고해상도·아주 긴 이미지),
  * 넘지 않아도 subsampling으로 줄여 읽어 원본 전체를 메모리에 펴지 않는다(-Xmx144m).
  *
  * 줄여 읽는 정도는 디코딩 결과 배열이 MAX_DECODED_BYTES(480KiB)를 넘지 않게 정한다(#593). 운영 힙 144MiB에서 G1 영역은 1MiB라
@@ -32,6 +33,12 @@ final class ImageDownscaler {
 
     static final int MAX_SIDE = 384;
     static final long MAX_PIXELS = 40_000_000L;
+    /**
+     * 한 변의 상한. 픽셀 수만 보면 40,000,000×1 같은 아주 긴 PNG가 통과하는데, PNG 리더는 subsampling을 해도 줄 하나를
+     * 원본 폭으로 읽어(줄 버퍼 여러 개) 힙 144MiB를 넘길 수 있다(OutOfMemoryError는 아래 catch에 잡히지 않음). 사진 후보는
+     * 이보다 훨씬 작다. 16384px RGBA 한 줄은 64KiB다.
+     */
+    static final int MAX_SIDE_PX = 16_384;
     /** 디코딩해 한 번에 펴는 픽셀 배열의 상한. G1 Humongous 기준(영역 1MiB의 절반 = 512KiB)보다 작게. */
     static final long MAX_DECODED_BYTES = 480L * 1024;
     private static final int WORST_BYTES_PER_PIXEL = 4;
@@ -84,7 +91,8 @@ final class ImageDownscaler {
     private static BufferedImage decodeSmall(ImageReader reader, long maxPixels) throws IOException {
         int sourceWidth = reader.getWidth(0);
         int sourceHeight = reader.getHeight(0);
-        if (sourceWidth <= 0 || sourceHeight <= 0 || (long) sourceWidth * sourceHeight > maxPixels) {
+        if (sourceWidth <= 0 || sourceHeight <= 0 || sourceWidth > MAX_SIDE_PX || sourceHeight > MAX_SIDE_PX
+                || (long) sourceWidth * sourceHeight > maxPixels) {
             return null;
         }
         int step = subsamplingStep(sourceWidth, sourceHeight, bytesPerPixel(reader));
