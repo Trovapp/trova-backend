@@ -1,0 +1,19 @@
+time="2026-12-03T20:23:50+09:00" level=warning msg="No services to build"
+time="2026-12-03T20:23:50+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-t59-k6-run-5fd3cecd2a52 Creating 
+ Container trova-memdiet-t59-k6-run-5fd3cecd2a52 Created 
+time="2026-12-03T11:24:24Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/2323/photos\": request timeout"
+time="2026-12-03T11:24:26Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/2182/photos\": request timeout"
+time="2026-12-03T11:24:29Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/2377/photos\": request timeout"
+time="2026-12-03T11:24:50Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T11:24:51Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T11:25:05Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T11:25:08Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/2360/photos\": request timeout"
+time="2026-12-03T11:25:08Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T11:25:12Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T11:25:32Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T11:25:34Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T11:25:43Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/2287/photos\": request timeout"
+time="2026-12-03T11:25:46Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T11:26:02Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/2343/photos\": request timeout"
+analysis-1-mixed_a5_flow10-flow: users=10 sse=6 sessions=26 reqs=375 p95=4464ms ok=348 4xx=0 429=0 503=21 5xx=0 timeout=6 sse_held=8
