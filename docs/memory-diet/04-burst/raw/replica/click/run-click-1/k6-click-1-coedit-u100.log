@@ -1,0 +1,6 @@
+time="2026-12-03T21:37:29+09:00" level=warning msg="No services to build"
+time="2026-12-03T21:37:29+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-t59-k6-run-4d2ab634cb15 Creating 
+ Container trova-memdiet-t59-k6-run-4d2ab634cb15 Created 
+time="2026-12-03T12:38:38Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": request timeout"
+click-1-coedit-u100: mode=click case=coedit n=100 reqs=100 p95=18490ms max=18787ms ok=8 409=92 503=0 5xx=0 timeout=0 probe_p95=1246ms
