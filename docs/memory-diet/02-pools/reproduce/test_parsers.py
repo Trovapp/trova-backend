@@ -54,6 +54,7 @@ Full thread dump OpenJDK 64-Bit Server VM:
 LOG = '''app-1  | 2026-12-03T01:18:16.107+09:00  WARN 1 --- [io-8080-exec-51] org.hibernate.orm.jdbc.error             : HikariPool-1 - Connection is not available, request timed out after 30295ms (total=10, active=9, idle=1, waiting=82)
 app-1  | java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30497ms (total=10, active=10, idle=0, waiting=45)
 app-1  | 2026-12-03T01:18:20.000+09:00 DEBUG 1 --- [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Before cleanup stats (total=10, active=10, idle=0, waiting=12)
+app-1  | 2026-12-03T01:19:00.000+09:00 DEBUG 1 --- [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10/10, idle=0/10, active=10, waiting=90)
 app-1  | 2026-12-03T01:30:00.000+09:00 DEBUG 1 --- [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - After cleanup  stats (total=10, active=0, idle=10, waiting=0)
 '''
 
@@ -76,11 +77,12 @@ class HikariLogTest(unittest.TestCase):
             with gzip.open(d / "app-log-masked.txt.gz", "wt") as f:
                 f.write(LOG)
             ev = report_heavy.hikari_events(d)
-            self.assertEqual(len(ev), 3)  # 스택 트레이스 줄(시각 없음)은 빠진다
+            self.assertEqual(len(ev), 4)  # 스택 트레이스 줄(시각 없음)은 빠진다
             t0 = report_heavy.stamp("2026-12-03T01:18:00.000+09:00")
             t1 = report_heavy.stamp("2026-12-03T01:20:00.000+09:00")
             w = report_heavy.hikari_window(ev, t0, t1)
-            self.assertEqual(w, {"timeout_lines": 1, "waiting_max": 82, "stats_lines": 1})
+            # Hikari 7 풀 상태 줄(total=10/10 모양)의 waiting=90도 읽는다
+            self.assertEqual(w, {"timeout_lines": 1, "waiting_max": 90, "stats_lines": 2})
 
 
 class ConfigTest(unittest.TestCase):

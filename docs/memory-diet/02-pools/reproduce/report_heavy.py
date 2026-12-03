@@ -39,7 +39,8 @@ NAMES = {"before-c5-c1only": "전(3단계) · 대기 30초·스레드 200", "aft
 COLORS = {"before-c5-c1only": "#BAB0AC", "after-c5-c1only-t200": "#4C78A8", "after-c5-c1only": "#F58518",
           "before-c1-base": "#9ECAE9", "after-c1-base": "#FFBF79"}
 LOG_TIME = re.compile(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+[+-]\d\d:\d\d)")
-LOG_WAITING = re.compile(r"active=(\d+), idle=(\d+), waiting=(\d+)")
+# 대기 초과 줄은 "(total=10, active=9, idle=1, waiting=82)", Hikari 7 풀 상태 줄은 "(total=1/10, idle=1/10, active=0, waiting=0)"라 waiting만 잡는다.
+LOG_WAITING = re.compile(r"waiting=(\d+)")
 THREAD_KINDS = ["idle", "db_wait", "db_query", "heavy_wait", "list_wait", "sleep", "external_io", "running", "other"]
 THREAD_NAMES = {"idle": "쉼", "db_wait": "DB 연결 기다림", "db_query": "DB 쿼리", "heavy_wait": "무거운 경로 자리", "list_wait": "목록 공유 기다림",
                 "sleep": "잠자기(재시도)", "external_io": "외부 호출", "running": "실행 중", "other": "그 밖"}
@@ -133,7 +134,7 @@ def hikari_events(d):
                 continue
             kind = "timeout" if "Connection is not available" in line else ("stats" if "stats" in line else None)
             if kind:
-                out.append((t, kind, int(mw.group(3)) if mw else None))
+                out.append((t, kind, int(mw.group(1)) if mw else None))
     return out
 
 

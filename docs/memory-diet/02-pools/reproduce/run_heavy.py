@@ -361,7 +361,7 @@ def save_logs(env, out):
         f.write(text)
     keys = ["OutOfMemoryError", "Terminating due to", "Connection is not available", "TaskRejectedException", "RejectedExecutionException",
             "AsyncRequestTimeoutException", "SocketTimeoutException", "API 오류 status=5", "HikariPool", "Killed", "CodeCache is full",
-            "Metaspace", "thp_off_exec", "Picked up JDK_JAVA_OPTIONS", "처리 실패", "cleanup stats", "API 오류 status=503"]
+            "Metaspace", "thp_off_exec", "Picked up JDK_JAVA_OPTIONS", "처리 실패", "Pool stats", "API 오류 status=503"]
     counts = {k: text.count(k) for k in keys}
     (out / "app-log-counts.json").write_text(json.dumps(counts, ensure_ascii=False, indent=1))
     return counts

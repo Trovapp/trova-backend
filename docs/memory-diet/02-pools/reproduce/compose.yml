@@ -3,6 +3,8 @@
 # - 프로젝트·이미지 이름 t57(3단계 t56과 따로), thp_off_exec.py는 이 폴더의 복사본.
 # - before = 3단계 브랜치(변경 전), after = 이 브랜치(DB 연결 대기 3초 + 503, Tomcat 스레드 40).
 #   후A(스레드 200)는 같은 after JAR에 env_file(configs/c5-c1only-t200.env)의 SERVER_TOMCAT_THREADS_MAX=200을 준다.
+#   측정(raw/replica)은 after = 66c9a46b였다. 그 뒤 스레드 기본값을 200으로 되돌렸으므로(ADR 0037 유지) 후B를 다시 재려면
+#   66c9a46b를 체크아웃한 상태에서 run_all.sh를 돌린다. 지금 HEAD로 돌리면 after-c5-c1only도 스레드 200이다.
 # - Hikari 풀 상태를 30초마다 앱 로그에 남긴다(-Dlogging.level.com.zaxxer.hikari.pool.HikariPool=DEBUG). 부하가 크면 Prometheus 수집이 실패해서
 #   (3단계 50명 단계는 지표가 비었다) 연결 대기 수를 로그에서 읽는다. before·after 둘 다 같은 설정이다.
 # 아래는 3단계 설명 그대로다.
@@ -113,7 +115,7 @@ services:
       - -Djavax.net.ssl.trustStore=/certs/truststore.p12
       - -Djavax.net.ssl.trustStorePassword=changeit
       - -Djavax.net.ssl.trustStoreType=PKCS12
-      # 2단계: Hikari 하우스키핑(30초)마다 "Before/After cleanup stats (total, active, idle, waiting)"를 앱 로그에 남긴다.
+      # 2단계: Hikari 하우스키핑(30초)마다 풀 상태 줄을 앱 로그에 남긴다(Hikari 7 모양 "Pool stats (total=n/10, idle=n/10, active, waiting)").
       # 환경 변수(LOGGING_LEVEL_...)는 소문자로 바뀌어 클래스 이름을 못 가리켜서 시스템 속성으로 준다.
       - -Dlogging.level.com.zaxxer.hikari.pool.HikariPool=DEBUG
       - -jar
