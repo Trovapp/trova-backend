@@ -6,7 +6,8 @@
 # JVM 설정은 운영에 반영한 c5(../../03-heavy-limits/reproduce/configs/c5-c1only.env)만 쓴다.
 # compose는 3단계 파일 + compose.override.yml, 프로젝트 trova-memdiet-t59만 다룬다. 운영 서버·운영 DB·실제 외부 API는 건드리지 않는다.
 # 포트는 127.0.0.1(19196 가짜 서버 제어, 19197 Prometheus)만 연다 — 3단계(t56) 측정이 떠 있으면 멈춘다.
-# 대략 걸리는 시간: analysis 약 60~75분(회차 30~35분 × 2), click 약 100~120분(회차 50~60분 × 2). 상한 LIMIT_MIN(기본 analysis 100, click 150).
+# 걸리는 시간(2026-12-03 실측): analysis 42분, click 103분. 상한 LIMIT_MIN(기본 analysis 100, click 170).
+# 로그에는 레포 절대 경로 대신 <repo>를 남긴다(공개 레포). k6 로그의 Docker 내부 주소는 커밋 전에 따로 확인한다.
 # 사용: bash docs/memory-diet/04-burst/reproduce/run_all.sh analysis
 #       bash docs/memory-diet/04-burst/reproduce/run_all.sh click
 set -uo pipefail
@@ -14,7 +15,7 @@ set -uo pipefail
 GROUP="${1:-}"
 case "$GROUP" in
   analysis) DEFAULT_LIMIT=100 ;;
-  click) DEFAULT_LIMIT=150 ;;
+  click) DEFAULT_LIMIT=170 ;;
   *) echo "사용: run_all.sh analysis|click"; exit 2 ;;
 esac
 
@@ -96,7 +97,8 @@ done
 
 # 1. JAR·이미지
 say "JAR 빌드(HEAD $HEAD_SHA)"
-(cd "$REPO" && ./gradlew --no-daemon --max-workers=2 -q bootJar) || { say "JAR 빌드 실패"; exit 3; }
+(cd "$REPO" && ./gradlew --no-daemon --max-workers=2 -q bootJar 2>&1 | sed "s#$REPO#<repo>#g"; exit "${PIPESTATUS[0]}") \
+  || { say "JAR 빌드 실패"; exit 3; }
 cp "$REPO/build/libs/trova-backend-0.0.1-SNAPSHOT.jar" "$JAR_DIR/main.jar"
 echo "main $HEAD_SHA(src = $PROD_REF) sha256:$(shasum -a 256 "$JAR_DIR/main.jar" | cut -c1-16)" | tee "$JAR_DIR/main.txt" "$RAW/jars.txt"
 
@@ -136,10 +138,11 @@ done
 
 # 4. 요약(있는 묶음 모두)
 say "요약 생성"
-python3 "$HERE/report_burst.py" || FAILED=1
+python3 "$HERE/report_burst.py" 2>&1 | sed "s#$REPO#<repo>#g"
+[ "${PIPESTATUS[0]}" -eq 0 ] || FAILED=1
 
 END=$(date +%s)
 printf '{"group": "%s", "started": %s, "finished": %s, "minutes": %s, "limit_min": %s, "failed": %s, "head": "%s", "prod_ref": "%s", "app_memory": "%s", "thp_mode": "%s"}\n' \
   "$GROUP" "$START" "$END" "$(( (END - START) / 60 ))" "$LIMIT_MIN" "$FAILED" "$HEAD_SHA" "$PROD_REF" "$APP_MEMORY" "$THP_MODE" > "$RAW/run_all-meta.json"
-say "끝: $(( (END - START) / 60 ))분, 실패 표시 $FAILED. 요약 $BASE/raw/replica/summary.md, 로그 $LOG"
+say "끝: $(( (END - START) / 60 ))분, 실패 표시 $FAILED. 요약 <repo>/docs/memory-diet/04-burst/raw/replica/summary.md, 로그 <repo>/docs/memory-diet/04-burst/raw/replica/$GROUP/run_all.log"
 exit $FAILED

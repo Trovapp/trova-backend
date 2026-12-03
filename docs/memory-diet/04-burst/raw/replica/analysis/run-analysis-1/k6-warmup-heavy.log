@@ -1,0 +1,8 @@
+time="2026-12-03T20:08:16+09:00" level=warning msg="No services to build"
+time="2026-12-03T20:08:16+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-t59-k6-run-73198d71624a Creating 
+ Container trova-memdiet-t59-k6-run-73198d71624a Created 
+time="2026-12-03T11:08:56Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T11:09:38Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T11:09:38Z" level=warning msg="Request Failed" error="request timeout"
+analysis-warmup-heavy: users=3 sse=2 sessions=6 reqs=86 p95=1421ms ok=86 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=3
