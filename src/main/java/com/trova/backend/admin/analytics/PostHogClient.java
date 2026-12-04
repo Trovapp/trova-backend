@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -21,12 +22,35 @@ final class PostHogClient {
 
     static final JsonMapper JSON = JsonMapper.builder().build();
 
+    /** PostHog 쿼리 API의 프로젝트당 동시 실행 한도(공식 문서, ADR 0069 §3). 넘으면 PostHog 쪽에서 최대 30초 줄을 선다. */
+    static final int DEFAULT_MAX_CONCURRENT = 3;
+
     private final AnalyticsHttp http;
     private final Duration timeout;
+    private final Semaphore slots;
+    private final Duration waitLimit;
 
-    PostHogClient(AnalyticsHttp http, Duration timeout) {
+    /**
+     * @param maxConcurrent 이 서버가 PostHog에 동시에 보내는 쿼리 수. 나머지는 이 서버 안에서 순서대로 기다린다.
+     */
+    PostHogClient(AnalyticsHttp http, Duration timeout, int maxConcurrent) {
+        if (maxConcurrent < 1) {
+            throw new IllegalArgumentException("maxConcurrent must be >= 1");
+        }
         this.http = http;
         this.timeout = timeout;
+        this.slots = new Semaphore(maxConcurrent, true);
+        this.waitLimit = waitLimit(timeout, maxConcurrent);
+    }
+
+    /**
+     * 자리를 기다리는 최대 시간. 시간 제한은 실제로 보낸 뒤부터 세므로 기다림이 쿼리 시간 제한을 깎지 않는다.
+     * 보낸 쿼리는 시간 제한 안에 반드시 끝나 자리를 돌려주므로, 한 기간 묶음(6개)이 앞 차례를 모두 기다려도
+     * 남는 길이(차례 수 × 시간 제한)로 잡는다. 동시 3개면 2차례 = 시간 제한의 2배. 한 기간 조회 전체는 최대 이만큼 + 시간 제한.
+     */
+    static Duration waitLimit(Duration timeout, int maxConcurrent) {
+        int rounds = (PostHogQueries.QUERY_SECTION.size() + maxConcurrent - 1) / maxConcurrent;
+        return timeout.multipliedBy(rounds);
     }
 
     static String queryUrl(PostHogConfig cfg) {
@@ -41,16 +65,28 @@ final class PostHogClient {
         Map<String, String> headers = Map.of(
                 "Authorization", "Bearer " + cfg.apiKey(),
                 "Content-Type", "application/json");
+        // 프로젝트당 동시 실행 한도: 자리가 날 때까지 이 서버 안에서 기다린다(요청 스레드에서, 공정 순서)
+        try {
+            if (!slots.tryAcquire(waitLimit.toMillis(), TimeUnit.MILLISECONDS)) {
+                return CompletableFuture.failedFuture(new PostHogException("network", null, null, "동시 실행 자리 대기 시간 초과"));
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return CompletableFuture.failedFuture(new PostHogException("network", null, null, "InterruptedException"));
+        }
         CompletableFuture<AnalyticsHttp.Result> sent;
         try {
             sent = http.send(queryUrl(cfg), headers, JSON.writeValueAsString(payload));
         } catch (RuntimeException e) {
             sent = CompletableFuture.failedFuture(e);
         }
-        return sent.orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS).handle((res, ex) -> {
+        // 시간 제한은 보낸 뒤부터. 성공·실패·시간 초과 어느 쪽으로 끝나도 자리를 한 번 돌려준다
+        CompletableFuture<AnalyticsHttp.Result> timed = sent.orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS);
+        timed.whenComplete((res, ex) -> slots.release());
+        return timed.handle((res, ex) -> {
             if (ex != null) {
                 // 로그에는 원인 클래스 이름만(설정 오류·시간 초과 구분용). 메시지는 키가 섞일 수 있어 넣지 않는다
-                if (AnalyticsHttp.unwrap(ex) instanceof AnalyticsHttp.BodyTooLargeException) {
+                if (AnalyticsHttp.hasCause(ex, AnalyticsHttp.BodyTooLargeException.class)) {
                     throw new PostHogException("upstream", null, null, "응답이 너무 큼");
                 }
                 throw new PostHogException("network", null, null, AnalyticsHttp.causeName(ex));

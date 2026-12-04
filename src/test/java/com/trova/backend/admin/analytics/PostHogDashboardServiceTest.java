@@ -25,7 +25,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
 import static com.trova.backend.admin.analytics.AnalyticsFakes.FAKE_KEY;
@@ -101,6 +103,99 @@ class PostHogDashboardServiceTest {
         clock.advance(Duration.ofSeconds(1));
         svc.getDashboard(30, false);
         assertThat(http.calls).hasSize(18);
+    }
+
+    @Test
+    void 실패를_캐시한_뒤_만료되면_다시_조회해_성공으로_바뀌고_60초_캐시한다() {
+        FakeHttp http = fake(NONE);
+        http.set(always(status(500, "{}")));
+        PostHogDashboardService svc = service(http);
+        assertThat(svc.getDashboard(30, false)).isInstanceOf(DashboardFailed.class);
+        assertThat(http.calls).hasSize(6);
+        // 실패 30초 캐시 안에서는 새로 받기도 다시 부르지 않는다
+        clock.advance(Duration.ofSeconds(29));
+        assertThat(svc.getDashboard(30, true)).isInstanceOf(DashboardFailed.class);
+        assertThat(http.calls).hasSize(6);
+        http.set(posthog(sparseTables(), NONE));
+        clock.advance(Duration.ofSeconds(1));
+        assertThat(svc.getDashboard(30, false)).isInstanceOfSatisfying(DashboardOk.class, ok -> assertThat(ok.cached()).isFalse());
+        assertThat(http.calls).hasSize(12);
+        // 이제 성공 항목이라 60초 보관(실패 30초가 남아 있지 않다)
+        clock.advance(Duration.ofSeconds(59));
+        assertThat(svc.getDashboard(30, false)).isInstanceOfSatisfying(DashboardOk.class, ok -> assertThat(ok.cached()).isTrue());
+        assertThat(http.calls).hasSize(12);
+        clock.advance(Duration.ofSeconds(1));
+        svc.getDashboard(30, false);
+        assertThat(http.calls).hasSize(18);
+    }
+
+    @Test
+    void PostHog에는_동시에_3개까지만_보내고_나머지는_자리가_나면_보낸다() throws Exception {
+        Map<String, String> tables = sparseTables();
+        AtomicInteger inFlight = new AtomicInteger();
+        AtomicInteger max = new AtomicInteger();
+        ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor();
+        ExecutorService pool = Executors.newFixedThreadPool(4);
+        try {
+            FakeHttp http = new FakeHttp(c -> {
+                max.accumulateAndGet(inFlight.incrementAndGet(), Math::max);
+                CompletableFuture<AnalyticsHttp.Result> f = new CompletableFuture<>();
+                timer.schedule(() -> {
+                    inFlight.decrementAndGet();
+                    f.complete(new AnalyticsHttp.Result(200,
+                            tables.getOrDefault(AnalyticsFakes.queryName(c), "{\"columns\":[],\"results\":[]}")));
+                }, 30, TimeUnit.MILLISECONDS);
+                return f;
+            });
+            PostHogDashboardService svc = service(http);
+            // 기간 3개(6개씩)와 연결 상태(1개)가 겹쳐도 PostHog에 동시에 가는 쿼리는 3개뿐
+            List<Future<?>> fs = List.of(
+                    pool.submit(() -> svc.getDashboard(7, false)),
+                    pool.submit(() -> svc.getDashboard(30, false)),
+                    pool.submit(() -> svc.getDashboard(90, false)),
+                    pool.submit(() -> svc.getStatus(false)));
+            for (Future<?> f : fs) {
+                f.get(10, TimeUnit.SECONDS);
+            }
+            assertThat(fs.get(0).get()).isInstanceOf(DashboardOk.class);
+            assertThat(fs.get(1).get()).isInstanceOf(DashboardOk.class);
+            assertThat(fs.get(2).get()).isInstanceOf(DashboardOk.class);
+            assertThat(((StatusResponse) fs.get(3).get()).check()).isInstanceOf(PostHogCheckOk.class);
+            assertThat(http.calls).hasSize(19);
+            assertThat(max.get()).isEqualTo(3);
+        } finally {
+            pool.shutdownNow();
+            timer.shutdownNow();
+        }
+    }
+
+    @Test
+    void 자리를_기다린_시간은_쿼리_시간_제한에_들지_않는다() {
+        // 쿼리 하나는 400ms(시간 제한 600ms 안), 6개를 3개씩 두 차례면 800ms라 기다림까지 세면 둘째 차례가 시간 초과
+        Map<String, String> tables = sparseTables();
+        ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor();
+        try {
+            FakeHttp http = new FakeHttp(c -> {
+                CompletableFuture<AnalyticsHttp.Result> f = new CompletableFuture<>();
+                timer.schedule(() -> f.complete(new AnalyticsHttp.Result(200,
+                        tables.getOrDefault(AnalyticsFakes.queryName(c), "{\"columns\":[],\"results\":[]}"))),
+                        400, TimeUnit.MILLISECONDS);
+                return f;
+            });
+            DashboardResponse r = service(http, OK, Duration.ofMillis(600)).getDashboard(30, false);
+            assertThat(r).isInstanceOfSatisfying(DashboardOk.class, ok -> assertThat(ok.data().failed()).isEmpty());
+            assertThat(logs).isEmpty();
+        } finally {
+            timer.shutdownNow();
+        }
+    }
+
+    @Test
+    void 자리_대기_한도는_한_기간_묶음의_차례_수만큼_시간_제한() {
+        assertThat(PostHogClient.waitLimit(Duration.ofSeconds(10), 3)).isEqualTo(Duration.ofSeconds(20));
+        assertThat(PostHogClient.waitLimit(Duration.ofSeconds(10), 4)).isEqualTo(Duration.ofSeconds(20));
+        assertThat(PostHogClient.waitLimit(Duration.ofSeconds(10), 6)).isEqualTo(Duration.ofSeconds(10));
+        assertThat(PostHogClient.waitLimit(Duration.ofSeconds(10), 1)).isEqualTo(Duration.ofSeconds(60));
     }
 
     @Test
@@ -351,8 +446,8 @@ class PostHogDashboardServiceTest {
                     pool.submit(() -> svc.getDashboard(30, false)),
                     pool.submit(() -> svc.getDashboard(30, false)),
                     pool.submit(() -> svc.getDashboard(30, false)));
-            // 첫 요청이 6개를 보낼 때까지 기다린 뒤 나머지가 합류할 시간을 준다
-            while (http.calls.size() < 6) {
+            // 첫 요청이 동시 한도(3개)만큼 보낼 때까지 기다린 뒤 나머지가 합류할 시간을 준다
+            while (http.calls.size() < 3) {
                 Thread.onSpinWait();
             }
             Thread.sleep(200);

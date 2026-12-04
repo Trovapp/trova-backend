@@ -334,6 +334,29 @@ class ServerAiServiceTest {
     }
 
     @Test
+    void 실패를_캐시한_뒤_만료되면_다시_조회해_성공으로_바뀌고_60초_캐시한다() {
+        FakeHttp http = new FakeHttp(c -> status(401, PROM_UNAUTHORIZED));
+        ServerAiService svc = service(http);
+        assertThat(svc.get(30, false)).isInstanceOf(ServerAiFailed.class);
+        http.set(prom(normalProm(), NONE));
+        clock.advance(Duration.ofSeconds(29));
+        // 실패 캐시 안에서는 새로 받기도 다시 부르지 않는다
+        assertThat(svc.get(30, true)).isInstanceOf(ServerAiFailed.class);
+        assertThat(http.calls).hasSize(18);
+        clock.advance(Duration.ofSeconds(1));
+        ServerAiOk fresh = (ServerAiOk) svc.get(30, false);
+        assertThat(fresh.cached()).isFalse();
+        assertThat(fresh.data().failed()).isEmpty();
+        assertThat(http.calls).hasSize(36);
+        clock.advance(Duration.ofSeconds(59));
+        assertThat(((ServerAiOk) svc.get(30, false)).cached()).isTrue();
+        assertThat(http.calls).hasSize(36);
+        clock.advance(Duration.ofSeconds(1));
+        svc.get(30, false);
+        assertThat(http.calls).hasSize(54);
+    }
+
+    @Test
     void 연결_확인_실패도_30초_캐시한다() {
         FakeHttp http = new FakeHttp(c -> AnalyticsFakes.connectFails(FAKE_GRAFANA_TOKEN));
         ServerAiService svc = service(http);

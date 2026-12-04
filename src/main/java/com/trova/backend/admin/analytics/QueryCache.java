@@ -40,13 +40,9 @@ final class QueryCache<K, V> {
      * @param onHit 캐시에서 꺼낸 값을 응답으로 바꾼다(예: {@code cached=true} 표시)
      */
     V get(K key, boolean refresh, Supplier<Fetched<V>> fetch, UnaryOperator<V> onHit) {
-        Entry<V> hit = entries.get(key);
+        Entry<V> hit = fresh(key, refresh);
         if (hit != null) {
-            Duration age = Duration.between(hit.at(), clock.instant());
-            Duration limit = refresh && refreshFloor.compareTo(hit.ttl()) < 0 ? refreshFloor : hit.ttl();
-            if (age.compareTo(limit) < 0) {
-                return onHit.apply(hit.value());
-            }
+            return onHit.apply(hit.value());
         }
         CompletableFuture<V> mine = new CompletableFuture<>();
         CompletableFuture<V> running = inflight.putIfAbsent(key, mine);
@@ -54,6 +50,12 @@ final class QueryCache<K, V> {
             return running.join();
         }
         try {
+            // 다시 확인: 처음 확인과 등록 사이에 다른 요청이 조회를 끝냈으면 그 결과를 쓴다(같은 키 중복 조회 방지)
+            Entry<V> late = fresh(key, refresh);
+            if (late != null) {
+                mine.complete(late.value());
+                return onHit.apply(late.value());
+            }
             Instant started = clock.instant();
             Fetched<V> f = fetch.get();
             if (f.ttl() != null) {
@@ -67,5 +69,16 @@ final class QueryCache<K, V> {
         } finally {
             inflight.remove(key, mine);
         }
+    }
+
+    /** 아직 보관 시간 안인 항목, 없으면 null */
+    private Entry<V> fresh(K key, boolean refresh) {
+        Entry<V> hit = entries.get(key);
+        if (hit == null) {
+            return null;
+        }
+        Duration age = Duration.between(hit.at(), clock.instant());
+        Duration limit = refresh && refreshFloor.compareTo(hit.ttl()) < 0 ? refreshFloor : hit.ttl();
+        return age.compareTo(limit) < 0 ? hit : null;
     }
 }

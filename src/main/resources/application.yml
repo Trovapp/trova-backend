@@ -170,6 +170,8 @@ app:
       host: ${POSTHOG_HOST:}
       # QA 기기 distinct_id(쉼표 구분, 선택) — 실제 사용자 지표에서 빼고 따로 센다.
       qa-distinct-ids: ${TROVA_QA_DISTINCT_IDS:}
+      # PostHog 쿼리 API의 프로젝트당 동시 실행 한도(3개)에 맞춰 이 서버가 동시에 보내는 쿼리 수. 나머지는 서버 안에서 기다린다.
+      max-concurrent-queries: ${POSTHOG_MAX_CONCURRENT_QUERIES:3}
     grafana:
       # Grafana Cloud Prometheus 조회 주소(…/api/prom), 인스턴스 ID(숫자), 읽기 토큰(metrics:read).
       # 지표 보내기용 APP_METRICS_OTLP_*(쓰기)와 따로 둔다.

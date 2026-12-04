@@ -20,6 +20,7 @@ import com.trova.backend.admin.analytics.QueryCache.Fetched;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
@@ -45,7 +46,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * 사용자 지표 묶음(trova-admin server/service.ts를 옮김, ADR 0069): 키 확인 → HogQL 6개 동시 실행 → 화면용 변환.
+ * 사용자 지표 묶음(trova-admin server/service.ts를 옮김, ADR 0069): 키 확인 → HogQL 6개 실행(동시 최대 3개) → 화면용 변환.
  * 성공 60초·실패 30초 캐시, 새로 받기도 30초 안에는 캐시(PostHog 시간당 한도 보호), 같은 기간 동시 요청은 한 번만 조회,
  * 실패하면 마지막 성공 값을 같이 준다. 단일 JVM 메모리 범위.
  */
@@ -74,14 +75,21 @@ public class PostHogDashboardService {
     private final Map<Integer, LastGood> lastGood = new ConcurrentHashMap<>();
 
     @Autowired
-    public PostHogDashboardService(AnalyticsKeys keys, AnalyticsHttp http, Clock clock) {
-        this(keys::posthog, http, clock, keys.timeout(), CACHE_TTL, LOG::warn);
+    public PostHogDashboardService(AnalyticsKeys keys, AnalyticsHttp http, Clock clock,
+                                   @Value("${app.admin-analytics.posthog.max-concurrent-queries:3}") int maxConcurrent) {
+        this(keys::posthog, http, clock, keys.timeout(), CACHE_TTL, LOG::warn, maxConcurrent);
     }
 
     PostHogDashboardService(Supplier<PostHogConfigResult> config, AnalyticsHttp http, Clock clock, Duration timeout,
                             Duration ttl, Consumer<String> log) {
+        this(config, http, clock, timeout, ttl, log, PostHogClient.DEFAULT_MAX_CONCURRENT);
+    }
+
+    PostHogDashboardService(Supplier<PostHogConfigResult> config, AnalyticsHttp http, Clock clock, Duration timeout,
+                            Duration ttl, Consumer<String> log, int maxConcurrent) {
         this.config = config;
-        this.client = new PostHogClient(http, timeout);
+        // 대시보드·연결 상태 조회가 같은 자리(프로젝트당 동시 실행 한도)를 나눠 쓴다
+        this.client = new PostHogClient(http, timeout, maxConcurrent);
         this.clock = clock;
         this.ttl = ttl;
         this.log = log;

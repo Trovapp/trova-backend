@@ -31,11 +31,11 @@ final class AnalyticsFakes {
     static final JsonMapper JSON = JsonMapper.builder().build();
 
     static final String FAKE_KEY = "phx_TEST_SECRET_KEY_123456";
-    static final PostHogConfig POSTHOG = new PostHogConfig(FAKE_KEY, "12345","https://eu.posthog.com", List.of());
+    static final PostHogConfig POSTHOG = new PostHogConfig(FAKE_KEY, "12345", "https://eu.posthog.com", List.of());
 
     static final String FAKE_GRAFANA_TOKEN = "glc_TEST_GRAFANA_TOKEN_abcdef123456";
     static final String FAKE_PROM_URL = "https://prometheus-test.grafana.net/api/prom";
-    static final GrafanaConfig GRAFANA = new GrafanaConfig(FAKE_PROM_URL, "99999",FAKE_GRAFANA_TOKEN);
+    static final GrafanaConfig GRAFANA = new GrafanaConfig(FAKE_PROM_URL, "99999", FAKE_GRAFANA_TOKEN);
     /** 2026-12-02 12:00 KST */
     static final Instant PROM_NOW = Instant.parse("2026-12-02T03:00:00Z");
     static final long NOW_SEC = PROM_NOW.getEpochSecond();
