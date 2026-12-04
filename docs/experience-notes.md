@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-04 관리자 웹 지표 API — PostHog·Grafana 조회를 서버가 대신 (#609, T64)
+
+- 범위: 사용자 요청(2026-12-04) "관리자 페이지 주소는 두고 디자인은 로컬 관리자대로". 화면은 별도 작업(T65, trova-frontend)이 같은 응답 형식으로 동시에 만든다. 이 PR은 API만([ADR 0069](adr/0069-admin-web-analytics-proxy.md)).
+- 한 것: trova-admin(main) `server/`의 HogQL 6개·PromQL 18개·변환·캐시 규칙을 `admin/analytics` 패키지로 옮기고 `GET /api/admin/analytics/{dashboard,server,server/status,status}`를 만들었다. 응답 모양은 `shared/types.ts`를 record로 옮겨 필드 이름·null·빠지는 필드(`error.status`·`error.missing`)까지 맞췄다. `fetchedAt`은 JS `toISOString()`처럼 밀리초 3자리.
+- 고른 것:
+  - PostHog 키 이름을 trova-admin의 `POSTHOG_PERSONAL_API_KEY`가 아니라 `POSTHOG_QUERY_API_KEY`로 했다. 그 이름은 이미 분석 삭제용(ADR 0059, 쓰기 권한 예정)으로 잡혀 있어, 같은 이름을 쓰면 관리자 조회 키가 쓰기 권한을 갖게 된다. Grafana 토큰도 trova-admin `GRAFANA_TOKEN` 대신 `GRAFANA_PROM_TOKEN`(지표 보내기 OTLP 키와 구분). 그래서 `missing`에 보이는 이름만 trova-admin과 다르다.
+  - 응답은 컨트롤러에서 JSON 문자열로 만든 뒤 키·토큰·Basic 머리 값을 `[숨김]`으로 지우고 보낸다(trova-admin `redact`와 같은 이중 안전장치).
+  - 외부 호출은 Java `HttpClient.sendAsync`로 동시에 보내 요청 스레드 하나만 기다린다. 응답 처리 콜백은 HttpClient에 준 고정 실행기(데몬 2개)에서 돌아 쿼리 수만큼 스레드가 늘지 않는다(검수 L2 전에는 기본 cached pool이라 잠깐 늘었음). 시간 제한은 요청 10초 + `orTimeout` 같은 값.
+- 검수 반영(PR #610 리뷰): 새로 받기도 마지막 조회 30초 안이면 캐시(PostHog 시간당 2400회 한도 기준 최악 분당 38회), 성공 60초·실패와 일부 실패 30초 캐시, 상태 조회 동시 합류, 본문 4MiB 상한, 변환 예외 → `upstream`, 연결 실패 로그에 원인 클래스 이름, `period=30d` 거절, 테스트 환경 변수 2개 고정. 테스트 픽스처의 프로젝트·인스턴스 ID와 이벤트 수는 가짜 값으로 바꿨다(공개 레포).
+- 확인: trova-admin 테스트(transform·service·serverAi)의 입력과 기대값을 옮긴 단위 테스트, 데이터가 적은 상황(가짜 값) 30일 응답 전체 JSON 비교, 키 없음(서버 정상 기동·`missing`), 401·네트워크·시간 초과(100ms), 동시 요청 합류(6회만 호출), 권한(비로그인 401·비관리자 403, 전수 검사에 4개 경로 포함 확인), 외부 응답에 섞인 키·토큰이 응답에서 지워지는지. 변이 7개(권한 확인 빼기, 응답 redact 빼기, 마지막 성공 값 저장 빼기, 다운 횟수 조건, 백분율 배율, 전체 실패 판정 뒤집기, Grafana 오류 설명 redact 빼기) 모두 테스트가 잡았고 되돌렸다.
+- 실제 PostHog·Grafana로는 부르지 않았다(키를 이 작업 폴더에 두지 않음). 운영 `.env`에 키를 넣은 뒤 관리자 웹에서 확인한다.
+
 ## 2026-12-04 main e12a9026 운영 배포 — 같은 영상 재사용·사진 몰림 고침·관리자 로그아웃, 알림 시험 주소 끄기 (#607, T63)
 
 - 범위: 사용자 승인(2026-12-04, `backend-e12a9026`)에 따라 PR #602([ADR 0067](adr/0067-shared-video-analysis-reuse.md)), #604([ADR 0066](adr/0066-heavy-path-concurrency-limit.md) 보강), #606([ADR 0068](adr/0068-admin-web-logout-and-trip-title-mask.md))을 운영에 반영했다. 관리자 보안 점검 L2(운영 `.env`의 `SHIP_AND_PING_ALERT_TEST=true`로 `/api/_test/*`가 인증 없이 열려 있음)도 같은 재시작에서 껐다. JVM 설정(`gc.conf`)은 바꾸지 않았다. 분담은 지난 배포(T58)와 같다 — 빌드·`.env`·확인은 작업자, `deploy.sh --skip-build`와 운영 DB 읽기는 매니저.

@@ -158,6 +158,26 @@ app:
     rate-limit:
       exchange-per-minute: ${ADMIN_EXCHANGE_PER_MINUTE:10}
       admin-api-per-minute: ${ADMIN_API_PER_MINUTE:120}
+  # 관리자 웹 지표(#609, ADR 0069) — 서버가 관리자 인증 뒤에서 PostHog·Grafana Cloud Prometheus를 대신 조회한다.
+  # 읽기 전용 키만 넣는다(값은 운영 환경 파일에만). 비어 있으면 그 부분만 "연결 안 됨"으로 답하고 서버는 그대로 뜬다.
+  admin-analytics:
+    timeout-ms: ${ADMIN_ANALYTICS_TIMEOUT_MS:10000}
+    posthog:
+      # PostHog 개인 API 키(범위: query:read만). 분석 삭제용 POSTHOG_PERSONAL_API_KEY(쓰기)와 따로 둔다.
+      api-key: ${POSTHOG_QUERY_API_KEY:}
+      project-id: ${POSTHOG_PROJECT_ID:}
+      # 비우면 https://eu.posthog.com
+      host: ${POSTHOG_HOST:}
+      # QA 기기 distinct_id(쉼표 구분, 선택) — 실제 사용자 지표에서 빼고 따로 센다.
+      qa-distinct-ids: ${TROVA_QA_DISTINCT_IDS:}
+      # PostHog 쿼리 API의 프로젝트당 동시 실행 한도(3개)에 맞춰 이 서버가 동시에 보내는 쿼리 수. 나머지는 서버 안에서 기다린다.
+      max-concurrent-queries: ${POSTHOG_MAX_CONCURRENT_QUERIES:3}
+    grafana:
+      # Grafana Cloud Prometheus 조회 주소(…/api/prom), 인스턴스 ID(숫자), 읽기 토큰(metrics:read).
+      # 지표 보내기용 APP_METRICS_OTLP_*(쓰기)와 따로 둔다.
+      prom-url: ${GRAFANA_PROM_URL:}
+      prom-user: ${GRAFANA_PROM_USER:}
+      prom-token: ${GRAFANA_PROM_TOKEN:}
   # 관리자 웹 주소(Cloudflare Pages, 예: https://trova-admin.pages.dev) — 로그인 뒤 돌아갈 주소·CORS에 이 하나만 허용(#163).
   # 비워두면 관리자 웹 로그인은 꺼진다.
   admin-web-url: ${APP_ADMIN_WEB_URL:}
