@@ -370,18 +370,44 @@ class ServerAiServiceTest {
     }
 
     @Test
-    void 실패_캐시는_새로_받기면_바로_다시_조회하고_성공_캐시는_30초_안이면_그대로_준다() {
+    void 실패_캐시는_새로_받기면_5초_뒤_다시_조회하고_성공_캐시는_30초_안이면_그대로_준다() {
         FakeHttp http = new FakeHttp(c -> AnalyticsFakes.connectFails(FAKE_GRAFANA_TOKEN));
         ServerAiService svc = service(http);
         assertThat(svc.get(30, false)).isInstanceOf(ServerAiFailed.class);
         assertThat(http.calls).hasSize(18);
         http.set(prom(normalProm(), NONE));
+        clock.advance(Duration.ofSeconds(4));
+        assertThat(svc.get(30, true)).isInstanceOf(ServerAiFailed.class);
+        assertThat(http.calls).hasSize(18);
         clock.advance(Duration.ofSeconds(1));
         assertThat(((ServerAiOk) svc.get(30, true)).cached()).isFalse();
         assertThat(http.calls).hasSize(36);
         clock.advance(Duration.ofSeconds(29));
         assertThat(((ServerAiOk) svc.get(30, true)).cached()).isTrue();
         assertThat(http.calls).hasSize(36);
+    }
+
+    @Test
+    void 묶음_하나만_429인_일부_실패는_새로_받기여도_30초_동안_다시_부르지_않는다() {
+        FakeHttp http = new FakeHttp(prom(normalProm(), Map.of("p95Range", c -> status(429, PROM_FAKE_FAILURE))));
+        ServerAiService svc = service(http);
+        assertThat(((ServerAiOk) svc.get(30, false)).data().failed()).containsExactly("latency");
+        clock.advance(Duration.ofSeconds(29));
+        svc.get(30, true);
+        assertThat(http.calls).hasSize(18);
+        clock.advance(Duration.ofSeconds(1));
+        svc.get(30, true);
+        assertThat(http.calls).hasSize(36);
+    }
+
+    @Test
+    void 인증_실패는_새로_받기여도_30초_동안_다시_부르지_않는다() {
+        FakeHttp http = new FakeHttp(c -> status(401, PROM_UNAUTHORIZED));
+        ServerAiService svc = service(http);
+        svc.get(30, false);
+        clock.advance(Duration.ofSeconds(29));
+        svc.get(30, true);
+        assertThat(http.calls).hasSize(18);
     }
 
     @Test

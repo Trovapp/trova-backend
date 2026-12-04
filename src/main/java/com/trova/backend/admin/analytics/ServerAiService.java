@@ -41,7 +41,7 @@ import java.util.stream.Stream;
 
 /**
  * 서버·AI 묶음(trova-admin server/serverAi.ts를 옮김, ADR 0069): Grafana 키 확인 → PromQL 동시 실행 → 화면용 변환.
- * 캐시·새로 받기 하한·실패 캐시(새로 받기면 429 말고는 다시 조회, #611)는 사용자 지표({@link PostHogDashboardService})와 같은 규칙.
+ * 캐시·새로 받기 하한·실패 캐시(새로 받기면 5초 뒤 다시 조회, 429·401·403은 30초 유지, #611)는 사용자 지표({@link PostHogDashboardService})와 같은 규칙.
  * 키·권한·네트워크 문제면 화면 전체를 연결 실패로, 그 밖의 실패는 그 카드 묶음만 실패로 보낸다. 단일 JVM 메모리 범위.
  */
 @Service
@@ -69,8 +69,10 @@ public class ServerAiService {
         this.clock = clock;
         this.ttl = ttl;
         this.log = log;
-        this.cache = new QueryCache<>(clock, PostHogDashboardService.REFRESH_FLOOR);
-        this.statusCache = new QueryCache<>(clock, PostHogDashboardService.REFRESH_FLOOR);
+        this.cache = new QueryCache<>(clock, PostHogDashboardService.REFRESH_FLOOR,
+                PostHogDashboardService.FAILED_REFRESH_FLOOR);
+        this.statusCache = new QueryCache<>(clock, PostHogDashboardService.REFRESH_FLOOR,
+                PostHogDashboardService.FAILED_REFRESH_FLOOR);
     }
 
     static ApiError toApiError(Throwable e) {
@@ -116,6 +118,7 @@ public class ServerAiService {
         Set<String> failed = new LinkedHashSet<>();
         Throwable fatal = null;
         Throwable firstError = null;
+        List<ApiError> errors = new ArrayList<>();
         for (Map.Entry<String, CompletableFuture<List<Series>>> e : futures.entrySet()) {
             try {
                 raw.put(e.getKey(), e.getValue().join());
@@ -123,6 +126,7 @@ public class ServerAiService {
                 Throwable cause = ex.getCause() == null ? ex : ex.getCause();
                 log.accept(failureLine(e.getKey(), cause));
                 failed.add(plan.get(e.getKey()).section());
+                errors.add(toApiError(cause));
                 if (firstError == null) {
                     firstError = cause;
                 }
@@ -131,11 +135,12 @@ public class ServerAiService {
                 }
             }
         }
+        // 새로 받기 여부는 보여 줄 오류 하나가 아니라 묶음 안 오류 전부로 본다(429가 하나라도 있으면 30초 유지)
+        boolean retryable = PostHogDashboardService.retryOnRefresh(errors);
         if (fatal != null || raw.isEmpty()) {
             // 실패도 짧게 캐시: 장애 때 화면을 열 때마다 18회·시간 제한만큼 기다리지 않게
             ApiError shown = toApiError(fatal != null ? fatal : firstError);
-            return new Fetched<>(new ServerAiFailed(shown), PostHogDashboardService.FAILURE_TTL,
-                    PostHogDashboardService.retryOnRefresh(shown));
+            return new Fetched<>(new ServerAiFailed(shown), PostHogDashboardService.FAILURE_TTL, retryable);
         }
         ServerAi data;
         try {
@@ -146,7 +151,8 @@ public class ServerAiService {
         }
         ServerAiOk value = new ServerAiOk(data, PostHogDashboardService.fmt(now), false);
         // 일부가 실패한 묶음은 짧게만 캐시한다
-        return new Fetched<>(value, failed.isEmpty() ? ttl : PostHogDashboardService.FAILURE_TTL, !failed.isEmpty());
+        return new Fetched<>(value, failed.isEmpty() ? ttl : PostHogDashboardService.FAILURE_TTL,
+                !failed.isEmpty() && retryable);
     }
 
     public GrafanaStatus getStatus(boolean refresh) {
