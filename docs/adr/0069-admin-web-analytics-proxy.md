@@ -1,0 +1,65 @@
+# 0069 관리자 웹 지표 — PostHog·Grafana 조회를 운영 서버가 읽기 전용 키로 대신
+
+- 날짜 2026-12-04
+- 상태 확정(이슈 #609, T64 — 사용자 요청 "관리자 페이지 주소(admin.trovapp.workers.dev)는 두고 디자인은 로컬 관리자 http://127.0.0.1:4317/#/overview 대로", 2026-12-04)
+- 관련: [0012](0012-admin-dashboard-web.md)(관리자 웹 토큰·`AdminGuard`), [0019](0019-admin-web-no-cloudflare-access.md)(한 겹 인증), [0039](0039-direct-otlp-metrics-and-external-health-check.md)(Grafana Cloud로 지표 보내기), [0059](0059-analytics-consent-and-deletion.md)(PostHog 삭제용 키 이름), [0068](0068-admin-web-logout-and-trip-title-mask.md)(관리자 웹 로그아웃)
+
+## 배경
+
+- 로컬 관리자(Trovapp/trova-admin, 비공개)는 맥에서만 도는 Node 서버가 `~/.trova-posthog.env`·`~/.trova-grafana.env`의 키로
+  PostHog(HogQL)와 Grafana Cloud Prometheus를 조회해 사용자 지표·서버·AI 화면을 보여 준다.
+- 관리자 웹(trova-frontend `admin-web/`, Cloudflare 정적 사이트)으로 같은 화면을 옮기려면 키가 필요하지만, 정적 사이트에 넣으면
+  키가 브라우저로 나간다.
+
+## 결정
+
+### 1. 운영 서버가 관리자 인증 뒤에서 대신 조회
+
+- `GET /api/admin/analytics/dashboard?period=7|30|90`, `/server?period=`, `/server/status`, `/status`(기간 기본 30, 그 밖은 400,
+  `refresh=1`이면 캐시를 건너뜀). 모두 첫 줄에서 `AdminGuard.requireAdmin` — 관리자 웹 토큰 + 관리자 명단 + 관리자당 분당 한도(기존 120회).
+  `AdminEndpointsSecurityTest` 전수 검사에 포함된다. CORS는 기존 관리자 웹 설정(`/api/admin/*`) 그대로.
+- **응답 JSON은 trova-admin `/api/dashboard`·`/api/server`·`/api/server/status`·`/api/status`와 같다**(필드 이름·단위·null 처리,
+  `shared/types.ts`). 관리자 웹이 같은 화면 코드를 쓰도록. 외부 조회 실패도 200으로 `{ ok: false, error }`를 주고 화면은 그 카드만 실패로 보인다.
+  - 다른 점은 두 군데뿐: 상태 응답의 `keyFile`은 파일 경로 대신 "운영 서버 환경 변수(…)" 설명, `missing`에 나오는 이름은 아래 환경 변수 이름.
+- HogQL·PromQL·변환 규칙은 trova-admin `server/`를 그대로 옮겼다(`admin/analytics` 패키지). 한쪽을 고치면 다른 쪽도 같이 고친다.
+
+### 2. 키는 운영 `.env`에, 읽기 전용만
+
+| 환경 변수 | 값 | 권한 |
+|---|---|---|
+| `POSTHOG_QUERY_API_KEY` | PostHog 개인 API 키 | `query:read`만 |
+| `POSTHOG_PROJECT_ID` | 숫자 프로젝트 ID | — |
+| `POSTHOG_HOST` | 비우면 `https://eu.posthog.com`, https만 | — |
+| `TROVA_QA_DISTINCT_IDS` | QA 기기 distinct_id 쉼표 구분(선택) | — |
+| `GRAFANA_PROM_URL` | Grafana Cloud Prometheus 조회 주소(`…/api/prom`), https만 | — |
+| `GRAFANA_PROM_USER` | Prometheus 인스턴스 ID(숫자) | — |
+| `GRAFANA_PROM_TOKEN` | Cloud Access Policy 토큰 | `metrics:read`만 |
+
+- 삭제용 `POSTHOG_PERSONAL_API_KEY`(ADR 0059, 쓰기 권한 예정)와 지표 보내기용 `APP_METRICS_OTLP_AUTHORIZATION`(쓰기)과 **따로 둔다** —
+  관리자 화면 조회 키가 새어도 데이터를 지우거나 지표를 써 넣을 수 없게.
+- 값이 비면 그 부분만 `{ ok: false, error: { kind: "missing" } }`, 일부만 있으면 `incomplete`와 빠진 이름. 서버는 정상 기동한다.
+- 키는 `AnalyticsKeys`만 들고 있고 응답·로그·예외에 넣지 않는다. 예외 메시지는 "PostHog 응답 401"처럼 상태만, 로그에 남기는 외부 오류
+  설명(code·detail)은 키를 `[숨김]`으로 지운 한 줄. 응답 본문도 마지막에 키·토큰·Basic 머리 값을 한 번 더 지운다(이중 안전장치). 테스트로 고정.
+
+### 3. 외부 호출 부담
+
+- 요청당 시간 제한 10초(`ADMIN_ANALYTICS_TIMEOUT_MS`), 넘으면 `network`. 쿼리는 비동기로 동시에 보내므로 한 번 조회는 최대 시간 제한 한 번.
+- 기간별 30초 캐시, 같은 기간 동시 요청은 한 번만 조회(합류), 일부 실패한 결과는 캐시하지 않음. 사용자 지표는 실패하면 마지막 성공 값을
+  같이 준다(서버·AI는 trova-admin처럼 주지 않음). 모두 단일 JVM 메모리.
+- 한 번 조회에 PostHog 6회·Prometheus 18회. 관리자 요청에서만 부르고 예약 작업은 없다. 0.125 CPU 운영 서버에서 일은 대부분 기다림이고,
+  관리자 분당 한도(120회) 안에서만 일어난다.
+
+### 4. 로컬 관리자와의 관계
+
+- 로컬 관리자는 그대로 둔다(맥에서 개인 키로, 화면 개발·확인용). 관리자 웹이 같은 계약으로 운영 서버를 부른다.
+- 응답 형식을 바꿀 때는 trova-admin `shared/types.ts`, 이 서버(`AnalyticsResponses`), 관리자 웹을 함께 바꾼다.
+
+## 고른 이유와 버린 것
+
+- 키를 Cloudflare Worker 비밀 값에 두고 Worker가 조회: 관리자 인증을 Worker에서 다시 만들어야 하고(지금 인증은 백엔드 JWT), 배포할
+  곳이 하나 늘어난다. 버림.
+- 지표를 서버 DB에 주기적으로 모아 두기: 예약 작업이 0.125 CPU를 계속 쓰고 PostHog 무료 한도를 소모한다. 화면을 열 때만 조회한다.
+
+## 결과
+
+- 운영 서버에 읽기 전용 외부 키 3개(PostHog·Grafana)가 늘어난다. 관리자 웹 토큰이 새면 이 지표도 1시간 동안 읽힌다(ADR 0068 로그아웃으로 즉시 끊음).

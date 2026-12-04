@@ -1,0 +1,260 @@
+package com.trova.backend.admin.analytics;
+
+import com.trova.backend.admin.analytics.AnalyticsFakes.Call;
+import com.trova.backend.admin.analytics.AnalyticsFakes.FakeHttp;
+import com.trova.backend.admin.analytics.AnalyticsFakes.MutableClock;
+import com.trova.backend.admin.analytics.AnalyticsKeys.PostHogConfigResult;
+import com.trova.backend.admin.analytics.AnalyticsKeys.PostHogIncomplete;
+import com.trova.backend.admin.analytics.AnalyticsKeys.PostHogMissing;
+import com.trova.backend.admin.analytics.AnalyticsKeys.PostHogOk;
+import com.trova.backend.admin.analytics.AnalyticsResponses.ApiError;
+import com.trova.backend.admin.analytics.AnalyticsResponses.CheckFailed;
+import com.trova.backend.admin.analytics.AnalyticsResponses.DashboardFailed;
+import com.trova.backend.admin.analytics.AnalyticsResponses.DashboardOk;
+import com.trova.backend.admin.analytics.AnalyticsResponses.DashboardResponse;
+import com.trova.backend.admin.analytics.AnalyticsResponses.EventSeen;
+import com.trova.backend.admin.analytics.AnalyticsResponses.PostHogCheckOk;
+import com.trova.backend.admin.analytics.AnalyticsResponses.StatusResponse;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+
+import static com.trova.backend.admin.analytics.AnalyticsFakes.FAKE_KEY;
+import static com.trova.backend.admin.analytics.AnalyticsFakes.POSTHOG;
+import static com.trova.backend.admin.analytics.AnalyticsFakes.connectFails;
+import static com.trova.backend.admin.analytics.AnalyticsFakes.json;
+import static com.trova.backend.admin.analytics.AnalyticsFakes.ok;
+import static com.trova.backend.admin.analytics.AnalyticsFakes.posthog;
+import static com.trova.backend.admin.analytics.AnalyticsFakes.sparseTables;
+import static com.trova.backend.admin.analytics.AnalyticsFakes.status;
+import static org.assertj.core.api.Assertions.assertThat;
+
+class PostHogDashboardServiceTest {
+
+    private static final PostHogConfigResult OK = new PostHogOk(POSTHOG);
+    private static final Map<String, Function<Call, CompletableFuture<AnalyticsHttp.Result>>> NONE = Map.of();
+
+    /** 실제 PostHog에서 받은 retention 400 본문과 같은 모양 */
+    private static final String NO_COMMON_TYPE_DETAIL = "ClickHouse couldn't find a common type for these expressions.\n"
+            + "Cast comparison operands, conditional branches, or UNION columns to the same type.";
+
+    private final MutableClock clock = new MutableClock(AnalyticsFakes.DASH_NOW);
+    private final List<String> logs = new CopyOnWriteArrayList<>();
+
+    private PostHogDashboardService service(FakeHttp http, PostHogConfigResult config, Duration timeout) {
+        return new PostHogDashboardService(() -> config, http, clock, timeout, Duration.ofSeconds(30), logs::add);
+    }
+
+    private PostHogDashboardService service(FakeHttp http) {
+        return service(http, OK, Duration.ofSeconds(10));
+    }
+
+    private static FakeHttp fake(Map<String, Function<Call, CompletableFuture<AnalyticsHttp.Result>>> fail) {
+        return new FakeHttp(posthog(sparseTables(), fail));
+    }
+
+    private static Function<Call, CompletableFuture<AnalyticsHttp.Result>> always(CompletableFuture<AnalyticsHttp.Result> r) {
+        return c -> r;
+    }
+
+    @Test
+    void 쿼리_API에_HogQL을_Bearer_키로_보낸다() {
+        FakeHttp http = fake(NONE);
+        service(http).getDashboard(30, false);
+        Call first = http.calls.get(0);
+        assertThat(first.url()).isEqualTo("https://eu.posthog.com/api/projects/369460/query/");
+        assertThat(first.headers()).containsEntry("Authorization", "Bearer " + FAKE_KEY);
+        Map<?, ?> body = AnalyticsFakes.JSON.readValue(first.body(), Map.class);
+        assertThat(((Map<?, ?>) body.get("query")).get("kind")).isEqualTo("HogQLQuery");
+    }
+
+    @Test
+    void 쿼리_6개를_부르고_30초_동안은_캐시_새로_받기는_캐시를_건너뛴다() {
+        FakeHttp http = fake(NONE);
+        PostHogDashboardService svc = service(http);
+        DashboardResponse a = svc.getDashboard(30, false);
+        assertThat(a).isInstanceOfSatisfying(DashboardOk.class, ok -> assertThat(ok.cached()).isFalse());
+        assertThat(http.calls).hasSize(6);
+        clock.advance(Duration.ofSeconds(10));
+        assertThat(svc.getDashboard(30, false)).isInstanceOfSatisfying(DashboardOk.class, ok -> assertThat(ok.cached()).isTrue());
+        assertThat(http.calls).hasSize(6);
+        svc.getDashboard(30, true);
+        assertThat(http.calls).hasSize(12);
+        clock.advance(Duration.ofSeconds(31));
+        svc.getDashboard(30, false);
+        assertThat(http.calls).hasSize(18);
+    }
+
+    @Test
+    void 키가_없으면_missing이고_PostHog를_부르지_않는다() {
+        FakeHttp http = fake(NONE);
+        DashboardResponse r = service(http, new PostHogMissing(), Duration.ofSeconds(10)).getDashboard(7, false);
+        assertThat(r).isEqualTo(new DashboardFailed(ApiError.of("missing"), null));
+        assertThat(http.calls).isEmpty();
+    }
+
+    @Test
+    void 값이_빠지면_incomplete와_빠진_이름() {
+        PostHogConfigResult inc = new PostHogIncomplete(List.of(AnalyticsKeys.POSTHOG_KEY), null, "369460");
+        DashboardResponse r = service(fake(NONE), inc, Duration.ofSeconds(10)).getDashboard(7, false);
+        assertThat(((DashboardFailed) r).error()).isEqualTo(ApiError.incomplete(List.of("POSTHOG_QUERY_API_KEY")));
+    }
+
+    @Test
+    void 인증_실패면_unauthorized이고_마지막_성공_값을_같이_준다() {
+        FakeHttp http = fake(NONE);
+        PostHogDashboardService svc = service(http);
+        svc.getDashboard(30, false);
+        http.set(always(status(401, "{}")));
+        clock.advance(Duration.ofSeconds(60));
+        DashboardFailed r = (DashboardFailed) svc.getDashboard(30, false);
+        assertThat(r.error()).isEqualTo(new ApiError("unauthorized", 401, null));
+        assertThat(r.lastGood()).isNotNull();
+        assertThat(r.lastGood().data().totals().realEvents90()).isEqualTo(26);
+        assertThat(r.lastGood().fetchedAt()).isEqualTo("2026-12-01T09:00:00.000Z");
+    }
+
+    @Test
+    void 네트워크_오류는_network이고_오류에_키가_섞이지_않는다() {
+        DashboardResponse r = service(new FakeHttp(c -> connectFails(FAKE_KEY))).getDashboard(7, false);
+        assertThat(((DashboardFailed) r).error()).isEqualTo(ApiError.of("network"));
+        assertThat(json(r)).doesNotContain(FAKE_KEY);
+        assertThat(String.join("\n", logs)).doesNotContain(FAKE_KEY).contains("[admin-analytics] 조회 실패 overview: network");
+    }
+
+    @Test
+    void 시간_제한을_넘기면_network로_답하고_기다리지_않는다() {
+        FakeHttp never = new FakeHttp(c -> new CompletableFuture<>());
+        long started = System.nanoTime();
+        DashboardResponse r = service(never, OK, Duration.ofMillis(100)).getDashboard(7, false);
+        assertThat(((DashboardFailed) r).error()).isEqualTo(ApiError.of("network"));
+        // 쿼리 6개가 동시에 돌므로 시간 제한 한 번만큼만 기다린다
+        assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(3));
+    }
+
+    @Test
+    void 모두_500이면_upstream() {
+        DashboardResponse r = service(new FakeHttp(always(status(500, "{}")))).getDashboard(7, false);
+        assertThat(((DashboardFailed) r).error()).isEqualTo(new ApiError("upstream", 500, null));
+    }
+
+    @Test
+    void retention만_400이면_나머지는_정상이고_failed에_retention만_있다() {
+        String body = json(Map.of("type", "validation_error", "code", "no_common_type", "detail", NO_COMMON_TYPE_DETAIL));
+        FakeHttp http = fake(Map.of("retention", c -> status(400, body)));
+        PostHogDashboardService svc = service(http);
+        DashboardOk r = (DashboardOk) svc.getDashboard(30, false);
+        assertThat(r.data().failed()).containsExactly("retention");
+        assertThat(r.data().totals().realEvents90()).isEqualTo(26);
+        assertThat(r.data().cohorts()).isEmpty();
+        // 실패가 섞인 결과는 캐시하지 않는다 → 다음 요청에서 다시 부른다
+        svc.getDashboard(30, false);
+        assertThat(http.calls).hasSize(12);
+    }
+
+    @Test
+    void 세션_쿼리_둘_중_하나만_실패해도_세션_묶음_전체를_실패로() {
+        DashboardOk r = (DashboardOk) service(fake(Map.of("sessionsId", c -> status(500, "{}")))).getDashboard(7, false);
+        assertThat(r.data().failed()).containsExactly("sessions");
+    }
+
+    @Test
+    void 개요가_실패하면_데이터_거의_없음으로_단정하지_않는다() {
+        DashboardOk r = (DashboardOk) service(fake(Map.of("overview", c -> status(500, "{}")))).getDashboard(7, false);
+        assertThat(r.data().mode()).isEqualTo("normal");
+        assertThat(r.data().failed()).containsExactly("overview");
+    }
+
+    @Test
+    void 한_쿼리라도_인증_실패나_네트워크면_전체_연결_실패() {
+        DashboardResponse a = service(fake(Map.of("funnel", c -> status(401, "{}")))).getDashboard(7, false);
+        assertThat(((DashboardFailed) a).error()).isEqualTo(new ApiError("unauthorized", 401, null));
+        DashboardResponse b = service(fake(Map.of("features", c -> connectFails(FAKE_KEY)))).getDashboard(7, false);
+        assertThat(((DashboardFailed) b).error()).isEqualTo(ApiError.of("network"));
+    }
+
+    @Test
+    void 실패한_조회_이름과_code_detail을_로그_한_줄로_남기고_키와_code는_응답에_없다() {
+        String body = json(Map.of("type", "validation_error", "code", "no_common_type",
+                "detail", NO_COMMON_TYPE_DETAIL + " " + FAKE_KEY));
+        DashboardResponse r = service(fake(Map.of("retention", c -> status(400, body)))).getDashboard(30, false);
+        assertThat(logs).containsExactly("[admin-analytics] 조회 실패 retention: upstream · 400 · no_common_type · "
+                + "ClickHouse couldn't find a common type for these expressions. Cast comparison operands, conditional branches, "
+                + "or UNION columns to the same type. [숨김]");
+        assertThat(String.join("\n", logs)).doesNotContain(FAKE_KEY).doesNotContainPattern("\\b26\\b");
+        assertThat(json(r)).doesNotContain("no_common_type").doesNotContain(FAKE_KEY);
+    }
+
+    @Test
+    void 성공하면_로그가_없다() {
+        service(fake(NONE)).getDashboard(7, false);
+        assertThat(logs).isEmpty();
+    }
+
+    @Test
+    void 같은_기간_동시_요청은_한_번만_조회한다() throws Exception {
+        CompletableFuture<AnalyticsHttp.Result> gate = new CompletableFuture<>();
+        Map<String, String> tables = sparseTables();
+        FakeHttp http = new FakeHttp(c -> gate.thenApply(x -> new AnalyticsHttp.Result(200,
+                tables.getOrDefault(AnalyticsFakes.queryName(c), "{\"columns\":[],\"results\":[]}"))));
+        PostHogDashboardService svc = service(http);
+        ExecutorService pool = Executors.newFixedThreadPool(3);
+        try {
+            List<Future<DashboardResponse>> fs = List.of(
+                    pool.submit(() -> svc.getDashboard(30, false)),
+                    pool.submit(() -> svc.getDashboard(30, false)),
+                    pool.submit(() -> svc.getDashboard(30, false)));
+            // 첫 요청이 6개를 보낼 때까지 기다린 뒤 나머지가 합류할 시간을 준다
+            while (http.calls.size() < 6) {
+                Thread.onSpinWait();
+            }
+            Thread.sleep(200);
+            gate.complete(null);
+            for (Future<DashboardResponse> f : fs) {
+                assertThat(f.get(5, TimeUnit.SECONDS)).isInstanceOf(DashboardOk.class);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(http.calls).hasSize(6);
+    }
+
+    @Test
+    void 연결_상태는_키_값_없이_호스트_프로젝트_실제_이벤트_목록() {
+        String events = AnalyticsFakes.table(AnalyticsFakes.row("event", "trip_created", "cnt", 6, "last_seen", "2026-11-26 18:00:00"));
+        StatusResponse s = service(new FakeHttp(c -> ok(events))).getStatus(false);
+        assertThat(s.configured()).isTrue();
+        assertThat(s.keyFileFound()).isTrue();
+        assertThat(s.host()).isEqualTo("https://eu.posthog.com");
+        assertThat(s.projectId()).isEqualTo("369460");
+        assertThat(s.missing()).isEmpty();
+        assertThat(s.check()).isEqualTo(new PostHogCheckOk("2026-12-01T09:00:00.000Z",
+                List.of(new EventSeen("trip_created", 6, "2026-11-26 18:00:00"))));
+        assertThat(s.expectedEvents()).anySatisfy(e -> {
+            assertThat(e.name()).isEqualTo("같이 고치기");
+            assertThat(e.event()).isNull();
+        });
+        assertThat(s.expectedEvents()).extracting(AnalyticsResponses.ExpectedEvent::event)
+                .contains("video_analysis_succeeded", "app_backgrounded");
+        assertThat(json(s)).doesNotContain(FAKE_KEY);
+    }
+
+    @Test
+    void 연결_상태_키_없음이면_확인하지_않고_인증_실패는_check에() {
+        StatusResponse missing = service(fake(NONE), new PostHogMissing(), Duration.ofSeconds(10)).getStatus(false);
+        assertThat(missing.keyFileFound()).isFalse();
+        assertThat(missing.configured()).isFalse();
+        assertThat(missing.check()).isNull();
+        StatusResponse bad = service(new FakeHttp(always(status(403, "{}")))).getStatus(false);
+        assertThat(bad.check()).isEqualTo(new CheckFailed("2026-12-01T09:00:00.000Z", new ApiError("unauthorized", 403, null)));
+    }
+}
