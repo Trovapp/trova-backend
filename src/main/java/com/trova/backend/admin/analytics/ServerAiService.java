@@ -41,7 +41,7 @@ import java.util.stream.Stream;
 
 /**
  * 서버·AI 묶음(trova-admin server/serverAi.ts를 옮김, ADR 0069): Grafana 키 확인 → PromQL 동시 실행 → 화면용 변환.
- * 캐시·새로 받기 하한·실패 캐시는 사용자 지표({@link PostHogDashboardService})와 같은 값.
+ * 캐시·새로 받기 하한·실패 캐시(새로 받기면 429 말고는 다시 조회, #611)는 사용자 지표({@link PostHogDashboardService})와 같은 규칙.
  * 키·권한·네트워크 문제면 화면 전체를 연결 실패로, 그 밖의 실패는 그 카드 묶음만 실패로 보낸다. 단일 JVM 메모리 범위.
  */
 @Service
@@ -133,19 +133,20 @@ public class ServerAiService {
         }
         if (fatal != null || raw.isEmpty()) {
             // 실패도 짧게 캐시: 장애 때 화면을 열 때마다 18회·시간 제한만큼 기다리지 않게
-            return new Fetched<>(new ServerAiFailed(toApiError(fatal != null ? fatal : firstError)),
-                    PostHogDashboardService.FAILURE_TTL);
+            ApiError shown = toApiError(fatal != null ? fatal : firstError);
+            return new Fetched<>(new ServerAiFailed(shown), PostHogDashboardService.FAILURE_TTL,
+                    PostHogDashboardService.retryOnRefresh(shown));
         }
         ServerAi data;
         try {
             data = ServerTransform.buildServerAi(raw, period, now, new ArrayList<>(failed));
         } catch (RuntimeException e) {
             log.accept("[admin-analytics] Grafana 변환 실패: " + e.getClass().getSimpleName());
-            return new Fetched<>(new ServerAiFailed(ApiError.of("upstream")), PostHogDashboardService.FAILURE_TTL);
+            return new Fetched<>(new ServerAiFailed(ApiError.of("upstream")), PostHogDashboardService.FAILURE_TTL, true);
         }
         ServerAiOk value = new ServerAiOk(data, PostHogDashboardService.fmt(now), false);
         // 일부가 실패한 묶음은 짧게만 캐시한다
-        return new Fetched<>(value, failed.isEmpty() ? ttl : PostHogDashboardService.FAILURE_TTL);
+        return new Fetched<>(value, failed.isEmpty() ? ttl : PostHogDashboardService.FAILURE_TTL, !failed.isEmpty());
     }
 
     public GrafanaStatus getStatus(boolean refresh) {
@@ -175,6 +176,7 @@ public class ServerAiService {
                 url,
                 c instanceof GrafanaIncomplete inc ? inc.missing() : List.of(),
                 check);
-        return new Fetched<>(value, check instanceof CheckFailed ? PostHogDashboardService.FAILURE_TTL : ttl);
+        return new Fetched<>(value, check instanceof CheckFailed ? PostHogDashboardService.FAILURE_TTL : ttl,
+                check instanceof CheckFailed cf && PostHogDashboardService.retryOnRefresh(cf.error()));
     }
 }
