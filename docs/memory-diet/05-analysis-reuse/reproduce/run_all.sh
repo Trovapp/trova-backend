@@ -43,6 +43,8 @@ export THP_MODE="${THP_MODE:-off}"
 export FAKE_IMAGE_KIB="${FAKE_IMAGE_KIB:-600}"
 export BURST_DIR="$HERE" SEED4_DIR="$BURST4"
 export APP_EXTRA_ENV="$HEAVY/configs/c5-c1only.env"
+# compose 보간용 기본값(빌드·down이 APP_JAR 없이 멈추지 않게, 4단계의 APP_JAR=main과 같은 역할). 회차마다 run_reuse.py가 before·after로 덮는다.
+export APP_JAR=before
 
 say() { echo "$(date +%H:%M:%S) [run_all $MODE] $*"; }
 
