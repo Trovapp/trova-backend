@@ -62,6 +62,20 @@ host_sample() {
 }
 
 if [ "$MODE" = preflight ]; then
+  # Docker Desktop이 꺼져 있으면 한 번 켜고 최대 3분 기다린다. 약관·로그인 창은 누르지 않는다(뜨면 켜기 실패로 끝남).
+  if ! docker info >/dev/null 2>&1; then
+    say "도커가 응답하지 않아 Docker Desktop을 켬"
+    # MSYS_NO_PATHCONV=1이라 cmd 인수는 //c가 아니라 /c 그대로 넘긴다. docker desktop start가 오래 붙잡지 않게 3분 상한.
+    if ! timeout 180 docker desktop start >/dev/null 2>&1; then
+      cmd /c start "" "C:/Program Files/Docker/Docker/Docker Desktop.exe" >/dev/null 2>&1
+    fi
+    for _ in $(seq 1 36); do
+      docker info >/dev/null 2>&1 && break
+      sleep 5
+    done
+    docker info >/dev/null 2>&1 || { say "도커 켜기 실패(3분 안에 docker info 응답 없음)"; exit 4; }
+    say "도커 켜짐"
+  fi
   say "도커 서버"
   docker version --format '{{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}} kernel {{.Server.KernelVersion}}'
   docker info --format 'NCPU {{.NCPU}}, MemTotal {{.MemTotal}}, cgroup v{{.CgroupVersion}}, OS {{.OperatingSystem}}'
