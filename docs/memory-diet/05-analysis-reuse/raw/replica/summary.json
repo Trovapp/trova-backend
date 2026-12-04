@@ -70,8 +70,8 @@
   },
   {
    "dir": "run-3-after",
-   "rep": null,
-   "jar": null,
+   "rep": 3,
+   "jar": "after",
    "jar_info": null,
    "stopped": null,
    "error": null,
@@ -575,8 +575,8 @@
    }
   },
   {
-   "rep": null,
-   "jar": null,
+   "rep": 3,
+   "jar": "after",
    "case": "a5",
    "shares": 5,
    "jobs": 5,
@@ -628,8 +628,8 @@
    "flow": null
   },
   {
-   "rep": null,
-   "jar": null,
+   "rep": 3,
+   "jar": "after",
    "case": "dup_same_user",
    "shares": 5,
    "jobs": 1,
@@ -669,8 +669,8 @@
    "flow": null
   },
   {
-   "rep": null,
-   "jar": null,
+   "rep": 3,
+   "jar": "after",
    "case": "dup_many_users",
    "shares": 5,
    "jobs": 5,
@@ -722,8 +722,8 @@
    "flow": null
   },
   {
-   "rep": null,
-   "jar": null,
+   "rep": 3,
+   "jar": "after",
    "case": "dup_many_users_late",
    "shares": 5,
    "jobs": 5,
