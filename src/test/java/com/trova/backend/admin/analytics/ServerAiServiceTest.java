@@ -320,7 +320,7 @@ class ServerAiServiceTest {
         ServerAiService svc = service(http);
         svc.get(30, false);
         clock.advance(Duration.ofSeconds(29));
-        assertThat(svc.get(30, true)).isEqualTo(new ServerAiFailed(new ApiError("unauthorized", 401, null)));
+        assertThat(svc.get(30, false)).isEqualTo(new ServerAiFailed(new ApiError("unauthorized", 401, null)));
         assertThat(http.calls).hasSize(18);
         http.set(prom(normalProm(), Map.of("p95Range", c -> status(422, PROM_FAKE_FAILURE))));
         clock.advance(Duration.ofSeconds(1));
@@ -340,8 +340,8 @@ class ServerAiServiceTest {
         assertThat(svc.get(30, false)).isInstanceOf(ServerAiFailed.class);
         http.set(prom(normalProm(), NONE));
         clock.advance(Duration.ofSeconds(29));
-        // 실패 캐시 안에서는 새로 받기도 다시 부르지 않는다
-        assertThat(svc.get(30, true)).isInstanceOf(ServerAiFailed.class);
+        // 실패 캐시 안에서는 (새로 받기가 아니면) 다시 부르지 않는다
+        assertThat(svc.get(30, false)).isInstanceOf(ServerAiFailed.class);
         assertThat(http.calls).hasSize(18);
         clock.advance(Duration.ofSeconds(1));
         ServerAiOk fresh = (ServerAiOk) svc.get(30, false);
@@ -357,14 +357,57 @@ class ServerAiServiceTest {
     }
 
     @Test
-    void 연결_확인_실패도_30초_캐시한다() {
+    void 연결_확인_실패도_30초_캐시하고_새로_받기면_바로_다시_부른다() {
         FakeHttp http = new FakeHttp(c -> AnalyticsFakes.connectFails(FAKE_GRAFANA_TOKEN));
         ServerAiService svc = service(http);
         assertThat(svc.getStatus(false).check()).isInstanceOf(AnalyticsResponses.CheckFailed.class);
         clock.advance(Duration.ofSeconds(29));
-        svc.getStatus(true);
+        svc.getStatus(false);
         assertThat(http.calls).hasSize(1);
         assertThat(logs).containsExactly("[admin-analytics] Grafana 조회 실패 ping: network · IOException");
+        svc.getStatus(true);
+        assertThat(http.calls).hasSize(2);
+    }
+
+    @Test
+    void 실패_캐시는_새로_받기면_5초_뒤_다시_조회하고_성공_캐시는_30초_안이면_그대로_준다() {
+        FakeHttp http = new FakeHttp(c -> AnalyticsFakes.connectFails(FAKE_GRAFANA_TOKEN));
+        ServerAiService svc = service(http);
+        assertThat(svc.get(30, false)).isInstanceOf(ServerAiFailed.class);
+        assertThat(http.calls).hasSize(18);
+        http.set(prom(normalProm(), NONE));
+        clock.advance(Duration.ofSeconds(4));
+        assertThat(svc.get(30, true)).isInstanceOf(ServerAiFailed.class);
+        assertThat(http.calls).hasSize(18);
+        clock.advance(Duration.ofSeconds(1));
+        assertThat(((ServerAiOk) svc.get(30, true)).cached()).isFalse();
+        assertThat(http.calls).hasSize(36);
+        clock.advance(Duration.ofSeconds(29));
+        assertThat(((ServerAiOk) svc.get(30, true)).cached()).isTrue();
+        assertThat(http.calls).hasSize(36);
+    }
+
+    @Test
+    void 묶음_하나만_429인_일부_실패는_새로_받기여도_30초_동안_다시_부르지_않는다() {
+        FakeHttp http = new FakeHttp(prom(normalProm(), Map.of("p95Range", c -> status(429, PROM_FAKE_FAILURE))));
+        ServerAiService svc = service(http);
+        assertThat(((ServerAiOk) svc.get(30, false)).data().failed()).containsExactly("latency");
+        clock.advance(Duration.ofSeconds(29));
+        svc.get(30, true);
+        assertThat(http.calls).hasSize(18);
+        clock.advance(Duration.ofSeconds(1));
+        svc.get(30, true);
+        assertThat(http.calls).hasSize(36);
+    }
+
+    @Test
+    void 인증_실패는_새로_받기여도_30초_동안_다시_부르지_않는다() {
+        FakeHttp http = new FakeHttp(c -> status(401, PROM_UNAUTHORIZED));
+        ServerAiService svc = service(http);
+        svc.get(30, false);
+        clock.advance(Duration.ofSeconds(29));
+        svc.get(30, true);
+        assertThat(http.calls).hasSize(18);
     }
 
     @Test

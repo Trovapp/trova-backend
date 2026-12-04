@@ -112,9 +112,9 @@ class PostHogDashboardServiceTest {
         PostHogDashboardService svc = service(http);
         assertThat(svc.getDashboard(30, false)).isInstanceOf(DashboardFailed.class);
         assertThat(http.calls).hasSize(6);
-        // 실패 30초 캐시 안에서는 새로 받기도 다시 부르지 않는다
+        // 실패 30초 캐시 안에서는 (새로 받기가 아니면) 다시 부르지 않는다
         clock.advance(Duration.ofSeconds(29));
-        assertThat(svc.getDashboard(30, true)).isInstanceOf(DashboardFailed.class);
+        assertThat(svc.getDashboard(30, false)).isInstanceOf(DashboardFailed.class);
         assertThat(http.calls).hasSize(6);
         http.set(posthog(sparseTables(), NONE));
         clock.advance(Duration.ofSeconds(1));
@@ -219,7 +219,7 @@ class PostHogDashboardServiceTest {
         DashboardFailed first = (DashboardFailed) svc.getDashboard(30, false);
         assertThat(http.calls).hasSize(12);
         clock.advance(Duration.ofSeconds(29));
-        DashboardFailed again = (DashboardFailed) svc.getDashboard(30, true);
+        DashboardFailed again = (DashboardFailed) svc.getDashboard(30, false);
         assertThat(http.calls).hasSize(12);
         assertThat(again).isEqualTo(first);
         assertThat(again.lastGood()).isNotNull();
@@ -234,7 +234,7 @@ class PostHogDashboardServiceTest {
         PostHogDashboardService svc = service(never, OK, Duration.ofMillis(100));
         assertThat(((DashboardFailed) svc.getDashboard(7, false)).error()).isEqualTo(ApiError.of("network"));
         long started = System.nanoTime();
-        assertThat(((DashboardFailed) svc.getDashboard(7, true)).error()).isEqualTo(ApiError.of("network"));
+        assertThat(((DashboardFailed) svc.getDashboard(7, false)).error()).isEqualTo(ApiError.of("network"));
         assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofMillis(50));
         assertThat(never.calls).hasSize(6);
     }
@@ -309,16 +309,144 @@ class PostHogDashboardServiceTest {
     }
 
     @Test
-    void 연결_상태_확인_실패도_30초_캐시하고_새로_받기도_그_안에서는_다시_부르지_않는다() {
+    void 연결_상태_확인_실패는_30초_캐시하고_새로_받기면_바로_다시_부른다() {
         FakeHttp http = new FakeHttp(always(status(500, "{}")));
         PostHogDashboardService svc = service(http);
         assertThat(svc.getStatus(false).check()).isInstanceOf(CheckFailed.class);
         clock.advance(Duration.ofSeconds(29));
-        svc.getStatus(true);
+        svc.getStatus(false);
         assertThat(http.calls).hasSize(1);
-        clock.advance(Duration.ofSeconds(1));
         svc.getStatus(true);
         assertThat(http.calls).hasSize(2);
+    }
+
+    @Test
+    void 실패_캐시는_새로_받기면_5초_뒤_다시_조회하고_성공_캐시는_30초_안이면_그대로_준다() {
+        FakeHttp http = fake(NONE);
+        http.set(always(status(500, "{}")));
+        PostHogDashboardService svc = service(http);
+        assertThat(svc.getDashboard(30, false)).isInstanceOf(DashboardFailed.class);
+        assertThat(http.calls).hasSize(6);
+        // 실패 중 새로 받기 연타는 5초 하한 안에서는 외부를 부르지 않는다(PostHog 한도 보호)
+        http.set(posthog(sparseTables(), NONE));
+        clock.advance(Duration.ofSeconds(4));
+        assertThat(svc.getDashboard(30, true)).isInstanceOf(DashboardFailed.class);
+        assertThat(http.calls).hasSize(6);
+        // 재시작 직후 첫 조회가 실패해도 [다시 연결]·메뉴 재진입(refresh=1)이 30초를 기다리지 않는다
+        clock.advance(Duration.ofSeconds(1));
+        assertThat(svc.getDashboard(30, true)).isInstanceOfSatisfying(DashboardOk.class, ok -> assertThat(ok.cached()).isFalse());
+        assertThat(http.calls).hasSize(12);
+        // 성공 캐시는 새로 받기 하한 30초를 그대로 지킨다(PostHog 한도 보호)
+        clock.advance(Duration.ofSeconds(29));
+        assertThat(svc.getDashboard(30, true)).isInstanceOfSatisfying(DashboardOk.class, ok -> assertThat(ok.cached()).isTrue());
+        assertThat(http.calls).hasSize(12);
+    }
+
+    @Test
+    void 한도_초과_429_실패는_새로_받기여도_30초_동안_다시_부르지_않는다() {
+        FakeHttp http = new FakeHttp(always(status(429, "{}")));
+        PostHogDashboardService svc = service(http);
+        assertThat(((DashboardFailed) svc.getDashboard(30, false)).error()).isEqualTo(new ApiError("upstream", 429, null));
+        assertThat(http.calls).hasSize(6);
+        clock.advance(Duration.ofSeconds(29));
+        svc.getDashboard(30, true);
+        assertThat(http.calls).hasSize(6);
+        clock.advance(Duration.ofSeconds(1));
+        svc.getDashboard(30, true);
+        assertThat(http.calls).hasSize(12);
+    }
+
+    @Test
+    void 일부_실패한_묶음도_새로_받기면_5초_뒤_다시_조회한다() {
+        FakeHttp http = fake(Map.of("retention", c -> status(400, "{}")));
+        PostHogDashboardService svc = service(http);
+        assertThat(((DashboardOk) svc.getDashboard(30, false)).data().failed()).containsExactly("retention");
+        http.set(posthog(sparseTables(), NONE));
+        clock.advance(Duration.ofSeconds(5));
+        assertThat(((DashboardOk) svc.getDashboard(30, true)).data().failed()).isEmpty();
+        assertThat(http.calls).hasSize(12);
+    }
+
+    @Test
+    void retention만_429인_일부_실패는_새로_받기여도_30초_동안_다시_부르지_않는다() {
+        FakeHttp http = fake(Map.of("retention", c -> status(429, "{}")));
+        PostHogDashboardService svc = service(http);
+        assertThat(((DashboardOk) svc.getDashboard(30, false)).data().failed()).containsExactly("retention");
+        assertThat(http.calls).hasSize(6);
+        clock.advance(Duration.ofSeconds(29));
+        assertThat(((DashboardOk) svc.getDashboard(30, true)).data().failed()).containsExactly("retention");
+        assertThat(http.calls).hasSize(6);
+        clock.advance(Duration.ofSeconds(1));
+        svc.getDashboard(30, true);
+        assertThat(http.calls).hasSize(12);
+    }
+
+    @Test
+    void 전부_실패에_500과_429가_섞이면_첫_오류가_500이어도_새로_받기를_30초_막는다() {
+        FakeHttp http = new FakeHttp(c -> "overview".equals(AnalyticsFakes.queryName(c)) ? status(500, "{}") : status(429, "{}"));
+        PostHogDashboardService svc = service(http);
+        assertThat(((DashboardFailed) svc.getDashboard(30, false)).error()).isEqualTo(new ApiError("upstream", 500, null));
+        clock.advance(Duration.ofSeconds(29));
+        svc.getDashboard(30, true);
+        assertThat(http.calls).hasSize(6);
+    }
+
+    @Test
+    void 키_오류_401_403은_새로_받기여도_30초_동안_다시_부르지_않는다() {
+        for (int code : new int[] {401, 403}) {
+            FakeHttp http = new FakeHttp(always(status(code, "{}")));
+            PostHogDashboardService svc = service(http);
+            svc.getDashboard(30, false);
+            clock.advance(Duration.ofSeconds(29));
+            svc.getDashboard(30, true);
+            assertThat(svc.getStatus(false).check()).isInstanceOf(CheckFailed.class);
+            clock.advance(Duration.ofSeconds(29));
+            svc.getStatus(true);
+            assertThat(http.calls).hasSize(7);
+            clock.advance(Duration.ofSeconds(60));
+        }
+    }
+
+    @Test
+    void 새로_받기_여부는_묶음_오류에_429_401_403이_하나라도_있으면_막는다() {
+        ApiError e500 = new ApiError("upstream", 500, null);
+        assertThat(PostHogDashboardService.retryOnRefresh(List.of(e500, ApiError.of("network")))).isTrue();
+        assertThat(PostHogDashboardService.retryOnRefresh(List.of(e500, new ApiError("upstream", 429, null)))).isFalse();
+        assertThat(PostHogDashboardService.retryOnRefresh(List.of(new ApiError("unauthorized", 401, null)))).isFalse();
+        assertThat(PostHogDashboardService.retryOnRefresh(List.of(new ApiError("unauthorized", 403, null)))).isFalse();
+    }
+
+    @Test
+    void 실패_캐시_뒤_새로_받기_두_개가_동시에_와도_한_번만_조회한다() throws Exception {
+        FakeHttp http = new FakeHttp(always(status(500, "{}")));
+        PostHogDashboardService svc = service(http);
+        svc.getDashboard(30, false);
+        assertThat(http.calls).hasSize(6);
+        clock.advance(Duration.ofSeconds(5));
+        CompletableFuture<AnalyticsHttp.Result> gate = new CompletableFuture<>();
+        Map<String, String> tables = sparseTables();
+        http.set(c -> gate.thenApply(x -> new AnalyticsHttp.Result(200,
+                tables.getOrDefault(AnalyticsFakes.queryName(c), "{\"columns\":[],\"results\":[]}"))));
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            List<Future<DashboardResponse>> fs = List.of(
+                    pool.submit(() -> svc.getDashboard(30, true)),
+                    pool.submit(() -> svc.getDashboard(30, true)));
+            while (http.calls.size() < 9) {
+                Thread.onSpinWait();
+            }
+            Thread.sleep(200);
+            gate.complete(null);
+            for (Future<DashboardResponse> f : fs) {
+                assertThat(f.get(5, TimeUnit.SECONDS)).isInstanceOf(DashboardOk.class);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(http.calls).hasSize(12);
+        // 끝난 직후 들어온 새로 받기도 다시 부르지 않는다(성공 하한 30초)
+        svc.getDashboard(30, true);
+        assertThat(http.calls).hasSize(12);
     }
 
     @Test

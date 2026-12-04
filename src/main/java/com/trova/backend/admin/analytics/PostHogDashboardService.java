@@ -31,6 +31,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -47,7 +48,9 @@ import java.util.stream.Stream;
 
 /**
  * 사용자 지표 묶음(trova-admin server/service.ts를 옮김, ADR 0069): 키 확인 → HogQL 6개 실행(동시 최대 3개) → 화면용 변환.
- * 성공 60초·실패 30초 캐시, 새로 받기도 30초 안에는 캐시(PostHog 시간당 한도 보호), 같은 기간 동시 요청은 한 번만 조회,
+ * 성공 60초·실패 30초 캐시, 새로 받기도 성공 후 30초 안에는 캐시(PostHog 시간당 한도 보호)·실패 캐시는 새로 받기면 5초 뒤
+ * 다시 조회(429·401·403은 30초 유지, #611),
+ * 같은 기간 동시 요청은 한 번만 조회,
  * 실패하면 마지막 성공 값을 같이 준다. 단일 JVM 메모리 범위.
  */
 @Service
@@ -62,6 +65,11 @@ public class PostHogDashboardService {
      * PostHog 쿼리 API 한도(시간당 2400회 = 분당 40회) 안에 든다.
      */
     static final Duration REFRESH_FLOOR = Duration.ofSeconds(30);
+    /**
+     * 다시 조회해 볼 만한 실패 결과(시간 초과·일시 장애)의 새로 받기 하한(#611). 실패 중 새로 받기를 연타해도 외부 호출은
+     * 기간별 5초에 한 번이다(PostHog 묶음 6쿼리면 분당 최대 72회/기간, 실패 중에만).
+     */
+    static final Duration FAILED_REFRESH_FLOOR = Duration.ofSeconds(5);
     static final DateTimeFormatter ISO_MILLIS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC);
     private static final Logger LOG = LoggerFactory.getLogger(PostHogDashboardService.class);
 
@@ -93,8 +101,8 @@ public class PostHogDashboardService {
         this.clock = clock;
         this.ttl = ttl;
         this.log = log;
-        this.cache = new QueryCache<>(clock, REFRESH_FLOOR);
-        this.statusCache = new QueryCache<>(clock, REFRESH_FLOOR);
+        this.cache = new QueryCache<>(clock, REFRESH_FLOOR, FAILED_REFRESH_FLOOR);
+        this.statusCache = new QueryCache<>(clock, REFRESH_FLOOR, FAILED_REFRESH_FLOOR);
     }
 
     static String fmt(Instant t) {
@@ -106,6 +114,24 @@ public class PostHogDashboardService {
             return new ApiError(p.kind(), p.status(), null);
         }
         return ApiError.of("upstream");
+    }
+
+    /**
+     * 실패 캐시를 새로 받기(refresh=1)에서 짧은 하한 뒤 다시 조회할지(#611). 묶음 안 오류 중 하나라도 한도 초과(429)나
+     * 키·권한 오류(401·403)면 곧바로 다시 불러도 같은 답이고 한도만 더 쓰므로 30초 실패 캐시를 그대로 지킨다(ADR 0069 §3).
+     * 나머지(재시작 직후 시간 초과·일시 장애 등)만 다시 조회한다.
+     */
+    static boolean retryOnRefresh(Collection<ApiError> errors) {
+        return errors.stream().noneMatch(PostHogDashboardService::holdOnRefresh);
+    }
+
+    static boolean retryOnRefresh(ApiError e) {
+        return retryOnRefresh(List.of(e));
+    }
+
+    private static boolean holdOnRefresh(ApiError e) {
+        Integer s = e.status();
+        return "unauthorized".equals(e.kind()) || s != null && (s == 401 || s == 403 || s == 429);
     }
 
     /** 서버 로그 한 줄: 조회 이름 + 상태 + PostHog code·detail. 키·쿼리 결과 값은 넣지 않는다. */
@@ -156,10 +182,12 @@ public class PostHogDashboardService {
         Throwable fatal = errors.values().stream()
                 .filter(e -> e instanceof PostHogException p && !"upstream".equals(p.kind()))
                 .findFirst().orElse(null);
+        // 보여 줄 오류는 하나지만 새로 받기 여부는 묶음 안 오류 전부로 본다(429가 하나라도 있으면 30초 유지)
+        boolean retryable = retryOnRefresh(errors.values().stream().map(PostHogDashboardService::toApiError).toList());
         if (fatal != null || errors.size() == queries.size()) {
-            Throwable shown = fatal != null ? fatal : errors.values().iterator().next();
+            ApiError shown = toApiError(fatal != null ? fatal : errors.values().iterator().next());
             // 실패도 짧게 캐시: 키가 틀렸거나 외부 장애일 때 화면을 열 때마다 6회·시간 제한만큼 기다리지 않게
-            return new Fetched<>(new DashboardFailed(toApiError(shown), lastGood.get(period)), FAILURE_TTL);
+            return new Fetched<>(new DashboardFailed(shown, lastGood.get(period)), FAILURE_TTL, retryable);
         }
         Set<String> failedSet = new LinkedHashSet<>();
         errors.keySet().forEach(name -> failedSet.add(PostHogQueries.QUERY_SECTION.get(name)));
@@ -172,12 +200,12 @@ public class PostHogDashboardService {
         } catch (RuntimeException e) {
             // PostHog가 예상 밖 모양(날짜가 아닌 today 등)을 주면 500 대신 화면 계약대로 upstream
             log.accept("[admin-analytics] 변환 실패: " + e.getClass().getSimpleName());
-            return new Fetched<>(new DashboardFailed(ApiError.of("upstream"), lastGood.get(period)), FAILURE_TTL);
+            return new Fetched<>(new DashboardFailed(ApiError.of("upstream"), lastGood.get(period)), FAILURE_TTL, true);
         }
         String fetchedAt = fmt(now);
         // 일부가 실패한 묶음은 마지막 성공 값으로 남기지 않고, 짧게만 캐시한다
         if (!failed.isEmpty()) {
-            return new Fetched<>(new DashboardOk(data, fetchedAt, false), FAILURE_TTL);
+            return new Fetched<>(new DashboardOk(data, fetchedAt, false), FAILURE_TTL, retryable);
         }
         lastGood.put(period, new LastGood(data, fetchedAt));
         return new Fetched<>(new DashboardOk(data, fetchedAt, false), ttl);
@@ -233,6 +261,7 @@ public class PostHogDashboardService {
                 c instanceof PostHogOk ok && !ok.config().qaIds().isEmpty(),
                 check,
                 expectedEvents());
-        return new Fetched<>(value, check instanceof CheckFailed ? FAILURE_TTL : ttl);
+        return new Fetched<>(value, check instanceof CheckFailed ? FAILURE_TTL : ttl,
+                check instanceof CheckFailed cf && retryOnRefresh(cf.error()));
     }
 }
