@@ -8,6 +8,7 @@
 #     C:/Program Files/Git/...로 바뀌지 않게). /private/tmp(맥 전용) 대신 mktemp -d.
 #   - python3 대신 쓸 수 있는 python, PYTHONUTF8=1(윈도우 기본 cp949로 한글 JSON·로그를 쓰다 깨지지 않게).
 #   - shasum → sha256sum, lsof → netstat, pkill → 저장한 PID로 kill.
+#   - 회차 시작·끝에 호스트 CPU(typeperf)·에뮬레이터 실행 여부를 raw/replica/host.jsonl에 남긴다(공유 에뮬레이터를 끄지 않으므로).
 #   - JAR는 지금 HEAD가 아니라 BEFORE_REF·AFTER_REF를 git archive(core.autocrlf=false, gradlew 줄끝 보존)로 꺼내 각각 빌드.
 # compose는 3단계 파일 + 이 폴더 compose.override.yml, 프로젝트 trova-memdiet-t67만 다룬다. 다른 compose 프로젝트·컨테이너·볼륨,
 # 운영 서버·운영 DB·실제 외부 API는 건드리지 않는다. 포트는 127.0.0.1(19196 가짜 서버 제어, 19197 Prometheus)만.
@@ -45,6 +46,21 @@ export APP_EXTRA_ENV="$HEAVY/configs/c5-c1only.env"
 
 say() { echo "$(date +%H:%M:%S) [run_all $MODE] $*"; }
 
+# 호스트 CPU(윈도우 전체, typeperf 2초 × 5번 평균)와 에뮬레이터 실행 여부. 공유 에뮬레이터(맞테스트 자동화)는 끄지 않으므로
+# 회차마다 시작·끝에 남겨 회차 사이 차이를 본다(#613). PC 이름이 든 typeperf 머리줄은 남기지 않는다.
+host_cpu() {
+  typeperf "\\Processor(_Total)\\% Processor Time" -si 2 -sc 5 2>/dev/null | tr -d '\r' \
+    | awk -F'","' 'NR > 1 && NF == 2 { gsub(/"/, "", $2); s += $2; n++ } END { if (n) printf "%.1f", s / n; else printf "null" }'
+}
+emulator_count() {
+  tasklist /FO CSV /NH 2>/dev/null | grep -ciE '^"(qemu-system-x86_64|emulator)\.exe"'
+}
+host_sample() {
+  printf '{"t": %s, "label": "%s", "host_cpu_pct_avg10s": %s, "emulator_procs": %s}\n' \
+    "$(date +%s)" "$1" "$(host_cpu)" "$(emulator_count)" >> "$RAW/host.jsonl"
+  say "호스트 $1: $(tail -1 "$RAW/host.jsonl")"
+}
+
 if [ "$MODE" = preflight ]; then
   say "도커 서버"
   docker version --format '{{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}} kernel {{.Server.KernelVersion}}'
@@ -52,14 +68,13 @@ if [ "$MODE" = preflight ]; then
   say "떠 있는 컨테이너(이름·이미지·상태)"
   docker ps --format '{{.Names}}  {{.Image}}  {{.Status}}'
   say "이 프로젝트($PROJECT)의 남은 컨테이너"
-  "${COMPOSE[@]}" ps -a --format '{{.Name}} {{.State}}' 2>&1 | head -20
+  docker ps -a --filter "label=com.docker.compose.project=$PROJECT" --format '{{.Names}} {{.State}}' 2>&1 | head -20
   say "포트 19196·19197"
   netstat -ano | grep -E '127\.0\.0\.1:1919[67] .*LISTENING' || echo "사용 없음"
   say "무거운 프로세스(에뮬레이터·안드로이드 스튜디오·다른 JVM·gradle) — 이름만"
   tasklist /FO CSV /NH | grep -iE 'qemu|emulator|studio64|java|gradle|node|vmmem' | cut -d, -f1,5 | sort | uniq -c | head -30
   say "호스트 CPU·메모리 사용"
-  wmic cpu get loadpercentage 2>/dev/null | tr -d '\r' | grep -v '^$' || true
-  wmic OS get FreePhysicalMemory,TotalVisibleMemorySize 2>/dev/null | tr -d '\r' | grep -v '^$' || true
+  echo "호스트 CPU 평균(10초): $(host_cpu)%, 에뮬레이터 프로세스 $(emulator_count)개"
   say "python $("$PY" --version 2>&1), java $(java -version 2>&1 | head -1)"
   say "하네스 문법 확인(ast, .pyc를 남기지 않음)"
   "$PY" -c "import ast,sys; [ast.parse(open(p,encoding='utf-8').read()) for p in sys.argv[1:]]" "$HERE/run_reuse.py" "$HERE/report_reuse.py" \
@@ -162,10 +177,12 @@ for side in $ORDER; do
   rep=$((rep + 1))
   dir="$RAW/run-$rep-$side"
   say "회차 $rep($side) 시작"
+  host_sample "run-$rep-$side-start"
   "$PY" "$HERE/run_reuse.py" --jar "$side" --rep "$rep" --out "$dir" --deadline "$DEADLINE" &
   echo $! > "$WORK/py.pid"
   wait "$(cat "$WORK/py.pid")" || FAILED=1
   rm -f "$WORK/py.pid"
+  host_sample "run-$rep-$side-end"
   grep -q '"error"' "$dir/meta.json" 2>/dev/null && FAILED=1
   ls "$dir"/gc.log* >/dev/null 2>&1 && gzip -f "$dir"/gc.log*
 done

@@ -258,6 +258,17 @@ def main():
     for s in summary["runs"]:
         md.append(f"- {s['dir']}: {s['minutes']}분, 멈춤 {s['stopped'] or '없음'}, 오류 {s['error'] or '없음'}, JAR {s['jar_info']},"
                   f" 로그 {s['log_counts']}, 앱 로그 {s['app_log_counts']}")
+    # 호스트 CPU·에뮬레이터(run_all.sh host_sample, 회차 시작·끝). 전체 중앙값과 20%p 넘게 다르면 그 회차를 표시한다.
+    host = read_jsonl(RAW / "host.jsonl")
+    cpus = sorted(h["host_cpu_pct_avg10s"] for h in host if h.get("host_cpu_pct_avg10s") is not None)
+    median = cpus[len(cpus) // 2] if cpus else None
+    summary["host"] = {"samples": host, "median_cpu_pct": median, "flag_threshold_pctp": 20}
+    if host:
+        md += ["", "호스트(윈도우 전체) CPU 10초 평균·에뮬레이터 프로세스 수, 회차 시작·끝:", ""]
+        for h in host:
+            c = h.get("host_cpu_pct_avg10s")
+            flag = " **← 중앙값과 20%p 넘게 다름**" if c is not None and median is not None and abs(c - median) > 20 else ""
+            md.append(f"- {h['label']}: CPU {c}%, 에뮬레이터 {h.get('emulator_procs')}개{flag}")
     (RAW / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     (RAW / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     drew = chart(runs, CAPTURE / "mem-python-dup.png")
