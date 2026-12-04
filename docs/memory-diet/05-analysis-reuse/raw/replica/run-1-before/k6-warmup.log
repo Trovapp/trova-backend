@@ -1,0 +1,53 @@
+ Image grafana/k6:0.54.0 Pulling 
+ 4f4fb700ef54 Pulling fs layer 0B
+ 707af19e45d8 Pulling fs layer 0B
+ 43c4264eed91 Pulling fs layer 0B
+ 2961e627175d Pulling fs layer 0B
+ 43c4264eed91 Downloading 1.049MB
+ 707af19e45d8 Download complete 0B
+ 43c4264eed91 Download complete 0B
+ 43c4264eed91 Extracting 1B
+ 2961e627175d Downloading 1.049MB
+ 43c4264eed91 Extracting 1B
+ 2961e627175d Downloading 1.049MB
+ 43c4264eed91 Extracting 1B
+ 2961e627175d Downloading 2.097MB
+ 4f4fb700ef54 Download complete 0B
+ 43c4264eed91 Extracting 1B
+ 2961e627175d Downloading 3.146MB
+ 43c4264eed91 Extracting 1B
+ 2961e627175d Downloading 4.194MB
+ 707af19e45d8 Pull complete 0B
+ 43c4264eed91 Pull complete 0B
+ 2961e627175d Downloading 5.243MB
+ 2961e627175d Downloading 5.243MB
+ 220862cf6e3f Download complete 0B
+ 2961e627175d Downloading 6.291MB
+ 2961e627175d Downloading 7.34MB
+ 2961e627175d Downloading 9.437MB
+ 2961e627175d Downloading 10.49MB
+ 2961e627175d Downloading 11.53MB
+ 2961e627175d Downloading 12.58MB
+ 2961e627175d Downloading 14.68MB
+ 2961e627175d Downloading 15.73MB
+ 2961e627175d Downloading 17.83MB
+ 2961e627175d Downloading 19.92MB
+ 2961e627175d Downloading 22.02MB
+ 2961e627175d Downloading 24.12MB
+ 2961e627175d Downloading 26.21MB
+ 2961e627175d Downloading 28.31MB
+ 2961e627175d Download complete 0B
+ 2961e627175d Extracting 1B
+ 2961e627175d Extracting 1B
+ 2961e627175d Extracting 1B
+ 2961e627175d Extracting 1B
+ 4f4fb700ef54 Pull complete 0B
+ 2961e627175d Pull complete 0B
+ Image grafana/k6:0.54.0 Pulled 
+ Container trova-memdiet-t67-k6-run-88678703f97b Creating 
+ Container trova-memdiet-t67-k6-run-88678703f97b Created 
+time="2026-12-04T16:14:44Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-04T16:14:53Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-04T16:14:57Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-04T16:15:41Z" level=warning msg="Request Failed" error="request timeout"
+analysis-warmup: users=5 sse=3 sessions=17 reqs=236 p95=881ms ok=236 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=4

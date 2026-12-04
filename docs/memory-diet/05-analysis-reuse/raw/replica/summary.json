@@ -1,0 +1,814 @@
+{
+ "runs": [
+  {
+   "dir": "run-1-before",
+   "rep": 1,
+   "jar": "before",
+   "jar_info": "before 33d59ded sha256:85d696d7bbb83909",
+   "stopped": null,
+   "error": null,
+   "log_counts": {
+    "duplicate_skip": 0,
+    "kafka_fallback": 0,
+    "download_slot_wait": 1,
+    "pipeline_timeout": 0,
+    "pipeline_fail": 0,
+    "conflict_409_log": 0
+   },
+   "app_log_counts": {
+    "OutOfMemoryError": 0,
+    "Terminating due to": 0,
+    "Connection is not available": 0,
+    "TaskRejectedException": 0,
+    "RejectedExecutionException": 0,
+    "AsyncRequestTimeoutException": 0,
+    "SocketTimeoutException": 0,
+    "API 오류 status=5": 14,
+    "HikariPool": 4,
+    "Killed": 0,
+    "CodeCache is full": 0,
+    "Metaspace": 1,
+    "thp_off_exec": 1,
+    "Picked up JDK_JAVA_OPTIONS": 1
+   },
+   "startup_s_1cpu": 42.4314181804657,
+   "minutes": 16.8
+  },
+  {
+   "dir": "run-2-after",
+   "rep": 2,
+   "jar": "after",
+   "jar_info": "after b51fc97a sha256:40fbd0b301f925f6",
+   "stopped": null,
+   "error": null,
+   "log_counts": {
+    "duplicate_skip": 0,
+    "kafka_fallback": 0,
+    "download_slot_wait": 1,
+    "pipeline_timeout": 0,
+    "pipeline_fail": 0,
+    "conflict_409_log": 0
+   },
+   "app_log_counts": {
+    "OutOfMemoryError": 0,
+    "Terminating due to": 0,
+    "Connection is not available": 0,
+    "TaskRejectedException": 0,
+    "RejectedExecutionException": 0,
+    "AsyncRequestTimeoutException": 0,
+    "SocketTimeoutException": 0,
+    "API 오류 status=5": 20,
+    "HikariPool": 4,
+    "Killed": 0,
+    "CodeCache is full": 0,
+    "Metaspace": 1,
+    "thp_off_exec": 1,
+    "Picked up JDK_JAVA_OPTIONS": 1
+   },
+   "startup_s_1cpu": 26.96244502067566,
+   "minutes": 13.5
+  },
+  {
+   "dir": "run-3-after",
+   "rep": null,
+   "jar": null,
+   "jar_info": null,
+   "stopped": null,
+   "error": null,
+   "log_counts": null,
+   "app_log_counts": null,
+   "startup_s_1cpu": null,
+   "minutes": 0.0
+  }
+ ],
+ "rows": [
+  {
+   "rep": 1,
+   "jar": "before",
+   "case": "a5",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 5,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.9576260773999999,
+   "all_done_s": 84.6,
+   "total_max_s": 79.7,
+   "queue_wait_max_s": 53.803,
+   "python_max": 2,
+   "python_rss_sum_max_mib": 252.3984375,
+   "container_max_mib": 649.4,
+   "java_rss_max_mib": 437.03125,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.221,
+   "server_5xx": null,
+   "quota_used": {
+    "207": 1,
+    "208": 1,
+    "209": 1,
+    "210": 1,
+    "211": 1
+   },
+   "places_by_job": {
+    "2": 4,
+    "3": 4,
+    "4": 4,
+    "5": 4,
+    "6": 4
+   },
+   "reused_from_by_job": null,
+   "results_rows": null,
+   "flow": null
+  },
+  {
+   "rep": 1,
+   "jar": "before",
+   "case": "dup_same_user",
+   "shares": 5,
+   "jobs": 1,
+   "status": {
+    "DONE": 1
+   },
+   "python_runs": 1,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.339742703,
+   "all_done_s": 27.8,
+   "total_max_s": 26.1,
+   "queue_wait_max_s": 0.2,
+   "python_max": 1,
+   "python_rss_sum_max_mib": 126.21875,
+   "container_max_mib": 532.1,
+   "java_rss_max_mib": 436.96484375,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.097,
+   "server_5xx": null,
+   "quota_used": {
+    "221": 1
+   },
+   "places_by_job": {
+    "7": 4
+   },
+   "reused_from_by_job": null,
+   "results_rows": null,
+   "flow": null
+  },
+  {
+   "rep": 1,
+   "jar": "before",
+   "case": "dup_many_users",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 5,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.4906993554,
+   "all_done_s": 83.1,
+   "total_max_s": 78.1,
+   "queue_wait_max_s": 52.502,
+   "python_max": 2,
+   "python_rss_sum_max_mib": 252.5390625,
+   "container_max_mib": 648.7,
+   "java_rss_max_mib": 436.98046875,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.097,
+   "server_5xx": null,
+   "quota_used": {
+    "231": 1,
+    "232": 1,
+    "233": 1,
+    "234": 1,
+    "235": 1
+   },
+   "places_by_job": {
+    "8": 4,
+    "9": 4,
+    "10": 4,
+    "11": 4,
+    "12": 4
+   },
+   "reused_from_by_job": null,
+   "results_rows": null,
+   "flow": null
+  },
+  {
+   "rep": 1,
+   "jar": "before",
+   "case": "dup_many_users_late",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 5,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.2978935928,
+   "all_done_s": 82.8,
+   "total_max_s": 78.0,
+   "queue_wait_max_s": 52.011,
+   "python_max": 2,
+   "python_rss_sum_max_mib": 252.55078125,
+   "container_max_mib": 649.5,
+   "java_rss_max_mib": 436.9765625,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.006,
+   "server_5xx": null,
+   "quota_used": {
+    "251": 1,
+    "252": 1,
+    "253": 1,
+    "254": 1,
+    "255": 1
+   },
+   "places_by_job": {
+    "13": 4,
+    "14": 4,
+    "15": 4,
+    "16": 4,
+    "17": 4
+   },
+   "reused_from_by_job": null,
+   "results_rows": null,
+   "flow": null
+  },
+  {
+   "rep": 1,
+   "jar": "before",
+   "case": "mixed_a5_flow10",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 5,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.4614057594,
+   "all_done_s": 82.9,
+   "total_max_s": 79.6,
+   "queue_wait_max_s": 53.9,
+   "python_max": 2,
+   "python_rss_sum_max_mib": 252.515625,
+   "container_max_mib": 655.6,
+   "java_rss_max_mib": 444.80859375,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 1.507,
+   "server_5xx": 12.9239,
+   "quota_used": {
+    "241": 1,
+    "242": 1,
+    "243": 1,
+    "244": 1,
+    "245": 1
+   },
+   "places_by_job": {
+    "18": 4,
+    "19": 4,
+    "20": 4,
+    "21": 4,
+    "22": 4
+   },
+   "reused_from_by_job": null,
+   "results_rows": null,
+   "flow": {
+    "requests": 431,
+    "timeout": 0,
+    "c5xx": 0,
+    "c503": 14,
+    "p95_ms": 1806.5366075
+   }
+  },
+  {
+   "rep": 2,
+   "jar": "after",
+   "case": "a5",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 5,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.444604032,
+   "all_done_s": 82.9,
+   "total_max_s": 77.7,
+   "queue_wait_max_s": 52.002,
+   "python_max": 2,
+   "python_rss_sum_max_mib": 252.2109375,
+   "container_max_mib": 677.8,
+   "java_rss_max_mib": 437.7734375,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.155,
+   "server_5xx": null,
+   "quota_used": {
+    "207": 1,
+    "208": 1,
+    "209": 1,
+    "210": 1,
+    "211": 1
+   },
+   "places_by_job": {
+    "2": 4,
+    "3": 4,
+    "4": 4,
+    "5": 4,
+    "6": 4
+   },
+   "reused_from_by_job": {
+    "2": "-",
+    "3": "-",
+    "4": "-",
+    "5": "-",
+    "6": "-"
+   },
+   "results_rows": 6,
+   "flow": null
+  },
+  {
+   "rep": 2,
+   "jar": "after",
+   "case": "dup_same_user",
+   "shares": 5,
+   "jobs": 1,
+   "status": {
+    "DONE": 1
+   },
+   "python_runs": 1,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.3418862842,
+   "all_done_s": 28.0,
+   "total_max_s": 26.0,
+   "queue_wait_max_s": 0.104,
+   "python_max": 1,
+   "python_rss_sum_max_mib": 126.16015625,
+   "container_max_mib": 560.7,
+   "java_rss_max_mib": 437.70703125,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.084,
+   "server_5xx": null,
+   "quota_used": {
+    "221": 1
+   },
+   "places_by_job": {
+    "7": 4
+   },
+   "reused_from_by_job": {
+    "7": "-"
+   },
+   "results_rows": 7,
+   "flow": null
+  },
+  {
+   "rep": 2,
+   "jar": "after",
+   "case": "dup_many_users",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 1,
+   "parked": 4,
+   "reused": 4,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.5797327217999999,
+   "all_done_s": 27.6,
+   "total_max_s": 26.7,
+   "queue_wait_max_s": 0.298,
+   "python_max": 1,
+   "python_rss_sum_max_mib": 126.15234375,
+   "container_max_mib": 560.6,
+   "java_rss_max_mib": 441.6640625,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.084,
+   "server_5xx": null,
+   "quota_used": {
+    "231": 1,
+    "232": 1,
+    "233": 1,
+    "234": 1,
+    "235": 1
+   },
+   "places_by_job": {
+    "8": 4,
+    "9": 4,
+    "10": 4,
+    "11": 4,
+    "12": 4
+   },
+   "reused_from_by_job": {
+    "8": "-",
+    "9": "8",
+    "10": "8",
+    "11": "8",
+    "12": "8"
+   },
+   "results_rows": 8,
+   "flow": null
+  },
+  {
+   "rep": 2,
+   "jar": "after",
+   "case": "dup_many_users_late",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 0,
+   "parked": 3,
+   "reused": 5,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.3054781132,
+   "all_done_s": 5.7,
+   "total_max_s": 0.9,
+   "queue_wait_max_s": null,
+   "python_max": 0,
+   "python_rss_sum_max_mib": 0.0,
+   "container_max_mib": 445.7,
+   "java_rss_max_mib": 437.2890625,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.005,
+   "server_5xx": null,
+   "quota_used": {
+    "251": 1,
+    "252": 1,
+    "253": 1,
+    "254": 1,
+    "255": 1
+   },
+   "places_by_job": {
+    "13": 4,
+    "14": 4,
+    "15": 4,
+    "16": 4,
+    "17": 4
+   },
+   "reused_from_by_job": {
+    "13": "8",
+    "14": "8",
+    "15": "8",
+    "16": "8",
+    "17": "8"
+   },
+   "results_rows": 8,
+   "flow": null
+  },
+  {
+   "rep": 2,
+   "jar": "after",
+   "case": "mixed_a5_flow10",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 5,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.5254315401999999,
+   "all_done_s": 110.1,
+   "total_max_s": 105.7,
+   "queue_wait_max_s": 79.409,
+   "python_max": 2,
+   "python_rss_sum_max_mib": 251.8984375,
+   "container_max_mib": 679.5,
+   "java_rss_max_mib": 443.1875,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 1.203,
+   "server_5xx": 21.292211111111108,
+   "quota_used": {
+    "241": 1,
+    "242": 1,
+    "243": 1,
+    "244": 1,
+    "245": 1
+   },
+   "places_by_job": {
+    "18": 4,
+    "19": 4,
+    "20": 4,
+    "21": 4,
+    "22": 4
+   },
+   "reused_from_by_job": {
+    "18": "-",
+    "19": "-",
+    "20": "-",
+    "21": "-",
+    "22": "-"
+   },
+   "results_rows": 13,
+   "flow": {
+    "requests": 413,
+    "timeout": 2,
+    "c5xx": 0,
+    "c503": 20,
+    "p95_ms": 1997.6869233999994
+   }
+  },
+  {
+   "rep": null,
+   "jar": null,
+   "case": "a5",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 0,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.4963794658,
+   "all_done_s": 105.0,
+   "total_max_s": 103.1,
+   "queue_wait_max_s": null,
+   "python_max": 2,
+   "python_rss_sum_max_mib": 251.953125,
+   "container_max_mib": 665.8,
+   "java_rss_max_mib": 440.265625,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.156,
+   "server_5xx": null,
+   "quota_used": {
+    "207": 1,
+    "208": 1,
+    "209": 1,
+    "210": 1,
+    "211": 1
+   },
+   "places_by_job": {
+    "2": 4,
+    "3": 4,
+    "4": 4,
+    "5": 4,
+    "6": 4
+   },
+   "reused_from_by_job": {
+    "2": "-",
+    "3": "-",
+    "4": "-",
+    "5": "-",
+    "6": "-"
+   },
+   "results_rows": 6,
+   "flow": null
+  },
+  {
+   "rep": null,
+   "jar": null,
+   "case": "dup_same_user",
+   "shares": 5,
+   "jobs": 1,
+   "status": {
+    "DONE": 1
+   },
+   "python_runs": 0,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.2197639992,
+   "all_done_s": 28.0,
+   "total_max_s": 25.9,
+   "queue_wait_max_s": null,
+   "python_max": 1,
+   "python_rss_sum_max_mib": 125.8984375,
+   "container_max_mib": 559.3,
+   "java_rss_max_mib": 440.26171875,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.005,
+   "server_5xx": null,
+   "quota_used": {
+    "221": 1
+   },
+   "places_by_job": {
+    "7": 4
+   },
+   "reused_from_by_job": {
+    "7": "-"
+   },
+   "results_rows": 7,
+   "flow": null
+  },
+  {
+   "rep": null,
+   "jar": null,
+   "case": "dup_many_users",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 0,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.2671983188,
+   "all_done_s": 27.9,
+   "total_max_s": 26.5,
+   "queue_wait_max_s": null,
+   "python_max": 1,
+   "python_rss_sum_max_mib": 125.91015625,
+   "container_max_mib": 559.6,
+   "java_rss_max_mib": 440.21484375,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.034,
+   "server_5xx": null,
+   "quota_used": {
+    "231": 1,
+    "232": 1,
+    "233": 1,
+    "234": 1,
+    "235": 1
+   },
+   "places_by_job": {
+    "8": 4,
+    "9": 4,
+    "10": 4,
+    "11": 4,
+    "12": 4
+   },
+   "reused_from_by_job": {
+    "8": "-",
+    "9": "8",
+    "10": "8",
+    "11": "8",
+    "12": "8"
+   },
+   "results_rows": 8,
+   "flow": null
+  },
+  {
+   "rep": null,
+   "jar": null,
+   "case": "dup_many_users_late",
+   "shares": 5,
+   "jobs": 5,
+   "status": {
+    "DONE": 5
+   },
+   "python_runs": 0,
+   "parked": 0,
+   "reused": 0,
+   "share_202": 5,
+   "share_200": 0,
+   "share_5xx": 0,
+   "share_timeout": 0,
+   "share_p95_s": 0.32360328600000005,
+   "all_done_s": 5.8,
+   "total_max_s": 1.0,
+   "queue_wait_max_s": null,
+   "python_max": 0,
+   "python_rss_sum_max_mib": 0.0,
+   "container_max_mib": 445.6,
+   "java_rss_max_mib": 439.83984375,
+   "oom": false,
+   "oom_kill_events": 0,
+   "app_running": true,
+   "gc_max_s": 0.034,
+   "server_5xx": null,
+   "quota_used": {
+    "251": 1,
+    "252": 1,
+    "253": 1,
+    "254": 1,
+    "255": 1
+   },
+   "places_by_job": {
+    "13": 4,
+    "14": 4,
+    "15": 4,
+    "16": 4,
+    "17": 4
+   },
+   "reused_from_by_job": {
+    "13": "8",
+    "14": "8",
+    "15": "8",
+    "16": "8",
+    "17": "8"
+   },
+   "results_rows": 8,
+   "flow": null
+  }
+ ],
+ "host": {
+  "samples": [
+   {
+    "t": 1796400699,
+    "label": "run-1-before-start",
+    "host_cpu_pct_avg10s": 14.0,
+    "emulator_procs": 4
+   },
+   {
+    "t": 1796401725,
+    "label": "run-1-before-end",
+    "host_cpu_pct_avg10s": 14.4,
+    "emulator_procs": 4
+   },
+   {
+    "t": 1796401737,
+    "label": "run-2-after-start",
+    "host_cpu_pct_avg10s": 14.0,
+    "emulator_procs": 4
+   },
+   {
+    "t": 1796402566,
+    "label": "run-2-after-end",
+    "host_cpu_pct_avg10s": 12.6,
+    "emulator_procs": 4
+   },
+   {
+    "t": 1796402578,
+    "label": "run-3-after-start",
+    "host_cpu_pct_avg10s": 12.8,
+    "emulator_procs": 4
+   }
+  ],
+  "median_cpu_pct": 14.0,
+  "flag_threshold_pctp": 20
+ }
+}

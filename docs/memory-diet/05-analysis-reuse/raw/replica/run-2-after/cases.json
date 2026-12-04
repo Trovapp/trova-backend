@@ -1,0 +1,1353 @@
+[
+ {
+  "case": "a5",
+  "kind": "distinct",
+  "shares": 5,
+  "users": [
+   207,
+   211
+  ],
+  "same_video_as": null,
+  "with_flow": false,
+  "t0": 1796402155.064045,
+  "t1": 1796402240.0950062,
+  "wait_all_done_s": 82.9,
+  "job_status_tag_all": {
+   "DONE": 5
+  },
+  "job_status": {
+   "DONE": 5
+  },
+  "wait_capped": false,
+  "share": {
+   "ok": 5,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 5,
+   "p50_ms": 285.708625,
+   "p95_ms": 444.60403199999996,
+   "max_ms": 483.972179,
+   "share_status": {
+    "s200": 0,
+    "s202": 5,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [],
+   "setup": {}
+  },
+  "jobs": [
+   {
+    "id": "2",
+    "user_id": "211",
+    "platform": "INSTAGRAM",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434556.628300",
+    "finished": "1796434582.833579",
+    "updated": "1796434582.833579",
+    "error": "",
+    "total_s": 26.2
+   },
+   {
+    "id": "3",
+    "user_id": "210",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434556.629779",
+    "finished": "1796434583.232458",
+    "updated": "1796434583.232458",
+    "error": "",
+    "total_s": 26.6
+   },
+   {
+    "id": "4",
+    "user_id": "208",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434556.634146",
+    "finished": "1796434609.730849",
+    "updated": "1796434609.730849",
+    "error": "",
+    "total_s": 53.1
+   },
+   {
+    "id": "5",
+    "user_id": "207",
+    "platform": "INSTAGRAM",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434556.728929",
+    "finished": "1796434608.743714",
+    "updated": "1796434608.743714",
+    "error": "",
+    "total_s": 52.0
+   },
+   {
+    "id": "6",
+    "user_id": "209",
+    "platform": "INSTAGRAM",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434556.832080",
+    "finished": "1796434634.538245",
+    "updated": "1796434634.538245",
+    "error": "",
+    "total_s": 77.7
+   }
+  ],
+  "db": {
+   "quota_used_by_user": {
+    "207": 1,
+    "208": 1,
+    "209": 1,
+    "210": 1,
+    "211": 1
+   },
+   "places_by_job": {
+    "2": 4,
+    "3": 4,
+    "4": 4,
+    "5": 4,
+    "6": 4
+   },
+   "reused_from_by_job": {
+    "2": "-",
+    "3": "-",
+    "4": "-",
+    "5": "-",
+    "6": "-"
+   },
+   "video_analysis_results_rows": 6
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 108.21795654296875
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 29.875
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.4375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 139.75
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 74.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 0.155
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 0.11900000000000004
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 1.4166666666666667
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.1588235294117647
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.12285950959410366
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": []
+  },
+  "container_mem_max_mib": 677.8,
+  "cpu_pct_avg": 1.2257142857142858,
+  "pids_max": 83,
+  "java_rss_max_mib": 437.7734375,
+  "python_count_max": 2,
+  "python_rss_sum_max_mib": 252.2109375,
+  "python_rss_one_max_mib": 126.15234375,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 790151168
+  }
+ },
+ {
+  "case": "dup_same_user",
+  "kind": "dup_same_user",
+  "shares": 5,
+  "users": [
+   221,
+   221
+  ],
+  "same_video_as": null,
+  "with_flow": false,
+  "t0": 1796402261.9550412,
+  "t1": 1796402292.1002398,
+  "wait_all_done_s": 28.0,
+  "job_status_tag_all": {
+   "DONE": 1
+  },
+  "job_status": {
+   "DONE": 1
+  },
+  "wait_capped": false,
+  "share": {
+   "ok": 5,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 5,
+   "p50_ms": 256.895819,
+   "p95_ms": 341.8862842,
+   "max_ms": 362.032944,
+   "share_status": {
+    "s200": 0,
+    "s202": 5,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [],
+   "setup": {}
+  },
+  "jobs": [
+   {
+    "id": "7",
+    "user_id": "221",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434663.631671",
+    "finished": "1796434689.629873",
+    "updated": "1796434689.629873",
+    "error": "",
+    "total_s": 26.0
+   }
+  ],
+  "db": {
+   "quota_used_by_user": {
+    "221": 1
+   },
+   "places_by_job": {
+    "7": 4
+   },
+   "reused_from_by_job": {
+    "7": "-"
+   },
+   "video_analysis_results_rows": 7
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 107.80657958984375
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 29.875
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.4375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 139.75
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 68.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 0.084
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.12666666666666668
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.11133333333333334
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": []
+  },
+  "container_mem_max_mib": 560.7,
+  "cpu_pct_avg": 1.0139999999999998,
+  "pids_max": 81,
+  "java_rss_max_mib": 437.70703125,
+  "python_count_max": 1,
+  "python_rss_sum_max_mib": 126.16015625,
+  "python_rss_one_max_mib": 126.16015625,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 790151168
+  }
+ },
+ {
+  "case": "dup_many_users",
+  "kind": "dup_many_users",
+  "shares": 5,
+  "users": [
+   231,
+   235
+  ],
+  "same_video_as": null,
+  "with_flow": false,
+  "t0": 1796402314.0574553,
+  "t1": 1796402343.9149384,
+  "wait_all_done_s": 27.6,
+  "job_status_tag_all": {
+   "DONE": 5
+  },
+  "job_status": {
+   "DONE": 5
+  },
+  "wait_capped": false,
+  "share": {
+   "ok": 5,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 5,
+   "p50_ms": 500.172711,
+   "p95_ms": 579.7327217999999,
+   "max_ms": 598.838859,
+   "share_status": {
+    "s200": 0,
+    "s202": 5,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [],
+   "setup": {}
+  },
+  "jobs": [
+   {
+    "id": "8",
+    "user_id": "231",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434715.730381",
+    "finished": "1796434741.929558",
+    "updated": "1796434741.929558",
+    "error": "",
+    "total_s": 26.2
+   },
+   {
+    "id": "9",
+    "user_id": "235",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434715.827010",
+    "finished": "1796434742.429255",
+    "updated": "1796434742.429255",
+    "error": "",
+    "total_s": 26.6
+   },
+   {
+    "id": "10",
+    "user_id": "234",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434715.828933",
+    "finished": "1796434742.531161",
+    "updated": "1796434742.531161",
+    "error": "",
+    "total_s": 26.7
+   },
+   {
+    "id": "11",
+    "user_id": "233",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434715.830041",
+    "finished": "1796434742.232416",
+    "updated": "1796434742.232416",
+    "error": "",
+    "total_s": 26.4
+   },
+   {
+    "id": "12",
+    "user_id": "232",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434715.927909",
+    "finished": "1796434742.636224",
+    "updated": "1796434742.636224",
+    "error": "",
+    "total_s": 26.7
+   }
+  ],
+  "db": {
+   "quota_used_by_user": {
+    "231": 1,
+    "232": 1,
+    "233": 1,
+    "234": 1,
+    "235": 1
+   },
+   "places_by_job": {
+    "8": 4,
+    "9": 4,
+    "10": 4,
+    "11": 4,
+    "12": 4
+   },
+   "reused_from_by_job": {
+    "8": "-",
+    "9": "8",
+    "10": "8",
+    "11": "8",
+    "12": "8"
+   },
+   "video_analysis_results_rows": 8
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 103.27228546142578
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 29.9375
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.4375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 139.75
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 68.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 0.084
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.15267175572519084
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.1328576169930302
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": []
+  },
+  "container_mem_max_mib": 560.6,
+  "cpu_pct_avg": 0.8699999999999999,
+  "pids_max": 76,
+  "java_rss_max_mib": 441.6640625,
+  "python_count_max": 1,
+  "python_rss_sum_max_mib": 126.15234375,
+  "python_rss_one_max_mib": 126.15234375,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 790151168
+  }
+ },
+ {
+  "case": "dup_many_users_late",
+  "kind": "dup_many_users",
+  "shares": 5,
+  "users": [
+   251,
+   255
+  ],
+  "same_video_as": "dup_many_users",
+  "with_flow": false,
+  "t0": 1796402365.9548671,
+  "t1": 1796402373.6215565,
+  "wait_all_done_s": 5.7,
+  "job_status_tag_all": {
+   "DONE": 10
+  },
+  "job_status": {
+   "DONE": 5
+  },
+  "wait_capped": false,
+  "share": {
+   "ok": 5,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 5,
+   "p50_ms": 302.987788,
+   "p95_ms": 305.4781132,
+   "max_ms": 305.689319,
+   "share_status": {
+    "s200": 0,
+    "s202": 5,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [],
+   "setup": {}
+  },
+  "jobs": [
+   {
+    "id": "13",
+    "user_id": "252",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434767.528813",
+    "finished": "1796434768.230774",
+    "updated": "1796434768.230774",
+    "error": "",
+    "total_s": 0.7
+   },
+   {
+    "id": "14",
+    "user_id": "255",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434767.628952",
+    "finished": "1796434768.032635",
+    "updated": "1796434768.032635",
+    "error": "",
+    "total_s": 0.4
+   },
+   {
+    "id": "15",
+    "user_id": "251",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434767.630956",
+    "finished": "1796434768.430810",
+    "updated": "1796434768.430810",
+    "error": "",
+    "total_s": 0.8
+   },
+   {
+    "id": "16",
+    "user_id": "254",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434767.631410",
+    "finished": "1796434768.539415",
+    "updated": "1796434768.539415",
+    "error": "",
+    "total_s": 0.9
+   },
+   {
+    "id": "17",
+    "user_id": "253",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434767.634386",
+    "finished": "1796434767.927226",
+    "updated": "1796434767.927226",
+    "error": "",
+    "total_s": 0.3
+   }
+  ],
+  "db": {
+   "quota_used_by_user": {
+    "251": 1,
+    "252": 1,
+    "253": 1,
+    "254": 1,
+    "255": 1
+   },
+   "places_by_job": {
+    "13": 4,
+    "14": 4,
+    "15": 4,
+    "16": 4,
+    "17": 4
+   },
+   "reused_from_by_job": {
+    "13": "8",
+    "14": "8",
+    "15": "8",
+    "16": "8",
+    "17": "8"
+   },
+   "video_analysis_results_rows": 8
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 88.4207763671875
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 29.9375
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.4375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 139.75
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 68.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 0.005
+    }
+   ],
+   "gc_pause_total_s": [],
+   "gc_count": [],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.08888888888888889
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.08888888888888889
+    }
+   ],
+   "heavy_rejected": [],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": []
+  },
+  "container_mem_max_mib": 445.7,
+  "cpu_pct_avg": 0.91,
+  "pids_max": 75,
+  "java_rss_max_mib": 437.2890625,
+  "python_count_max": 0,
+  "python_rss_sum_max_mib": 0.0,
+  "python_rss_one_max_mib": 0.0,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 790151168
+  }
+ },
+ {
+  "case": "mixed_a5_flow10",
+  "kind": "distinct",
+  "shares": 5,
+  "users": [
+   241,
+   245
+  ],
+  "same_video_as": null,
+  "with_flow": true,
+  "t0": 1796402395.5526562,
+  "t1": 1796402531.244517,
+  "wait_all_done_s": 110.1,
+  "job_status_tag_all": {
+   "DONE": 5
+  },
+  "job_status": {
+   "DONE": 5
+  },
+  "wait_capped": false,
+  "share": {
+   "ok": 5,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 5,
+   "p50_ms": 266.623877,
+   "p95_ms": 525.4315402,
+   "max_ms": 565.625434,
+   "share_status": {
+    "s200": 0,
+    "s202": 5,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [],
+   "setup": {}
+  },
+  "jobs": [
+   {
+    "id": "18",
+    "user_id": "241",
+    "platform": "INSTAGRAM",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434797.127334",
+    "finished": "1796434825.130563",
+    "updated": "1796434825.130563",
+    "error": "",
+    "total_s": 28.0
+   },
+   {
+    "id": "19",
+    "user_id": "244",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434797.129926",
+    "finished": "1796434823.829407",
+    "updated": "1796434823.829407",
+    "error": "",
+    "total_s": 26.7
+   },
+   {
+    "id": "20",
+    "user_id": "245",
+    "platform": "INSTAGRAM",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434797.232946",
+    "finished": "1796434876.728152",
+    "updated": "1796434876.728152",
+    "error": "",
+    "total_s": 79.5
+   },
+   {
+    "id": "21",
+    "user_id": "242",
+    "platform": "YOUTUBE",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434797.327690",
+    "finished": "1796434903.032918",
+    "updated": "1796434903.032918",
+    "error": "",
+    "total_s": 105.7
+   },
+   {
+    "id": "22",
+    "user_id": "243",
+    "platform": "INSTAGRAM",
+    "status": "DONE",
+    "analysis_status": "DONE",
+    "created": "1796434797.426989",
+    "finished": "1796434852.029906",
+    "updated": "1796434852.029906",
+    "error": "",
+    "total_s": 54.6
+   }
+  ],
+  "db": {
+   "quota_used_by_user": {
+    "241": 1,
+    "242": 1,
+    "243": 1,
+    "244": 1,
+    "245": 1
+   },
+   "places_by_job": {
+    "18": 4,
+    "19": 4,
+    "20": 4,
+    "21": 4,
+    "22": 4
+   },
+   "reused_from_by_job": {
+    "18": "-",
+    "19": "-",
+    "20": "-",
+    "21": "-",
+    "22": "-"
+   },
+   "video_analysis_results_rows": 13
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 117.98912048339844
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 33.4375
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.4375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 139.75
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 87.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.203
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 1.8562499999999997
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 29.25
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 21.292211111111108
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 21.292211111111108
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.8
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.6038793491174443
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 19.969158333333333
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 2.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 21.292211111111108
+    }
+   ]
+  },
+  "container_mem_max_mib": 679.5,
+  "cpu_pct_avg": 8.27909090909091,
+  "pids_max": 94,
+  "java_rss_max_mib": 443.1875,
+  "python_count_max": 2,
+  "python_rss_sum_max_mib": 251.8984375,
+  "python_rss_one_max_mib": 126.2421875,
+  "flow": {
+   "requests": 413,
+   "p50_ms": 103.056925,
+   "p95_ms": 1997.6869233999994,
+   "p99_ms": 7995.2006732400005,
+   "max_ms": 10001.18938,
+   "over_30s": 0,
+   "retry_after": 20,
+   "sessions": 27,
+   "sse_held": 10,
+   "sse_bad": {
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "ok": 391,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 20,
+   "c5xx": 0,
+   "timeout": 2,
+   "by_step": {
+    "home": {
+     "p95_ms": 290.5247255,
+     "count": 216,
+     "ok": 216,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "trip": {
+     "p95_ms": 2084.0434192,
+     "count": 105,
+     "ok": 105,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "place_detail": {
+     "p95_ms": 790.7306491999998,
+     "count": 38,
+     "ok": 38,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "photo": {
+     "p95_ms": 8481.572567549998,
+     "count": 38,
+     "ok": 16,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 20,
+     "c5xx": 0,
+     "timeout": 2
+    },
+    "memo": {
+     "p95_ms": 277.505947,
+     "count": 13,
+     "ok": 13,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "order": {
+     "p95_ms": 102.08045,
+     "count": 1,
+     "ok": 1,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "gap": {
+     "p95_ms": 2236.5159090499997,
+     "count": 2,
+     "ok": 2,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "alternatives": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "pending": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    }
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 791130112
+  }
+ }
+]
