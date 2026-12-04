@@ -5,6 +5,25 @@
 
 ---
 
+## 2026-12-04 main e12a9026 운영 배포 — 같은 영상 재사용·사진 몰림 고침·관리자 로그아웃, 알림 시험 주소 끄기 (#607, T63)
+
+- 범위: 사용자 승인(2026-12-04, `backend-e12a9026`)에 따라 PR #602([ADR 0067](adr/0067-shared-video-analysis-reuse.md)), #604([ADR 0066](adr/0066-heavy-path-concurrency-limit.md) 보강), #606([ADR 0068](adr/0068-admin-web-logout-and-trip-title-mask.md))을 운영에 반영했다. 관리자 보안 점검 L2(운영 `.env`의 `SHIP_AND_PING_ALERT_TEST=true`로 `/api/_test/*`가 인증 없이 열려 있음)도 같은 재시작에서 껐다. JVM 설정(`gc.conf`)은 바꾸지 않았다. 분담은 지난 배포(T58)와 같다 — 빌드·`.env`·확인은 작업자, `deploy.sh --skip-build`와 운영 DB 읽기는 매니저.
+- 한 것(2026-12-04 09:52 KST 재시작):
+  - 워크트리(HEAD `e12a9026`)에서 `./gradlew build --max-workers=2`(테스트 포함) 통과, 다시 돌린 테스트 없음. JAR sha256 앞 16자 이전 `3ddff37a442792b7` → 새 `e365c0360e3b5be3`, 서버 전송 뒤 해시 일치. 진행 중 작업 0건에서 교체. 백업 `/opt/trova-backend/app.jar.bak-20261204-095122`.
+  - `.env`는 `/opt/trova-backend/.env.bak-20261204-alerttest-off`로 백업(`cp -p`, 소유자·권한 유지)한 뒤 `SHIP_AND_PING_ALERT_TEST` 줄 하나만 지웠다(diff 1줄). 재시작은 배포 한 번으로 합쳤다.
+  - 새 설정 키(`ANALYSIS_REUSE_*`, `APP_HEAVY_PHOTO_REQUEST_WAIT_MS`·`APP_HEAVY_PHOTO_WAIT_RETRY_AFTER_SECONDS`)는 `.env`에 넣지 않고 `application.yml` 기본값(재사용 켬·7일, 사진 대기 2초·`Retry-After` 8초)을 쓴다.
+- 확인(운영 서버):
+  - 재시작 후 94초에 UP(`Started ... in 79s`). devflow 배포 후 확인 3개 정상.
+  - DB(`ddl-auto: update`): `video_analysis_results` 표 생성, 인덱스 pkey·`idx_video_analysis_results_key_created`, RLS 켜짐(ADR 0048 `ensure_rls`). `processing_jobs.reused_from_job_id`(bigint)·`fresh_analysis_requested`(boolean) 모두 null 허용. 기동 로그에 ERROR·DDL 오류 없음.
+  - `/api/_test/slow`·`/api/_test/fail` 404, 관리자 API(`/api/admin/dashboard/pipeline`) 인증 없이 401, `/api/places` 인증 없이 401.
+  - 지표 노출: `trova_analysis_reuse_total{kind=joined|reused}`, `trova_heavy_rejected_total{lane=photo, reason=busy|wait_timeout|backfill_running|executor_closed}` 모두 0.
+  - 10분 관찰(09:52~10:02 KST): 재시작 0회, ERROR·OOM 로그 0건, API 5xx 0건. 실제 사용자 홈 요청(`/api/places`·`/api/trips`·`/api/bookmarks`·`/api/auth/me`) 모두 200. `/actuator/health` 503 1건은 기동 중(준비 전) 상태 확인 요청이다. java RSS 가동 11분에 402MiB(411972KiB, 지난 배포 가동 10분 40초 411704KiB와 비슷).
+- 되돌리기(둘 다 함께):
+  1. `sudo cp -p /opt/trova-backend/app.jar.bak-20261204-095122 /opt/trova-backend/app.jar`
+  2. `sudo cp -p /opt/trova-backend/.env.bak-20261204-alerttest-off /opt/trova-backend/.env`
+  3. `sudo systemctl restart trova-backend` 뒤 UP 확인. 새 표·컬럼은 이전 JAR이 쓰지 않으므로 그대로 둬도 된다.
+- 남은 것: 같은 영상 재사용·합류가 실제로 일어나는지(`trova.analysis.reuse` 증가)와 사진 마감 503(`wait_timeout`)은 실제 요청이 들어온 뒤 본다. 알림 시험이 다시 필요하면 `.env`에 켰다가 시험 뒤 바로 끈다.
+
 ## 2026-12-03 같은 장소 사진 몰림 — 10명 모두 10초 응답 없음, 503 0건 (#603, T61)
 
 - 범위: 매니저 지시(T61). 4단계 몰림 측정(복제 click-1, 0.125 CPU, 가짜 외부 API, main `4e28c556` + c5)에서 저장된 사진이 없는 같은 장소를 동시에 요청하면 `photo_cold` 10·25·50·100명 모두 k6 10초 시간 초과, 503 0건, 5xx 0건이었다. ADR 0066대로라면 넘치는 요청은 바로 503 + `Retry-After`여야 했다. 사진 경로만 고친다(같은 영상 재사용 PR #602와 파일이 겹치지 않게).
