@@ -74,6 +74,9 @@ tasks.named('test') {
 	environment 'GRAFANA_PROM_URL', ''
 	environment 'GRAFANA_PROM_USER', ''
 	environment 'GRAFANA_PROM_TOKEN', ''
+	environment 'TROVA_QA_DISTINCT_IDS', ''
+	// 시간 제한은 빈 값이면 숫자 변환에 실패하므로 기본값을 그대로 넣는다.
+	environment 'ADMIN_ANALYTICS_TIMEOUT_MS', '10000'
 	// 테스트 설정의 기본 H2를 컨텍스트마다 다른 메모리 DB로 나눴다(#482). 캐시된 컨텍스트(최대 32개)가 각자 데이터를 들고 있어
 	// Gradle 기본 512MiB에서는 뒤쪽 내장 Kafka 테스트가 OutOfMemoryError로 시작하지 못했다(로컬 전체 실행 2회).
 	maxHeapSize = '1g'

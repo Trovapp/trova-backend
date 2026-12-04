@@ -7,27 +7,27 @@
     "mode": "sparse",
     "kpi": {
       "dau": { "value": 0, "prev": 0 },
-      "wau": { "value": 3, "prev": 0 },
+      "wau": { "value": 4, "prev": 0 },
       "d7": { "value": null, "eligible": 0 },
       "newWeek": { "value": 0, "prev": 0 }
     },
     "cohorts": [
-      { "week": "2026-11-23", "size": 3, "d1": 0, "d7": null, "d30": null }
+      { "week": "2026-11-23", "size": 4, "d1": 0, "d7": null, "d30": null }
     ],
     "features": [
-      { "key": "video", "name": "영상 분석", "hint": "여행 영상 링크를 넣어 장소를 뽑아낸 횟수", "event": "video_analysis_requested", "count": 9, "users": 3, "qaCount": 0, "qaUsers": 0, "collected": true },
-      { "key": "plan", "name": "일정 만들기", "hint": "뽑은 장소로 날짜별 일정을 만든 횟수", "event": "trip_created", "count": 6, "users": 3, "qaCount": 0, "qaUsers": 0, "collected": true },
+      { "key": "video", "name": "영상 분석", "hint": "여행 영상 링크를 넣어 장소를 뽑아낸 횟수", "event": "video_analysis_requested", "count": 12, "users": 4, "qaCount": 0, "qaUsers": 0, "collected": true },
+      { "key": "plan", "name": "일정 만들기", "hint": "뽑은 장소로 날짜별 일정을 만든 횟수", "event": "trip_created", "count": 8, "users": 4, "qaCount": 0, "qaUsers": 0, "collected": true },
       { "key": "save", "name": "장소 저장", "hint": "장소를 내 목록에 담은 횟수", "event": "place_saved", "count": 0, "users": 0, "qaCount": 0, "qaUsers": 0, "collected": false },
       { "key": "alt", "name": "대안 찾기", "hint": "문 닫은 곳 대신 갈 곳을 찾은 횟수", "event": "alternative_searched", "count": 0, "users": 0, "qaCount": 0, "qaUsers": 0, "collected": false },
-      { "key": "share", "name": "공유", "hint": "일정 링크를 다른 사람에게 보낸 횟수", "event": "share_link_created", "count": 1, "users": 1, "qaCount": 0, "qaUsers": 0, "collected": true },
+      { "key": "share", "name": "공유", "hint": "일정 링크를 다른 사람에게 보낸 횟수", "event": "share_link_created", "count": 2, "users": 2, "qaCount": 0, "qaUsers": 0, "collected": true },
       { "key": "voice", "name": "말로 바꾸기", "hint": "말로 일정을 고친 횟수", "event": "conversation_started", "count": 0, "users": 0, "qaCount": 0, "qaUsers": 0, "collected": false },
       { "key": "collab", "name": "같이 고치기", "hint": "공유받은 사람이 일정을 함께 고친 횟수", "event": null, "count": 0, "users": 0, "qaCount": 0, "qaUsers": 0, "collected": false }
     ],
     "funnel": [
-      { "key": "requested", "label": "영상 분석 요청", "event": "video_analysis_requested", "value": 3, "qa": 0 },
-      { "key": "succeeded", "label": "분석 성공", "event": "video_analysis_succeeded", "value": 3, "qa": 0 },
-      { "key": "trip", "label": "일정 만들기", "event": "trip_created", "value": 3, "qa": 0 },
-      { "key": "share", "label": "공유", "event": "share_link_created", "value": 1, "qa": 0 }
+      { "key": "requested", "label": "영상 분석 요청", "event": "video_analysis_requested", "value": 4, "qa": 0 },
+      { "key": "succeeded", "label": "분석 성공", "event": "video_analysis_succeeded", "value": 4, "qa": 0 },
+      { "key": "trip", "label": "일정 만들기", "event": "trip_created", "value": 4, "qa": 0 },
+      { "key": "share", "label": "공유", "event": "share_link_created", "value": 2, "qa": 0 }
     ],
     "sessions": {
       "collected": false,
@@ -46,15 +46,15 @@
       "daily": []
     },
     "totals": {
-      "realEvents": 26,
-      "realEvents90": 26,
+      "realEvents": 40,
+      "realEvents90": 40,
       "qaEvents90": 0,
       "qaDevices": 0,
-      "firstEvent": "2026-11-26 10:02:11",
-      "lastEvent": "2026-11-26 18:40:00"
+      "firstEvent": "2026-11-26 09:00:00",
+      "lastEvent": "2026-11-26 17:00:00"
     },
     "qaConfigured": false,
-    "links": { "events": "https://eu.posthog.com/project/369460/activity/explore" }
+    "links": { "events": "https://eu.posthog.com/project/12345/activity/explore" }
   },
   "fetchedAt": "2026-12-01T09:00:00.000Z",
   "cached": false

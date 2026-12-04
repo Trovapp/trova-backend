@@ -59,25 +59,25 @@ class DashboardTransformTest {
     }
 
     @Test
-    void 지금_실제_상황_26건_세션_없음() {
+    void 데이터가_거의_없으면_sparse_40건_세션_없음() {
         Map<String, List<Map<String, Object>>> byName = new LinkedHashMap<>();
         AnalyticsFakes.sparseTables().forEach((k, v) -> byName.put(k, rows(v)));
         Dashboard d = build(RawResults.from(byName), 30);
         assertThat(d.mode()).isEqualTo("sparse");
-        assertThat(d.totals().realEvents90()).isEqualTo(26);
-        assertThat(d.totals().firstEvent()).isEqualTo("2026-11-26 10:02:11");
+        assertThat(d.totals().realEvents90()).isEqualTo(40);
+        assertThat(d.totals().firstEvent()).isEqualTo("2026-11-26 09:00:00");
         assertThat(d.sessions().collected()).isFalse();
         assertThat(d.features().get(0)).satisfies(v -> {
             assertThat(v.key()).isEqualTo("video");
-            assertThat(v.count()).isEqualTo(9);
-            assertThat(v.users()).isEqualTo(3);
+            assertThat(v.count()).isEqualTo(12);
+            assertThat(v.users()).isEqualTo(4);
             assertThat(v.collected()).isTrue();
         });
         assertThat(d.features().get(6).event()).isNull();
         assertThat(d.features().get(6).collected()).isFalse();
-        assertThat(d.funnel()).extracting(AnalyticsResponses.FunnelStep::value).containsExactly(3L, 3L, 3L, 1L);
-        // 11/26 첫 방문 3명: 1일째 지났지만 아무도 안 옴 → 0%, 7일째는 아직
-        assertThat(d.cohorts()).containsExactly(new CohortRow("2026-11-23", 3, 0L, null, null));
+        assertThat(d.funnel()).extracting(AnalyticsResponses.FunnelStep::value).containsExactly(4L, 4L, 4L, 2L);
+        // 11/26 첫 방문 4명: 1일째 지났지만 아무도 안 옴 → 0%, 7일째는 아직
+        assertThat(d.cohorts()).containsExactly(new CohortRow("2026-11-23", 4, 0L, null, null));
     }
 
     @Test

@@ -49,7 +49,11 @@ final class PostHogClient {
         }
         return sent.orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS).handle((res, ex) -> {
             if (ex != null) {
-                throw new PostHogException("network", null, null, null);
+                // 로그에는 원인 클래스 이름만(설정 오류·시간 초과 구분용). 메시지는 키가 섞일 수 있어 넣지 않는다
+                if (AnalyticsHttp.unwrap(ex) instanceof AnalyticsHttp.BodyTooLargeException) {
+                    throw new PostHogException("upstream", null, null, "응답이 너무 큼");
+                }
+                throw new PostHogException("network", null, null, AnalyticsHttp.causeName(ex));
             }
             return toRowsOrThrow(res, cfg.apiKey());
         });

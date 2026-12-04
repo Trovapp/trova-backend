@@ -31,11 +31,11 @@ final class AnalyticsFakes {
     static final JsonMapper JSON = JsonMapper.builder().build();
 
     static final String FAKE_KEY = "phx_TEST_SECRET_KEY_123456";
-    static final PostHogConfig POSTHOG = new PostHogConfig(FAKE_KEY, "369460", "https://eu.posthog.com", List.of());
+    static final PostHogConfig POSTHOG = new PostHogConfig(FAKE_KEY, "12345","https://eu.posthog.com", List.of());
 
     static final String FAKE_GRAFANA_TOKEN = "glc_TEST_GRAFANA_TOKEN_abcdef123456";
     static final String FAKE_PROM_URL = "https://prometheus-test.grafana.net/api/prom";
-    static final GrafanaConfig GRAFANA = new GrafanaConfig(FAKE_PROM_URL, "3746326", FAKE_GRAFANA_TOKEN);
+    static final GrafanaConfig GRAFANA = new GrafanaConfig(FAKE_PROM_URL, "99999",FAKE_GRAFANA_TOKEN);
     /** 2026-12-02 12:00 KST */
     static final Instant PROM_NOW = Instant.parse("2026-12-02T03:00:00Z");
     static final long NOW_SEC = PROM_NOW.getEpochSecond();
@@ -111,21 +111,21 @@ final class AnalyticsFakes {
         return m;
     }
 
-    /** 지금 실제 상황: 2026-11-26 QA 26건, 세션 이벤트 없음 */
+    /** 데이터가 거의 없는 상황(가짜 값): 11/26 하루에 이벤트 40건, 세션 이벤트 없음 */
     static Map<String, String> sparseTables() {
         Map<String, String> t = new LinkedHashMap<>();
-        t.put("overview", table(row("dau", 0, "dau_prev", 0, "wau", 3, "wau_prev", 0, "real_events", 26, "real_events_90", 26,
-                "qa_events_90", 0, "qa_devices", 0, "total_90", 26, "first_event", "2026-11-26 10:02:11",
-                "last_event", "2026-11-26 18:40:00", "today", "2026-12-01")));
-        t.put("retention", table(row("d0", "2026-11-26", "size", 3, "e1", 3, "r1", 0, "e7", 0, "r7", 0, "e30", 0, "r30", 0,
+        t.put("overview", table(row("dau", 0, "dau_prev", 0, "wau", 4, "wau_prev", 0, "real_events", 40, "real_events_90", 40,
+                "qa_events_90", 0, "qa_devices", 0, "total_90", 40, "first_event", "2026-11-26 09:00:00",
+                "last_event", "2026-11-26 17:00:00", "today", "2026-12-01")));
+        t.put("retention", table(row("d0", "2026-11-26", "size", 4, "e1", 4, "r1", 0, "e7", 0, "r7", 0, "e30", 0, "r30", 0,
                 "today", "2026-12-01")));
         t.put("sessionsBg", table());
         t.put("sessionsId", table());
         t.put("features", table(
-                row("event", "video_analysis_requested", "cnt", 9, "users", 3, "qa_cnt", 0, "qa_users", 0, "ever", 9),
-                row("event", "trip_created", "cnt", 6, "users", 3, "qa_cnt", 0, "qa_users", 0, "ever", 6),
-                row("event", "share_link_created", "cnt", 1, "users", 1, "qa_cnt", 0, "qa_users", 0, "ever", 1)));
-        t.put("funnel", table(row("is_qa", 0, "s1", 3, "s2", 3, "s3", 3, "s4", 1)));
+                row("event", "video_analysis_requested", "cnt", 12, "users", 4, "qa_cnt", 0, "qa_users", 0, "ever", 12),
+                row("event", "trip_created", "cnt", 8, "users", 4, "qa_cnt", 0, "qa_users", 0, "ever", 8),
+                row("event", "share_link_created", "cnt", 2, "users", 2, "qa_cnt", 0, "qa_users", 0, "ever", 2)));
+        t.put("funnel", table(row("is_qa", 0, "s1", 4, "s2", 4, "s3", 4, "s4", 2)));
         return t;
     }
 

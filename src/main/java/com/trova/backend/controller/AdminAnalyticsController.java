@@ -84,6 +84,10 @@ public class AdminAnalyticsController {
         if (v == null) {
             return 30;
         }
+        // Double.parseDouble은 "30d"·"30f"도 받으므로 숫자 글자만 허용한다
+        if (!v.trim().matches("[0-9.eE+-]+")) {
+            return null;
+        }
         try {
             double n = Double.parseDouble(v.trim());
             return n == 7 || n == 30 || n == 90 ? (int) n : null;

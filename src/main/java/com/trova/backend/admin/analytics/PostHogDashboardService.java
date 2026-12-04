@@ -16,6 +16,7 @@ import com.trova.backend.admin.analytics.AnalyticsResponses.LastGood;
 import com.trova.backend.admin.analytics.AnalyticsResponses.PostHogCheck;
 import com.trova.backend.admin.analytics.AnalyticsResponses.PostHogCheckOk;
 import com.trova.backend.admin.analytics.AnalyticsResponses.StatusResponse;
+import com.trova.backend.admin.analytics.QueryCache.Fetched;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,30 +46,32 @@ import java.util.stream.Stream;
 
 /**
  * 사용자 지표 묶음(trova-admin server/service.ts를 옮김, ADR 0069): 키 확인 → HogQL 6개 동시 실행 → 화면용 변환.
- * 30초 캐시, 같은 기간 동시 요청은 한 번만 조회, 실패하면 마지막 성공 값을 같이 준다. 단일 JVM 메모리 범위.
+ * 성공 60초·실패 30초 캐시, 새로 받기도 30초 안에는 캐시(PostHog 시간당 한도 보호), 같은 기간 동시 요청은 한 번만 조회,
+ * 실패하면 마지막 성공 값을 같이 준다. 단일 JVM 메모리 범위.
  */
 @Service
 public class PostHogDashboardService {
 
-    static final Duration CACHE_TTL = Duration.ofSeconds(30);
+    /** 성공 결과 보관 시간 */
+    static final Duration CACHE_TTL = Duration.ofSeconds(60);
+    /** 실패·일부 실패 결과 보관 시간(장애 때 매 요청마다 외부를 부르지 않게) */
+    static final Duration FAILURE_TTL = Duration.ofSeconds(30);
+    /**
+     * refresh=1이어도 마지막 실제 조회가 이보다 최근이면 캐시를 준다. 기간 3개 × 분당 2번 × 6쿼리 + 상태 2번 = 분당 38회로
+     * PostHog 쿼리 API 한도(시간당 2400회 = 분당 40회) 안에 든다.
+     */
+    static final Duration REFRESH_FLOOR = Duration.ofSeconds(30);
     static final DateTimeFormatter ISO_MILLIS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC);
     private static final Logger LOG = LoggerFactory.getLogger(PostHogDashboardService.class);
-
-    private record Cached(Instant at, String fetchedAt, Dashboard data) {
-    }
-
-    private record CachedStatus(Instant at, StatusResponse value) {
-    }
 
     private final Supplier<PostHogConfigResult> config;
     private final PostHogClient client;
     private final Clock clock;
     private final Duration ttl;
     private final Consumer<String> log;
-    private final Map<Integer, Cached> cache = new ConcurrentHashMap<>();
+    private final QueryCache<Integer, DashboardResponse> cache;
+    private final QueryCache<Boolean, StatusResponse> statusCache;
     private final Map<Integer, LastGood> lastGood = new ConcurrentHashMap<>();
-    private final Map<Integer, CompletableFuture<DashboardResponse>> inflight = new ConcurrentHashMap<>();
-    private volatile CachedStatus statusCache;
 
     @Autowired
     public PostHogDashboardService(AnalyticsKeys keys, AnalyticsHttp http, Clock clock) {
@@ -82,6 +85,8 @@ public class PostHogDashboardService {
         this.clock = clock;
         this.ttl = ttl;
         this.log = log;
+        this.cache = new QueryCache<>(clock, REFRESH_FLOOR);
+        this.statusCache = new QueryCache<>(clock, REFRESH_FLOOR);
     }
 
     static String fmt(Instant t) {
@@ -113,31 +118,15 @@ public class PostHogDashboardService {
 
     public DashboardResponse getDashboard(int period, boolean refresh) {
         PostHogQueries.assertPeriod(period);
-        Cached hit = cache.get(period);
-        if (!refresh && hit != null && Duration.between(hit.at(), clock.instant()).compareTo(ttl) < 0) {
-            return new DashboardOk(hit.data(), hit.fetchedAt(), true);
-        }
-        CompletableFuture<DashboardResponse> mine = new CompletableFuture<>();
-        CompletableFuture<DashboardResponse> running = inflight.putIfAbsent(period, mine);
-        if (running != null) {
-            return running.join();
-        }
-        try {
-            DashboardResponse r = fetchDashboard(period);
-            mine.complete(r);
-            return r;
-        } catch (RuntimeException e) {
-            mine.completeExceptionally(e);
-            throw e;
-        } finally {
-            inflight.remove(period, mine);
-        }
+        return cache.get(period, refresh, () -> fetchDashboard(period),
+                r -> r instanceof DashboardOk ok ? new DashboardOk(ok.data(), ok.fetchedAt(), true) : r);
     }
 
-    private DashboardResponse fetchDashboard(int period) {
+    private Fetched<DashboardResponse> fetchDashboard(int period) {
         PostHogConfigResult c = config.get();
         if (!(c instanceof PostHogOk ok)) {
-            return new DashboardFailed(configError(c), lastGood.get(period));
+            // 외부를 부르지 않았으니 캐시하지 않는다
+            return new Fetched<>(new DashboardFailed(configError(c), lastGood.get(period)), null);
         }
         PostHogConfig cfg = ok.config();
         Map<String, String> queries = PostHogQueries.dashboardQueries(period, cfg.qaIds());
@@ -161,21 +150,29 @@ public class PostHogDashboardService {
                 .findFirst().orElse(null);
         if (fatal != null || errors.size() == queries.size()) {
             Throwable shown = fatal != null ? fatal : errors.values().iterator().next();
-            return new DashboardFailed(toApiError(shown), lastGood.get(period));
+            // 실패도 짧게 캐시: 키가 틀렸거나 외부 장애일 때 화면을 열 때마다 6회·시간 제한만큼 기다리지 않게
+            return new Fetched<>(new DashboardFailed(toApiError(shown), lastGood.get(period)), FAILURE_TTL);
         }
         Set<String> failedSet = new LinkedHashSet<>();
         errors.keySet().forEach(name -> failedSet.add(PostHogQueries.QUERY_SECTION.get(name)));
         List<String> failed = new ArrayList<>(failedSet);
         Instant now = clock.instant();
-        Dashboard data = DashboardTransform.buildDashboard(DashboardTransform.RawResults.from(results), period, now,
-                !cfg.qaIds().isEmpty(), eventsLink(cfg), failed);
-        String fetchedAt = fmt(now);
-        // 일부가 실패한 묶음은 캐시·마지막 성공 값으로 남기지 않는다(다음 요청에서 바로 다시 시도)
-        if (failed.isEmpty()) {
-            cache.put(period, new Cached(now, fetchedAt, data));
-            lastGood.put(period, new LastGood(data, fetchedAt));
+        Dashboard data;
+        try {
+            data = DashboardTransform.buildDashboard(DashboardTransform.RawResults.from(results), period, now,
+                    !cfg.qaIds().isEmpty(), eventsLink(cfg), failed);
+        } catch (RuntimeException e) {
+            // PostHog가 예상 밖 모양(날짜가 아닌 today 등)을 주면 500 대신 화면 계약대로 upstream
+            log.accept("[admin-analytics] 변환 실패: " + e.getClass().getSimpleName());
+            return new Fetched<>(new DashboardFailed(ApiError.of("upstream"), lastGood.get(period)), FAILURE_TTL);
         }
-        return new DashboardOk(data, fetchedAt, false);
+        String fetchedAt = fmt(now);
+        // 일부가 실패한 묶음은 마지막 성공 값으로 남기지 않고, 짧게만 캐시한다
+        if (!failed.isEmpty()) {
+            return new Fetched<>(new DashboardOk(data, fetchedAt, false), FAILURE_TTL);
+        }
+        lastGood.put(period, new LastGood(data, fetchedAt));
+        return new Fetched<>(new DashboardOk(data, fetchedAt, false), ttl);
     }
 
     private static ApiError configError(PostHogConfigResult c) {
@@ -196,11 +193,11 @@ public class PostHogDashboardService {
     }
 
     public StatusResponse getStatus(boolean refresh) {
+        return statusCache.get(Boolean.TRUE, refresh, this::fetchStatus, s -> s);
+    }
+
+    private Fetched<StatusResponse> fetchStatus() {
         Instant now = clock.instant();
-        CachedStatus cached = statusCache;
-        if (!refresh && cached != null && Duration.between(cached.at(), now).compareTo(ttl) < 0) {
-            return cached.value();
-        }
         PostHogConfigResult c = config.get();
         PostHogCheck check = null;
         String at = fmt(now);
@@ -228,7 +225,6 @@ public class PostHogDashboardService {
                 c instanceof PostHogOk ok && !ok.config().qaIds().isEmpty(),
                 check,
                 expectedEvents());
-        statusCache = new CachedStatus(now, value);
-        return value;
+        return new Fetched<>(value, check instanceof CheckFailed ? FAILURE_TTL : ttl);
     }
 }

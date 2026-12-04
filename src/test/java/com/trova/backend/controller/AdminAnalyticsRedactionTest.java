@@ -37,9 +37,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestPropertySource(properties = {
         "app.admin.users=google:redact-admin",
         "app.admin-analytics.posthog.api-key=" + AdminAnalyticsRedactionTest.KEY,
-        "app.admin-analytics.posthog.project-id=369460",
+        "app.admin-analytics.posthog.project-id=12345",
         "app.admin-analytics.grafana.prom-url=https://prometheus-test.grafana.net/api/prom",
-        "app.admin-analytics.grafana.prom-user=3746326",
+        "app.admin-analytics.grafana.prom-user=99999",
         "app.admin-analytics.grafana.prom-token=" + AdminAnalyticsRedactionTest.TOKEN,
 })
 class AdminAnalyticsRedactionTest {
@@ -61,10 +61,10 @@ class AdminAnalyticsRedactionTest {
 
     @Test
     void 외부_응답에_키와_토큰이_섞여_와도_응답에서_지운다() throws Exception {
-        String basic = AnalyticsKeys.basicAuth("3746326", TOKEN);
+        String basic = AnalyticsKeys.basicAuth("99999", TOKEN);
         String leaked = KEY + "|" + TOKEN + "|" + basic;
         String events = "{\"columns\":[\"event\",\"cnt\",\"last_seen\"],\"results\":[[\"" + leaked + "\",1,\"" + leaked + "\"]]}";
-        when(http.send(startsWith("https://eu.posthog.com/api/projects/369460/query/"),
+        when(http.send(startsWith("https://eu.posthog.com/api/projects/12345/query/"),
                 argThat(h -> ("Bearer " + KEY).equals(h.get("Authorization"))), any()))
                 .thenReturn(CompletableFuture.completedFuture(new AnalyticsHttp.Result(200, events)));
         String promError = "{\"status\":\"error\",\"errorType\":\"bad_data\",\"error\":\"" + leaked + "\"}";
@@ -73,7 +73,7 @@ class AdminAnalyticsRedactionTest {
 
         String status = body("/api/admin/analytics/status?refresh=1");
         assertThat(status).doesNotContain(KEY).doesNotContain(TOKEN).doesNotContain(basic).contains("[숨김]|[숨김]|[숨김]");
-        assertThat(status).contains("\"configured\":true").contains("\"projectId\":\"369460\"");
+        assertThat(status).contains("\"configured\":true").contains("\"projectId\":\"12345\"");
 
         String serverStatus = body("/api/admin/analytics/server/status?refresh=1");
         assertThat(serverStatus).doesNotContain(TOKEN).doesNotContain(basic)

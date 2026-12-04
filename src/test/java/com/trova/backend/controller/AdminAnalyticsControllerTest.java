@@ -81,6 +81,9 @@ class AdminAnalyticsControllerTest {
                 .andExpect(content().json("{\"error\":\"period는 7·30·90 중 하나\"}", true));
         mockMvc.perform(get("/api/admin/analytics/server").param("period", "abc").with(admin()))
                 .andExpect(status().isBadRequest());
+        // Java 숫자 접미사(30d·30f)는 받지 않는다(JS Number()와 같게)
+        mockMvc.perform(get("/api/admin/analytics/dashboard").param("period", "30d").with(admin()))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

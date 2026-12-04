@@ -61,7 +61,7 @@ class ServerAiServiceTest {
     private final List<String> logs = new CopyOnWriteArrayList<>();
 
     private ServerAiService service(FakeHttp http, GrafanaConfigResult config, Duration timeout) {
-        return new ServerAiService(() -> config, http, clock, timeout, Duration.ofSeconds(30), logs::add);
+        return new ServerAiService(() -> config, http, clock, timeout, PostHogDashboardService.CACHE_TTL, logs::add);
     }
 
     private ServerAiService service(FakeHttp http) {
@@ -254,7 +254,7 @@ class ServerAiServiceTest {
         FakeHttp http = new FakeHttp(prom(normalProm(), NONE));
         new PromClient(http, Duration.ofSeconds(10)).run(GRAFANA, new PromQueries.Instant("vector(1)", 1)).join();
         assertThat(http.calls.get(0).headers()).containsEntry("Authorization",
-                "Basic " + AnalyticsKeys.basicAuth("3746326", FAKE_GRAFANA_TOKEN));
+                "Basic " + AnalyticsKeys.basicAuth("99999", FAKE_GRAFANA_TOKEN));
         assertThat(http.calls.get(0).url()).startsWith(FAKE_PROM_URL + "/api/v1/query?");
         String bad = "{\"status\":\"error\",\"errorType\":\"bad_data\",\"error\":\"parse error near " + FAKE_GRAFANA_TOKEN + "\"}";
         FakeHttp failing = new FakeHttp(c -> status(400, bad));
@@ -298,7 +298,7 @@ class ServerAiServiceTest {
     }
 
     @Test
-    void 조회_전부를_부르고_30초_캐시_새로_받기는_캐시를_건너뛴다() {
+    void 조회_전부를_부르고_60초_캐시_새로_받기는_30초가_지나야_다시_부른다() {
         FakeHttp http = new FakeHttp(prom(normalProm(), NONE));
         ServerAiService svc = service(http);
         ServerAiOk a = (ServerAiOk) svc.get(30, false);
@@ -307,9 +307,47 @@ class ServerAiServiceTest {
         assertThat(http.calls).allSatisfy(c -> assertThat(AnalyticsFakes.promName(c.url())).isNotNull());
         clock.advance(Duration.ofSeconds(10));
         assertThat(((ServerAiOk) svc.get(30, false)).cached()).isTrue();
+        assertThat(((ServerAiOk) svc.get(30, true)).cached()).isTrue();
         assertThat(http.calls).hasSize(18);
-        svc.get(30, true);
+        clock.advance(Duration.ofSeconds(20));
+        assertThat(((ServerAiOk) svc.get(30, true)).cached()).isFalse();
         assertThat(http.calls).hasSize(36);
+    }
+
+    @Test
+    void 인증_실패와_일부_실패도_30초_캐시한다() {
+        FakeHttp http = new FakeHttp(c -> status(401, PROM_UNAUTHORIZED));
+        ServerAiService svc = service(http);
+        svc.get(30, false);
+        clock.advance(Duration.ofSeconds(29));
+        assertThat(svc.get(30, true)).isEqualTo(new ServerAiFailed(new ApiError("unauthorized", 401, null)));
+        assertThat(http.calls).hasSize(18);
+        http.set(prom(normalProm(), Map.of("p95Range", c -> status(422, PROM_FAKE_FAILURE))));
+        clock.advance(Duration.ofSeconds(1));
+        assertThat(((ServerAiOk) svc.get(30, false)).data().failed()).containsExactly("latency");
+        assertThat(http.calls).hasSize(36);
+        clock.advance(Duration.ofSeconds(29));
+        assertThat(((ServerAiOk) svc.get(30, false)).cached()).isTrue();
+        clock.advance(Duration.ofSeconds(1));
+        svc.get(30, false);
+        assertThat(http.calls).hasSize(54);
+    }
+
+    @Test
+    void 연결_확인_실패도_30초_캐시한다() {
+        FakeHttp http = new FakeHttp(c -> AnalyticsFakes.connectFails(FAKE_GRAFANA_TOKEN));
+        ServerAiService svc = service(http);
+        assertThat(svc.getStatus(false).check()).isInstanceOf(AnalyticsResponses.CheckFailed.class);
+        clock.advance(Duration.ofSeconds(29));
+        svc.getStatus(true);
+        assertThat(http.calls).hasSize(1);
+        assertThat(logs).containsExactly("[admin-analytics] Grafana 조회 실패 ping: network · IOException");
+    }
+
+    @Test
+    void 응답_본문이_상한을_넘으면_upstream() {
+        FakeHttp http = new FakeHttp(c -> CompletableFuture.failedFuture(new AnalyticsHttp.BodyTooLargeException()));
+        assertThat(service(http).get(7, false)).isEqualTo(new ServerAiFailed(ApiError.of("upstream")));
     }
 
     @Test
