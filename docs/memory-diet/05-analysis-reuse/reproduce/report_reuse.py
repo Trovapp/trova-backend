@@ -37,7 +37,10 @@ def load():
     for d in sorted(RAW.glob("run-*-*"), key=lambda p: int(p.name.split("-")[1])):
         meta = json.loads((d / "meta.json").read_text(encoding="utf-8")) if (d / "meta.json").exists() else {}
         cases = json.loads((d / "cases.json").read_text(encoding="utf-8")) if (d / "cases.json").exists() else []
-        runs.append({"dir": d, "rep": meta.get("rep"), "jar": meta.get("jar"), "meta": meta, "cases": cases})
+        # meta.json이 없는 회차(도중에 멈춤)는 폴더 이름 run-<회차>-<before|after>에서 회차·쪽을 읽는다.
+        _, rep, jar = d.name.split("-", 2)
+        runs.append({"dir": d, "rep": meta.get("rep", int(rep)), "jar": meta.get("jar", jar), "meta": meta, "cases": cases,
+                     "partial": not meta})
     return runs
 
 

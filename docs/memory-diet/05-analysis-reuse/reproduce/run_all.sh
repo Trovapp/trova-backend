@@ -14,12 +14,13 @@
 # 운영 서버·운영 DB·실제 외부 API는 건드리지 않는다. 포트는 127.0.0.1(19196 가짜 서버 제어, 19197 Prometheus)만.
 # 사용: bash docs/memory-diet/05-analysis-reuse/reproduce/run_all.sh preflight   # 읽기만(도커·무거운 프로세스 확인)
 #       bash docs/memory-diet/05-analysis-reuse/reproduce/run_all.sh measure     # 측정(상한 LIMIT_MIN 기본 180분)
+#       bash docs/memory-diet/05-analysis-reuse/reproduce/run_all.sh down        # 이 프로젝트 컨테이너·볼륨·네트워크만 지움 + 호스트 메모리
 set -uo pipefail
 
 MODE="${1:-}"
 case "$MODE" in
-  preflight|measure) ;;
-  *) echo "사용: run_all.sh preflight|measure"; exit 2 ;;
+  preflight|measure|down) ;;
+  *) echo "사용: run_all.sh preflight|measure|down"; exit 2 ;;
 esac
 
 export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' PYTHONUTF8=1 PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1
@@ -62,6 +63,23 @@ host_sample() {
     "$(date +%s)" "$1" "$(host_cpu)" "$(emulator_count)" >> "$RAW/host.jsonl"
   say "호스트 $1: $(tail -1 "$RAW/host.jsonl")"
 }
+
+if [ "$MODE" = down ]; then
+  # 측정이 밖에서 멈춰(예: 호스트 메모리 부족으로 강제 종료) 정리가 안 됐을 때. 이 프로젝트 라벨이 붙은 것만 지운다
+  # (compose run으로 뜬 k6도 같은 라벨). compose 파일 보간 변수가 없어도 되게 docker 라벨로 찾는다.
+  LABEL="label=com.docker.compose.project=$PROJECT"
+  say "지울 컨테이너: $(docker ps -a --filter "$LABEL" --format '{{.Names}}' | tr '\n' ' ')"
+  docker ps -aq --filter "$LABEL" | xargs -r docker rm -f >/dev/null
+  docker volume ls -q --filter "$LABEL" | xargs -r docker volume rm >/dev/null
+  docker network ls -q --filter "$LABEL" | xargs -r docker network rm >/dev/null
+  say "남은 컨테이너(이 프로젝트): $(docker ps -a --filter "$LABEL" -q | wc -l)개, 볼륨 $(docker volume ls -q --filter "$LABEL" | wc -l)개, 네트워크 $(docker network ls -q --filter "$LABEL" | wc -l)개"
+  say "호스트 남은 메모리: $(typeperf '\Memory\Available MBytes' -sc 1 2>/dev/null | tr -d '\r' | awk -F'","' 'NR > 1 && NF == 2 { gsub(/"/, "", $2); printf "%.0f", $2 }') MB"
+  say "메모리 상위 프로세스(이름·개수·작업 집합 합 MB)"
+  tasklist /FO CSV /NH 2>/dev/null | tr -d '\r' \
+    | awk -F'","' '{ n = $1; gsub(/"/, "", n); m = $5; gsub(/[^0-9]/, "", m); s[n] += m; c[n]++ } END { for (k in s) printf "%d\t%s\t%d\n", s[k] / 1024, k, c[k] }' \
+    | sort -rn | head -12
+  exit 0
+fi
 
 if [ "$MODE" = preflight ]; then
   # Docker Desktop이 꺼져 있으면 한 번 켜고 최대 3분 기다린다. 약관·로그인 창은 누르지 않는다(뜨면 켜기 실패로 끝남).
