@@ -1,13 +1,17 @@
-"""서버 메모리 아끼기 6단계(T69) 요약 — raw/replica/run-<회차>-<before|after>/cases.json을 모아 summary.md·summary.json과
-그림(capture/burst-before-after.svg)을 만든다. 표준 라이브러리만. run_all.sh가 마지막에 부른다(따로 다시 돌려도 된다).
+"""서버 메모리 아끼기 6단계(T69) 요약 — raw/<RAW_NAME>/run-<회차>-<before|after>/cases.json을 모아 summary.md·summary.json과
+그림(capture/burst-before-after[-<RAW_NAME>].svg)을 만든다. 표준 라이브러리만. run_all.sh가 마지막에 부른다(따로 다시 돌려도 된다).
+RAW_NAME 기본값은 replica(앞 측정과 같은 자리). 대기 400 측정은 RAW_NAME=queue-400.
 """
 import json
+import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent
-RAW = BASE / "raw" / "replica"
+RAW_NAME = os.environ.get("RAW_NAME") or "replica"
+RAW = BASE / "raw" / RAW_NAME
 CAPTURE = BASE / "capture"
+SVG_NAME = "burst-before-after.svg" if RAW_NAME == "replica" else f"burst-before-after-{RAW_NAME}.svg"
 CASES = ["home", "trip"]
 USERS = [10, 25, 50, 100]
 
@@ -22,6 +26,16 @@ def by_label(v, label):
     if not isinstance(v, list):
         return {}
     return {(r.get("labels") or {}).get(label, "-"): r.get("value") for r in v}
+
+
+def rejected_delta(extra, reason):
+    """경우 앞뒤 누적값 차이(정확한 거절 수). 누적값을 남기지 않은 앞 측정(queue-100)이나 지표가 없는 전(main)이면 None."""
+    t0, t1 = extra.get("admission_rejected_cum_t0"), extra.get("admission_rejected_cum_t1")
+    if not isinstance(t1, list) or not t1:
+        return None
+    before = by_label(t0, "reason").get(reason) or 0
+    after = by_label(t1, "reason").get(reason) or 0
+    return round(after - before)
 
 
 def row_of(run, c):
@@ -41,6 +55,8 @@ def row_of(run, c):
         "hikari_pending_max": first(prom.get("hikari_pending_max")), "hikari_timeouts": first(prom.get("hikari_timeouts")),
         "threads_live_max": first(prom.get("threads_live_max")),
         "admission_rejected": round(sum(v or 0 for v in by_label(extra.get("admission_rejected"), "reason").values())),
+        "rej_queue_full": rejected_delta(extra, "queue_full"), "rej_wait_timeout": rejected_delta(extra, "wait_timeout"),
+        "admission_waiting_max": first(extra.get("admission_waiting_max")),
         "recovered_after_s": (c.get("recovery") or {}).get("recovered_after_s"),
         "cpu_pct_avg": round(c.get("cpu_pct_avg") or 0, 1), "host_avail_mb": c.get("host_avail_mb"),
     }
@@ -99,7 +115,7 @@ def main():
     rows = [row_of(r, c) for r in runs for c in r["cases"]]
     cols = ["run", "case", "users", "requests", "ok", "timeout", "c503", "c5xx", "server_500", "server_503", "p50_s", "p95_s",
             "gc_max_s", "gc_total_s", "gc_full", "container_max_mib", "java_rss_max_mib", "hikari_pending_max", "hikari_timeouts",
-            "threads_live_max", "admission_rejected", "recovered_after_s", "cpu_pct_avg", "host_avail_mb"]
+            "threads_live_max", "admission_rejected", "rej_queue_full", "rej_wait_timeout", "admission_waiting_max", "recovered_after_s", "cpu_pct_avg", "host_avail_mb"]
     lines = ["# 6단계 홈·여행 몰림 요약(자동 생성, report_click.py)", "",
              "응답 없음 = k6 시간 초과(30초)·연결 끊김. server_500·server_503 = 서버 쪽 Prometheus 집계(클라이언트가 먼저 끊은 요청 포함).",
              "GC는 gc.log에서 그 경우 시간 안에 끝난 멈춤만 셌다.", "",
@@ -116,8 +132,8 @@ def main():
     (RAW / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (RAW / "summary.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     CAPTURE.mkdir(parents=True, exist_ok=True)
-    (CAPTURE / "burst-before-after.svg").write_text(svg(rows), encoding="utf-8")
-    print(f"요약 {len(runs)}회차 {len(rows)}줄 → raw/replica/summary.md, capture/burst-before-after.svg")
+    (CAPTURE / SVG_NAME).write_text(svg(rows), encoding="utf-8")
+    print(f"요약 {len(runs)}회차 {len(rows)}줄 → raw/{RAW_NAME}/summary.md, capture/{SVG_NAME}")
 
 
 if __name__ == "__main__":

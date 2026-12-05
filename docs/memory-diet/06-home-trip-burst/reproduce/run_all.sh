@@ -10,15 +10,15 @@
 # compose는 3단계 파일 + 이 폴더 compose.override.yml, 프로젝트 trova-memdiet-t69만 다룬다. 다른 compose 프로젝트·컨테이너·볼륨,
 # 운영 서버·운영 DB·실제 외부 API는 건드리지 않는다. 포트는 127.0.0.1(19196 가짜 서버 제어, 19197 Prometheus)만.
 # 사용: bash docs/memory-diet/06-home-trip-burst/reproduce/run_all.sh preflight                    # 읽기만(도커·무거운 프로세스·메모리)
-#       bash docs/memory-diet/06-home-trip-burst/reproduce/run_all.sh measure <전 커밋> <후 커밋>    # 측정(상한 LIMIT_MIN 기본 200분)
-#       bash docs/memory-diet/06-home-trip-burst/reproduce/run_all.sh report                       # 요약만 다시
+#       bash docs/memory-diet/06-home-trip-burst/reproduce/run_all.sh measure <전 커밋> <후 커밋> [결과 폴더]  # 측정(상한 LIMIT_MIN 기본 200분)
+#       bash docs/memory-diet/06-home-trip-burst/reproduce/run_all.sh report [결과 폴더]                       # 요약만 다시
 #       bash docs/memory-diet/06-home-trip-burst/reproduce/run_all.sh down                         # 이 프로젝트 컨테이너·볼륨·네트워크만 지움
 set -uo pipefail
 
 MODE="${1:-}"
 case "$MODE" in
   preflight|measure|report|down) ;;
-  *) echo "사용: run_all.sh preflight|measure <전 커밋> <후 커밋>|report|down"; exit 2 ;;
+  *) echo "사용: run_all.sh preflight|measure <전 커밋> <후 커밋> [결과 폴더]|report [결과 폴더]|down"; exit 2 ;;
 esac
 
 export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' PYTHONUTF8=1 PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1
@@ -28,7 +28,18 @@ REPO="$(cygpath -m "$(cd "$HERE/../../../.." && pwd)")"
 BASE="$REPO/docs/memory-diet/06-home-trip-burst"
 HEAVY="$REPO/docs/memory-diet/03-heavy-limits/reproduce"
 BURST4="$REPO/docs/memory-diet/04-burst/reproduce"
-RAW="$BASE/raw/replica"
+# 결과 폴더 이름(raw/<이름>). 설정을 바꿔 다시 잴 때 앞 결과를 덮지 않게 나눈다(예: queue-400).
+# measure는 넷째 인수, report는 둘째 인수(없으면 RAW_NAME 환경 변수, 그것도 없으면 replica). report_click.py도 같은 값을 읽는다.
+case "$MODE" in
+  measure) RAW_NAME="${4:-${RAW_NAME:-replica}}" ;;
+  report) RAW_NAME="${2:-${RAW_NAME:-replica}}" ;;
+  *) RAW_NAME="${RAW_NAME:-replica}" ;;
+esac
+case "$RAW_NAME" in
+  *[!a-z0-9-]*|"") echo "결과 폴더 이름은 영소문자·숫자·-만: $RAW_NAME"; exit 2 ;;
+esac
+export RAW_NAME
+RAW="$BASE/raw/$RAW_NAME"
 PROJECT=trova-memdiet-t69
 COMPOSE=(docker compose -f "$HEAVY/compose.yml" -f "$HERE/compose.override.yml" -p "$PROJECT")
 LIMIT_MIN="${LIMIT_MIN:-200}"
@@ -135,7 +146,7 @@ mkdir -p "$CERT_DIR" "$PRIVATE_DIR" "$EVIDENCE_DIR" "$JAR_DIR" "$WORK/src"
 # 이전 시도가 있으면 지우지 않고 옮겨 둔다. raw/replica-attempts/는 커밋하지 않는다(.gitignore).
 if [ -d "$RAW" ]; then
   mkdir -p "$BASE/raw/replica-attempts"
-  mv "$RAW" "$BASE/raw/replica-attempts/replica-$(date +%Y%m%d-%H%M%S)"
+  mv "$RAW" "$BASE/raw/replica-attempts/$RAW_NAME-$(date +%Y%m%d-%H%M%S)"
 fi
 mkdir -p "$RAW"
 LOG="$RAW/run_all.log"
@@ -242,5 +253,5 @@ say "요약 생성"
 END=$(date +%s)
 printf '{"started": %s, "finished": %s, "minutes": %s, "limit_min": %s, "failed": %s, "harness_head": "%s", "before": "%s", "after": "%s", "order": "%s", "app_memory": "%s", "thp_mode": "%s"}\n' \
   "$START" "$END" "$(( (END - START) / 60 ))" "$LIMIT_MIN" "$FAILED" "$HEAD_SHA" "$BEFORE_REF" "$AFTER_REF" "$ORDER" "$APP_MEMORY" "$THP_MODE" > "$RAW/run_all-meta.json"
-say "끝: $(( (END - START) / 60 ))분, 실패 표시 $FAILED. 요약 <repo>/docs/memory-diet/06-home-trip-burst/raw/replica/summary.md"
+say "끝: $(( (END - START) / 60 ))분, 실패 표시 $FAILED. 요약 <repo>/docs/memory-diet/06-home-trip-burst/raw/$RAW_NAME/summary.md"
 exit $FAILED
