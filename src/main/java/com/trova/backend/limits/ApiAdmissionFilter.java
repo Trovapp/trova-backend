@@ -51,7 +51,7 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
             @Value("${app.admission.enabled:true}") boolean enabled,
             @Value("${app.admission.max-concurrent:8}") int maxConcurrent,
             @Value("${app.admission.max-wait-ms:10000}") long maxWaitMs,
-            @Value("${app.admission.max-queue:100}") int maxQueue,
+            @Value("${app.admission.max-queue:400}") int maxQueue,
             @Value("${app.admission.retry-after-seconds:5}") int retryAfterSeconds,
             MeterRegistry registry
     ) {

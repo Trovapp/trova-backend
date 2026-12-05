@@ -233,7 +233,8 @@ app:
     enabled: ${APP_ADMISSION_ENABLED:true}
     max-concurrent: ${APP_ADMISSION_MAX_CONCURRENT:8}
     max-wait-ms: ${APP_ADMISSION_MAX_WAIT_MS:10000}
-    max-queue: ${APP_ADMISSION_MAX_QUEUE:100}
+    # 대기 400: 대기 100에서는 거절이 모두 queue_full이라 '최대 10초 기다림'이 상한 노릇을 못 했다(T69 수정 1)
+    max-queue: ${APP_ADMISSION_MAX_QUEUE:400}
     retry-after-seconds: ${APP_ADMISSION_RETRY_AFTER_SECONDS:5}
   # 무거운 요청의 동시 처리 상한(#593, ADR 0066). 넘치면 wait-ms만 기다린 뒤 503 + Retry-After로 바로 거절한다.
   heavy-limits:

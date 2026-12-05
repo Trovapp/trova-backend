@@ -1,9 +1,12 @@
 package com.trova.backend.limits;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.core.io.FileSystemResource;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Parameter;
 import java.util.Properties;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -47,8 +50,23 @@ class HeavyWorkLimitsYamlTest {
         assertThat(props.getProperty("app.admission.enabled")).isEqualTo("${APP_ADMISSION_ENABLED:true}");
         assertThat(props.getProperty("app.admission.max-concurrent")).isEqualTo("${APP_ADMISSION_MAX_CONCURRENT:8}");
         assertThat(props.getProperty("app.admission.max-wait-ms")).isEqualTo("${APP_ADMISSION_MAX_WAIT_MS:10000}");
-        assertThat(props.getProperty("app.admission.max-queue")).isEqualTo("${APP_ADMISSION_MAX_QUEUE:100}");
+        assertThat(props.getProperty("app.admission.max-queue")).isEqualTo("${APP_ADMISSION_MAX_QUEUE:400}");
         assertThat(props.getProperty("app.admission.retry-after-seconds"))
                 .isEqualTo("${APP_ADMISSION_RETRY_AFTER_SECONDS:5}");
+    }
+
+    /** 대기 줄 기본값 400(#619 T69 수정 1) — 코드의 @Value 기본값도 운영 설정과 같아야 한다. */
+    @Test
+    void API_입장_제한_대기_줄_기본값은_코드에서도_400이다() {
+        Constructor<?> constructor = ApiAdmissionFilter.class.getConstructors()[0];
+        String maxQueueDefault = null;
+        for (Parameter parameter : constructor.getParameters()) {
+            Value value = parameter.getAnnotation(Value.class);
+            if (value != null && value.value().startsWith("${app.admission.max-queue:")) {
+                maxQueueDefault = value.value();
+            }
+        }
+
+        assertThat(maxQueueDefault).isEqualTo("${app.admission.max-queue:400}");
     }
 }
