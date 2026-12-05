@@ -146,10 +146,126 @@ class ApiAdmissionFilterTest {
 
         assertThat(call(filter, get("/api/trips/1/events")).getStatus()).isEqualTo(200);
         assertThat(call(filter, new MockHttpServletRequest("POST", "/api/conversations/s1/messages/stream")).getStatus()).isEqualTo(200);
+        assertThat(call(filter, get("/api/places/3/photos")).getStatus()).isEqualTo(200);
         assertThat(call(filter, get("/api/trip-places/3/photos")).getStatus()).isEqualTo(200);
         assertThat(call(filter, get("/api/saved-places/3/photos")).getStatus()).isEqualTo(200);
         assertThat(call(filter, get("/actuator/health")).getStatus()).isEqualTo(200);
         assertThat(call(filter, get("/api/places")).getStatus()).isEqualTo(503);
+    }
+
+    @Test
+    void 외부_API를_기다리는_경로는_묶지_않는다() throws Exception {
+        ApiAdmissionFilter filter = filter(1, 50, 0);
+        holdSlot(filter);
+
+        assertThat(call(filter, new MockHttpServletRequest("POST", "/api/conversations/s1/messages")).getStatus()).isEqualTo(200);
+        assertThat(call(filter, get("/api/places/3/details")).getStatus()).isEqualTo(200);
+        assertThat(call(filter, get("/api/trip-places/3/details")).getStatus()).isEqualTo(200);
+        assertThat(call(filter, get("/api/saved-places/3/details")).getStatus()).isEqualTo(200);
+        assertThat(call(filter, get("/api/places/search")).getStatus()).isEqualTo(200);
+        assertThat(call(filter, new MockHttpServletRequest("POST", "/api/recommendations")).getStatus()).isEqualTo(200);
+        assertThat(call(filter, get("/api/trip-places/3/alternatives")).getStatus()).isEqualTo(200);
+        assertThat(call(filter, new MockHttpServletRequest("POST", "/api/trips/1/days/2/weather-check")).getStatus()).isEqualTo(200);
+        assertThat(call(filter, get("/api/admin/analytics/dashboard")).getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void 사전_요청_OPTIONS는_자리를_쓰지_않는다() throws Exception {
+        ApiAdmissionFilter filter = filter(1, 50, 0);
+        holdSlot(filter);
+
+        assertThat(call(filter, new MockHttpServletRequest("OPTIONS", "/api/places")).getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void 비슷하지만_다른_경로와_메서드는_묶는다() throws Exception {
+        ApiAdmissionFilter filter = filter(1, 50, 0);
+        holdSlot(filter);
+
+        // 홈·여행 화면 경로는 묶는다 — 빈 시간 추천은 여행 열기마다 불리고 측정(6단계)에 들어 있었다.
+        assertThat(call(filter, get("/api/trips/1/days/1/gap-recommendations")).getStatus()).isEqualTo(503);
+        // 사진·상세라도 메서드가 다르거나 경로가 정확히 맞지 않으면 묶는다(검수 L3).
+        assertThat(call(filter, new MockHttpServletRequest("POST", "/api/places/3/photos")).getStatus()).isEqualTo(503);
+        assertThat(call(filter, get("/api/places/3/extra/photos")).getStatus()).isEqualTo(503);
+        assertThat(call(filter, new MockHttpServletRequest("PATCH", "/api/trip-places/3/details")).getStatus()).isEqualTo(503);
+        assertThat(call(filter, get("/api/conversations/s1/messages")).getStatus()).isEqualTo(503);
+        // 관리자 API는 분석 대리 조회만 뺀다.
+        assertThat(call(filter, get("/api/admin/users")).getStatus()).isEqualTo(503);
+        assertThat(call(filter, get("/api/admin/analytics")).getStatus()).isEqualTo(503);
+        // /api/ 접두어가 아니면 묶지 않는다.
+        assertThat(call(filter, get("/apix/places")).getStatus()).isEqualTo(200);
+        assertThat(call(filter, get("/api")).getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void 동시_상한_N개까지는_바로_처리하고_N_더하기_1번째는_기다린다() throws Exception {
+        ApiAdmissionFilter filter = filter(2, 5_000, 10);
+        CountDownLatch twoEntered = new CountDownLatch(2);
+        FilterChain blocking = (req, res) -> {
+            twoEntered.countDown();
+            try {
+                release.await(10, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        };
+        for (int i = 0; i < 2; i++) {
+            pool.submit(() -> {
+                filter.doFilter(get("/api/trips/1"), new MockHttpServletResponse(), blocking);
+                return null;
+            });
+        }
+        assertThat(twoEntered.await(5, TimeUnit.SECONDS)).isTrue();
+        assertThat(registry.get("trova.admission.active").gauge().value()).isEqualTo(2.0);
+
+        Future<MockHttpServletResponse> third = pool.submit(() -> call(filter, get("/api/places")));
+        Thread.sleep(200);
+        assertThat(third.isDone()).isFalse();
+        assertThat(registry.get("trova.admission.waiting").gauge().value()).isEqualTo(1.0);
+        release.countDown();
+        assertThat(third.get(5, TimeUnit.SECONDS).getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void 대기_상한_Q개까지는_기다리고_Q_더하기_1번째는_바로_거절한다() throws Exception {
+        ApiAdmissionFilter filter = filter(1, 5_000, 1);
+        holdSlot(filter);
+
+        Future<MockHttpServletResponse> first = pool.submit(() -> call(filter, get("/api/places")));
+        Thread.sleep(200);
+        assertThat(first.isDone()).isFalse();
+
+        MockHttpServletResponse second = call(filter, get("/api/places"));
+        assertThat(second.getStatus()).isEqualTo(503);
+        assertThat(rejected("queue_full")).isEqualTo(1.0);
+
+        release.countDown();
+        assertThat(first.get(5, TimeUnit.SECONDS).getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void 기다리다_인터럽트되면_503이고_대기_초과와_나눠_센다() throws Exception {
+        ApiAdmissionFilter filter = filter(1, 5_000, 10);
+        holdSlot(filter);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        Thread waiter = new Thread(() -> {
+            try {
+                filter.doFilter(get("/api/places"), response, new MockFilterChain());
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        waiter.start();
+        Thread.sleep(200);
+        assertThat(registry.get("trova.admission.waiting").gauge().value()).isEqualTo(1.0);
+
+        waiter.interrupt();
+        waiter.join(5_000);
+
+        assertThat(response.getStatus()).isEqualTo(503);
+        assertThat(rejected("interrupted")).isEqualTo(1.0);
+        assertThat(rejected("wait_timeout")).isZero();
+        assertThat(registry.get("trova.admission.waiting").gauge().value()).isZero();
     }
 
     @Test
@@ -170,5 +286,13 @@ class ApiAdmissionFilterTest {
         assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
 
         assertThat(call(off, get("/api/places")).getStatus()).isEqualTo(200);
+        assertThat(registry.get("trova.admission.enabled").gauge().value()).isZero();
+    }
+
+    @Test
+    void 켜져_있으면_enabled_지표가_1이다() {
+        filter(1, 50, 0);
+
+        assertThat(registry.get("trova.admission.enabled").gauge().value()).isEqualTo(1.0);
     }
 }

@@ -1,6 +1,7 @@
 package com.trova.backend.config;
 
 import com.trova.backend.controller.ApiErrors;
+import com.trova.backend.limits.ApiAdmissionFilter;
 import com.trova.backend.security.CustomOAuth2UserService;
 import com.trova.backend.security.JwtAuthenticationFilter;
 import com.trova.backend.security.JwtSkippingSecurityContextRepository;
@@ -43,6 +44,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final MobileLoginFlagFilter mobileLoginFlagFilter;
     private final ShareKeyAuthenticationFilter shareKeyAuthenticationFilter;
+    private final ApiAdmissionFilter apiAdmissionFilter;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -67,7 +69,9 @@ public class SecurityConfig {
                            OAuth2LoginFailureHandler oAuth2LoginFailureHandler,
                            JwtAuthenticationFilter jwtAuthenticationFilter,
                            MobileLoginFlagFilter mobileLoginFlagFilter,
-                           ShareKeyAuthenticationFilter shareKeyAuthenticationFilter) {
+                           ShareKeyAuthenticationFilter shareKeyAuthenticationFilter,
+                           ApiAdmissionFilter apiAdmissionFilter) {
+        this.apiAdmissionFilter = apiAdmissionFilter;
         this.customOAuth2UserService = customOAuth2UserService;
         this.oAuth2LoginSuccessHandler = oAuth2LoginSuccessHandler;
         this.oAuth2LoginFailureHandler = oAuth2LoginFailureHandler;
@@ -103,6 +107,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.disable())
                 .addFilterAt(corsFilter, CorsFilter.class)
+                // API 동시 처리 상한(ADR 0070) — CORS 뒤라 503에도 CORS 머리가 붙고 사전 요청은 여기까지 오지 않는다.
+                // IP 한도(IpRateLimitFilter)는 이 체인보다 앞에서 먼저 돈다. 인증 필터보다는 앞이다.
+                .addFilterAfter(apiAdmissionFilter, CorsFilter.class)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 // 세션은 웹 프론트의 OAuth2 로그인에만 쓴다 — 앱(JWT) 요청과 비로그인 API 요청이 요청마다 세션을
                 // 만들어 메모리에 쌓이던 문제(#45). 로그인 성공 후엔 항상 프론트로 보내므로 "돌아갈 요청" 저장도 필요 없다.
@@ -170,6 +177,15 @@ public class SecurityConfig {
     public FilterRegistrationBean<ShareKeyAuthenticationFilter> shareKeyAuthenticationFilterRegistration(
             ShareKeyAuthenticationFilter filter) {
         FilterRegistrationBean<ShareKeyAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    // 입장 필터도 시큐리티 체인 안(CorsFilter 뒤)에서만 돌게 서블릿 필터 자동 등록을 끈다 — 켜 두면 체인 앞에서 먼저 돌아
+    // IP 한도·CORS보다 앞서게 된다(PR #621 검수 M2·M3).
+    @Bean
+    public FilterRegistrationBean<ApiAdmissionFilter> apiAdmissionFilterRegistration(ApiAdmissionFilter filter) {
+        FilterRegistrationBean<ApiAdmissionFilter> registration = new FilterRegistrationBean<>(filter);
         registration.setEnabled(false);
         return registration;
     }
