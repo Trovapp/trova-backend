@@ -1,7 +1,8 @@
- Container trova-memdiet-t67-k6-run-d011fa2b6996 Creating 
- Container trova-memdiet-t67-k6-run-d011fa2b6996 Created 
-time="2026-12-04T16:45:05Z" level=warning msg="Request Failed" error="request timeout"
-time="2026-12-04T16:45:21Z" level=warning msg="Request Failed" error="request timeout"
-time="2026-12-04T16:45:36Z" level=warning msg="Request Failed" error="request timeout"
-time="2026-12-04T16:45:48Z" level=warning msg="Request Failed" error="request timeout"
-analysis-warmup: users=5 sse=3 sessions=20 reqs=254 p95=810ms ok=254 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=4
+ Container trova-memdiet-t67-k6-run-b5339e925f5e Creating 
+ Container trova-memdiet-t67-k6-run-b5339e925f5e Created 
+time="2026-12-05T04:36:21Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:36:23Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:36:31Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:36:57Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:37:10Z" level=warning msg="Request Failed" error="request timeout"
+analysis-warmup: users=5 sse=3 sessions=17 reqs=218 p95=815ms ok=218 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=5

@@ -1,9 +1,8 @@
- Container trova-memdiet-t67-k6-run-5208199b16ce Creating 
- Container trova-memdiet-t67-k6-run-5208199b16ce Created 
-time="2026-12-04T16:30:28Z" level=warning msg="Request Failed" error="request timeout"
-time="2026-12-04T16:30:33Z" level=warning msg="Request Failed" error="request timeout"
-time="2026-12-04T16:30:52Z" level=warning msg="Request Failed" error="request timeout"
-time="2026-12-04T16:31:22Z" level=warning msg="Request Failed" error="request timeout"
-time="2026-12-04T16:31:39Z" level=warning msg="Request Failed" error="request timeout"
-time="2026-12-04T16:31:49Z" level=warning msg="Request Failed" error="request timeout"
-analysis-warmup: users=5 sse=3 sessions=18 reqs=232 p95=804ms ok=232 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=6
+ Container trova-memdiet-t67-k6-run-61564065b24f Creating 
+ Container trova-memdiet-t67-k6-run-61564065b24f Created 
+time="2026-12-05T04:21:48Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:21:53Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:22:11Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:22:38Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:22:48Z" level=warning msg="Request Failed" error="request timeout"
+analysis-warmup: users=5 sse=3 sessions=16 reqs=229 p95=1063ms ok=229 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=5
