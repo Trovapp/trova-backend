@@ -1,0 +1,10 @@
+ Container trova-memdiet-t69-k6-run-5f2b3264fb90 Creating 
+ Container trova-memdiet-t69-k6-run-5f2b3264fb90 Created 
+time="2026-12-05T07:39:31Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T07:39:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T07:39:58Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T07:40:17Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T07:40:31Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T07:40:45Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T07:41:02Z" level=warning msg="Request Failed" error="request timeout"
+click-warmup: users=5 sse=3 sessions=17 reqs=224 p95=798ms ok=224 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=7

@@ -50,7 +50,9 @@
 
 - 몰릴 때 홈·여행 화면의 일부 요청이 503을 받는다. 앱 `apiFetch`는 503을 `ApiError`로 바꾸어 화면 오류로 보인다. `Retry-After` 뒤 다시 묻게 하는 것은 trova-app 별도 작업이다(0066 사진과 같은 방식, 이 PR 범위 밖).
 - 구현: `limits/ApiAdmissionFilter.java`(필터 순서 `HIGHEST_PRECEDENCE + 5` — 인증·IP 한도보다 먼저), 설정 `application.yml`의 `app.admission.*`, 거절 로그는 `ApiErrors`에서 INFO.
-- 측정: [메모리 6단계](../memory-diet/06-home-trip-burst/README.md).
+- 측정: [메모리 6단계](../memory-diet/06-home-trip-burst/README.md)(윈도우 Docker 복제, ABBA 4회).
+  - 응답 없음 0, 100명 DB 연결 대기 168~177 → 0, Full GC 5~10 → 0~1번, p95 5.1~8.7초.
+  - 대신 503이 늘어 성공 수가 줄었다(홈 100명 800 → 216·218건, 홈 25명에서도 7~9% 거절). 거절은 모두 대기 100 초과(`queue_full`)였고 10초 대기 초과는 0이었다. 대기 수(`APP_ADMISSION_MAX_QUEUE`)를 그대로 둘지는 측정 뒤 결정한다.
 
 ## 다시 볼 조건
 
