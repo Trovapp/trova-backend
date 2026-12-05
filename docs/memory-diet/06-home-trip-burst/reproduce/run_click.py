@@ -45,10 +45,11 @@ GC_LINE = re.compile(r"^\[([^\]]+)\]\[[^\]]+\]\[info\]\[gc\s*\] GC\(\d+\) Pause 
 def host_avail_mb():
     """윈도우 호스트 남은 메모리(MB). typeperf가 없으면(다른 OS) None. PC 이름이 든 머리줄은 남기지 않는다."""
     try:
-        r = subprocess.run(["typeperf", r"\Memory\Available MBytes", "-sc", "1"], capture_output=True, text=True, timeout=30)
+        r = subprocess.run(["typeperf", r"\Memory\Available MBytes", "-sc", "1"], capture_output=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired):
         return None
-    for line in (r.stdout or "").splitlines():  # 머리줄의 둘째 칸은 숫자가 아니라 건너뛴다
+    # 한국어 윈도우 출력은 UTF-8이 아니라 text=True로 읽다 실패했다(queue-100 회차). 숫자만 필요하므로 깨지는 글자는 바꿔 읽는다.
+    for line in (r.stdout or b"").decode("utf-8", errors="replace").splitlines():  # 머리줄의 둘째 칸은 숫자가 아니라 건너뛴다
         parts = line.replace('"', "").split(",")
         if len(parts) == 2:
             try:
@@ -90,7 +91,12 @@ def prom_extra(t0, t1):
         "admission_active_max": f"max(max_over_time(trova_admission_active[{w}]))",
         "admission_waiting_max": f"max(max_over_time(trova_admission_waiting[{w}]))",
     }
-    return {k: rh.prom(v, t1) for k, v in q.items()}
+    result = {k: rh.prom(v, t1) for k, v in q.items()}
+    # 거절 사유별 정확한 수: increase()는 5초 표본 사이에서 빠지는 경우가 있어(queue-100 회차) 누적값을 경우 앞뒤로 읽어 뺀다.
+    cum = "sum by (reason)(trova_admission_rejected_total)"
+    result["admission_rejected_cum_t0"] = rh.prom(cum, t0)
+    result["admission_rejected_cum_t1"] = rh.prom(cum, t1)
+    return result
 
 
 def run_cases(env, out, a, meta, sampler, procs):
