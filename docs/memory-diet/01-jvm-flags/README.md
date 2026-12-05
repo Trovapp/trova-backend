@@ -129,7 +129,7 @@ ExecStart=/usr/bin/java -Xmx144m -Xss256k -XX:+ExitOnOutOfMemoryError -XX:+UseSe
 | c3 + SerialGC | NMT 밖이 늘어 RSS가 c2와 같다(490 / 487). 단독 효과 없음 |
 | c4 + 코드 캐시·메타스페이스 상한 | RSS −23MiB인데 GC 최대 멈춤이 36.8초까지 늘었다. c5가 메모리를 더 줄이므로 c4만 쓸 이유가 없다 |
 | AppCDS | 운영에서 CDS 아카이브를 만들다 VM이 멈춘 장애(2026-11-13, 학습 중 RSS 735MB)가 있어 후보에서 뺐다. 대신 `TieredStopAtLevel=1`(c5)을 쟀다 |
-| THP 설정 변경(후보 6) | 운영이 이미 `madvise`이고 java의 AnonHugePages가 0kB다. 1단계에서 할 일이 없어 4단계(OS 정리)로 넘긴다 |
+| THP 설정 변경(후보 6) | 운영이 이미 `madvise`이고 java의 AnonHugePages가 0kB다. 1단계에서 할 일이 없어 6단계(OS 정리)로 넘긴다 |
 
 ## 운영 기대 효과 (추정)
 

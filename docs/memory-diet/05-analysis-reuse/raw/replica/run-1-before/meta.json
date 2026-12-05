@@ -1,0 +1,266 @@
+{
+ "group": "analysis-reuse",
+ "jar": "before",
+ "rep": 1,
+ "started": 1796443438.4711845,
+ "jar_info": "before 33d59ded sha256:4e308765a1e38864",
+ "app_memory": "764m",
+ "thp_mode": "off",
+ "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1",
+ "cooldown_s": 20,
+ "wait_cap_s": 600,
+ "startup_s_1cpu": 23.44366717338562,
+ "vm_flags_check": {
+  "UseG1GC": false,
+  "UseSerialGC": true,
+  "ReservedCodeCacheSize": true,
+  "MaxMetaspaceSize": true,
+  "TieredStopAtLevel": true
+ },
+ "app_limits": "801112064 801112064 1000000000",
+ "warmup_share": [
+  27.53666353225708,
+  {
+   "DONE": 1
+  },
+  false
+ ],
+ "cpus_after_warmup": "125000000",
+ "final_state": {
+  "Status": "running",
+  "Running": true,
+  "Paused": false,
+  "Restarting": false,
+  "OOMKilled": false,
+  "Dead": false,
+  "Pid": 1874,
+  "ExitCode": 0,
+  "Error": "",
+  "StartedAt": "2026-12-05T04:04:03.03902075Z",
+  "FinishedAt": "0001-01-01T00:00:00Z"
+ },
+ "log_counts": {
+  "OutOfMemoryError": 0,
+  "Terminating due to": 0,
+  "Connection is not available": 0,
+  "TaskRejectedException": 0,
+  "RejectedExecutionException": 0,
+  "AsyncRequestTimeoutException": 0,
+  "SocketTimeoutException": 0,
+  "API 오류 status=5": 17,
+  "HikariPool": 4,
+  "Killed": 0,
+  "CodeCache is full": 0,
+  "Metaspace": 1,
+  "thp_off_exec": 1,
+  "Picked up JDK_JAVA_OPTIONS": 1
+ },
+ "fake_external_calls": {
+  "png_bytes_full": 501395,
+  "png_bytes_thumb": 34593,
+  "google_places": 249,
+  "kakao_keyword": 133,
+  "kakao_image_search": 29,
+  "image_full": 232,
+  "gemini_generate": 29
+ },
+ "log_jobs": {
+  "waits": {
+   "1": {
+    "path": "kafka",
+    "queue_wait_ms": 30
+   },
+   "2": {
+    "path": "kafka",
+    "queue_wait_ms": 27
+   },
+   "3": {
+    "path": "kafka",
+    "queue_wait_ms": 305
+   },
+   "5": {
+    "path": "kafka",
+    "queue_wait_ms": 301
+   },
+   "4": {
+    "path": "kafka",
+    "queue_wait_ms": 27007
+   },
+   "6": {
+    "path": "kafka",
+    "queue_wait_ms": 51310
+   },
+   "7": {
+    "path": "kafka",
+    "queue_wait_ms": 52505
+   },
+   "8": {
+    "path": "kafka",
+    "queue_wait_ms": 23
+   },
+   "9": {
+    "path": "kafka",
+    "queue_wait_ms": 204
+   },
+   "10": {
+    "path": "kafka",
+    "queue_wait_ms": 292
+   },
+   "12": {
+    "path": "kafka",
+    "queue_wait_ms": 26498
+   },
+   "13": {
+    "path": "kafka",
+    "queue_wait_ms": 26604
+   },
+   "11": {
+    "path": "kafka",
+    "queue_wait_ms": 52802
+   },
+   "14": {
+    "path": "kafka",
+    "queue_wait_ms": 297
+   },
+   "15": {
+    "path": "kafka",
+    "queue_wait_ms": 201
+   },
+   "16": {
+    "path": "kafka",
+    "queue_wait_ms": 26299
+   },
+   "17": {
+    "path": "kafka",
+    "queue_wait_ms": 26595
+   },
+   "18": {
+    "path": "kafka",
+    "queue_wait_ms": 52303
+   },
+   "20": {
+    "path": "kafka",
+    "queue_wait_ms": 105
+   },
+   "19": {
+    "path": "kafka",
+    "queue_wait_ms": 108
+   },
+   "22": {
+    "path": "kafka",
+    "queue_wait_ms": 28396
+   },
+   "21": {
+    "path": "kafka",
+    "queue_wait_ms": 29598
+   },
+   "23": {
+    "path": "kafka",
+    "queue_wait_ms": 55805
+   },
+   "24": {
+    "path": "kafka",
+    "queue_wait_ms": 27
+   },
+   "26": {
+    "path": "kafka",
+    "queue_wait_ms": 31
+   },
+   "25": {
+    "path": "kafka",
+    "queue_wait_ms": 13506
+   }
+  },
+  "counts": {
+   "duplicate_skip": 0,
+   "kafka_fallback": 0,
+   "download_slot_wait": 2,
+   "pipeline_timeout": 0,
+   "pipeline_fail": 0,
+   "conflict_409_log": 0
+  },
+  "pipeline_starts": {
+   "1": [
+    "대기 30ms"
+   ],
+   "2": [
+    "대기 27ms"
+   ],
+   "3": [
+    "대기 305ms"
+   ],
+   "5": [
+    "대기 301ms"
+   ],
+   "4": [
+    "대기 27007ms"
+   ],
+   "6": [
+    "대기 51310ms"
+   ],
+   "7": [
+    "대기 52505ms"
+   ],
+   "8": [
+    "대기 23ms"
+   ],
+   "9": [
+    "대기 204ms"
+   ],
+   "10": [
+    "대기 292ms"
+   ],
+   "12": [
+    "대기 26498ms"
+   ],
+   "13": [
+    "대기 26604ms"
+   ],
+   "11": [
+    "대기 52802ms"
+   ],
+   "14": [
+    "대기 297ms"
+   ],
+   "15": [
+    "대기 201ms"
+   ],
+   "16": [
+    "대기 26299ms"
+   ],
+   "17": [
+    "대기 26595ms"
+   ],
+   "18": [
+    "대기 52303ms"
+   ],
+   "20": [
+    "대기 105ms"
+   ],
+   "19": [
+    "대기 108ms"
+   ],
+   "22": [
+    "대기 28396ms"
+   ],
+   "21": [
+    "대기 29598ms"
+   ],
+   "23": [
+    "대기 55805ms"
+   ],
+   "24": [
+    "대기 27ms"
+   ],
+   "26": [
+    "대기 31ms"
+   ],
+   "25": [
+    "대기 13506ms"
+   ]
+  },
+  "parked": [],
+  "reused": []
+ },
+ "finished": 1796444377.312294
+}

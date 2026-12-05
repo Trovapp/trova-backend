@@ -1,0 +1,149 @@
+13:02:33 [run_all measure] 시작: 하네스 HEAD c125553d, 전 33d59ded, 후 b51fc97a, 순서 'before after after before', 상한 180분, 앱 메모리 764m, THP off
+13:02:34 [run_all measure] 떠 있는 다른 컨테이너: 
+13:02:50 [run_all measure] JAR 빌드 before(33d59ded)
+Note: <work>\src\before\src\main\java\com\trova\backend\controller\BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+before 33d59ded sha256:4e308765a1e38864
+13:03:26 [run_all measure] JAR 빌드 after(b51fc97a)
+Note: <work>\src\after\src\main\java\com\trova\backend\controller\BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+after b51fc97a sha256:160e82133b413939
+13:03:43 [run_all measure] 이미지 빌드
+ Image trova-memdiet-t67-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 681B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 457B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#3 DONE 1.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:c861c938f5ca89b5f2c22ac53d1dc270a1b029bace4fbccb6aa7966d569656d0
+#5 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:c861c938f5ca89b5f2c22ac53d1dc270a1b029bace4fbccb6aa7966d569656d0 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/3] WORKDIR /workspace
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:c64d45b5eaf2403a7d767927d4ba8cf02acaab4f6e92190958fa305f5f52db5a done
+#8 exporting config sha256:7564707a9af188ee88a71214b585cfa37f842346917753bc0c2ca094b740d2c5 done
+#8 exporting attestation manifest sha256:69b06ba69f99b0cc31903c1dc577e273511c2a9d0cde6429a7cd56a7eaa0d81d done
+#8 exporting manifest list sha256:317fec3f58e140c21dab847b170ff0dc287f43405e8f6a9c272d4bf87e4e4b9e done
+#8 naming to docker.io/library/trova-memdiet-t67-app:latest done
+#8 unpacking to docker.io/library/trova-memdiet-t67-app:latest done
+#8 DONE 0.1s
+
+#9 resolving provenance for metadata file
+#9 DONE 0.0s
+ Image trova-memdiet-t67-app Built 
+13:03:46 [run_all measure] WSL2 커널 THP(시스템 값): always [madvise] never
+Certificate was added to keystore
+토큰 300개 저장
+13:03:47 [run_all measure] 회차 1(before) 시작
+13:03:58 [run_all measure] 호스트 run-1-before-start: {"t": 1796443427, "label": "run-1-before-start", "host_cpu_pct_avg10s": 6.2, "emulator_procs": 0}
+13:03:58 회차 1(before): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+13:04:26 기동 완료 23초(1 CPU)
+13:04:30 스냅숏 00-startup: NMT 368MiB, RSS 406600 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 429MiB(상한 닿음 0회)
+13:04:31 warmup 150초(1 CPU, 5명)
+13:07:17 warmup-heavy 90초(1 CPU, 3명)
+13:09:33 스냅숏 01a-after-warmup-1cpu: NMT 407MiB, RSS 453784 kB, THP 0, AnonHuge 0kB, 스레드 86, cgroup 492MiB(상한 닿음 0회)
+13:10:41 스냅숏 01-warm-idle: NMT 404MiB, RSS 452272 kB, THP 0, AnonHuge 0kB, 스레드 69, cgroup 490MiB(상한 닿음 0회)
+13:10:41 경우 analysis-1-a5: distinct 5개, 사용자 207~211
+13:12:08 경우 a5-[207, 211]: 요청 5, p95 498.8964306, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 668MiB, 파이썬 최대 2개 252MiB, 앱 살아 있음
+13:12:28 경우 analysis-1-dup_same_user: dup_same_user 5개, 사용자 221~221
+13:12:59 경우 dup_same_user-[221, 221]: 요청 5, p95 293.8175202, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 1}, 컨테이너 최대 551MiB, 파이썬 최대 1개 126MiB, 앱 살아 있음
+13:13:19 경우 analysis-1-dup_many_users: dup_many_users 5개, 사용자 231~235
+13:14:45 경우 dup_many_users-[231, 235]: 요청 5, p95 425.036708, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 668MiB, 파이썬 최대 2개 252MiB, 앱 살아 있음
+13:15:05 경우 analysis-1-dup_many_users_late: dup_many_users 5개, 사용자 251~255, 영상 = dup_many_users
+13:16:32 경우 dup_many_users_late-[251, 255]: 요청 5, p95 512.3638592, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 668MiB, 파이썬 최대 2개 253MiB, 앱 살아 있음
+13:16:52 경우 analysis-1-mixed_a5_flow10: distinct 5개, 사용자 241~245 + 사용자 흐름 10명
+13:19:09 경우 mixed_a5_flow10-[241, 245]: 요청 5, p95 521.6578386, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 675MiB, 파이썬 최대 2개 253MiB, 앱 살아 있음
+13:19:36 스냅숏 99-after: NMT 411MiB, RSS 458760 kB, THP 0, AnonHuge 0kB, 스레드 96, cgroup 497MiB(상한 닿음 0회)
+13:19:42 회차 1(before) 끝: 경우 5개, 모두 완료 
+13:19:54 [run_all measure] 호스트 run-1-before-end: {"t": 1796444382, "label": "run-1-before-end", "host_cpu_pct_avg10s": 6.9, "emulator_procs": 0}
+13:19:54 [run_all measure] 회차 2(after) 시작
+13:20:05 [run_all measure] 호스트 run-2-after-start: {"t": 1796444394, "label": "run-2-after-start", "host_cpu_pct_avg10s": 3.9, "emulator_procs": 0}
+13:20:05 회차 2(after): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+13:20:33 기동 완료 23초(1 CPU)
+13:20:35 스냅숏 00-startup: NMT 370MiB, RSS 405328 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 384MiB(상한 닿음 0회)
+13:20:37 warmup 150초(1 CPU, 5명)
+13:23:22 warmup-heavy 90초(1 CPU, 3명)
+13:25:35 스냅숏 01a-after-warmup-1cpu: NMT 407MiB, RSS 453284 kB, THP 0, AnonHuge 0kB, 스레드 87, cgroup 429MiB(상한 닿음 0회)
+13:26:42 스냅숏 01-warm-idle: NMT 404MiB, RSS 451832 kB, THP 0, AnonHuge 0kB, 스레드 71, cgroup 423MiB(상한 닿음 0회)
+13:26:42 경우 analysis-2-a5: distinct 5개, 사용자 207~211
+13:28:31 경우 a5-[207, 211]: 요청 5, p95 586.8074303999999, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 652MiB, 파이썬 최대 2개 252MiB, 앱 살아 있음
+13:28:51 경우 analysis-2-dup_same_user: dup_same_user 5개, 사용자 221~221
+13:29:23 경우 dup_same_user-[221, 221]: 요청 5, p95 414.83424219999995, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 1}, 컨테이너 최대 538MiB, 파이썬 최대 1개 126MiB, 앱 살아 있음
+13:29:43 경우 analysis-2-dup_many_users: dup_many_users 5개, 사용자 231~235
+13:30:14 경우 dup_many_users-[231, 235]: 요청 5, p95 303.06481979999995, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 537MiB, 파이썬 최대 1개 126MiB, 앱 살아 있음
+13:30:34 경우 analysis-2-dup_many_users_late: dup_many_users 5개, 사용자 251~255, 영상 = dup_many_users
+13:30:44 경우 dup_many_users_late-[251, 255]: 요청 5, p95 492.22275, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 422MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+13:31:04 경우 analysis-2-mixed_a5_flow10: distinct 5개, 사용자 241~245 + 사용자 흐름 10명
+13:33:21 경우 mixed_a5_flow10-[241, 245]: 요청 5, p95 831.9550296, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 654MiB, 파이썬 최대 2개 252MiB, 앱 살아 있음
+13:33:49 스냅숏 99-after: NMT 411MiB, RSS 458860 kB, THP 0, AnonHuge 0kB, 스레드 93, cgroup 431MiB(상한 닿음 0회)
+13:33:57 회차 2(after) 끝: 경우 5개, 모두 완료 
+13:34:08 [run_all measure] 호스트 run-2-after-end: {"t": 1796445237, "label": "run-2-after-end", "host_cpu_pct_avg10s": 8.8, "emulator_procs": 0}
+13:34:08 [run_all measure] 회차 3(after) 시작
+13:34:19 [run_all measure] 호스트 run-3-after-start: {"t": 1796445248, "label": "run-3-after-start", "host_cpu_pct_avg10s": 4.9, "emulator_procs": 0}
+13:34:19 회차 3(after): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+13:34:51 기동 완료 27초(1 CPU)
+13:34:54 스냅숏 00-startup: NMT 370MiB, RSS 405596 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 384MiB(상한 닿음 0회)
+13:34:55 warmup 150초(1 CPU, 5명)
+13:37:41 warmup-heavy 90초(1 CPU, 3명)
+13:39:59 스냅숏 01a-after-warmup-1cpu: NMT 406MiB, RSS 452092 kB, THP 0, AnonHuge 0kB, 스레드 85, cgroup 428MiB(상한 닿음 0회)
+13:41:06 스냅숏 01-warm-idle: NMT 404MiB, RSS 450656 kB, THP 0, AnonHuge 0kB, 스레드 69, cgroup 422MiB(상한 닿음 0회)
+13:41:06 경우 analysis-3-a5: distinct 5개, 사용자 207~211
+13:42:53 경우 a5-[207, 211]: 요청 5, p95 337.1863616, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 651MiB, 파이썬 최대 2개 252MiB, 앱 살아 있음
+13:43:13 경우 analysis-3-dup_same_user: dup_same_user 5개, 사용자 221~221
+13:43:45 경우 dup_same_user-[221, 221]: 요청 5, p95 426.1596656, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 1}, 컨테이너 최대 537MiB, 파이썬 최대 1개 126MiB, 앱 살아 있음
+13:44:05 경우 analysis-3-dup_many_users: dup_many_users 5개, 사용자 231~235
+13:44:36 경우 dup_many_users-[231, 235]: 요청 5, p95 538.8881946, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 536MiB, 파이썬 최대 1개 126MiB, 앱 살아 있음
+13:44:56 경우 analysis-3-dup_many_users_late: dup_many_users 5개, 사용자 251~255, 영상 = dup_many_users
+13:45:06 경우 dup_many_users_late-[251, 255]: 요청 5, p95 415.63799839999996, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 422MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+13:45:26 경우 analysis-3-mixed_a5_flow10: distinct 5개, 사용자 241~245 + 사용자 흐름 10명
+13:47:43 경우 mixed_a5_flow10-[241, 245]: 요청 5, p95 823.1334402, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 659MiB, 파이썬 최대 2개 253MiB, 앱 살아 있음
+13:48:10 스냅숏 99-after: NMT 411MiB, RSS 456648 kB, THP 0, AnonHuge 0kB, 스레드 92, cgroup 429MiB(상한 닿음 0회)
+13:48:18 회차 3(after) 끝: 경우 5개, 모두 완료 
+13:48:29 [run_all measure] 호스트 run-3-after-end: {"t": 1796446098, "label": "run-3-after-end", "host_cpu_pct_avg10s": 11.6, "emulator_procs": 0}
+13:48:29 [run_all measure] 회차 4(before) 시작
+13:48:41 [run_all measure] 호스트 run-4-before-start: {"t": 1796446109, "label": "run-4-before-start", "host_cpu_pct_avg10s": 4.8, "emulator_procs": 0}
+13:48:41 회차 4(before): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+13:49:13 기동 완료 27초(1 CPU)
+13:49:16 스냅숏 00-startup: NMT 371MiB, RSS 403280 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 381MiB(상한 닿음 0회)
+13:49:17 warmup 150초(1 CPU, 5명)
+13:52:03 warmup-heavy 90초(1 CPU, 3명)
+13:54:20 스냅숏 01a-after-warmup-1cpu: NMT 406MiB, RSS 446560 kB, THP 0, AnonHuge 0kB, 스레드 85, cgroup 422MiB(상한 닿음 0회)
+13:55:27 스냅숏 01-warm-idle: NMT 403MiB, RSS 445144 kB, THP 0, AnonHuge 0kB, 스레드 69, cgroup 417MiB(상한 닿음 0회)
+13:55:27 경우 analysis-4-a5: distinct 5개, 사용자 207~211
+13:57:16 경우 a5-[207, 211]: 요청 5, p95 386.9089895999999, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 648MiB, 파이썬 최대 2개 253MiB, 앱 살아 있음
+13:57:36 경우 analysis-4-dup_same_user: dup_same_user 5개, 사용자 221~221
+13:58:08 경우 dup_same_user-[221, 221]: 요청 5, p95 490.9381062, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 1}, 컨테이너 최대 531MiB, 파이썬 최대 1개 126MiB, 앱 살아 있음
+13:58:28 경우 analysis-4-dup_many_users: dup_many_users 5개, 사용자 231~235
+13:59:55 경우 dup_many_users-[231, 235]: 요청 5, p95 485.6054702, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 650MiB, 파이썬 최대 2개 252MiB, 앱 살아 있음
+14:00:15 경우 analysis-4-dup_many_users_late: dup_many_users 5개, 사용자 251~255, 영상 = dup_many_users
+14:01:42 경우 dup_many_users_late-[251, 255]: 요청 5, p95 387.29374279999996, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 649MiB, 파이썬 최대 2개 253MiB, 앱 살아 있음
+14:02:02 경우 analysis-4-mixed_a5_flow10: distinct 5개, 사용자 241~245 + 사용자 흐름 10명
+14:04:19 경우 mixed_a5_flow10-[241, 245]: 요청 5, p95 453.2970176, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 {'DONE': 5}, 컨테이너 최대 657MiB, 파이썬 최대 2개 252MiB, 앱 살아 있음
+14:04:46 스냅숏 99-after: NMT 411MiB, RSS 455200 kB, THP 0, AnonHuge 0kB, 스레드 88, cgroup 426MiB(상한 닿음 0회)
+14:04:52 회차 4(before) 끝: 경우 5개, 모두 완료 
+14:05:03 [run_all measure] 호스트 run-4-before-end: {"t": 1796447092, "label": "run-4-before-end", "host_cpu_pct_avg10s": 6.8, "emulator_procs": 0}
+14:05:03 [run_all measure] 요약 생성
+요약: <repo>\docs\memory-diet\05-analysis-reuse\raw\replica\summary.md 그림: <repo>\docs\memory-diet\05-analysis-reuse\capture\mem-python-dup.png
+14:05:03 [run_all measure] 끝: 62분, 실패 표시 0. 요약 <repo>/docs/memory-diet/05-analysis-reuse/raw/replica/summary.md
+14:05:03 [run_all measure] 정리: 프로젝트 trova-memdiet-t67 내림, 임시 폴더 삭제
