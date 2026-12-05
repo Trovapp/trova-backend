@@ -35,4 +35,20 @@ class HeavyWorkLimitsYamlTest {
         assertThat(props.getProperty("app.heavy-limits.photo.wait-retry-after-seconds"))
                 .isEqualTo("${APP_HEAVY_PHOTO_WAIT_RETRY_AFTER_SECONDS:8}");
     }
+
+    /** API 동시 처리 상한(#619, ADR 0070) — 기본값은 ApiAdmissionFilter의 @Value 기본값과 같아야 한다. */
+    @Test
+    void API_입장_제한의_키와_환경_변수_이름과_기본값이_코드와_같다() {
+        YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
+        yaml.setResources(new FileSystemResource("src/main/resources/application.yml"));
+        Properties props = yaml.getObject();
+
+        assertThat(props).isNotNull();
+        assertThat(props.getProperty("app.admission.enabled")).isEqualTo("${APP_ADMISSION_ENABLED:true}");
+        assertThat(props.getProperty("app.admission.max-concurrent")).isEqualTo("${APP_ADMISSION_MAX_CONCURRENT:8}");
+        assertThat(props.getProperty("app.admission.max-wait-ms")).isEqualTo("${APP_ADMISSION_MAX_WAIT_MS:10000}");
+        assertThat(props.getProperty("app.admission.max-queue")).isEqualTo("${APP_ADMISSION_MAX_QUEUE:100}");
+        assertThat(props.getProperty("app.admission.retry-after-seconds"))
+                .isEqualTo("${APP_ADMISSION_RETRY_AFTER_SECONDS:5}");
+    }
 }

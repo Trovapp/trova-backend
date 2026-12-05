@@ -226,6 +226,15 @@ app:
     user-daily-limit: ${APP_PHOTOS_USER_DAILY_LIMIT:20}
     # Gemini 하루 한도(영상 분석과 공유) 중 사진 고르기가 쓸 수 있는 몫(태평양 자정 리셋)
     gemini-daily-share: ${APP_PHOTOS_GEMINI_DAILY_SHARE:200}
+  # API 요청 동시 처리 상한(#619, ADR 0070). /api/** 를 동시에 max-concurrent개만 처리하고(DB 연결 10보다 작게),
+  # 나머지는 먼저 온 순서로 max-wait-ms까지 기다린다. 기다리는 요청이 max-queue를 넘거나 기다림이 끝나면 503 + Retry-After.
+  # SSE·장소 사진(ADR 0066)은 묶지 않는다. 끄려면 APP_ADMISSION_ENABLED=false.
+  admission:
+    enabled: ${APP_ADMISSION_ENABLED:true}
+    max-concurrent: ${APP_ADMISSION_MAX_CONCURRENT:8}
+    max-wait-ms: ${APP_ADMISSION_MAX_WAIT_MS:10000}
+    max-queue: ${APP_ADMISSION_MAX_QUEUE:100}
+    retry-after-seconds: ${APP_ADMISSION_RETRY_AFTER_SECONDS:5}
   # 무거운 요청의 동시 처리 상한(#593, ADR 0066). 넘치면 wait-ms만 기다린 뒤 503 + Retry-After로 바로 거절한다.
   heavy-limits:
     retry-after-seconds: ${APP_HEAVY_RETRY_AFTER_SECONDS:30}

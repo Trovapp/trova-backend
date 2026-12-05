@@ -1,7 +1,8 @@
 # 0070 API 요청은 동시 처리 수를 넘으면 잠깐만 줄 세우고, 그래도 못 받으면 503 + Retry-After로 바로 거절한다
 
 - 날짜 2026-12-05
-- 상태 **초안 — 사용자 결정 대기**(이슈 #619, T69). [0037](0037-prod-jvm-memory-and-capacity-decisions.md)의 "Tomcat 스레드 상한·503 빠른 거절은 넣지 않는다"와 부딪힌다.
+- 상태 확정(이슈 #619, T69 — 사용자가 선택지 1 "상한 8·최대 10초 대기·대기 100·503 + Retry-After 5초"를 골랐다, 2026-12-05)
+- 대체: [0037](0037-prod-jvm-memory-and-capacity-decisions.md)의 "503 빠른 거절은 넣지 않는다"(#13 해결안 중 하나). Tomcat 스레드 수(기본 200)는 그대로 둔다 — 줄은 이 필터 안에서 선다.
 - 관련: [0037](0037-prod-jvm-memory-and-capacity-decisions.md)(동시 사용자 한계 판단), [0040](0040-prod-heap-cap-144m.md)(힙 144MiB), [0066](0066-heavy-path-concurrency-limit.md)(무거운 경로 503), 메모리 시리즈 [2단계](../memory-diet/02-pools/README.md)·[4단계](../memory-diet/04-burst/README.md)
 
 ## 배경 — 4단계 몰림 100명에서 무엇이 무너졌나
@@ -15,7 +16,7 @@
 - **모두 함께 늦게 끝난다.** CPU를 모두가 나눠 쓰므로 홈 100명 중앙값이 27.4초였다. 50명(400건)은 필요한 CPU가 30초 안에 들어가 p95 22~25초로 버텼고, 100명은 들어가지 못해 처리 중이던 요청 대부분이 함께 30초를 넘겼다.
 - 쿼리 수 문제는 아니다. 홈 8개·여행 5개 요청은 이미 예열 뒤 SQL 1~2회로 줄여 두었다(#476·#482, ADR 0036·0062). 오류 스택도 8개 경로에 고루 퍼져 있었다.
 
-## 결정(초안)
+## 결정
 
 1. `/api/**` 요청을 **동시에 N개만 처리**한다(`ApiAdmissionFilter`, 단일 JVM 공정 세마포어).
    - 기본 N = 8. DB 연결 10개보다 작게 두어, 요청이 몰려도 영상 분석·Kafka·스케줄 작업이 쓸 연결 2개가 남는다.
@@ -47,7 +48,9 @@
 
 ## 앱 영향
 
-- 몰릴 때 홈·여행 화면의 일부 요청이 503을 받는다. 앱 `apiFetch`는 503을 `ApiError`로 바꾸어 화면 오류로 보인다. `Retry-After` 뒤 다시 묻게 하는 것은 trova-app 별도 작업이다(0066 사진과 같은 방식).
+- 몰릴 때 홈·여행 화면의 일부 요청이 503을 받는다. 앱 `apiFetch`는 503을 `ApiError`로 바꾸어 화면 오류로 보인다. `Retry-After` 뒤 다시 묻게 하는 것은 trova-app 별도 작업이다(0066 사진과 같은 방식, 이 PR 범위 밖).
+- 구현: `limits/ApiAdmissionFilter.java`(필터 순서 `HIGHEST_PRECEDENCE + 5` — 인증·IP 한도보다 먼저), 설정 `application.yml`의 `app.admission.*`, 거절 로그는 `ApiErrors`에서 INFO.
+- 측정: [메모리 6단계](../memory-diet/06-home-trip-burst/README.md).
 
 ## 다시 볼 조건
 
