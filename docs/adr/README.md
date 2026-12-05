@@ -76,7 +76,7 @@
 | [0034](0034-place-list-scalar-read.md) | 장소 목록에 필요한 값만 조회하고 요청 내 URL 정규화를 공유한다 | 확정 | 2026-11-02 |
 | [0035](0035-place-list-user-order-index.md) | 장소 목록 사용자·정렬 복합 인덱스 | 확정 | 2026-11-02 |
 | [0036](0036-known-users-id-cache.md) | 조회 API의 사용자 존재 확인을 메모리에 기억한다 | 확정 | 2026-11-05 |
-| [0037](0037-prod-jvm-memory-and-capacity-decisions.md) | 운영 java의 GC·스왑 설정과 동시 사용자 한계 판단 | 확정 | 2026-11-08 |
+| [0037](0037-prod-jvm-memory-and-capacity-decisions.md) | 운영 java의 GC·스왑 설정과 동시 사용자 한계 판단 | 확정, 일부 대체(0040 힙, 0070 503 빠른 거절) | 2026-11-08 |
 | [0038](0038-analysis-cpu-priority-and-download-concurrency.md) | 내려받기 영상 분석은 동시에 1개만 (낮은 CPU 우선순위는 운영 측정 뒤 끔) | 확정 | 2026-11-08 |
 | [0039](0039-direct-otlp-metrics-and-external-health-check.md) | 운영 지표는 서버가 직접 보내고, 서버 다운은 외부 헬스 체크로 감지한다 (alloy는 평소 끔) | 확정 | 2026-11-10 |
 | [0040](0040-prod-heap-cap-144m.md) | 운영 java 힙 상한을 384MiB에서 144MiB로 낮춘다 (0037의 힙 결정을 바꿈) | 확정 | 2026-11-11 |
@@ -109,3 +109,4 @@
 | [0067](0067-shared-video-analysis-reuse.md) | 다른 사용자가 같은 영상을 공유하면 AI 분석은 한 번만 — 진행 중 합류(슬롯 안 잡음, 원본의 결정적 실패는 같은 문구로 실패·일시적 실패는 직접 분석)와 성공 결과 7일 재사용, 공개 정보만·공유 한도는 그대로 차감 | 확정 | 2026-12-03 |
 | [0068](0068-admin-web-logout-and-trip-title-mask.md) | 관리자 웹 로그아웃 `POST /api/admin/logout` — 관리자별 "이 시각까지 발급된 관리자 웹 토큰 거부"(메모리, 재시작 시 사라짐 허용), 관리자 화면의 여행 제목은 `여행 #번호`로, 관리자 즉시 제외 비상 절차 | 확정 | 2026-12-03 |
 | [0069](0069-admin-web-analytics-proxy.md) | 관리자 웹 지표 — 운영 서버가 관리자 인증 뒤에서 PostHog·Grafana를 읽기 전용 키(환경 변수)로 대신 조회, 응답은 로컬 관리자(trova-admin)와 같은 JSON, 10초 제한·30초 캐시·동시 요청 합류 | 확정 | 2026-12-04 |
+| [0070](0070-api-admission-limit.md) | API 요청 동시 처리 상한 8개, 넘치면 먼저 온 순서로 최대 10초(대기 100개까지) 기다린 뒤 503 + Retry-After 5초(`SERVER_BUSY`), SSE·장소 사진·외부 API 대기 경로 제외, IP 한도·CORS 뒤, 환경 변수로 끔 (0037의 "503 빠른 거절 안 넣음"을 바꿈) | 확정 | 2026-12-05 |

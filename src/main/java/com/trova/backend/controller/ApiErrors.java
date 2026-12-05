@@ -1,5 +1,6 @@
 package com.trova.backend.controller;
 
+import com.trova.backend.limits.ApiAdmissionFilter;
 import com.trova.backend.limits.HeavyWorkRejectedException;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -34,11 +35,13 @@ public final class ApiErrors {
         return logError(status, null);
     }
 
-    /** 의도한 빠른 거절(HEAVY_WORK_BUSY, ADR 0066)은 503이어도 INFO — 붐빌 때 WARN이 쌓여 경보가 오탐하지 않게. */
+    /**
+     * 의도한 빠른 거절(HEAVY_WORK_BUSY ADR 0066, SERVER_BUSY ADR 0070)은 503이어도 INFO — 붐빌 때 WARN이 쌓여 경보가 오탐하지 않게.
+     */
     static String logError(int status, String code) {
         String traceId = MDC.get("traceId");
         if (traceId == null) traceId = UUID.randomUUID().toString();
-        if (status >= 500 && !HeavyWorkRejectedException.CODE.equals(code)) {
+        if (status >= 500 && !HeavyWorkRejectedException.CODE.equals(code) && !ApiAdmissionFilter.CODE.equals(code)) {
             LOG.warn("API 오류 status={} traceId={}", status, traceId);
         } else {
             LOG.info("API 오류 status={} code={} traceId={}", status, code, traceId);
@@ -70,7 +73,7 @@ public final class ApiErrors {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
-        String traceId = logError(status);
+        String traceId = logError(status, details.get("code") instanceof String code ? code : null);
         response.setHeader(TRACE_HEADER, traceId);
         response.getWriter().write(JSON.writeValueAsString(body(status, JSON.valueToTree(details), traceId)));
     }
