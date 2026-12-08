@@ -34,3 +34,161 @@ tests:  # 아래는 build_config.py가 만든다 — 손으로 고치지 말 것
     vars: {url: "https://www.youtube.com/shorts/wMBpwZ9GTRA", expected: "[\"대포해안주상절리대\", \"정방폭포\", \"천지연폭포\", \"엉또폭포\", \"쇠소깍\", \"황우지해안\", \"소천지\", \"서귀포치유의숲\", \"약천사\", \"중문색달해수욕장\"]"}
   - description: "10-youtube_shorts-테라로사 커피공장 본점"
     vars: {url: "https://www.youtube.com/shorts/GYisCxtX7sc", expected: "[\"테라로사커피공장 강릉점\"]"}
+  - description: "11-youtube_shorts-강릉 2박3일 1분 요약"
+    vars: {url: "https://www.youtube.com/shorts/HfSbvpLPEqM", expected: "[\"순두부젤라또 2호점\", \"안목해변\", \"강릉중앙시장\", \"여름의 집\", \"초당모꼬지\", \"소돌해변\", \"소돌항\", \"소돌공원\", \"레드망치\", \"교동장칼국수\", \"오브더모먼트\"]"}
+  - description: "12-youtube_shorts-당일치기 강릉(뚜벅이)"
+    vars: {url: "https://www.youtube.com/shorts/H1bCCd1vDCA", expected: "[\"초당명가짬뽕순두부\", \"카페밀\", \"강릉조개빵\", \"강릉감자닭강정\", \"사근진해변\", \"백야커피\", \"강바다식당\", \"중앙시장\", \"명성오징어순대\", \"강릉사임당오징어순대\", \"박종주반죽소\"]"}
+  - description: "13-youtube_shorts-전주 여행 코스"
+    vars: {url: "https://www.youtube.com/shorts/LBRXg7Zxlr0", expected: "[\"전주난장\", \"경기전\", \"청연루\", \"연화정도서관\", \"언론중재위원회\"]"}
+  - description: "14-youtube_shorts-전주 한옥마을 카페"
+    vars: {url: "https://www.youtube.com/shorts/m--pASyRfDE", expected: "[]"}
+  - description: "15-youtube_shorts-부산행 2번째"
+    vars: {url: "https://www.youtube.com/shorts/wD3lTewRoLE", expected: "[]"}
+  - description: "16-youtube_shorts-민콩이네 부산"
+    vars: {url: "https://www.youtube.com/shorts/YrN-JLPp0wg", expected: "[]"}
+  - description: "19-instagram_reel-해리단길 크림우동"
+    vars: {url: "https://www.instagram.com/reel/DEUGXhcSmfA/", expected: "[\"요미우돈교자\"]"}
+  - description: "20-instagram_reel-오륙도 수선화"
+    vars: {url: "https://www.instagram.com/reel/DHyL4IITv4q/", expected: "[\"오륙도해맞이공원\"]"}
+  - description: "21-instagram_reel-솔내음한정식 해운대점"
+    vars: {url: "https://www.instagram.com/reel/C8rEkjCyMG9/", expected: "[\"솔내음한정식\"]"}
+  - description: "22-instagram_reel-호주식 커피 카페"
+    vars: {url: "https://www.instagram.com/reel/DWksnFLCR_J/", expected: "[\"키에키 로스팅 룸\", \"푸아루\", \"소설과농담\", \"시소 카이막 동문시장점\"]"}
+  - description: "23-instagram_reel-홍시빙"
+    vars: {url: "https://www.instagram.com/reel/DGnDPoIycOI/", expected: "[\"홍시궁\", \"오원집\", \"우미네등갈비찜\"]"}
+  - description: "24-instagram_reel-합리적인 가격 맛집"
+    vars: {url: "https://www.instagram.com/reel/DUX2qkMEQAQ/", expected: "[\"해연가\"]"}
+  - description: "25-instagram_reel-해운대 맛집"
+    vars: {url: "https://www.instagram.com/reel/DUSQvwkATzB/", expected: "[]"}
+  - description: "26-instagram_reel-통나무 카페"
+    vars: {url: "https://www.instagram.com/reel/DX-rrm8BHCr/", expected: "[\"쇠마실\"]"}
+  - description: "36-youtube_shorts-속초"
+    vars: {url: "https://www.youtube.com/shorts/8hMb8DRt3zY", expected: "[\"동명항\"]"}
+  - description: "37-youtube_shorts-속초"
+    vars: {url: "https://www.youtube.com/shorts/ZRapgcu0yY8", expected: "[\"속초관광수산시장 찐빵\"]"}
+  - description: "38-youtube_shorts-강릉"
+    vars: {url: "https://www.youtube.com/shorts/TAiLUFLKSPk", expected: "[\"초당찰떡\"]"}
+  - description: "39-youtube_shorts-강릉"
+    vars: {url: "https://www.youtube.com/shorts/AGd2Z5YsN3g", expected: "[\"베리베리딸기\"]"}
+  - description: "40-youtube_shorts-강릉"
+    vars: {url: "https://www.youtube.com/shorts/v7qHPjxSTnY", expected: "[]"}
+  - description: "41-youtube_shorts-청주"
+    vars: {url: "https://www.youtube.com/shorts/qQuF84DRJ4c", expected: "[\"쫄쫄호떡\"]"}
+  - description: "42-youtube_shorts-청주"
+    vars: {url: "https://www.youtube.com/shorts/CB6trJUq8s0", expected: "[\"수라멘\"]"}
+  - description: "43-youtube_shorts-군산"
+    vars: {url: "https://www.youtube.com/shorts/BaaW0VDzf7Q", expected: "[\"철길마을\"]"}
+  - description: "44-youtube_shorts-군산"
+    vars: {url: "https://www.youtube.com/shorts/OPyPU28TXlE", expected: "[\"일흥옥\"]"}
+  - description: "45-youtube_shorts-목포"
+    vars: {url: "https://www.youtube.com/shorts/XD-D4tqJYfE", expected: "[\"구름토스트\"]"}
+  - description: "46-youtube_shorts-남해"
+    vars: {url: "https://www.youtube.com/shorts/2kiQ81vB2pI", expected: "[\"보물섬전망대\"]"}
+  - description: "47-youtube_shorts-포항"
+    vars: {url: "https://www.youtube.com/shorts/qPJF7CvjhWA", expected: "[\"구룡포일본인가옥거리\", \"여든여덟밤\", \"호미곶해맞이광장\", \"환여횟집\", \"오브레멘\", \"스페이스워크\"]"}
+  - description: "48-youtube_shorts-포항"
+    vars: {url: "https://www.youtube.com/shorts/vDh1aqSxVeY", expected: "[\"포항육전\"]"}
+  - description: "49-youtube_shorts-성수"
+    vars: {url: "https://www.youtube.com/shorts/UPAE31nfvq8", expected: "[\"왕십리곱창\"]"}
+  - description: "50-youtube_shorts-망원동"
+    vars: {url: "https://www.youtube.com/shorts/vMQnceI7Zzo", expected: "[\"망원시장\"]"}
+  - description: "51-youtube_shorts-을지로"
+    vars: {url: "https://www.youtube.com/shorts/Ua1xy3UqoHg", expected: "[\"져니로띠\"]"}
+  - description: "52-youtube_shorts-익선동"
+    vars: {url: "https://www.youtube.com/shorts/TKyZFLSrvMI", expected: "[\"해천어부\"]"}
+  - description: "53-youtube_shorts-인천"
+    vars: {url: "https://www.youtube.com/shorts/HzpW-hd58cA", expected: "[\"공단떡볶이\"]"}
+  - description: "54-youtube_shorts-수원"
+    vars: {url: "https://www.youtube.com/shorts/eA05P_uzyrI", expected: "[\"수원만두\"]"}
+  - description: "55-youtube_shorts-대전"
+    vars: {url: "https://www.youtube.com/shorts/piGOYoaQ50M", expected: "[\"성심당\"]"}
+  - description: "57-youtube_shorts-광주"
+    vars: {url: "https://www.youtube.com/shorts/eScCECcXkEY", expected: "[\"장보고싶은마트 산수점\"]"}
+  - description: "58-youtube_shorts-영도"
+    vars: {url: "https://www.youtube.com/shorts/s0YBiPLIYKM", expected: "[\"감지해변\", \"깡깡이 예술마을\", \"흰여울문화마을\", \"흰여울 해안터널\", \"75광장\", \"중리노을전망대\", \"청학수변공원\"]"}
+  - description: "59-youtube_shorts-영도"
+    vars: {url: "https://www.youtube.com/shorts/VOcg6MOrn-g", expected: "[\"재기돼지국밥\"]"}
+  - description: "60-youtube_shorts-기장"
+    vars: {url: "https://www.youtube.com/shorts/AGzf9JbJHUk", expected: "[\"꼬막한상 기장본점\"]"}
+  - description: "61-youtube_shorts-해운대"
+    vars: {url: "https://www.youtube.com/shorts/OPVwxdrhFDI", expected: "[\"씨팝\"]"}
+  - description: "62-youtube_shorts-울산"
+    vars: {url: "https://www.youtube.com/shorts/iXzFf3kzoJw", expected: "[\"울산역\"]"}
+  - description: "63-youtube_shorts-창원"
+    vars: {url: "https://www.youtube.com/shorts/nXJ_x5wi7y0", expected: "[\"한우대통령\"]"}
+  - description: "64-youtube_shorts-제주"
+    vars: {url: "https://www.youtube.com/shorts/40lgFY9orTI", expected: "[\"모어모어\"]"}
+  - description: "65-youtube_shorts-제주"
+    vars: {url: "https://www.youtube.com/shorts/SIchnUt7D5g", expected: "[]"}
+  - description: "66-youtube_shorts-제주"
+    vars: {url: "https://www.youtube.com/shorts/eIj-oomDNLg", expected: "[\"시소 카이막\"]"}
+  - description: "67-youtube_shorts-제주"
+    vars: {url: "https://www.youtube.com/shorts/C0C9bTJO-6Y", expected: "[\"옛날국수집\"]"}
+  - description: "68-youtube_shorts-서귀포"
+    vars: {url: "https://www.youtube.com/shorts/UT5cmgOSIac", expected: "[\"매일올레시장\"]"}
+  - description: "69-youtube_shorts-서귀포"
+    vars: {url: "https://www.youtube.com/shorts/s8dVKslWJUY", expected: "[\"나운터횟집\"]"}
+  - description: "70-youtube_shorts-전주"
+    vars: {url: "https://www.youtube.com/shorts/rlYQrrPj0zs", expected: "[\"풍년제과 본점\"]"}
+  - description: "72-youtube_shorts-경주"
+    vars: {url: "https://www.youtube.com/shorts/6nTgdYJmFmU", expected: "[\"경주월드\"]"}
+  - description: "73-youtube_shorts-대구"
+    vars: {url: "https://www.youtube.com/shorts/YLbNdR8a9_I", expected: "[\"근대골목단팥빵 본점\"]"}
+  - description: "74-youtube_shorts-대구"
+    vars: {url: "https://www.youtube.com/shorts/8R_dY40Igs0", expected: "[\"서문시장\"]"}
+  - description: "76-youtube_shorts-통영"
+    vars: {url: "https://www.youtube.com/shorts/1Pt5FFslLvg", expected: "[\"아라마린 요트투어\"]"}
+  - description: "78-youtube_shorts-안동"
+    vars: {url: "https://www.youtube.com/shorts/Nx1bSDroVSE", expected: "[\"안동 구시장 떡볶이 골목\"]"}
+  - description: "79-youtube_shorts-순천"
+    vars: {url: "https://www.youtube.com/shorts/dqO2v8qru-Q", expected: "[]"}
+  - description: "80-youtube_shorts-순천"
+    vars: {url: "https://www.youtube.com/shorts/CE7GXLQQ9Zs", expected: "[\"달콤테이블\"]"}
+  - description: "81-youtube_shorts-담양"
+    vars: {url: "https://www.youtube.com/shorts/MykiXvUOx4o", expected: "[\"담양샌드\"]"}
+  - description: "82-youtube_shorts-담양"
+    vars: {url: "https://www.youtube.com/shorts/gdLghRrvp48", expected: "[\"담양시장\"]"}
+  - description: "83-youtube_shorts-여수"
+    vars: {url: "https://www.youtube.com/shorts/Q0TdszK9PCA", expected: "[\"바다김밥\"]"}
+  - description: "87-instagram_reel-강릉"
+    vars: {url: "https://www.instagram.com/reel/DPP3OZvjiXN/", expected: "[\"강릉짬뽕오징어순대\"]"}
+  - description: "88-instagram_reel-안동"
+    vars: {url: "https://www.instagram.com/reel/DNiEGWWyo3I/", expected: "[\"강릉아트센터 제1전시실\"]"}
+  - description: "89-instagram_reel-부산"
+    vars: {url: "https://www.instagram.com/reel/C-4TpS0yLzJ/", expected: "[\"칠성암\"]"}
+  - description: "91-instagram_reel-부산"
+    vars: {url: "https://www.instagram.com/reel/De8yxjYgqqU/", expected: "[]"}
+  - description: "92-instagram_reel-부산"
+    vars: {url: "https://www.instagram.com/reel/DgrNAYBg0Kq/", expected: "[]"}
+  - description: "93-instagram_reel-여수"
+    vars: {url: "https://www.instagram.com/reel/DErRrFVs9cK/", expected: "[\"나무애그림카페\"]"}
+  - description: "94-instagram_reel-여수"
+    vars: {url: "https://www.instagram.com/reel/DAz6_oesjT4/", expected: "[\"남대갈뚝배기\"]"}
+  - description: "97-instagram_reel-대전"
+    vars: {url: "https://www.instagram.com/reel/DfjYdZ3C7nH/", expected: "[\"꿈틀한방족욕장\"]"}
+  - description: "99-instagram_reel-대전"
+    vars: {url: "https://www.instagram.com/reel/Dgmh7_tPm3P/", expected: "[\"카페희스밀\"]"}
+  - description: "100-instagram_reel-대전"
+    vars: {url: "https://www.instagram.com/reel/DgpIesihbS6/", expected: "[\"사밀사이\"]"}
+  - description: "101-instagram_reel-영덕"
+    vars: {url: "https://www.instagram.com/reel/DPP7EaQCEog/", expected: "[\"대구횟집\"]"}
+  - description: "102-instagram_reel-대구"
+    vars: {url: "https://www.instagram.com/reel/DgmaDesJ-1c/", expected: "[\"소보로 연구소\"]"}
+  - description: "103-instagram_reel-제주"
+    vars: {url: "https://www.instagram.com/reel/DgeH8dxh_H6/", expected: "[\"돈어길 신화월드본점\"]"}
+  - description: "104-instagram_reel-제주"
+    vars: {url: "https://www.instagram.com/reel/DgcK32csnao/", expected: "[\"마마롱\"]"}
+  - description: "105-instagram_reel-제주"
+    vars: {url: "https://www.instagram.com/reel/DgOWCJ_u1-e/", expected: "[\"본조르노베이커리\"]"}
+  - description: "106-instagram_reel-서울"
+    vars: {url: "https://www.instagram.com/reel/DLEH2uZh01V/", expected: "[\"33떡볶이\"]"}
+  - description: "107-instagram_reel-서울"
+    vars: {url: "https://www.instagram.com/reel/DgL38-jgELW/", expected: "[\"호이식\"]"}
+  - description: "108-instagram_reel-서울"
+    vars: {url: "https://www.instagram.com/reel/Dd3NkdMvINZ/", expected: "[\"서울문화예술교육센터 용산\"]"}
+  - description: "109-instagram_reel-서울"
+    vars: {url: "https://www.instagram.com/reel/DghUD0fBify/", expected: "[\"캐롤스\"]"}
+  - description: "110-instagram_reel-서울"
+    vars: {url: "https://www.instagram.com/reel/DgcHhNyhPOs/", expected: "[\"텁\", \"까폼\", \"케이스티파이\", \"모마북스토어\", \"티키룸\", \"현대백화점\", \"치즈앤\", \"트키\"]"}
+  - description: "111-instagram_reel-서울"
+    vars: {url: "https://www.instagram.com/reel/DIrAUfGyv0T/", expected: "[\"릴리언\"]"}
