@@ -208,6 +208,9 @@ app:
     itinerary-script-path: ${ITINERARY_SCRIPT_PATH:pipeline-test/generate_itinerary.py}
     verify-script-path: ${VERIFY_SCRIPT_PATH:pipeline-test/verify_places.py}
     select-script-path: ${SELECT_SCRIPT_PATH:pipeline-test/select_place_match.py}
+    # 카카오 후보 재검토(Gemini 1회) 제한 시간(초). 넘거나 실패하면 재검토만 건너뛰고 카카오 결과로 저장한다(#625).
+    # 앱 실측(2026-12-08) 성공한 재검토는 0.1~40.5초, 시간 초과 1건은 120초를 다 쓰고 작업을 실패시켰다.
+    select-timeout-seconds: ${SELECT_TIMEOUT_SECONDS:60}
     tag-places-script-path: ${TAG_PLACES_SCRIPT_PATH:pipeline-test/tag_places.py}
     summarize-reviews-script-path: ${SUMMARIZE_REVIEWS_SCRIPT_PATH:pipeline-test/summarize_reviews.py}
     work-dir: ${PIPELINE_WORK_DIR:pipeline-test/work}

@@ -53,7 +53,7 @@ class RetryLogTest(unittest.TestCase):
     def test_모두_실패하면_attempts는_최대_시도_횟수이고_대기가_합산된다(self):
         err = io.StringIO()
         with mock.patch.object(extract_places.urllib.request, "urlopen",
-                               side_effect=[_http_error(503)] * extract_places.MAX_ATTEMPTS), \
+                               side_effect=[_http_error(429)] * extract_places.MAX_ATTEMPTS), \
                 mock.patch.object(extract_places.time, "sleep") as sleep, contextlib.redirect_stderr(err):
             with self.assertRaises(SystemExit):
                 extract_places.call_gemini([{"text": "x"}], "m", "key", "op")

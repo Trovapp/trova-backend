@@ -51,8 +51,10 @@ COLLECT_PROMPT = """당신은 여행 영상 자막/음성/화면 텍스트에서
 넣으세요. 같은 곳이 여러 번 언급돼도 중복 없이 한 번만 넣으세요.
 
 먼저 이 콘텐츠가 가 볼 만한 장소(여행지·맛집·카페·가게·숙소·데이트 코스 등)를 소개하거나
-직접 방문하는 내용인지 판단하세요(isPlaceContent). 옷·화장품·전자제품 같은 제품 소개나 광고, 요리법,
-장소를 소개하지 않는 일상·정보·뉴스면 false입니다. 이런 콘텐츠에 브랜드·매장 이름이 나와도 장소 소개가 아닙니다.
+직접 방문하는 내용인지 판단하세요(isPlaceContent). 옷·화장품·전자제품 같은 제품 소개나 광고, 집에서 만드는 요리법,
+장소를 소개하지 않는 일상·정보·뉴스면 false입니다. 제품 광고에서 브랜드 이름만 나오면 장소 소개가 아닙니다.
+음식·제품 위주 영상이어도 특정 가게·시장·관광지가 나오면 장소 영상입니다. 가게에서 음식을 만들거나 파는 장면
+(먹방·디저트 만들기·진열된 상품)은 그 가게를 소개하는 것이고, 관광지를 걷거나 둘러보는 장면도 장소 영상입니다.
 애매하면 true로 두세요.
 
 게시물 설명(유튜브는 제목·설명·해시태그)이 함께 주어지면 함께 보세요. 거기에 나온 가게·장소 이름은 강한 단서입니다.
@@ -268,6 +270,9 @@ RETRY_BASE_DELAY = 5.0  # 무료 티어 RPM 제한 대응 — 429/일시 오류 
 # 지수 증가·Retry-After 헤더 대기의 상한(#7). 없으면 5번째 시도 전 40초를 쉬고, 헤더가 큰 값을 주면 그만큼 그대로 쉬어
 # 서버의 파이프라인 제한 시간(PipelineRunner, 5분)을 대기만으로 잡아먹을 수 있다. 분당 한도 안내(retryDelay)는 위 60초 상한을 따른다.
 MAX_RETRY_DELAY = 30.0
+# 5xx(503 UNAVAILABLE 등)로 기다리는 시간 합계의 상한(#625). 앱 실측 95번은 filter가 503으로 5번 시도하며 65초를 기다리고도
+# 실패했다(작업 168초). 서버가 과부하면 오래 기다려도 잘 풀리지 않으니 짧게 끝내고, filter는 1차 후보로 진행한다.
+MAX_UNAVAILABLE_WAIT = 30.0
 # 2차(선별) 호출에 오디오·프레임을 다시 올리지 않고 자막·게시물 설명·1차 후보만 보낸다(#257 B). 같은 미디어를 두 번 올리는
 # 비용을 줄이려는 실험이라 정확도 영향을 평가 세트(eval/place-extract)로 전후 비교한 뒤에만 켠다. 기본은 끔.
 FILTER_TEXT_ONLY = os.environ.get("PIPELINE_FILTER_TEXT_ONLY") == "1"
@@ -340,6 +345,10 @@ def _quota_info(detail: str) -> tuple[bool, float | None]:
     return daily, retry_delay
 
 
+class GeminiUnavailable(SystemExit):
+    """429·5xx·네트워크 오류로 재시도를 다 쓰고 실패 — 일시적이다. SystemExit이라 잡지 않으면 예전처럼 작업이 실패한다(#625)."""
+
+
 def call_gemini(parts: list[dict], model: str, api_key: str, operation: str) -> dict:
     # 키는 URL 쿼리가 아니라 헤더로 보낸다 — URL은 예외 메시지·로그에 찍히기 쉬워서(#47).
     url = f"{API_BASE}/{model}:generateContent"
@@ -357,7 +366,10 @@ def call_gemini(parts: list[dict], model: str, api_key: str, operation: str) -> 
     started_at = time.monotonic()
     last_detail = ""
     waited_ms = 0
+    unavailable_waited = 0.0
+    attempts = 0
     for attempt in range(MAX_ATTEMPTS):
+        attempts = attempt + 1
         request = urllib.request.Request(
             url, data=body, headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST"
         )
@@ -392,6 +404,13 @@ def call_gemini(parts: list[dict], model: str, api_key: str, operation: str) -> 
                     delay = suggested
                 else:
                     delay = min(MAX_RETRY_DELAY, RETRY_BASE_DELAY * (2 ** attempt))
+                if exc.code >= 500:
+                    room = MAX_UNAVAILABLE_WAIT - unavailable_waited
+                    if room <= 0:
+                        log_line(f"[extract_places] Gemini {exc.code} — 대기 합계 상한({MAX_UNAVAILABLE_WAIT:.0f}초)에 닿아 재시도를 멈춘다")
+                        break
+                    delay = min(delay, room)
+                    unavailable_waited += delay
                 log_line(
                     f"[extract_places] Gemini {exc.code} — {delay:.0f}초 대기 후 재시도 "
                     f"({attempt + 2}/{MAX_ATTEMPTS})"
@@ -409,9 +428,9 @@ def call_gemini(parts: list[dict], model: str, api_key: str, operation: str) -> 
                 waited_ms += round(delay * 1000)
                 time.sleep(delay)
 
-    _log_api_call(operation, started_at, False, error=f"{MAX_ATTEMPTS}번 시도 후 실패: {last_detail[:500]}",
-                  attempts=MAX_ATTEMPTS, waited_ms=waited_ms)
-    raise SystemExit(f"Gemini API 요청이 {MAX_ATTEMPTS}번 시도 후 실패: {last_detail[:500]}")
+    _log_api_call(operation, started_at, False, error=f"{attempts}번 시도 후 실패: {last_detail[:500]}",
+                  attempts=attempts, waited_ms=waited_ms)
+    raise GeminiUnavailable(f"Gemini API 요청이 {attempts}번 시도 후 실패: {last_detail[:500]}")
 
 
 def call_gemini_with_repair(parts: list[dict], model: str, api_key: str, operation: str, parse_and_validate):
@@ -578,6 +597,90 @@ def keep_destination_name(name: str) -> bool:
     return normalized not in {"지하철안", "버스안", "비행기안", "기내"}
 
 
+# ---- 제목·설명의 가게·장소 단서(#625) ----
+# 앱 실측(2026-12-08)에서 1차가 "장소 영상 아님"(후보 0개)으로 끝낸 쇼츠 13개 중 12개의 제목·해시태그에 가게·장소 이름이
+# 있었다(#순고후문호떡, 올레시장, 군산 철길마을 …). 이런 단서가 있으면 1차 판정 하나로 끝내지 않고 2차에서 다시 본다.
+# 단서 판단은 "2차를 한 번 더 부를지"만 정한다 — 장소를 지어내지 않고, 2차도 못 찾으면 예전처럼 장소 아님으로 끝난다.
+_GENERIC_TAG_SUFFIXES = (
+    "가볼만한곳", "가볼만한", "가볼곳", "맛집추천", "맛집", "카페추천", "카페", "여행지", "여행코스", "여행", "코스",
+    "디저트", "추천", "데이트", "핫플", "핫플레이스", "먹방", "브이로그", "투어", "명소", "빵집", "베이커리", "술집",
+    "숙소", "호텔", "펜션", "애견동반", "애견", "동반", "음식", "먹거리", "간식", "일상", "주말", "나들이", "드라이브",
+    "산책", "근교", "당일치기", "국내여행", "동쪽", "서쪽", "남쪽", "북쪽", "쇼츠", "릴스", "맛스타그램", "카페스타그램",
+)
+_REGION_WORDS = frozenset({
+    "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남",
+    "경북", "경남", "제주", "제주도", "강릉", "속초", "양양", "춘천", "경주", "전주", "여수", "순천", "통영", "거제",
+    "남해", "포항", "군산", "목포", "담양", "안동", "양평", "가평", "수원", "파주", "홍대", "성수", "강남", "을지로",
+    "해운대", "광안리", "서면", "애월", "서귀포", "한국", "국내",
+})
+_PLACE_SUFFIXES = (
+    "시장", "마을", "전망대", "해수욕장", "해변", "공원", "스카이워크", "케이블카", "박물관", "미술관", "폭포", "오름",
+    "포구", "수목원", "식물원", "골목", "성당", "산성", "향교",
+)
+_PLACE_CUES = ("📍", "주소", "상호", "전문점", "본점")
+_ROAD_ADDRESS = re.compile(r"[가-힣0-9]+(?:로|길)\s?\d+")
+_HASHTAG = re.compile(r"#([0-9A-Za-z가-힣_]+)")
+
+
+def _is_generic_tag(tag: str) -> bool:
+    """지역·분류만 나타내는 해시태그인가(#강릉카페, #제주동쪽가볼만한곳, #익선동, #travel)."""
+    word = tag.casefold().strip("_")
+    if len(word) < 2 or not re.search(r"[가-힣]", word):
+        return True  # 영어 태그는 #travel·#damyang 같은 분류가 대부분이다
+    stripped = False
+    changed = True
+    while changed and word:
+        changed = False
+        for suffix in _GENERIC_TAG_SUFFIXES:
+            if word.endswith(suffix):
+                word, stripped, changed = word[:-len(suffix)], True, True
+                break
+    if not word or word in _REGION_WORDS:
+        return True
+    if re.fullmatch(r"[가-힣]{1,3}(?:시|군|구|동|도|읍|면|리)", word):
+        return True  # 행정구역·동네 이름(#익선동, #애월읍)
+    return stripped and len(word) <= 4  # 지역+분류(#순천디저트카페 → 순천디저트)
+
+
+def has_place_name_hint(text: str | None) -> bool:
+    """제목·설명·해시태그에 가게·장소 이름으로 보이는 단서가 있는가."""
+    if not text:
+        return False
+    text = unicodedata.normalize("NFC", text)
+    if any(cue in text for cue in _PLACE_CUES) or _ROAD_ADDRESS.search(text):
+        return True
+    if any(not _is_generic_tag(tag) for tag in _HASHTAG.findall(text)):
+        return True
+    body = _HASHTAG.sub(" ", text)
+    return any(
+        token.endswith(suffix) and len(token) >= len(suffix) + 2
+        for token in re.findall(r"[가-힣]+", body) for suffix in _PLACE_SUFFIXES
+    )
+
+
+# 2차(거르기)가 일시 오류로 끝내 실패했을 때 1차 후보로 대신 내는 장소 수 상한과 확신도(#625).
+# 확신도를 서버 검증 기준(0.5) 아래로 둬 카카오 결과를 한 번 더 확인받게 한다.
+MAX_FALLBACK_PLACES = 10
+FALLBACK_CONFIDENCE = 0.3
+
+
+def places_from_candidates(candidates: list) -> list[dict]:
+    places, seen = [], set()
+    for name in candidates:
+        if not isinstance(name, str) or not name.strip():
+            continue
+        name = " ".join(name.split())
+        key = name.replace(" ", "").casefold()
+        if key in seen or not keep_destination_name(name):
+            continue
+        seen.add(key)
+        places.append({
+            "name": name, "nameCandidates": [name], "region": None, "address": None, "category": "other",
+            "confidence": FALLBACK_CONFIDENCE, "dayNumber": None, "orderInDay": None, "videoNotes": [],
+        })
+    return places[:MAX_FALLBACK_PLACES]
+
+
 def exclude_known_non_destinations(places: list[dict]) -> list[dict]:
     kept = []
     for place in places:
@@ -611,9 +714,13 @@ def extract_places(
     emit_trace("collect", candidates=candidates, isPlaceContent=is_place_content,
                inputMode="youtube" if video_uri else "photo" if photo_post else "file",
                hasTranscript=bool(transcript), hasDescription=bool(post_description))
+    not_place_message = f"{NOT_PLACE_CONTENT_MARKER} 장소를 소개하는 콘텐츠가 아님 (후보 {len(candidates)}개)"
     if not is_place_content:
-        # 제품 광고·요리·일상처럼 장소를 소개하지 않는 콘텐츠 — 2차(거르기)를 부르지 않는다(Gemini 1번 절약, #206).
-        raise SystemExit(f"{NOT_PLACE_CONTENT_MARKER} 장소를 소개하는 콘텐츠가 아님 (후보 {len(candidates)}개)")
+        if not has_place_name_hint(post_description):
+            # 제품 광고·요리·일상처럼 장소를 소개하지 않는 콘텐츠 — 2차(거르기)를 부르지 않는다(Gemini 1번 절약, #206).
+            raise SystemExit(not_place_message)
+        # 제목·설명에 가게·장소 이름이 보이면 1차 판정 하나로 끝내지 않는다(#625). 2차도 못 찾으면 장소 아님으로 끝낸다.
+        log_line("[extract_places] 1차는 장소 영상 아님으로 봤지만 제목·설명에 가게·장소 단서가 있어 2차에서 다시 본다")
 
     audit = os.environ.get("PIPELINE_FILTER_AUDIT") == "1"
 
@@ -632,9 +739,21 @@ def extract_places(
         transcript, None if text_only else audio_path, None if text_only else frame_paths, prompt=FILTER_PROMPT + (FILTER_AUDIT_PROMPT if audit else ""),
         candidates=candidates, video_uri=video_uri, post_description=post_description, photo_post=photo_post,
     )
-    places = call_gemini_with_repair(parts, model, api_key, "extract_places.filter", _parse)
+    try:
+        places = call_gemini_with_repair(parts, model, api_key, "extract_places.filter", _parse)
+    except GeminiUnavailable as exc:
+        # 503 등 일시 오류로 2차가 끝내 실패하면 작업 전체를 실패시키지 않고 1차 후보로 진행한다(#625, 앱 실측 95번).
+        # 1차가 장소 아님이라 한 경우는 후보를 믿을 근거가 없어 예전처럼 실패시킨다.
+        fallback = places_from_candidates(candidates) if is_place_content else []
+        if not fallback:
+            raise
+        log_line(f"[extract_places] 2차(거르기) 실패 — 1차 후보 {len(fallback)}개로 진행(확신도 낮음, 서버 검증): {str(exc)[:160]}")
+        places = fallback
     trace_selection(candidates, places, audit=audit)
-    return exclude_known_non_destinations(_normalize_video_notes(_normalize_name_candidates(_normalize_day_fields(places))))
+    places = exclude_known_non_destinations(_normalize_video_notes(_normalize_name_candidates(_normalize_day_fields(places))))
+    if not is_place_content and not places:
+        raise SystemExit(not_place_message)
+    return places
 
 
 if __name__ == "__main__":

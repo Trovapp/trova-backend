@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -64,13 +65,55 @@ public class KakaoGeocodingService {
         // 제안한 대안 철자 후보들을 순서대로 시도해서, 실제 카카오 DB에 존재하는(=검색
         // 결과가 나오는) 첫 후보를 채택한다. 후보를 지어내는 게 아니라 실존 여부를
         // 카카오 검색으로 검증하는 것이므로, 다 실패해도 지금보다 나빠지진 않는다.
+        // 결과 이름이 검색한 이름과 맞는지도 본다(#625) — 맞는 결과가 있는 첫 후보를 쓰고, 어느 후보도 맞지 않으면
+        // 예전처럼 결과가 나온 첫 후보의 1등을 쓰되 "이름 불일치"를 남긴다.
+        GeocodingResult firstUnmatched = null;
+        String unmatchedName = null;
         for (String name : nameCandidates) {
-            GeocodingResult result = search(hasRegion ? region + " " + name : name, jobId);
-            if (result.latitude() != null) {
-                return result;
+            List<KakaoKeywordSearchResponse.Document> documents = searchDocuments(hasRegion ? region + " " + name : name, jobId);
+            if (documents.isEmpty()) {
+                continue;
+            }
+            int matched = indexOfMatchingName(documents, name);
+            if (matched > 0) {
+                log.info("카카오 1등 이름 불일치 — {}위 결과를 씁니다(검색 이름={}, 1등={}, 채택={})",
+                        matched + 1, name, documents.get(0).placeName(), documents.get(matched).placeName());
+            }
+            if (matched >= 0) {
+                return toResult(documents, matched);
+            }
+            if (firstUnmatched == null) {
+                firstUnmatched = toResult(documents, 0);
+                unmatchedName = name;
             }
         }
+        if (firstUnmatched != null) {
+            log.warn("이름 불일치 — 맞는 이름이 없어 카카오 1등을 그대로 씁니다(jobId={}, 검색 이름={}, 카카오 이름={}, 후보={})",
+                    jobId, unmatchedName, firstUnmatched.matchedName(), nameCandidates);
+            return firstUnmatched;
+        }
         return GeocodingResult.empty();
+    }
+
+    private static int indexOfMatchingName(List<KakaoKeywordSearchResponse.Document> documents, String name) {
+        for (int i = 0; i < documents.size(); i++) {
+            if (PlaceNameMatch.matchesSearchedName(name, documents.get(i).placeName())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** chosen 결과를 채택하고, 나머지는 원래 순서대로 재검토용 대안 후보(최대 MAX_ALTERNATIVE_CANDIDATES개)로 둔다. */
+    private static GeocodingResult toResult(List<KakaoKeywordSearchResponse.Document> documents, int chosen) {
+        KakaoKeywordSearchResponse.Document first = documents.get(chosen);
+        List<KakaoKeywordSearchResponse.Document> alternatives = new ArrayList<>(documents);
+        alternatives.remove(chosen);
+        return new GeocodingResult(
+                Double.parseDouble(first.y()), Double.parseDouble(first.x()), first.placeName(),
+                first.phone(), first.addressName(), first.roadAddressName(),
+                first.categoryName(), first.placeUrl(),
+                List.copyOf(alternatives.subList(0, Math.min(alternatives.size(), MAX_ALTERNATIVE_CANDIDATES))));
     }
 
     /**
@@ -185,30 +228,39 @@ public class KakaoGeocodingService {
     }
 
     private GeocodingResult search(String query, Long jobId) {
+        List<KakaoKeywordSearchResponse.Document> documents = searchDocuments(query, jobId);
+        return documents.isEmpty() ? GeocodingResult.empty() : toResult(documents, 0);
+    }
+
+    private static boolean hasCoordinates(KakaoKeywordSearchResponse.Document document) {
+        try {
+            Double.parseDouble(document.x());
+            Double.parseDouble(document.y());
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** 키워드 검색 결과 문서들. 결과가 없거나 실패하면 빈 목록. */
+    private List<KakaoKeywordSearchResponse.Document> searchDocuments(String query, Long jobId) {
         long start = System.currentTimeMillis();
         try {
             KakaoKeywordSearchResponse response = kakaoLocalApiClient.searchKeyword(query);
             apiCallLogService.record(
                     "kakao", "keyword_search", jobId, System.currentTimeMillis() - start,
                     true, null, null, null, null);
-            if (response == null || response.documents() == null || response.documents().isEmpty()) {
-                return GeocodingResult.empty();
+            if (response == null || response.documents() == null) {
+                return List.of();
             }
-            List<KakaoKeywordSearchResponse.Document> documents = response.documents();
-            KakaoKeywordSearchResponse.Document first = documents.get(0);
-            List<KakaoKeywordSearchResponse.Document> alternatives = documents.size() > 1
-                    ? documents.subList(1, Math.min(documents.size(), 1 + MAX_ALTERNATIVE_CANDIDATES))
-                    : List.of();
-            return new GeocodingResult(
-                    Double.parseDouble(first.y()), Double.parseDouble(first.x()), first.placeName(),
-                    first.phone(), first.addressName(), first.roadAddressName(),
-                    first.categoryName(), first.placeUrl(), alternatives);
+            // 좌표를 읽을 수 없는 결과는 뺀다 — 채택할 때 parseDouble 예외로 장소를 통째로 잃지 않게.
+            return response.documents().stream().filter(KakaoGeocodingService::hasCoordinates).toList();
         } catch (Exception e) {
             apiCallLogService.record(
                     "kakao", "keyword_search", jobId, System.currentTimeMillis() - start,
                     false, e.getMessage(), null, null, null);
             log.warn("카카오 지오코딩 실패(query={}) — 좌표 없이 저장합니다", query, e);
-            return GeocodingResult.empty();
+            return List.of();
         }
     }
 }

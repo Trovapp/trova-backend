@@ -422,7 +422,14 @@ public class PlaceExtractionService {
         }
 
         log.info("ProcessingJob {} 장소 {}개 후보 재검토 시작", jobId, candidates.size());
-        List<PlaceSelection> selections = placeSelectionRunner.run(candidates, jobId);
+        List<PlaceSelection> selections;
+        try {
+            selections = placeSelectionRunner.run(candidates, jobId);
+        } catch (RuntimeException e) {
+            // 재검토는 정확도를 올리는 선택 단계다 — 시간 초과·실패로 이미 찾은 장소까지 버리지 않는다(#625, 앱 실측 50번).
+            skipOptionalStage(jobId, "후보 재검토", "카카오 결과를 그대로 씁니다", e);
+            return geocodedList;
+        }
 
         List<GeocodingResult> result = new ArrayList<>(geocodedList);
         for (PlaceSelection selection : selections) {
@@ -442,6 +449,14 @@ public class PlaceExtractionService {
             }
         }
         return result;
+    }
+
+    /** 재검토·검증 실패는 경고만 남기고 건너뛴다. 서버 종료 같은 인터럽트는 건너뛰지 않고 그대로 실패시킨다. */
+    private static void skipOptionalStage(Long jobId, String stage, String fallback, RuntimeException e) {
+        if (Thread.currentThread().isInterrupted()) {
+            throw e;
+        }
+        log.warn("ProcessingJob {} {} 실패 — 건너뛰고 {}: {}", jobId, stage, fallback, e.getMessage(), e);
     }
 
     /**
@@ -473,7 +488,13 @@ public class PlaceExtractionService {
         }
 
         log.info("ProcessingJob {} 장소 {}개 검증 시작", jobId, candidates.size());
-        List<PlaceVerification> verdicts = placeVerificationRunner.run(candidates, jobId);
+        List<PlaceVerification> verdicts;
+        try {
+            verdicts = placeVerificationRunner.run(candidates, jobId);
+        } catch (RuntimeException e) {
+            skipOptionalStage(jobId, "장소 검증", "좌표를 그대로 둡니다", e);
+            return geocodedList;
+        }
         Map<Integer, Boolean> validByIndex = verdicts.stream()
                 .collect(Collectors.toMap(PlaceVerification::index, PlaceVerification::valid));
 

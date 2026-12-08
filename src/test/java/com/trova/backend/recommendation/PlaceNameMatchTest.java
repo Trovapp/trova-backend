@@ -58,6 +58,24 @@ class PlaceNameMatchTest {
         assertThat(PlaceNameMatch.sameCatalogName(second, first)).isEqualTo(match);
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "구름토스트,구름토스트 본점,true",
+            "두물머리 연핫도그,연핫도그(두물머리점),true",
+            "두물머리연핫도그,연핫도그 두물머리점,true",
+            "시소카이막,시소카이막 애월점,true",
+            "올레시장,서귀포매일올레시장,true",
+            "강릉 베리베리딸기,베리베리딸기,true",
+            "구름토스트,이삭토스트 목포신흥점,false",
+            "수형당,금빵,false",
+            "구름토스트,토스트,false",
+            "망원시장,시장,false",
+    })
+    void 검색한_이름과_카카오_이름을_띄어쓰기_지점명_괄호를_빼고_포함_관계로_비교한다(
+            String wanted, String found, boolean expected) {
+        assertThat(PlaceNameMatch.matchesSearchedName(wanted, found)).isEqualTo(expected);
+    }
+
     @Test
     void 이름이_없으면_막지_않는다() {
         assertThat(PlaceNameMatch.sameBusiness("이삭토스트", null)).isTrue();

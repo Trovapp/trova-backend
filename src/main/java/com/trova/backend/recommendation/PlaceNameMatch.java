@@ -31,6 +31,43 @@ public final class PlaceNameMatch {
         return a.contains(b) || b.contains(a);
     }
 
+    /**
+     * 모델이 낸 이름(검색한 이름)과 카카오 결과 이름이 같은 곳을 가리키는지(#625). 카카오 키워드 검색은 없는 가게도
+     * 비슷한 다른 가게를 1등으로 돌려준다("목포 구름토스트" → 이삭토스트 목포신흥점). 괄호 안·지점 단어("…점")·띄어쓰기·기호를
+     * 빼고 한쪽이 다른 쪽을 포함하면 같다고 본다. 짧은 쪽이 한 글자이거나 "토스트"·"시장" 같은 일반명사뿐이면 같다고 보지 않는다.
+     */
+    public static boolean matchesSearchedName(String wanted, String found) {
+        if (wanted == null || found == null) {
+            return false;
+        }
+        String a = searchKey(wanted);
+        String b = searchKey(found);
+        if (a.isEmpty() || b.isEmpty()) {
+            return false;
+        }
+        boolean wantedShorter = a.length() <= b.length();
+        String shorter = wantedShorter ? a : b;
+        String longer = wantedShorter ? b : a;
+        return shorter.length() >= 2 && !SEARCH_GENERIC.contains(shorter) && longer.contains(shorter);
+    }
+
+    private static final Set<String> SEARCH_GENERIC = Set.of(
+            "카페", "식당", "베이커리", "호텔", "매장", "토스트", "시장", "빵집", "맛집", "분식", "치킨", "피자", "횟집",
+            "국수", "커피", "주차장", "공원", "해변", "마을");
+
+    private static String searchKey(String name) {
+        String normalized = Normalizer.normalize(name, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
+        String withoutParentheses = PARENTHESES.matcher(normalized).replaceAll(" ").trim();
+        String[] tokens = withoutParentheses.split("\\s+");
+        String joined = tokens.length > 1
+                ? Arrays.stream(tokens).filter(t -> !t.endsWith("점")).collect(Collectors.joining())
+                : tokens[0];
+        if (joined.isEmpty()) {
+            joined = String.join("", tokens);
+        }
+        return joined.replaceAll("[^\\p{L}\\p{N}]", "");
+    }
+
     private static final Pattern PARENTHESES = Pattern.compile("\\(([^()]*)\\)");
     private static final Set<String> GENERIC = Set.of("카페", "식당", "베이커리", "호텔", "매장");
     // 붙여 쓴 이름에서 상호와 지점의 경계를 추측하지 않고 확인된 표기만 연결한다.
