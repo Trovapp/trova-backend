@@ -58,6 +58,28 @@ class PlaceNameHintTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertFalse(extract_places.has_place_name_hint(text))
 
+    def test_장소와_무관한_해시태그나_숫자_문장은_단서가_아니다(self):
+        # PR #626 검토 반례: 해시태그는 장소 접미사·상호형일 때만, 도로명은 시군구 뒤이거나 번지 형식일 때만 단서다.
+        for text in (
+            "#레시피 #꿀팁 #다이어트 #오늘뭐먹지",
+            "마지막으로 3가지만 기억하세요",
+            "아이폰 프로 2",
+            "제주 가는길 2편",
+            "겨울 신제품 출시! 설화수 윤조에센스로 촉촉하게 🎁 #설화수 #윤조에센스 #스킨케어 #광고 #협찬",
+            "자세한 내용은 이메일 주소로 문의 주세요 #편의점디저트 #오늘의집 #믹스커피",
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(extract_places.has_place_name_hint(text))
+
+    def test_시군구_뒤_도로명이나_번지_형식_주소는_단서다(self):
+        for text in (
+            "서울 마포구 망원로 12",
+            "망원로 12-3 2층",
+            "구남로41번길 34",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(extract_places.has_place_name_hint(text))
+
 
 class NotPlaceOverrideTest(unittest.TestCase):
     def _run(self, collect: dict, filter_result, description: str | None):
@@ -85,10 +107,22 @@ class NotPlaceOverrideTest(unittest.TestCase):
                                   "제목: 35년 전통 레전드 호떡?! #순고후문호떡 #순천맛집")
         self.assertEqual(calls, ["extract_places.collect", "extract_places.filter"])
         self.assertEqual([p["name"] for p in result], ["순고후문호떡"])
+        # 1차가 장소 아님이라 한 영상에서 나온 장소는 서버 검증(확신도 0.5 미만)을 반드시 거치게 한다(PR #626 검토).
+        self.assertLess(result[0]["confidence"], 0.5)
+
+    def test_장소_아님을_넘겨_나온_장소는_확신도가_없어도_검증_대상이_된다(self):
+        place = {"name": "순고후문호떡", "region": "순천", "category": "restaurant"}
+        _, result = self._run({"isPlaceContent": False, "candidates": []}, [place], "#순고후문호떡")
+        self.assertLess(result[0]["confidence"], 0.5)
+
+    def test_1차가_장소_영상이라_했으면_2차_확신도를_건드리지_않는다(self):
+        place = {"name": "순고후문호떡", "region": "순천", "category": "restaurant", "confidence": 0.8}
+        _, result = self._run({"isPlaceContent": True, "candidates": ["순고후문호떡"]}, [place], "#순고후문호떡")
+        self.assertEqual(result[0]["confidence"], 0.8)
 
     def test_넘겼는데_2차도_장소를_못_찾으면_장소_아님으로_끝낸다(self):
         calls, result = self._run({"isPlaceContent": False, "candidates": []}, [],
-                                  "제목: #이성돈딸기 #강릉카페")
+                                  "제목: #이성돈딸기농장 #강릉카페")
         self.assertEqual(calls, ["extract_places.collect", "extract_places.filter"])
         self.assertIsInstance(result, SystemExit)
         self.assertTrue(str(result).startswith(extract_places.NOT_PLACE_CONTENT_MARKER))

@@ -95,9 +95,16 @@ public class KakaoGeocodingService {
         return GeocodingResult.empty();
     }
 
+    /**
+     * 1등은 양방향 포함 비교로 맞는지 본다. 1등을 버리고 아래 순위를 고를 때는 결과 이름이 검색 이름을 포함하는 방향만
+     * 인정한다 — "망원시장 고로케"의 아래 순위 "망원시장"은 검색 이름의 일부일 뿐이다(PR #626 검토).
+     */
     private static int indexOfMatchingName(List<KakaoKeywordSearchResponse.Document> documents, String name) {
-        for (int i = 0; i < documents.size(); i++) {
-            if (PlaceNameMatch.matchesSearchedName(name, documents.get(i).placeName())) {
+        if (PlaceNameMatch.matchesSearchedName(name, documents.get(0).placeName())) {
+            return 0;
+        }
+        for (int i = 1; i < documents.size(); i++) {
+            if (PlaceNameMatch.resultContainsSearchedName(name, documents.get(i).placeName())) {
                 return i;
             }
         }

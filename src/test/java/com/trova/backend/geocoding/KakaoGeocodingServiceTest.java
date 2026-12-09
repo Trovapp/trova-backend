@@ -285,6 +285,20 @@ class KakaoGeocodingServiceTest {
     }
 
     @Test
+    void 아래_순위_이름이_검색_이름의_일부일_뿐이면_1등을_유지한다() {
+        // PR #626 검토 반례: "망원시장 고로케"의 아래 순위 "망원시장"은 검색 이름에 포함될 뿐 같은 곳이 아니다.
+        when(kakaoLocalApiClient.searchKeyword("서울 망원시장 고로케")).thenReturn(new KakaoKeywordSearchResponse(List.of(
+                doc("바삭고로케 망원점", "126.90", "37.55"),
+                doc("망원시장", "126.91", "37.56"))));
+
+        GeocodingResult result = kakaoGeocodingService.geocode(List.of("망원시장 고로케"), "서울", Set.of(), 1L);
+
+        assertThat(result.matchedName()).isEqualTo("바삭고로케 망원점");
+        assertThat(result.alternativeCandidates()).extracting(KakaoKeywordSearchResponse.Document::placeName)
+                .containsExactly("망원시장");
+    }
+
+    @Test
     void 카카오_표기가_지점명을_붙인_같은_가게면_1등을_그대로_쓴다() {
         when(kakaoLocalApiClient.searchKeyword("제주 시소카이막")).thenReturn(new KakaoKeywordSearchResponse(List.of(
                 doc("시소카이막 애월점", "126.3", "33.4"),

@@ -362,14 +362,16 @@ class PlaceExtractionServiceTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void 장소_검증이_실패해도_좌표를_그대로_두고_작업은_완료한다() {
+    void 장소_검증이_실패하면_검증_대상의_좌표만_비우고_장소는_남긴_채_작업을_완료한다() {
+        // 검증 대상(확신도 0.5 미만·지역 중심 폴백)은 좌표를 믿을 근거가 없다 — 틀린 좌표보다 없는 게 낫다(PR #626 검토).
         Long jobId = 22L;
         ExtractedPlace uncertain = new ExtractedPlace("바삭마차", "서울", "restaurant", 0.3, null, null, List.of("바삭마차"));
+        ExtractedPlace confident = new ExtractedPlace("망원시장", "서울", "attraction", 0.95, null, null, List.of("망원시장"));
         when(lifecycleService.startAnalysisWithMetadata(jobId)).thenReturn(started("https://youtu.be/v"));
         when(pipelineRunner.run(eq("https://youtu.be/v"), eq(jobId), any()))
-                .thenReturn(new PipelineOutput("망원", List.of(uncertain)));
+                .thenReturn(new PipelineOutput("망원", List.of(uncertain, confident)));
         when(kakaoGeocodingService.searchCandidates(any(), any(), any(), anyLong()))
-                .thenReturn(at("바삭마차 망원점", 37.556, 126.906));
+                .thenReturn(at("바삭마차 망원점", 37.556, 126.906), at("망원시장", 37.557, 126.907));
         when(placeVerificationRunner.run(any(), eq(jobId)))
                 .thenThrow(new PipelineException("장소 검증 실행 실패(exit=1): Gemini 503"));
 
@@ -377,8 +379,38 @@ class PlaceExtractionServiceTest {
 
         org.mockito.ArgumentCaptor<List<GeocodingResult>> saved = org.mockito.ArgumentCaptor.forClass(List.class);
         verify(lifecycleService).completeAnalysis(eq(jobId), any(), saved.capture(), any());
-        assertThat(saved.getValue().getFirst().latitude()).isEqualTo(37.556);
+        assertThat(saved.getValue()).hasSize(2);
+        assertThat(saved.getValue().get(0).latitude()).isNull();
+        assertThat(saved.getValue().get(0).longitude()).isNull();
+        assertThat(saved.getValue().get(1).latitude()).isEqualTo(37.557);
         verify(lifecycleService, never()).markAnalysisFailed(any(), any());
+    }
+
+    @Test
+    void 재검토_중_인터럽트되면_건너뛰지_않고_예외를_다시_던진다() {
+        Long jobId = 23L;
+        ExtractedPlace extracted = new ExtractedPlace("망원시장", "서울", "attraction", 0.95, null, null, List.of("망원시장"));
+        when(lifecycleService.startAnalysisWithMetadata(jobId)).thenReturn(started("https://youtu.be/i"));
+        when(pipelineRunner.run(eq("https://youtu.be/i"), eq(jobId), any()))
+                .thenReturn(new PipelineOutput("망원", List.of(extracted)));
+        GeocodingResult first = new GeocodingResult(37.556, 126.906, "망원시장", null, null, null, null, null,
+                List.of(new com.trova.backend.geocoding.KakaoKeywordSearchResponse.Document(
+                        "망원시장 주차장", "126.905", "37.555", null, null, null, null, null)));
+        when(kakaoGeocodingService.searchCandidates(any(), any(), any(), anyLong())).thenReturn(first);
+        when(placeSelectionRunner.run(any(), eq(jobId))).thenAnswer(invocation -> {
+            Thread.currentThread().interrupt();
+            throw new PipelineException("장소 선택 중단");
+        });
+
+        try {
+            placeExtractionService.process(jobId);
+        } catch (RuntimeException ignored) {
+            // 인터럽트 경로는 process가 실패로 기록하거나 예외를 올린다 — 어느 쪽이든 완료로 저장하면 안 된다.
+        } finally {
+            Thread.interrupted();
+        }
+
+        verify(lifecycleService, never()).completeAnalysis(eq(jobId), any(), any(), any());
     }
 
     @Test

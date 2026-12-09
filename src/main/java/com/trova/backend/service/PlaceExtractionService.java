@@ -492,8 +492,14 @@ public class PlaceExtractionService {
         try {
             verdicts = placeVerificationRunner.run(candidates, jobId);
         } catch (RuntimeException e) {
-            skipOptionalStage(jobId, "장소 검증", "좌표를 그대로 둡니다", e);
-            return geocodedList;
+            // 검증 대상은 좌표를 믿을 근거가 없는 것들이다(지역 중심 폴백·확신도 낮음). 검증을 못 했으면 틀린 좌표보다
+            // 없는 게 낫다 — 좌표만 비우고 장소는 남긴다. 다른 장소와 작업은 그대로 완료한다(#625, PR #626 검토).
+            skipOptionalStage(jobId, "장소 검증", "검증 대상 " + candidates.size() + "개의 좌표만 비웁니다", e);
+            List<GeocodingResult> cleared = new ArrayList<>(geocodedList);
+            for (PlaceVerificationRunner.VerificationCandidate candidate : candidates) {
+                cleared.set(candidate.index(), GeocodingResult.empty());
+            }
+            return cleared;
         }
         Map<Integer, Boolean> validByIndex = verdicts.stream()
                 .collect(Collectors.toMap(PlaceVerification::index, PlaceVerification::valid));

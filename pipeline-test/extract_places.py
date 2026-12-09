@@ -617,9 +617,27 @@ _PLACE_SUFFIXES = (
     "시장", "마을", "전망대", "해수욕장", "해변", "공원", "스카이워크", "케이블카", "박물관", "미술관", "폭포", "오름",
     "포구", "수목원", "식물원", "골목", "성당", "산성", "향교",
 )
-_PLACE_CUES = ("📍", "주소", "상호", "전문점", "본점")
-_ROAD_ADDRESS = re.compile(r"[가-힣0-9]+(?:로|길)\s?\d+")
+_PLACE_CUES = ("📍", "상호", "전문점", "본점")
+_ADDRESS_LABEL = re.compile(r"주소\s*[:：]")  # "주소: …"만 — "이메일 주소로 문의"는 아니다
+# 도로명 주소는 앞에 시·군·구가 있거나(서울 마포구 망원로 12), 번지 형식(망원로 12-3, 구남로41번길 34)일 때만 단서다.
+# "마지막으로 3가지"·"프로 2"·"가는길 2편"처럼 로·길로 끝나는 말 뒤 숫자는 주소가 아니다(PR #626 검토).
+_ROAD_ADDRESS = re.compile(
+    r"[가-힣]+(?:시|군|구)\s+[가-힣0-9]+(?:로|길)\s?\d+"
+    r"|[가-힣]+(?:로|길)\s?\d+-\d+"
+    r"|[가-힣]+\d+번?(?:로|길)\s?\d+"
+)
 _HASHTAG = re.compile(r"#([0-9A-Za-z가-힣_]+)")
+# 해시태그는 장소·가게 이름형으로 끝날 때만 단서다(#보물섬전망대, #순고후문호떡). #레시피·#다이어트·#설화수 같은 태그는 아니다.
+# (접미사, 앞에 필요한 최소 글자 수) — 음식 이름은 "#찹쌀호떡" 같은 메뉴 태그와 가르려고 앞 글자를 더 요구한다.
+_TAG_PLACE_SUFFIXES = tuple((suffix, 2) for suffix in _PLACE_SUFFIXES + (
+    "점", "집", "식당", "카페", "농장", "테이블", "하우스", "상회", "공방", "다방", "포차", "주막", "횟집", "떡집", "방앗간",
+    "베이커리", "제과",
+)) + tuple((suffix, 3) for suffix in (
+    "호떡", "핫도그", "국밥", "칼국수", "냉면", "떡볶이", "김밥", "족발", "곱창", "갈비", "도넛", "와플", "토스트", "버거", "만두",
+))
+# 가게 이름이 아니라 업종·상품 태그로 흔한 것(#편의점디저트 → 편의점, #오늘의집은 앱 이름).
+_TAG_NOT_PLACE_ENDINGS = ("편의점", "백화점", "면세점", "할인점", "의집", "우리집")
+_TAG_SHOP_INTRO = re.compile(r"^(?:여기는|여긴)[가-힣]{2,}")  # #여기는해천어부
 
 
 def _is_generic_tag(tag: str) -> bool:
@@ -642,14 +660,27 @@ def _is_generic_tag(tag: str) -> bool:
     return stripped and len(word) <= 4  # 지역+분류(#순천디저트카페 → 순천디저트)
 
 
+def _is_place_name_tag(tag: str) -> bool:
+    """가게·장소 이름으로 보이는 해시태그인가 — 지역·분류 태그가 아니고, 장소 접미사로 끝나거나 상호 소개형(#여기는…)."""
+    if _is_generic_tag(tag):
+        return False
+    word = tag.strip("_")
+    if _TAG_SHOP_INTRO.match(word):
+        return True
+    if word.endswith(_TAG_NOT_PLACE_ENDINGS):
+        return False
+    return any(word.endswith(suffix) and len(word) >= len(suffix) + min_prefix
+               for suffix, min_prefix in _TAG_PLACE_SUFFIXES)
+
+
 def has_place_name_hint(text: str | None) -> bool:
     """제목·설명·해시태그에 가게·장소 이름으로 보이는 단서가 있는가."""
     if not text:
         return False
     text = unicodedata.normalize("NFC", text)
-    if any(cue in text for cue in _PLACE_CUES) or _ROAD_ADDRESS.search(text):
+    if any(cue in text for cue in _PLACE_CUES) or _ADDRESS_LABEL.search(text) or _ROAD_ADDRESS.search(text):
         return True
-    if any(not _is_generic_tag(tag) for tag in _HASHTAG.findall(text)):
+    if any(_is_place_name_tag(tag) for tag in _HASHTAG.findall(text)):
         return True
     body = _HASHTAG.sub(" ", text)
     return any(
@@ -662,6 +693,8 @@ def has_place_name_hint(text: str | None) -> bool:
 # 확신도를 서버 검증 기준(0.5) 아래로 둬 카카오 결과를 한 번 더 확인받게 한다.
 MAX_FALLBACK_PLACES = 10
 FALLBACK_CONFIDENCE = 0.3
+# 1차가 장소 아님이라 했는데 단서로 2차를 불러 나온 장소의 확신도 상한 — 서버 검증 기준(0.5) 아래(PR #626 검토).
+NOT_PLACE_OVERRIDE_MAX_CONFIDENCE = 0.4
 
 
 def places_from_candidates(candidates: list) -> list[dict]:
@@ -753,6 +786,12 @@ def extract_places(
     places = exclude_known_non_destinations(_normalize_video_notes(_normalize_name_candidates(_normalize_day_fields(places))))
     if not is_place_content and not places:
         raise SystemExit(not_place_message)
+    if not is_place_content:
+        # 1차가 장소 아님이라 한 영상에서 2차가 낸 장소는 서버 검증(확신도 0.5 미만)을 반드시 거치게 한다(PR #626 검토).
+        for place in places:
+            confidence = place.get("confidence")
+            if not isinstance(confidence, (int, float)) or confidence > NOT_PLACE_OVERRIDE_MAX_CONFIDENCE:
+                place["confidence"] = NOT_PLACE_OVERRIDE_MAX_CONFIDENCE
     return places
 
 
