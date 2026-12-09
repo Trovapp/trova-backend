@@ -197,7 +197,7 @@ public class PipelineRunner {
             int exitCode = process.exitValue();
             if (exitCode != 0) {
                 log.error("ProcessingJob {} 파이프라인 실행 실패(exit={}): {}", jobId, exitCode, stderrContent);
-                throw new PipelineException("파이프라인 실행 실패(exit=" + exitCode + "): " + stderrContent);
+                throw new PipelineException("파이프라인 실행 실패(exit=" + exitCode + "): " + failureSummary(stderrContent));
             }
 
             return PipelineOutputParser.parse(Files.readString(stdoutFile.toPath(), StandardCharsets.UTF_8))
@@ -221,6 +221,38 @@ public class PipelineRunner {
                         jobId, workDir, stdoutFile, stderrFile);
             }
         }
+    }
+
+    // 진행·호출 기록처럼 기계가 읽는 stderr 줄 — 실패 이유가 아니다.
+    private static final List<String> MACHINE_LINE_PREFIXES =
+            List.of("TROVA_API_LOG:", "TROVA_PROGRESS:", "TROVA_EXTRACTION_TRACE:");
+    private static final List<String> FAILURE_MARKERS = List.of(DAILY_QUOTA_MARKER, SOURCE_RATE_LIMIT_MARKER,
+            NO_MEDIA_MARKER, NOT_PLACE_CONTENT_MARKER, SOURCE_UNAVAILABLE_MARKER);
+
+    /**
+     * 실패 문구로 쓸 stderr 한 줄(#625). 예전에는 stderr 전체를 붙여 로그·화면에 첫 줄("인스타그램 받는 중…")이 보였다(앱 실측 95번).
+     * 서버가 실패 종류를 고르는 표식 줄이 있으면 그 줄을, 없으면 기계용 줄을 뺀 마지막 줄(파이썬이 끝나며 남긴 오류)을 쓴다.
+     * stderr 전체는 실패 로그에 그대로 남는다.
+     */
+    static String failureSummary(String stderr) {
+        if (stderr == null) {
+            return "";
+        }
+        String lastLine = "";
+        String[] lines = stderr.split("\\R");
+        for (int i = lines.length - 1; i >= 0; i--) {
+            String line = lines[i].strip();
+            if (line.isEmpty() || MACHINE_LINE_PREFIXES.stream().anyMatch(line::startsWith)) {
+                continue;
+            }
+            if (FAILURE_MARKERS.stream().anyMatch(line::contains)) {
+                return line;
+            }
+            if (lastLine.isEmpty()) {
+                lastLine = line;
+            }
+        }
+        return lastLine;
     }
 
     private void captureDescendants(Process process, Map<Long, ProcessHandle> descendants) {
