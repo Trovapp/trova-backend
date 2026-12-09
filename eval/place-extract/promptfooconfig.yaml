@@ -141,7 +141,7 @@ tests:  # 아래는 build_config.py가 만든다 — 손으로 고치지 말 것
   - description: "78-youtube_shorts-안동"
     vars: {url: "https://www.youtube.com/shorts/Nx1bSDroVSE", expected: "[\"안동 구시장 떡볶이 골목\"]"}
   - description: "79-youtube_shorts-순천"
-    vars: {url: "https://www.youtube.com/shorts/dqO2v8qru-Q", expected: "[]"}
+    vars: {url: "https://www.youtube.com/shorts/dqO2v8qru-Q", expected: "[\"순고후문호떡\"]"}
   - description: "80-youtube_shorts-순천"
     vars: {url: "https://www.youtube.com/shorts/CE7GXLQQ9Zs", expected: "[\"달콤테이블\"]"}
   - description: "81-youtube_shorts-담양"

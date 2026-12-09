@@ -95,21 +95,27 @@ def main() -> None:
     env = {**os.environ, "GEMINI_API_KEY": read_key(args.env_file), "GEMINI_MODEL": args.model, "PYTHONUTF8": "1"}
     only = {n.strip() for n in args.only.split(",") if n.strip()}
     tests = [t for t in load_tests() if not only or t["case"].split("-", 1)[0] in only]
-    args.out.mkdir(parents=True, exist_ok=True)
     roots = {"before": args.before.resolve(), "after": args.after.resolve()}
-    done = {label: done_cases(args.out / f"{label}.jsonl") for label in LABELS}
+    run_all(tests, roots, args.out, env, args.model, args.gap)
+
+
+def run_all(tests: list[dict], roots: dict, out: Path, env: dict, model: str, gap: float, runner=run_one) -> None:
+    """영상마다 전→후를 돌려 jsonl에 붙인다. 하루 한도에 걸린 기록은 쓰지 않고 멈춘다 —
+    그 결과는 한도 때문에 실패한 것이라 채점에 섞이면 안 되고, 다시 실행하면 그 영상부터 이어 돈다."""
+    out.mkdir(parents=True, exist_ok=True)
+    done = {label: done_cases(out / f"{label}.jsonl") for label in LABELS}
     for index, test in enumerate(tests, 1):
         for label in LABELS:
             if test["case"] in done[label]:
                 continue
             record = {"case": test["case"], "url": test["url"], "expected": test["expected"], "label": label,
-                      "model": args.model, **run_one(roots[label], test["url"], env)}
-            with (args.out / f"{label}.jsonl").open("a", encoding="utf-8") as f:
+                      "model": model, **runner(roots[label], test["url"], env)}
+            if record["dailyQuota"]:
+                raise SystemExit(f"Gemini 하루 한도에 걸려 멈춤: {test['case']} {label}은 기록하지 않음 — 다시 실행하면 여기부터")
+            with (out / f"{label}.jsonl").open("a", encoding="utf-8") as f:
                 f.write(json.dumps(record, ensure_ascii=False) + "\n")
             print(f"[{index}/{len(tests)}] {label} {test['case']} → {record['output']} ({record['seconds']}초)", flush=True)
-            if record["dailyQuota"]:
-                raise SystemExit(f"Gemini 하루 한도에 걸려 멈춤: {test['case']} {label}까지 기록")
-            time.sleep(args.gap)
+            time.sleep(gap)
 
 
 if __name__ == "__main__":
