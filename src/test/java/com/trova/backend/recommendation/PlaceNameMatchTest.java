@@ -58,6 +58,54 @@ class PlaceNameMatchTest {
         assertThat(PlaceNameMatch.sameCatalogName(second, first)).isEqualTo(match);
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "구름토스트,구름토스트 본점,true",
+            "두물머리 연핫도그,연핫도그(두물머리점),true",
+            "두물머리연핫도그,연핫도그 두물머리점,true",
+            "시소카이막,시소카이막 애월점,true",
+            "올레시장,서귀포매일올레시장,true",
+            "강릉 베리베리딸기,베리베리딸기,true",
+            "구름토스트,이삭토스트 목포신흥점,false",
+            "수형당,금빵,false",
+            "구름토스트,토스트,false",
+            "망원시장,시장,false",
+    })
+    void 검색한_이름과_카카오_이름을_띄어쓰기_지점명_괄호를_빼고_포함_관계로_비교한다(
+            String wanted, String found, boolean expected) {
+        assertThat(PlaceNameMatch.matchesSearchedName(wanted, found)).isEqualTo(expected);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            // 업종 단어를 지우면 "한우"·"세븐"·"동네"만 남아 다른 가게 이름에 포함돼 버린다.
+            "한우 정육점,한우마을 식당,false",
+            "세븐 편의점,세븐일레븐 망원점,false",
+            "동네 서점,동네책방,false",
+            "한우 정육점,한우 정육점,true",
+            "교보문고,교보문고 광화문점,true",
+    })
+    void 정육점_편의점_서점처럼_업종_단어는_지점명으로_보고_지우지_않는다(String wanted, String found, boolean expected) {
+        assertThat(PlaceNameMatch.matchesSearchedName(wanted, found)).isEqualTo(expected);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            // 결과 이름이 검색 이름을 포함하는 방향만 아래 순위 채택 근거가 된다(PR #626 검토).
+            "구름토스트,구름토스트 본점,true",
+            "올레시장,서귀포매일올레시장,true",
+            "하늘길,하늘길 카페,true",
+            "망원시장 고로케,망원시장,false",
+            "망원시장고로케,망원시장 주차장,false",
+            // 결과가 상호+지점으로 나뉘어 있으면, 검색 이름에서 상호를 뺀 나머지가 그 지점명일 때만 인정한다.
+            "두물머리 연핫도그,연핫도그(두물머리점),true",
+            "두물머리연핫도그,연핫도그 두물머리점,true",
+            "망원시장 고로케,고로케 양평점,false",
+    })
+    void 아래_순위_채택은_결과_이름이_검색_이름을_포함할_때만(String wanted, String found, boolean expected) {
+        assertThat(PlaceNameMatch.resultContainsSearchedName(wanted, found)).isEqualTo(expected);
+    }
+
     @Test
     void 이름이_없으면_막지_않는다() {
         assertThat(PlaceNameMatch.sameBusiness("이삭토스트", null)).isTrue();

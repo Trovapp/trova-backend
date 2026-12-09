@@ -26,33 +26,25 @@ class TitleFromHtmlTest(unittest.TestCase):
         self.assertIsNone(title_from_stream(io.BytesIO(b"x" * 3_500_000)))
 
 
-class ParallelTitleTest(unittest.TestCase):
-    def test_제목과_분석이_겹치고_제목을_먼저_알린다(self):
-        analyzing = Event()
-        reported = Event()
+class TitleBeforeAnalysisTest(unittest.TestCase):
+    """#623: 제목은 이제 모델 입력이기도 해서 Gemini 호출 전에 기다린다(상한 YOUTUBE_CONTEXT_TIMEOUT)."""
+
+    def test_제목을_받은_뒤_분석하고_제목을_먼저_알린다(self):
         events = []
 
-        def title(url):
-            self.assertTrue(analyzing.wait(3))
-            return "전주"
-
-        def report(**fields):
-            events.append(fields)
-            if "title" in fields:
-                reported.set()
-
-        def places(video_uri):
-            analyzing.set()
-            self.assertTrue(reported.wait(3))
+        def places(**kwargs):
+            events.append("analyze")
             return [{"name": "전주난장"}]
 
-        with patch.object(run_pipeline, "youtube_title", title), patch.object(run_pipeline, "extract_places", places), \
-                patch.object(run_pipeline, "emit_progress", report):
+        with patch.object(run_pipeline, "youtube_metadata", return_value=None), \
+                patch.object(run_pipeline, "youtube_title", return_value="전주"), \
+                patch.object(run_pipeline, "extract_places", places), \
+                patch.object(run_pipeline, "emit_progress", lambda **fields: events.append(fields)):
             result = run_pipeline.run("https://youtu.be/sample", Path("."))
-        self.assertEqual(events, [{"title": "전주"}, {"placeNames": ["전주난장"]}])
+        self.assertEqual(events, [{"title": "전주"}, "analyze", {"placeNames": ["전주난장"]}])
         self.assertEqual(result["title"], "전주")
 
-    def test_제목이_늦어도_확정된_장소를_먼저_알린다(self):
+    def test_제목이_상한보다_늦어도_확정된_장소를_먼저_알린다(self):
         names_reported = Event()
 
         def title(url):
@@ -63,7 +55,9 @@ class ParallelTitleTest(unittest.TestCase):
             if fields.get("placeNames") == ["전주난장"]:
                 names_reported.set()
 
-        with patch.object(run_pipeline, "youtube_title", title), \
+        with patch.object(run_pipeline, "YOUTUBE_CONTEXT_TIMEOUT", 0.2), \
+                patch.object(run_pipeline, "youtube_metadata", return_value=None), \
+                patch.object(run_pipeline, "youtube_title", title), \
                 patch.object(run_pipeline, "extract_places", return_value=[{"name": "전주난장"}]), \
                 patch.object(run_pipeline, "emit_progress", report):
             result = run_pipeline.run("https://youtu.be/sample", Path("."))
@@ -72,7 +66,8 @@ class ParallelTitleTest(unittest.TestCase):
     def test_직접_접근_실패시_다운로드에_같은_제목을_넘긴다(self):
         url = "https://youtu.be/sample"
         work_dir = Path(".")
-        with patch.object(run_pipeline, "youtube_title", return_value="전주") as lookup, \
+        with patch.object(run_pipeline, "youtube_metadata", return_value=None), \
+                patch.object(run_pipeline, "youtube_title", return_value="전주") as lookup, \
                 patch.object(run_pipeline, "extract_places", side_effect=SystemExit("Gemini API error 403")), \
                 patch.object(run_pipeline, "run_download", return_value={"title": "전주"}) as fallback:
             self.assertEqual(run_pipeline.run(url, work_dir), {"title": "전주"})

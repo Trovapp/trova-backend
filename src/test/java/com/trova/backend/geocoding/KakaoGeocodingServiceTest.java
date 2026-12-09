@@ -225,6 +225,90 @@ class KakaoGeocodingServiceTest {
         assertThat(result.alternativeCandidates()).isEmpty();
     }
 
+    // ---- 이름 비교(#625) — 카카오 키워드 검색은 없는 가게도 비슷한 다른 가게를 1등으로 돌려준다 ----
+
+    private static KakaoKeywordSearchResponse.Document doc(String name, String x, String y) {
+        return new KakaoKeywordSearchResponse.Document(name, x, y, null, null, null, null, null);
+    }
+
+    @Test
+    void 카카오_1등_이름이_다르고_아래_순위에_같은_이름이_있으면_그것을_고른다() {
+        // 앱 실측 45번: "목포 구름토스트" 검색 1등이 이삭토스트 목포신흥점이었다.
+        when(kakaoLocalApiClient.searchKeyword("목포 구름토스트")).thenReturn(new KakaoKeywordSearchResponse(List.of(
+                doc("이삭토스트 목포신흥점", "126.40", "34.80"),
+                doc("에그드랍 목포점", "126.41", "34.81"),
+                doc("구름토스트 본점", "126.38", "34.79"))));
+
+        GeocodingResult result = kakaoGeocodingService.geocode(List.of("구름토스트"), "목포", Set.of(), 1L);
+
+        assertThat(result.matchedName()).isEqualTo("구름토스트 본점");
+        assertThat(result.latitude()).isEqualTo(34.79);
+        // 재검토가 원래 1등과 비교할 수 있게 나머지는 원래 순서대로 대안 후보로 남긴다.
+        assertThat(result.alternativeCandidates()).extracting(KakaoKeywordSearchResponse.Document::placeName)
+                .containsExactly("이삭토스트 목포신흥점", "에그드랍 목포점");
+    }
+
+    @Test
+    void 어느_결과도_이름이_맞지_않으면_지금처럼_1등을_쓴다() {
+        when(kakaoLocalApiClient.searchKeyword("울산 수형당")).thenReturn(new KakaoKeywordSearchResponse(List.of(
+                doc("금빵", "129.30", "35.55"),
+                doc("빵굽는집", "129.31", "35.56"))));
+
+        GeocodingResult result = kakaoGeocodingService.geocode(List.of("수형당"), "울산", Set.of(), 1L);
+
+        assertThat(result.matchedName()).isEqualTo("금빵");
+        assertThat(result.alternativeCandidates()).extracting(KakaoKeywordSearchResponse.Document::placeName)
+                .containsExactly("빵굽는집");
+    }
+
+    @Test
+    void 첫_이름_후보의_결과가_모두_다른_가게면_다음_이름_후보에서_맞는_것을_쓴다() {
+        when(kakaoLocalApiClient.searchKeyword("제주 하늘기")).thenReturn(new KakaoKeywordSearchResponse(List.of(
+                doc("기념품샵 바다", "126.5", "33.4"))));
+        when(kakaoLocalApiClient.searchKeyword("제주 하늘길")).thenReturn(new KakaoKeywordSearchResponse(List.of(
+                doc("하늘길 카페", "126.6", "33.5"))));
+
+        GeocodingResult result = kakaoGeocodingService.geocode(List.of("하늘기", "하늘길"), "제주", Set.of(), 1L);
+
+        assertThat(result.matchedName()).isEqualTo("하늘길 카페");
+    }
+
+    @Test
+    void 이름_비교는_띄어쓰기와_지점명과_괄호를_무시한다() {
+        when(kakaoLocalApiClient.searchKeyword("양평 두물머리 연핫도그")).thenReturn(new KakaoKeywordSearchResponse(List.of(
+                doc("두물머리 주차장", "127.31", "37.53"),
+                doc("연핫도그(두물머리점)", "127.32", "37.54"))));
+
+        GeocodingResult result = kakaoGeocodingService.geocode(List.of("두물머리 연핫도그"), "양평", Set.of(), 1L);
+
+        assertThat(result.matchedName()).isEqualTo("연핫도그(두물머리점)");
+    }
+
+    @Test
+    void 아래_순위_이름이_검색_이름의_일부일_뿐이면_1등을_유지한다() {
+        // PR #626 검토 반례: "망원시장 고로케"의 아래 순위 "망원시장"은 검색 이름에 포함될 뿐 같은 곳이 아니다.
+        when(kakaoLocalApiClient.searchKeyword("서울 망원시장 고로케")).thenReturn(new KakaoKeywordSearchResponse(List.of(
+                doc("바삭고로케 망원점", "126.90", "37.55"),
+                doc("망원시장", "126.91", "37.56"))));
+
+        GeocodingResult result = kakaoGeocodingService.geocode(List.of("망원시장 고로케"), "서울", Set.of(), 1L);
+
+        assertThat(result.matchedName()).isEqualTo("바삭고로케 망원점");
+        assertThat(result.alternativeCandidates()).extracting(KakaoKeywordSearchResponse.Document::placeName)
+                .containsExactly("망원시장");
+    }
+
+    @Test
+    void 카카오_표기가_지점명을_붙인_같은_가게면_1등을_그대로_쓴다() {
+        when(kakaoLocalApiClient.searchKeyword("제주 시소카이막")).thenReturn(new KakaoKeywordSearchResponse(List.of(
+                doc("시소카이막 애월점", "126.3", "33.4"),
+                doc("시소 애월", "126.31", "33.41"))));
+
+        GeocodingResult result = kakaoGeocodingService.geocode(List.of("시소카이막"), "제주", Set.of(), 1L);
+
+        assertThat(result.matchedName()).isEqualTo("시소카이막 애월점");
+    }
+
     // ---- 주소로 좌표 찾기(#61) ----
 
     private static KakaoAddressSearchResponse addressAt(String x, String y) {

@@ -28,7 +28,7 @@ class AuxiliaryRunnerInterruptTest {
         return switch (kind) {
             case "review-summary" -> () -> new ReviewSummaryRunner(path, work, "test-key", logs).run(List.of("리뷰"), 1L);
             case "tag" -> () -> new PlaceTaggingRunner(path, work, "test-key", logs).run(List.of(), 1L);
-            case "select" -> () -> new PlaceSelectionRunner(path, work, "test-key", logs).run(List.of(), 1L);
+            case "select" -> () -> new PlaceSelectionRunner(path, work, "test-key", logs, 60L).run(List.of(), 1L);
             case "verify" -> () -> new PlaceVerificationRunner(path, work, "test-key", logs).run(List.of(), 1L);
             case "itinerary" -> () -> new ItineraryPipelineRunner(path, work, "test-key", logs).run(List.of(), 1L);
             default -> throw new IllegalArgumentException(kind);

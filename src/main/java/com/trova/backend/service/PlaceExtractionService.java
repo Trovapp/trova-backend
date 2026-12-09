@@ -422,7 +422,14 @@ public class PlaceExtractionService {
         }
 
         log.info("ProcessingJob {} 장소 {}개 후보 재검토 시작", jobId, candidates.size());
-        List<PlaceSelection> selections = placeSelectionRunner.run(candidates, jobId);
+        List<PlaceSelection> selections;
+        try {
+            selections = placeSelectionRunner.run(candidates, jobId);
+        } catch (RuntimeException e) {
+            // 재검토는 정확도를 올리는 선택 단계다 — 시간 초과·실패로 이미 찾은 장소까지 버리지 않는다(#625, 앱 실측 50번).
+            skipOptionalStage(jobId, "후보 재검토", "카카오 결과를 그대로 씁니다", e);
+            return geocodedList;
+        }
 
         List<GeocodingResult> result = new ArrayList<>(geocodedList);
         for (PlaceSelection selection : selections) {
@@ -442,6 +449,14 @@ public class PlaceExtractionService {
             }
         }
         return result;
+    }
+
+    /** 재검토·검증 실패는 경고만 남기고 건너뛴다. 서버 종료 같은 인터럽트는 건너뛰지 않고 그대로 실패시킨다. */
+    private static void skipOptionalStage(Long jobId, String stage, String fallback, RuntimeException e) {
+        if (Thread.currentThread().isInterrupted()) {
+            throw e;
+        }
+        log.warn("ProcessingJob {} {} 실패 — 건너뛰고 {}: {}", jobId, stage, fallback, e.getMessage(), e);
     }
 
     /**
@@ -473,7 +488,19 @@ public class PlaceExtractionService {
         }
 
         log.info("ProcessingJob {} 장소 {}개 검증 시작", jobId, candidates.size());
-        List<PlaceVerification> verdicts = placeVerificationRunner.run(candidates, jobId);
+        List<PlaceVerification> verdicts;
+        try {
+            verdicts = placeVerificationRunner.run(candidates, jobId);
+        } catch (RuntimeException e) {
+            // 검증 대상은 좌표를 믿을 근거가 없는 것들이다(지역 중심 폴백·확신도 낮음). 검증을 못 했으면 틀린 좌표보다
+            // 없는 게 낫다 — 좌표만 비우고 장소는 남긴다. 다른 장소와 작업은 그대로 완료한다(#625, PR #626 검토).
+            skipOptionalStage(jobId, "장소 검증", "검증 대상 " + candidates.size() + "개의 좌표만 비웁니다", e);
+            List<GeocodingResult> cleared = new ArrayList<>(geocodedList);
+            for (PlaceVerificationRunner.VerificationCandidate candidate : candidates) {
+                cleared.set(candidate.index(), GeocodingResult.empty());
+            }
+            return cleared;
+        }
         Map<Integer, Boolean> validByIndex = verdicts.stream()
                 .collect(Collectors.toMap(PlaceVerification::index, PlaceVerification::valid));
 
