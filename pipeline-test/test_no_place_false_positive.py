@@ -20,18 +20,24 @@ REEL_92 = (
 
 
 class WithheldNameCueTest(unittest.TestCase):
-    def test_이름을_댓글이나_DM으로_돌린_설명을_알아본다(self):
+    def test_이름을_댓글이나_DM이나_프로필로_돌렸다고_분명히_쓴_설명을_알아본다(self):
         for text in (
             REEL_25,
             REEL_92,
             "장소는 고정 댓글에 있어요",
-            "가게 위치는 프로필 링크 참고",
             "상호명은 DM 주세요",
+            "가게 이름은 프로필 링크에서 확인해 주세요",
+            "업체 정보는 고정댓글에 있어요!\n#강릉카페 #강릉여행",
+            "가게명은 댓글로 알려드릴게요🙏",
+            "매장명·주소는 프로필 참고",
+            "가게 위치는 프로필 링크 참고",
+            "여기 어딘지 궁금하면 댓글 달아주세요! DM으로 보내드릴게요",
+            "댓글에 '맛집' 적어주시면 가게 정보 디엠 드려요",
         ):
-            with self.subTest(text=text[:20]):
+            with self.subTest(text=text[:24]):
                 self.assertTrue(extract_places.withholds_place_name(text))
 
-    def test_이름이_적힌_설명이나_일반_댓글_부탁은_아니다(self):
+    def test_이름이_적혔거나_이름을_돌린다는_말이_아니면_아니다(self):
         for text in (
             None,
             "",
@@ -40,6 +46,21 @@ class WithheldNameCueTest(unittest.TestCase):
             "구독 좋아요 댓글 부탁드려요! #부산여행",
             "제목: 전주 한옥마을 카페 추천 #전주 #전주한옥마을",
             "주소: 부산 해운대구 구남로 12 (댓글로 후기 남겨 주세요)",
+            # 이름이 적힌 게시물의 고정댓글·프로필·매장 DM·댓글 이벤트 안내(PR #629 검토 지적)
+            "📍카페명월\n위치는 프로필 링크 참고",
+            "📍해천어부 서울 종로구\n예약은 매장 DM",
+            "📍가게명\n자세한 정보는 고정댓글",
+            "#여기는해천어부 가게 위치는 프로필 링크 참고",
+            "상호: 카페명월 / 주소는 고정댓글 확인",
+            "망원시장 고로케 맛집! 가게 이름은 프로필에",
+            # 이름이 없어도 이름을 돌린다는 말이 아니다
+            "이벤트: 댓글 남겨주시면 추첨해 보내드려요",
+            "댓글 남겨주신 분 중 3분께 기프티콘 보내드려요",
+            "자세한 정보는 고정댓글 확인",
+            "예약 문의는 매장 DM으로",
+            "고정댓글 이벤트 확인해 주세요",
+            "가게 #맛집 댓글",
+            "카페 분위기 최고 다들 댓글로 추천해 주세요",
         ):
             with self.subTest(text=text):
                 self.assertFalse(extract_places.withholds_place_name(text))
@@ -50,16 +71,19 @@ class WithheldNameCueTest(unittest.TestCase):
         self.assertIn(extract_places.WITHHELD_NAME_NOTE, joined)
 
     def test_이름이_적힌_게시물에는_안내를_붙이지_않는다(self):
-        parts = extract_places._build_parts(None, None, None, "P", post_description="#순고후문호떡 #순천맛집")
-        joined = "\n".join(p["text"] for p in parts if "text" in p)
-        self.assertNotIn(extract_places.WITHHELD_NAME_NOTE, joined)
+        for description in ("#순고후문호떡 #순천맛집", "📍카페명월\n위치는 프로필 링크 참고"):
+            with self.subTest(description=description):
+                parts = extract_places._build_parts(None, None, None, "P", post_description=description)
+                joined = "\n".join(p["text"] for p in parts if "text" in p)
+                self.assertNotIn(extract_places.WITHHELD_NAME_NOTE, joined)
 
 
 class WithheldNamePlacesTest(unittest.TestCase):
-    def _run(self, candidates: list, filter_places: list, description: str | None):
+    def _run(self, candidates: list, filter_places: list, description: str | None, is_place_content: bool = True):
         def fake(parts, model, api_key, operation, parse):
             if operation.endswith("collect"):
-                return parse(json.dumps({"isPlaceContent": True, "candidates": candidates}, ensure_ascii=False))
+                return parse(json.dumps({"isPlaceContent": is_place_content, "candidates": candidates},
+                                        ensure_ascii=False))
             return [dict(p) for p in filter_places]
 
         with mock.patch.object(extract_places, "load_api_key", return_value="k"), \
@@ -84,10 +108,34 @@ class WithheldNamePlacesTest(unittest.TestCase):
         result = self._run(["김해", "명월카페"], [shown], REEL_25)
         self.assertEqual([p["name"] for p in result], ["카페 명월"])
 
-    def test_지역명_후보만으로는_가게_이름을_뒷받침하지_않는다(self):
-        guessed = {"name": "부산밀면집", "category": "restaurant"}
-        result = self._run(["부산", "경기도"], [guessed], REEL_92)
+    def test_2차가_철자를_고친_이름도_1차_후보와_한_글자_차이면_남긴다(self):
+        # 화면 글자를 1차가 "해천어보"로 읽고 2차가 "해천어부"로 고친 경우(PR #629 검토 지적).
+        corrected = {"name": "해천어부", "nameCandidates": ["해천어부"], "category": "restaurant"}
+        result = self._run(["부산", "해천어보"], [corrected], REEL_25)
+        self.assertEqual([p["name"] for p in result], ["해천어부"])
+        corrected = {"name": "카페 명월.", "category": "cafe"}
+        result = self._run(["카페·명월"], [corrected], REEL_25)
+        self.assertEqual([p["name"] for p in result], ["카페 명월."])
+
+    def test_1차_후보와_비슷하지_않은_이름은_철자_보정으로_치지_않는다(self):
+        guessed = {"name": "카페달빛", "category": "cafe"}
+        result = self._run(["카페명월"], [guessed], REEL_25)
         self.assertEqual(result, [])
+
+    def test_지역명_후보만으로는_가게_이름을_뒷받침하지_않는다(self):
+        for name in ("부산밀면집", "경기도 니모마을", "경기 니모마을", "강원도감자집"):
+            with self.subTest(name=name):
+                guessed = {"name": name, "category": "restaurant"}
+                result = self._run(["부산", "경기도", "경기", "강원도"], [guessed], REEL_92)
+                self.assertEqual(result, [])
+
+    def test_광역_도_이름은_지역_이름이다(self):
+        for name in ("경기도", "강원도", "충청북도", "전라남도", "경상북도", "강원특별자치도", "경기 도"):
+            with self.subTest(name=name):
+                self.assertTrue(extract_places._is_area_name(name))
+        for name in ("독도", "외도", "카페명월"):
+            with self.subTest(name=name):
+                self.assertFalse(extract_places._is_area_name(name))
 
     def test_이름이_적힌_게시물은_1차_후보에_없던_보정_이름도_그대로_둔다(self):
         # 장소 있는 영상(1번 "카페명월" 등)은 2차가 철자를 고쳐 1차 후보와 다른 이름을 내도 지금처럼 남긴다.
@@ -98,17 +146,49 @@ class WithheldNamePlacesTest(unittest.TestCase):
         result = self._run(["묵호"], [unrelated], "제목: 묵호 노는법 #묵호여행")
         self.assertEqual([p["name"] for p in result], ["바람의언덕전망대"])
 
+    def test_이름이_적힌_게시물의_고정댓글_안내로는_설명에만_있는_이름을_지우지_않는다(self):
+        # 음식만 나와 1차가 설명의 이름을 후보에 안 넣어도 2차가 설명의 📍 이름을 내면 남는다(PR #629 검토 지적).
+        shown = {"name": "카페명월", "category": "cafe", "confidence": 0.8}
+        result = self._run(["김해"], [shown], "📍카페명월\n위치는 프로필 링크 참고 #김해카페")
+        self.assertEqual([p["name"] for p in result], ["카페명월"])
+
+    def test_1차가_장소_아님이라_한_경로_625에서는_2차_장소를_지우지_않는다(self):
+        # 1차 isPlaceContent=false·후보 0개, 설명 단서로 2차를 부른 경우(#625). 후보가 없어 지우기 규칙을 쓰면 다 빠진다.
+        shown = {"name": "순고후문호떡", "category": "restaurant", "confidence": 0.9}
+        description = "📍순고후문호떡 순천 35년 전통\n위치는 프로필 링크"
+        result = self._run([], [shown], description, is_place_content=False)
+        self.assertEqual([p["name"] for p in result], ["순고후문호떡"])
+        self.assertLessEqual(result[0]["confidence"], extract_places.NOT_PLACE_OVERRIDE_MAX_CONFIDENCE)
+
+    def test_1차가_장소_아님이면_이름_돌림_단서가_걸려도_지우기_규칙을_쓰지_않는다(self):
+        # 단서 판단이 나중에 넓어져도 #625 경로는 지우기 규칙과 분리돼 있어야 한다.
+        shown = {"name": "순고후문호떡", "category": "restaurant", "confidence": 0.9}
+        with mock.patch.object(extract_places, "withholds_place_name", return_value=True):
+            result = self._run([], [shown], "📍순고후문호떡 #순천맛집", is_place_content=False)
+        self.assertEqual([p["name"] for p in result], ["순고후문호떡"])
+
 
 class AreaNamePromptTest(unittest.TestCase):
-    def test_가게_이름_없이_지역_동네_이름만_있으면_대신_넣지_말라고_한다(self):
-        # 14번("전주 한옥마을 카페 추천" → 전주한옥마을), 16번(#광안리 #해운대 → 광안리·해운대).
+    def test_가게_이름_없이_지역_동네_이름만_있으면_가게_대신_넣지_말라고_한다(self):
+        # 14번(제목의 관광지·지역 이름만), 16번(동네 해시태그만).
         prompt = extract_places.FILTER_PROMPT
-        self.assertIn("그 지역·동네 이름을 대신 장소로 넣지 마세요", prompt)
-        self.assertIn("영상이 그 동네·관광지 자체를 둘러보며 소개할 때만", prompt)
+        self.assertIn("그 지역·동네 이름을 가게 대신 장소로 넣지 마세요", prompt)
+        self.assertIn("동네·관광지 자체", prompt)
+
+    def test_관광지_이름은_빼라는_목록에_넣지_않는다(self):
+        # 정답이 관광지(한옥마을·문화마을)나 동네 자체인 영상을 빼게 하지 않는다(PR #629 검토 지적).
+        self.assertNotIn("지역·동네·관광지 이름", extract_places.FILTER_PROMPT)
 
     def test_동네_예시가_맨_동네_이름을_장소로_쓰라고_하지_않는다(self):
         # 예전 예시 '"해운대"처럼 … 그 동네/랜드마크만 name으로'가 맨 "해운대"를 장소로 내게 했다.
         self.assertNotIn('"해운대"처럼', extract_places.FILTER_PROMPT)
+
+    def test_운영_프롬프트에_평가_세트_영상의_문구를_넣지_않는다(self):
+        # specs/2026-11-01-extraction-grounding.md, ADR 0031: 특정 영상의 정답·제목을 운영 프롬프트에 넣지 않는다.
+        for prompt in (extract_places.FILTER_PROMPT, extract_places.WITHHELD_NAME_NOTE):
+            for phrase in ("광안리", "한옥마을", "바다김밥", "해운대"):
+                with self.subTest(phrase=phrase):
+                    self.assertNotIn(phrase, prompt)
 
 
 if __name__ == "__main__":
