@@ -33,6 +33,11 @@ class WithheldNameCueTest(unittest.TestCase):
             "가게 위치는 프로필 링크 참고",
             "여기 어딘지 궁금하면 댓글 달아주세요! DM으로 보내드릴게요",
             "댓글에 '맛집' 적어주시면 가게 정보 디엠 드려요",
+            # 장소 이름을 숨기는 표현(PR #629 재검증 지적)
+            "여기 어딘지는 댓글 확인!\n#부산여행 #부산카페",
+            "어디인지 궁금하면 프로필 링크 참고",
+            "위치 문의는 DM 주세요",
+            "장소 문의는 디엠으로 부탁드려요",
         ):
             with self.subTest(text=text[:24]):
                 self.assertTrue(extract_places.withholds_place_name(text))
@@ -61,6 +66,11 @@ class WithheldNameCueTest(unittest.TestCase):
             "고정댓글 이벤트 확인해 주세요",
             "가게 #맛집 댓글",
             "카페 분위기 최고 다들 댓글로 추천해 주세요",
+            # 시청자에게 의견·추천을 묻는 참여 유도 문구(PR #629 재검증 지적)
+            "가보고 싶은 장소는 댓글로 알려주세요",
+            "여러분이 좋아하는 부산 장소는 댓글로 남겨 주세요!\n#부산여행 #부산가볼만한곳",
+            "다음 영상에서 갈 장소는 댓글로 추천해 주세요 🙏",
+            "궁금한 위치는 댓글로 알려 주시면 다음에 가 볼게요",
         ):
             with self.subTest(text=text):
                 self.assertFalse(extract_places.withholds_place_name(text))
@@ -127,6 +137,30 @@ class WithheldNamePlacesTest(unittest.TestCase):
             with self.subTest(name=name):
                 guessed = {"name": name, "category": "restaurant"}
                 result = self._run(["부산", "경기도", "경기", "강원도"], [guessed], REEL_92)
+                self.assertEqual(result, [])
+
+    def test_동네_이름_후보에_장소_종류가_붙은_더_구체적인_장소는_남긴다(self):
+        # 1차 후보의 동네 이름(광안리·해운대)에 해수욕장·시장 같은 장소 종류가 붙은 이름(PR #629 재검증 지적).
+        for name, candidates in (
+            ("광안리해수욕장", ["광안리"]),
+            ("해운대 해수욕장", ["부산", "해운대"]),
+            ("을지로 골목", ["을지로"]),
+        ):
+            with self.subTest(name=name):
+                place = {"name": name, "category": "attraction"}
+                result = self._run(candidates, [place], REEL_25)
+                self.assertEqual([p["name"] for p in result], [name])
+
+    def test_동네_이름에_메뉴를_붙이거나_넓은_지역에_장소_종류를_붙인_이름은_근거로_치지_않는다(self):
+        for name, candidates in (
+            ("해운대바다김밥", ["해운대"]),
+            ("광안리 니모마을", ["광안리"]),
+            ("부산시장", ["부산"]),
+            ("경기도공원", ["경기도"]),
+        ):
+            with self.subTest(name=name):
+                guessed = {"name": name, "category": "restaurant"}
+                result = self._run(candidates, [guessed], REEL_25)
                 self.assertEqual(result, [])
 
     def test_광역_도_이름은_지역_이름이다(self):
