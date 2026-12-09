@@ -247,6 +247,7 @@ def fetch_youtube_title_and_report(url: str) -> str | None:
 # 제목·설명란·해시태그는 읽지 않는다 — 앱 실측(2026-12-08)에서 제목에 가게 이름이 있는 쇼츠 13개가 "장소 영상 아님"으로 끝났다.
 # 넘으면 그때까지 받은 것만(없으면 예전처럼 링크만) 보낸다. 데이터센터 IP에서 yt-dlp가 봇 확인으로 막혀도 작업은 계속된다.
 YOUTUBE_CONTEXT_TIMEOUT = 5.0
+MAX_YOUTUBE_TITLE = 300  # 유튜브 제목 상한은 100자 — 넘는 건 비정상 입력이라 잘라서 넣는다
 MAX_YOUTUBE_DESCRIPTION = 3000
 MAX_YOUTUBE_TAGS = 20
 
@@ -273,7 +274,7 @@ def youtube_context_text(title: str | None, info: dict | None) -> str | None:
     # 실제 쇼츠 제목이 자모가 풀린 한글(NFD)로 온 적이 있다 — 합쳐 둬야 태그 중복 판단과 모델 읽기가 같아진다.
     nfc = lambda text: unicodedata.normalize("NFC", str(text))
     title = info.get("title") or title
-    lines = [f"제목: {nfc(title)}"] if title else []
+    lines = [f"제목: {nfc(title).strip()[:MAX_YOUTUBE_TITLE]}"] if title else []
     description = nfc(info.get("description") or "").strip()[:MAX_YOUTUBE_DESCRIPTION]
     if description:
         lines.append(f"설명:\n{description}")
