@@ -1,0 +1,21 @@
+{
+  "sensitive_paths": [
+    "^src/main/java/com/trova/backend/admin/",
+    "^src/main/java/com/trova/backend/limits/",
+    "^src/main/java/com/trova/backend/queue/",
+    "^db/",
+    "^monitoring/prod_readonly_psql\\.py$",
+    "(^|/)\\.worktreeinclude$"
+  ],
+  "config_paths": [
+    "(^|/)gradle/wrapper/",
+    "^monitoring/[^/]*\\.ya?ml$",
+    "^monitoring/grafana",
+    "^\\.github/dependabot\\.yml$",
+    "(^|/)\\.mcp\\.json$"
+  ],
+  "sensitive_docs": [
+    "^docs/adr/0023-",
+    "^docs/adr/0048-"
+  ]
+}
