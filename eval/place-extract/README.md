@@ -9,6 +9,19 @@
 - 실행: evalflow `eval` 스킬 → `eval.sh run place-extract --label before|after`, `eval.sh diff place-extract before after`.
 - 결과: `docs/eval/eval-place-extract.jsonl`·`.md`·`-cases/`에 남고 PR에 함께 커밋한다. 케이스 10개 미만이면 통과율 변화를 일반화하지 않는다.
 
+## 100개 세트와 위치 채점 (T76, ADR 0072)
+
+- `selected=Y` 100개 = 이름 채점 89 + 정답 빈칸이던 6개(71·75·77·84·85·86, '장소 없음') + 주소만 정답 5개(56·90·95·96·98, 위치 채점).
+- 전후 비교(`compare_runs.py` → `compare_summary.cjs`) 사이에 위치 채점 좌표를 채운다(카카오 무료, 키는 환경 변수, 캐시에 있으면 다시 부르지 않음):
+
+```
+KAKAO_REST_API_KEY=<키> python3 eval/place-extract/location_coords.py <결과 폴더>
+node eval/place-extract/compare_summary.cjs <결과 폴더>
+```
+
+- 좌표 캐시: 정답 주소 `eval/extraction/answer_coords.json`(score.py와 같은 파일), 출력 이름 `eval/extraction/name_coords.json`(키워드 검색 1위). 측정 결과와 함께 커밋한다.
+- promptfoo(evalflow) 경로는 위치를 채점하지 못한다 — 위치 채점 5개는 정답이 빈 목록이라 장소를 내면 0점이 된다. 100개 전체 수치는 `compare_summary.cjs`로 본다.
+
 ## 채점 기준과 진단 (#260)
 
 - 기존 `recall`/`precision`은 ADR 0022의 포함 문자열 채점을 유지한다. 추가한 `strict_recall`/`strict_precision`은 NFKC·공백 정규화 후 엄격한 이름 일치이며 각 예측/정답은 1번만 대응한다. 기본 채점 정책의 교체는 별도 결정 대상이다. 버전이 다른 수치는 개선율로 비교하지 않는다.

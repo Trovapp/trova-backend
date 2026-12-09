@@ -50,4 +50,71 @@ assert.deepEqual(summary.changed, [{no: '40', verdict: '새로 틀림'}, {no: '7
 assert.deepEqual(summary.missed, []);  // 장소 없음 영상의 오탐은 '놓친 영상'이 아니라 오탐 칸에 센다
 assert.deepEqual(summarize({before: [rec(79, [], [])], after: [rec(79, null, [])]}, current).missed, ['79']);
 assert.match(summary.markdown, /\| 쇼츠 \| 후 \| 2 \| 1\.000 \| 1\.000 \| 1\.000 \| 1\.000 \| 0 \| 0 \| 1\/1 \|/);
+
+// T76 빈 정답('장소 없음', 71·75·77·84·85·86 등): 출력 0개 = 맞음, 장소 아님(NOT_PLACE → 빈 출력) = 맞음, 장소를 내면 오탐.
+assert.deepEqual([scored(rec(71, [], [])).noPlace, scored(rec(71, [], [])).falsePositive], [true, false]);
+const notPlace = scored(rec(75, [], [], {notPlace: true}));
+assert.deepEqual([notPlace.failed, notPlace.noPlace, notPlace.falsePositive], [false, true, false]);
+assert.equal(scored(rec(77, ['통영중앙시장'], [])).falsePositive, true);
+// 처리 실패(출력 null)는 기존 규칙대로 '맞음'이 아니라 처리 실패로 따로 센다(판정용 hit은 0).
+assert.deepEqual([scored(rec(84, null, [])).failed, scored(rec(84, null, [])).noPlace], [true, undefined]);
+
+// T76 위치 채점(주소만 정답, 56·90·95·96·98): 가짜 좌표 캐시로.
+const {loadAddresses, locationScore, haversineM} = require('./compare_summary.cjs');
+const ANSWER = [36.3320, 127.4340];
+const coords = {
+    answers: {'대전 동구 역전시장길 54': ANSWER, '못찾는주소': null},
+    names: {
+        '역전시장': [36.3320 + 0.0010, 127.4340],  // 약 111m — 200m 안
+        '대전역': [36.3320 + 0.0030, 127.4340],   // 약 334m — 200m 밖
+        '없는가게': null,                          // 카카오 결과 없음
+    },
+};
+assert.ok(Math.abs(haversineM(ANSWER, coords.names['역전시장']) - 111) < 2);
+const inside = locationScore(['역전시장'], '대전 동구 역전시장길 54', coords);
+assert.deepEqual([inside.recall, inside.precision, inside.strictRecall, inside.strictPrecision], [1, 1, 1, 1]);
+const outside = locationScore(['대전역'], '대전 동구 역전시장길 54', coords);
+assert.deepEqual([outside.recall, outside.precision], [0, 0]);
+const mixed = locationScore(['역전시장', '대전역'], '대전 동구 역전시장길 54', coords);
+assert.deepEqual([mixed.recall, mixed.precision], [1, 0.5]);
+const twoNear = locationScore(['역전시장', '역전시장'], '대전 동구 역전시장길 54', coords);
+assert.deepEqual([twoNear.precision, twoNear.strictPrecision], [1, 0.5]);  // 정답 1곳 — 엄격은 1번만 대응
+const noKakao = locationScore(['없는가게'], '대전 동구 역전시장길 54', coords);
+assert.deepEqual([noKakao.recall, noKakao.precision, noKakao.locationError], [0, 0, undefined]);
+assert.deepEqual([locationScore([], '대전 동구 역전시장길 54', coords).recall, locationScore([], '대전 동구 역전시장길 54', coords).precision], [0, 1]);
+assert.match(locationScore(['처음보는이름'], '대전 동구 역전시장길 54', coords).locationError, /출력 이름 좌표 없음/);
+assert.match(locationScore(['역전시장'], '캐시에없는주소', coords).locationError, /정답 주소 좌표 없음/);
+assert.match(locationScore(['역전시장'], '못찾는주소', coords).locationError, /정답 주소를 찾지 못함/);
+
+const locConfig = [
+    '  - description: "56-youtube_shorts-대전"',
+    '    vars: {url: "https://www.youtube.com/shorts/a", expected: "[]", answer_address: "대전 동구 역전시장길 54"}',
+    '  - description: "1-youtube_shorts-김해"',
+    '    vars: {url: "https://www.youtube.com/shorts/b", expected: "[\\"가야랜드\\"]"}',
+    '  - description: "71-youtube_shorts-전주"',
+    '    vars: {url: "https://www.youtube.com/shorts/c", expected: "[]"}',
+].join('\n');
+const locExpected = loadExpected(locConfig);
+assert.deepEqual([...locExpected.keys()], ['56', '1', '71']);
+assert.deepEqual([...loadAddresses(locConfig)], [['56', '대전 동구 역전시장길 54']]);
+const locations = {addresses: loadAddresses(locConfig), coords};
+const locRuns = {
+    before: [rec(56, ['대전역'], []), rec(1, ['가야랜드'], []), rec(71, [], [])],
+    after: [rec(56, ['역전시장'], []), rec(1, ['가야랜드'], []), rec(71, [], [])],
+};
+const locSummary = summarize(locRuns, locExpected, locations);
+const loc56 = locSummary.byLabel.after.get('56-youtube_shorts-테스트');
+assert.deepEqual([loc56.location, loc56.noPlace, loc56.recall], [true, false, 1]);  // 빈 정답('장소 없음')으로 채점하지 않는다
+assert.deepEqual(locSummary.changed, [{no: '56', verdict: '새로 맞춤'}]);
+// 위치 채점 영상도 recall 평균에 합친다(56: 1, 1: 1 → 1.000), 위치 채점 맞음 칸 1/1, 장소 없음 0/1.
+assert.match(locSummary.markdown, /\| 쇼츠 \| 후 \| 3 \| 1\.000 \| 1\.000 \| 1\.000 \| 1\.000 \| 0 \| 0 \| 0\/1 \| 10\.0 \| 1\/1 \|/);
+assert.match(locSummary.markdown, /\| 쇼츠 \| 전\(main\) \| 3 \| 0\.500 \| 0\.500 \| .* \| 0\/1 \|$/m);
+assert.match(locSummary.markdown, /\| 56 \| \["\(주소\) 대전 동구 역전시장길 54"\] \| 위치 채점 \["대전역"\] \| 위치 채점 \["역전시장"\]/);
+// 좌표 캐시가 없으면 0점으로 섞지 않고 비교에서 뺀다.
+const pendingSummary = summarize({before: [rec(56, ['처음보는이름'], [])], after: [rec(56, ['역전시장'], [])]}, locExpected, locations);
+assert.deepEqual(pendingSummary.pending, ['56']);
+assert.equal(pendingSummary.byLabel.after.size, 0);
+assert.match(pendingSummary.markdown, /위치 채점 좌표가 없어 뺀 영상 1개: 56\(출력 이름 좌표 없음/);
+// 위치 정보를 넘기지 않으면(옛 호출) 기존처럼 이름 채점이다.
+assert.equal(summarize(locRuns, locExpected).byLabel.after.get('56-youtube_shorts-테스트').noPlace, true);
 console.log('compare_summary checks passed');
