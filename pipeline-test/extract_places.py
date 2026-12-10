@@ -721,19 +721,24 @@ _ADMIN_AREA = re.compile(r"[가-힣]{1,4}(?:특별시|광역시|특별자치시|
 _ADMIN_AREA_NOT = ("스시",)
 
 
+def _is_area_word(word: str) -> bool:
+    return (word in _REGION_WORDS or word in _BROAD_REGION_NAMES
+            or (bool(_ADMIN_AREA.fullmatch(word)) and word not in _ADMIN_AREA_NOT))
+
+
+def is_area_name(name: str) -> bool:
+    """지역·동네·행정구역 이름만으로 된 이름인가(광안리, 해운대, 부산 해운대구). 해운대해수욕장·광안리포차는 아니다."""
+    words = unicodedata.normalize("NFKC", name).casefold().split()
+    return bool(words) and all(_is_area_word(word) for word in words)
+
+
 def _is_area_or_transit_name(name: str) -> bool:
     words = unicodedata.normalize("NFKC", name).casefold().split()
     if not words:
         return True
-    joined = "".join(words)
-    if _TRANSIT_NAME.search(joined):
+    if _TRANSIT_NAME.search("".join(words)):
         return True
-
-    def area(word: str) -> bool:
-        return (word in _REGION_WORDS or word in _BROAD_REGION_NAMES
-                or (bool(_ADMIN_AREA.fullmatch(word)) and word not in _ADMIN_AREA_NOT))
-
-    return all(area(word) for word in words)
+    return is_area_name(name)
 
 
 # 2차(거르기)가 일시 오류로 끝내 실패했을 때 1차 후보로 대신 내는 장소 수 상한과 확신도(#625).
@@ -772,6 +777,62 @@ def exclude_known_non_destinations(places: list[dict]) -> list[dict]:
             kept.append(place)
         elif not isinstance(name, str) or keep_destination_name(name):
             kept.append(place)
+    return kept
+
+
+# ---- 분석 뒤 오탐 거르기(ADR 0074) ----
+# 정답이 "장소 없음"인 영상에서 2차가 지역 이름(광안리·해운대)이나 1차 후보에 없던 이름(니모마을, 전주한옥마울카페)을 냈다.
+# 프롬프트 규칙(ADR 0072)은 100개 실측에서 효과가 없어, 모델 출력 뒤 코드로 거른다. 해변·관광지 자체는 카테고리로 지우지 않는다.
+
+def _compact(name: str) -> str:
+    return "".join(unicodedata.normalize("NFKC", name).split()).casefold()
+
+
+def grounded_in_candidates(name: str, candidates: list) -> bool:
+    """이 이름이 1차 후보 중 지역·분류가 아닌 것과 이어지는가(어느 한쪽이 다른 쪽을 포함).
+    2차의 철자 보정(카페 오브레펜→카페오브레펜)·지점 덧붙임(수원만두 영통매탄점)은 포함 관계로 남는다."""
+    target = _compact(name)
+    if not target:
+        return False
+    for candidate in candidates:
+        if not isinstance(candidate, str) or is_area_name(candidate):
+            continue
+        compact = _compact(candidate)
+        if not compact or _is_generic_tag(compact):
+            continue
+        if compact in target or target in compact:
+            return True
+    return False
+
+
+def drop_ungrounded_places(places: list[dict], candidates: list) -> list[dict]:
+    """2차 결과에서 (1) 지역·동네 이름만인 장소와 (2) 1차 후보 어디에도 이어지지 않는 장소를 뺀다.
+
+    - 1차 후보가 없으면(장소 아님 판정 뒤 단서로 2차를 부른 경우) 비교할 근거가 없어 그대로 둔다.
+    - 게시물·화면에 주소가 직접 적힌 장소는 근거가 있어 둔다. 지역 이름이어도 가게 업종이면 둔다(도시와 같은 상호).
+    - 대안 철자(nameCandidates) 중 하나라도 1차 후보와 이어지면 남긴다.
+    """
+    usable = [c for c in candidates if isinstance(c, str) and c.strip()]
+    if not usable:
+        return places
+    kept = []
+    for place in places:
+        name = place.get("name")
+        address = place.get("address")
+        if not isinstance(name, str) or (isinstance(address, str) and address.strip()):
+            kept.append(place)
+            continue
+        business = place.get("category") in {"restaurant", "cafe", "lodging", "shopping"}
+        if is_area_name(name) and not business:
+            emit_trace("post_filter", name=name, reason="area_name")
+            log_line(f"[extract_places] 지역 이름만이라 장소에서 뺌: {name}")
+            continue
+        names = [name] + [n for n in place.get("nameCandidates") or [] if isinstance(n, str)]
+        if not any(grounded_in_candidates(n, usable) for n in names):
+            emit_trace("post_filter", name=name, reason="not_in_collect_candidates")
+            log_line(f"[extract_places] 1차 후보에 근거가 없어 장소에서 뺌: {name}")
+            continue
+        kept.append(place)
     return kept
 
 def extract_places(
