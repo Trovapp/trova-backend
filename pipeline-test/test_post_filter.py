@@ -32,6 +32,18 @@ class 오탐_패턴_Test(unittest.TestCase):
         kept = drop_ungrounded_places([place("전주한옥마울카페", "cafe")], ["전주", "전주 한옥마을", "한옥마을"])
         self.assertEqual(kept, [])
 
+    def test_14번_관광지_후보에_업종을_덧붙인_이름은_오타가_없어도_뺀다(self):
+        # 모델 오타(한옥마울)에 기대지 않는다 — 한옥마을 안의 어느 카페인지 1차 후보에 근거가 없다.
+        for name in ("전주한옥마을카페", "한옥마을 카페", "전주 한옥마을 카페"):
+            with self.subTest(name=name):
+                kept = drop_ungrounded_places([place(name, "cafe")], ["전주", "전주 한옥마을", "한옥마을"])
+                self.assertEqual(kept, [])
+
+    def test_14번_관광지_이름_그대로는_1차_후보에_있어_남는다_한계(self):
+        # 전주한옥마을 자체는 1차 후보와 같은 이름이라 코드로는 오탐인지 가를 수 없다(16번 렌데자뷰와 같은 한계, ADR 0074).
+        places = [place("전주한옥마을")]
+        self.assertEqual(drop_ungrounded_places(places, ["전주", "전주 한옥마을", "한옥마을"]), places)
+
     def test_92번_1차_후보에_없던_이름은_뺀다(self):
         kept = drop_ungrounded_places([place("니모마을")], ["부산", "삿포로", "경기도"])
         self.assertEqual(kept, [])
@@ -82,6 +94,8 @@ class 정답은_남는다_Test(unittest.TestCase):
             ("수원만두영통매탄점", ["수원", "영통", "수원만두 영통매탄점"]),
             ("마리나베이커리", ["안산", "마리나베이커리"]),
             ("시소카이막", ["시소카이막", "제주"]),
+            ("명월카페", ["김해", "명월"]),  # 관광지 이름이 아닌 상호 약칭에 업종을 붙인 것은 같은 가게
+            ("순천고등학교후문호떡", ["순천", "순고후문호떡"]),  # 약칭 해시태그를 2차가 정식 이름으로 늘림
         ):
             with self.subTest(name=name):
                 self.assertTrue(grounded_in_candidates(name, candidates))
@@ -114,6 +128,23 @@ class 지역_이름_판정_Test(unittest.TestCase):
     def test_2차_실패_때_대신_낼_1차_후보에서도_포구는_남긴다(self):
         self.assertEqual(names(extract_places.places_from_candidates(["제주", "판포포구"])), ["판포포구"])
 
+    def test_포구로_끝나는_자치구는_계속_지역_이름이다(self):
+        for name in ("마포구", "영등포구", "서울 마포구", "서울특별시 영등포구"):
+            with self.subTest(name=name):
+                self.assertTrue(is_area_name(name))
+
+    def test_2차_실패_때_대신_낼_1차_후보에서_마포구는_뺀다(self):
+        self.assertEqual(names(extract_places.places_from_candidates(["서울", "마포구", "연남동 카페X"])),
+                         ["연남동 카페X"])
+
+    def test_약칭이_아닌_다른_이름은_1차_후보와_이어지지_않는다(self):
+        for name, candidates in (
+            ("니모마을", ["부산", "삿포로", "경기도"]),
+            ("순천만국가정원", ["순천", "순고후문호떡"]),
+        ):
+            with self.subTest(name=name):
+                self.assertFalse(grounded_in_candidates(name, candidates))
+
 
 class 파이프라인_연결_Test(unittest.TestCase):
     def _run(self, collect: dict, filter_result: list[dict], description: str = "제목: #순고후문호떡"):
@@ -131,6 +162,12 @@ class 파이프라인_연결_Test(unittest.TestCase):
         result = self._run({"isPlaceContent": True, "candidates": ["부산", "삿포로", "경기도"]},
                            [{"name": "니모마을", "category": "attraction", "confidence": 0.9}])
         self.assertEqual(result, [])
+
+    def test_거르기에서_오류가_나면_원래_2차_출력으로_진행한다(self):
+        with mock.patch.object(extract_places, "drop_ungrounded_places", side_effect=RuntimeError("boom")):
+            result = self._run({"isPlaceContent": True, "candidates": ["부산", "삿포로", "경기도"]},
+                               [{"name": "니모마을", "category": "attraction", "confidence": 0.9}])
+        self.assertEqual(names(result), ["니모마을"])
 
     def test_장소_아님을_단서로_넘긴_경우는_1차_후보로_거르지_않는다(self):
         result = self._run({"isPlaceContent": False, "candidates": ["스파오"]},
