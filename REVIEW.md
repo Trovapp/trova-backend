@@ -22,7 +22,7 @@
 | R-08 | 기존 ADR과 부딪히는 변경은 하기 전에 사용자에게 묻고, 새 방향·정책·구조는 ADR을 추가하고 `docs/adr/README.md` 목록을 갱신한다 | 결정 기록 유지 — `CLAUDE.md`(결정과 기록), `docs/adr/0001-decision-records.md` |
 | R-09 | 코드 스타일: 들여쓰기 4칸, 생성자 주입(필드 `@Autowired`는 테스트만), Lombok 금지, 요청·응답은 `record`, 새 코드에 와일드카드 import·`var` 금지, 테스트 이름은 한글 문장 | 레포의 실제 방식 유지 — `CLAUDE.md`(코드 스타일), `docs/adr/0009-code-style-as-is.md` |
 | R-10 | 커밋은 `타입: 내용` 한 줄(타입은 feat/fix/docs/style/refactor/chore/perf/test, AI 서명·트레일러 없음), 브랜치는 `타입/#이슈번호-내용`, PR 본문에 `Closes #이슈번호`. 프론트엔드 코드는 이 레포에 넣지 않는다 | 레포 컨벤션 — `CLAUDE.md`(Git 컨벤션·하지 말 것) |
-| R-11 | 같은 영상 분석 결과 재사용(`video_analysis_results`, `AnalysisReuseService`)은 파이프라인 출력(영상에서 뽑은 공개 정보)만 담고, 사용자 장소·메모·바로잡은 위치·바꾼 일정 순서를 복사하지 않는다 | 다른 사용자에게 개인 데이터가 넘어가는 것 방지 — `CLAUDE.md`(API 설계 원칙: "재사용은 파이프라인 출력(공개 정보)만, 사용자 장소·메모를 복사하지 않는다"), `docs/adr/0067-shared-video-analysis-reuse.md`(결정 3 사용자 데이터 경계) |
+| R-11 | 같은 영상 분석 결과 재사용(`video_analysis_results`, `AnalysisReuseService`)은 파이프라인 출력(영상에서 뽑은 공개 정보)만 담고, 사용자 장소·메모·바로잡은 위치·바꾼 일정 순서를 복사하지 않는다. 재사용 작업도 공유 한도 1개를 쓴다 | 다른 사용자에게 개인 데이터가 넘어가는 것 방지 — `CLAUDE.md`(API 설계 원칙: "재사용은 파이프라인 출력(공개 정보)만, 사용자 장소·메모를 복사하지 않는다"), `docs/adr/0067-shared-video-analysis-reuse.md`(결정 3 사용자 데이터 경계). 한도 — `CLAUDE.md`(API 설계 원칙: "재사용 작업도 공유 한도 1개를 쓴다"), `docs/adr/0067-shared-video-analysis-reuse.md`(결정 4 한도: "링크 공유 한도(최근 7일 10개)는 재사용 작업도 똑같이 센다 — 공유 1번 = 한도 1개") |
 
 ## 검사 명령
 
