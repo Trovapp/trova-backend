@@ -22,7 +22,10 @@ node eval/place-extract/compare_summary.cjs <결과 폴더>
 
 - 카카오 키가 없으면 `location_coords.py`는 API를 부르지 않고 멈추고, `compare_summary.cjs`는 좌표가 없는 영상을 실패·0점으로 세지 않고
   표 위에 '위치 채점 대기 N개'로 적고 비교에서 뺀다.
-- 좌표 캐시: 정답 주소 `eval/extraction/answer_coords.json`(score.py와 같은 파일), 출력 이름 `eval/extraction/name_coords.json`(키워드 검색 1위). 측정 결과와 함께 커밋한다.
+- 좌표 캐시: 정답 주소 `eval/extraction/answer_coords.json`(score.py와 같은 파일), 출력 이름 `eval/extraction/name_coords.json`
+  (정답 주소별, 정답 좌표 반경 20km 안 키워드 검색 1위 — 없으면 null = '위치 못 찾음', 틀림). 측정 결과와 함께 커밋한다.
+- 위치 채점은 본 표(recall·precision 등, 이름 채점 95개) 숫자에 합치지 않고 마지막 칸 '위치 채점 맞음 n/5'로만 본다 —
+  같은 건물·시장의 다른 가게도 맞음이 될 수 있는 근사치라서다(ADR 0073).
 - promptfoo(evalflow) 경로는 위치를 채점하지 못한다 — 위치 채점 5개는 정답이 빈 목록이라 장소를 내면 0점이 된다. 100개 전체 수치는 `compare_summary.cjs`로 본다.
 
 ## 채점 기준과 진단 (#260)
