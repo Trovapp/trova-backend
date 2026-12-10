@@ -58,5 +58,28 @@ class RunAllTest(unittest.TestCase):
             self.assertEqual(cases(out / "after.jsonl"), [t["case"] for t in TESTS])
 
 
+class LoadTestsTest(unittest.TestCase):
+    def test_주소만_정답인_영상도_불러오고_주소를_붙인다(self):
+        text = "\n".join([
+            '  - description: "56-youtube_shorts-대전"',
+            '    vars: {url: "https://www.youtube.com/shorts/a", expected: "[]", answer_address: "대전 동구 역전시장길 54"}',
+            '  - description: "1-youtube_shorts-김해"',
+            '    vars: {url: "https://www.youtube.com/shorts/b", expected: "[\\"가야랜드\\"]"}',
+        ])
+        tests = compare_runs.load_tests(text)
+        self.assertEqual([t["case"] for t in tests], ["56-youtube_shorts-대전", "1-youtube_shorts-김해"])
+        self.assertEqual(tests[0]["answer_address"], "대전 동구 역전시장길 54")
+        self.assertEqual(tests[1]["expected"], '["가야랜드"]')
+        self.assertNotIn("answer_address", tests[1])
+
+    def test_지금_설정은_100개이고_위치_채점은_5개다(self):
+        tests = compare_runs.load_tests()
+        self.assertEqual(len(tests), 100)
+        located = sorted(int(t["case"].split("-", 1)[0]) for t in tests if "answer_address" in t)
+        self.assertEqual(located, [56, 90, 95, 96, 98])
+        empty = sorted(int(t["case"].split("-", 1)[0]) for t in tests if t["expected"] == "[]" and "answer_address" not in t)
+        self.assertTrue({71, 75, 77, 84, 85, 86} <= set(empty))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -23,18 +23,23 @@ from pathlib import Path
 
 CONFIG = Path(__file__).resolve().parent / "promptfooconfig.yaml"
 DESCRIPTION = re.compile(r'^\s*- description: (".*")\s*$')
-VARS = re.compile(r'^\s*vars: \{url: (".*?"), expected: (".*")\}\s*$')
+QUOTED = r'"(?:[^"\\]|\\.)*"'
+# answer_address(주소만 정답, 위치 채점)는 있어도 되고 없어도 된다(T76).
+VARS = re.compile(rf'^\s*vars: \{{url: ({QUOTED}), expected: ({QUOTED})(?:, answer_address: ({QUOTED}))?\}}\s*$')
 DAILY_QUOTA_MARKER = "GEMINI_DAILY_QUOTA_EXCEEDED"
 LABELS = ("before", "after")
 
 
-def load_tests() -> list[dict]:
+def load_tests(text: str | None = None) -> list[dict]:
     tests, description = [], None
-    for line in CONFIG.read_text(encoding="utf-8").splitlines():
+    for line in (CONFIG.read_text(encoding="utf-8") if text is None else text).splitlines():
         if match := DESCRIPTION.match(line):
             description = json.loads(match.group(1))
         elif (match := VARS.match(line)) and description:
-            tests.append({"case": description, "url": json.loads(match.group(1)), "expected": json.loads(match.group(2))})
+            test = {"case": description, "url": json.loads(match.group(1)), "expected": json.loads(match.group(2))}
+            if match.group(3):
+                test["answer_address"] = json.loads(match.group(3))
+            tests.append(test)
             description = None
     return tests
 

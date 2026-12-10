@@ -9,6 +9,25 @@
 - 실행: evalflow `eval` 스킬 → `eval.sh run place-extract --label before|after`, `eval.sh diff place-extract before after`.
 - 결과: `docs/eval/eval-place-extract.jsonl`·`.md`·`-cases/`에 남고 PR에 함께 커밋한다. 케이스 10개 미만이면 통과율 변화를 일반화하지 않는다.
 
+## 100개 세트와 위치 채점 (T76, ADR 0073)
+
+- `selected=Y` 100개 = 이름 채점 89 + 정답 빈칸이던 6개(71·75·77·84·85·86, '장소 없음') + 주소만 정답 5개(56·90·95·96·98, 위치 채점).
+- '장소 없음' 영상은 출력 0개·장소 아님·**처리 실패** 모두 맞음(사용자 결정 2026-12-10). 처리 실패는 '처리 실패' 칸에도 그대로 센다.
+- 전후 비교(`compare_runs.py` → `compare_summary.cjs`) 사이에 위치 채점 좌표를 채운다(카카오 무료, 키는 환경 변수, 캐시에 있으면 다시 부르지 않음):
+
+```
+KAKAO_REST_API_KEY=<키> python3 eval/place-extract/location_coords.py <결과 폴더>
+node eval/place-extract/compare_summary.cjs <결과 폴더>
+```
+
+- 카카오 키가 없으면 `location_coords.py`는 API를 부르지 않고 멈추고, `compare_summary.cjs`는 좌표가 없는 영상을 실패·0점으로 세지 않고
+  표 위에 '위치 채점 대기 N개'로 적고 비교에서 뺀다.
+- 좌표 캐시: 정답 주소 `eval/extraction/answer_coords.json`(score.py와 같은 파일), 출력 이름 `eval/extraction/name_coords.json`
+  (정답 주소별, 정답 좌표 반경 20km 안 키워드 검색 1위 — 없으면 null = '위치 못 찾음', 틀림). 측정 결과와 함께 커밋한다.
+- 위치 채점은 본 표(recall·precision 등, 이름 채점 95개) 숫자에 합치지 않고 마지막 칸 '위치 채점 맞음 n/5'로만 본다 —
+  같은 건물·시장의 다른 가게도 맞음이 될 수 있는 근사치라서다(ADR 0073).
+- promptfoo(evalflow) 경로는 위치를 채점하지 못한다 — 위치 채점 5개는 정답이 빈 목록이라 장소를 내면 0점이 된다. 100개 전체 수치는 `compare_summary.cjs`로 본다.
+
 ## 채점 기준과 진단 (#260)
 
 - 기존 `recall`/`precision`은 ADR 0022의 포함 문자열 채점을 유지한다. 추가한 `strict_recall`/`strict_precision`은 NFKC·공백 정규화 후 엄격한 이름 일치이며 각 예측/정답은 1번만 대응한다. 기본 채점 정책의 교체는 별도 결정 대상이다. 버전이 다른 수치는 개선율로 비교하지 않는다.

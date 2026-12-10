@@ -5,6 +5,7 @@
   확인 필요 포함만 맞고 좌표로 확인할 수 없거나 200m 밖, 또는 후보가 여럿 → 지표에서 빼고 review_needed.csv로
   오탐      정답에 없는 결과 — 유형: 경유지(정답에 is_destination=N으로 적힌 곳) / 다른 지역(정답 좌표에서 50km 밖) / 정답에 없는 장소
   누락      맞음으로 잡히지 않은 정답
+  주소만 적힌 정답(이름 모름, T76)은 결과 좌표가 정답 주소 좌표에서 200m 안이면 맞음(정답 1곳에 결과 1개).
 manual_matches.csv에 사용자가 적은 판정(decision=match/false_positive/skip)이 있으면 그것이 우선한다.
 
 사용:  python eval/extraction/score.py <결과 폴더> [--usd-krw 1390 --usd-krw-source "출처, 날짜"]
@@ -80,11 +81,12 @@ def answer_coord(row: dict, cache: dict):
 
 def load_answers() -> dict[int, list[dict]]:
     out: dict[int, list[dict]] = defaultdict(list)
-    with open(HERE / "answers.csv", newline="") as f:
+    with open(HERE / "answers.csv", newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             no = int(r["video_no"])
             out.setdefault(no, [])
-            if r["place_name"].strip():
+            # 이름 없이 주소만 적힌 정답(T76)은 위치로 채점한다 — 빈 줄("장소 안 나옴")과 달리 정답 1곳으로 둔다.
+            if r["place_name"].strip() or (r.get("address_or_kakao_url") or "").strip():
                 out[no].append(r)
     return out
 
@@ -93,7 +95,7 @@ def load_manual() -> dict[tuple[int, str], dict]:
     path = HERE / "manual_matches.csv"
     if not path.exists():
         return {}
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         return {(int(r["video_no"]), norm(r["result_name"])): r for r in csv.DictReader(f) if r["video_no"].strip()}
 
 
@@ -154,6 +156,13 @@ def score_run(record: dict, answers: list[dict], manual: dict, coords: dict) -> 
             ambiguous_answers.update(cand)
             rows.append(_row(res, "확인 필요", " / ".join(answers[i]["place_name"] for i in cand), rc, None, "후보 여럿"))
             continue
+        # 주소만 있는 정답(이름 모름): 결과 좌표가 정답 주소 좌표에서 200m 안이면 맞음(정답 1곳에 결과 1개만 대응).
+        near = [i for i, a in enumerate(answers) if not a["place_name"].strip() and i not in matched_answers
+                and rc and ans_coord[i] and haversine_m(rc, ans_coord[i]) <= COORD_MATCH_M]
+        if near:
+            matched_answers.add(near[0])
+            rows.append(_row(res, "맞음", _answer_label(answers[near[0]]), rc, ans_coord[near[0]], "주소 위치 200m"))
+            continue
         # 정답에 없는 결과 → 오탐 유형
         known = [c for c in ans_coord.values() if c]
         etype = "정답에 없는 장소"
@@ -167,12 +176,16 @@ def score_run(record: dict, answers: list[dict], manual: dict, coords: dict) -> 
     dest_answers = [i for i, a in enumerate(answers) if a.get("is_destination", "Y").strip().upper() != "N"]
     missed = [i for i in dest_answers if i not in matched_answers and i not in ambiguous_answers]
     for i in missed:
-        rows.append({"result_name": "", "verdict": "누락", "answer_place_name": answers[i]["place_name"],
+        rows.append({"result_name": "", "verdict": "누락", "answer_place_name": _answer_label(answers[i]),
                      "how": "", "error_type": "누락", "distance_m": None})
     coord_checked = [r for r in rows if r["verdict"] == "맞음" and r["distance_m"] is not None]
     coord_ok = sum(1 for r in coord_checked if r["distance_m"] <= COORD_MATCH_M)
     return {"video_no": no, "repeat": record["repeat"], "tp": tp, "fp": fp, "fn": len(missed), "ambiguous": amb,
             "coord_checked": len(coord_checked), "coord_ok": coord_ok, "rows": rows}
+
+
+def _answer_label(answer: dict) -> str:
+    return answer["place_name"] or "(주소) " + (answer.get("address_or_kakao_url") or "").strip()
 
 
 def _row(res, verdict, answer_name, rc, ac, how, error_type=""):
@@ -196,7 +209,7 @@ def main() -> None:
     rdir = Path(args.result_dir)
     answers = load_answers()
     manual = load_manual()
-    cache = json.loads(COORD_CACHE.read_text()) if COORD_CACHE.exists() else {}
+    cache = json.loads(COORD_CACHE.read_text(encoding="utf-8")) if COORD_CACHE.exists() else {}
 
     per_run, review, failures = [], [], []
     tokens_in = tokens_out = gemini_calls = 0
@@ -224,7 +237,7 @@ def main() -> None:
                 gemini_calls += 1
                 tokens_in += c.get("prompt_tokens") or 0
                 tokens_out += c.get("response_tokens") or 0
-    COORD_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=2))
+    COORD_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def agg(runs):
         tp, fp, fn = (sum(r[k] for r in runs) for k in ("tp", "fp", "fn"))
