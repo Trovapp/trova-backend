@@ -3791,8 +3791,10 @@ Linux ARM64·JDK 21에서 외부 네트워크를 끄고 최종 소스의 `./grad
 
 ## 2026-12-10 장소 추출 평가 정답 세트 89개 → 100개 (T76)
 
-범위: 매니저 지시. 정답 빈칸 6개(71·75·77·84·85·86)는 사용자 결정대로 '장소 없음', 주소만 정답 5개(56·90·95·96·98)는 위치 채점(ADR 0072).
+범위: 매니저 지시. 정답 빈칸 6개(71·75·77·84·85·86)는 사용자 결정대로 '장소 없음', 주소만 정답 5개(56·90·95·96·98)는 위치 채점(ADR 0073 — 열린 PR #629가 0072를 써서 번호를 바꿈).
 
 `answers.csv`에 빈칸 6줄을 "장소 안 나옴"과 같은 형식으로 넣고 `videos.csv` 11개를 `selected=Y`로 바꿨다. `build_config.py`는 주소만 정답 영상에 `answer_address`를 붙이고, `compare_runs.py`·`compare_summary.cjs`가 그 필드를 읽는다. 위치 채점 좌표는 새 `location_coords.py`가 카카오에서 받아 `answer_coords.json`(score.py와 같은 캐시)·`name_coords.json`에 넣고, `compare_summary.cjs`는 캐시만 읽어 200m(score.py `COORD_MATCH_M`)로 판정한다. Part A `score.py`도 주소만 정답을 결과 좌표 200m로 채점한다(Windows에서 정답 파일을 cp949로 읽던 것도 utf-8로).
 
 확인: Windows 파이썬 `python3 -m unittest`로 test_compare_runs·test_build_config(손으로 고친 설정 = 생성 결과)·test_location_coords·test_score 통과. node 테스트(`test_compare_summary.cjs` 등)와 기존 결과 폴더 재채점 회귀는 이 작업 환경의 가드가 node를 막아 매니저에게 실행을 부탁했다(PR Test Plan 참고). 처리 실패를 '장소 없음' 영상에서 맞음으로 셀지는 기존 규칙(따로 셈)을 유지하고 PR에서 묻는다.
+
+추가(매니저 지시 2026-12-10): 사용자가 "분석을 못 하면 결국엔 성공한 것"으로 정해, '장소 없음' 영상의 처리 실패도 맞음(장소 없음 오탐 아님)으로 세고 '처리 실패' 칸에는 그대로 센다(`compare_summary.cjs`, 테스트 먼저). 장소 있는 영상의 처리 실패는 그대로 틀림. 매니저가 돌린 회귀 폴더 `t75-compare`(24개)는 처리 실패가 0개라 숫자가 바뀌지 않는다. 좌표 캐시가 없을 때(카카오 키 없음) 표 위 문구를 '위치 채점 대기 N개'로 바꾸고 캐시 파일이 아예 없는 경우 테스트를 더했다. 매니저가 돌린 node 테스트는 이 변경 전 기준이라 다시 실행이 필요하다.
