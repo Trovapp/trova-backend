@@ -5,7 +5,13 @@
     "^src/main/java/com/trova/backend/queue/",
     "^db/",
     "^monitoring/prod_readonly_psql\\.py$",
-    "(^|/)\\.worktreeinclude$"
+    "(^|/)\\.worktreeinclude$",
+    "^src/main/java/com/trova/backend/entity/",
+    "^src/main/java/com/trova/backend/push/vapidkeys\\.java$",
+    "^src/main/java/com/trova/backend/service/(stuckjobrequeueservice|dailyquotaservice|analysisreuseservice)\\.java$",
+    "^monitoring/incident-snapshot/[^/]*\\.(service|timer)$",
+    "^monitoring/tunnel\\.sh$",
+    "^docs/bench/scripts/production_[^/]*\\.py$"
   ],
   "config_paths": [
     "(^|/)gradle/wrapper/",
