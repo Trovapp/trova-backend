@@ -6,6 +6,7 @@ Pure stdlib (urllib) — google-generativeai SDK 설치 없이 REST 직접 호�
 from __future__ import annotations
 
 import base64
+import difflib
 import json
 import mimetypes
 import os
@@ -719,21 +720,31 @@ _TRANSIT_NAME = re.compile(r"(?:역|공항|터미널|나들목|톨게이트|정�
 # 시·군·구·동·읍·면으로 끝나는 짧은 이름(해운대구, 애월읍, 조례동). 냉면·라면·스시 같은 음식 이름은 뺀다.
 _ADMIN_AREA = re.compile(r"[가-힣]{1,4}(?:특별시|광역시|특별자치시|특별자치도|시|군|구|동|읍)|[가-힣]{1,3}(?<![냉라쫄장소])면")
 _ADMIN_AREA_NOT = ("스시",)
+# 판포포구·김녕포구는 항구(관광지)지 행정구역 "…구"가 아니다(ADR 0074). 단 "포구"로 끝나는 실제 자치구는 지역 이름이다.
+_ADMIN_AREA_NOT_SUFFIXES = ("포구",)
+_ADMIN_DISTRICTS_ENDING_PO_GU = frozenset({"마포구", "영등포구"})
+
+
+def _is_area_word(word: str) -> bool:
+    if word in _REGION_WORDS or word in _BROAD_REGION_NAMES or word in _ADMIN_DISTRICTS_ENDING_PO_GU:
+        return True
+    return (bool(_ADMIN_AREA.fullmatch(word)) and word not in _ADMIN_AREA_NOT
+            and not word.endswith(_ADMIN_AREA_NOT_SUFFIXES))
+
+
+def is_area_name(name: str) -> bool:
+    """지역·동네·행정구역 이름만으로 된 이름인가(광안리, 해운대, 부산 해운대구). 해운대해수욕장·광안리포차는 아니다."""
+    words = unicodedata.normalize("NFKC", name).casefold().split()
+    return bool(words) and all(_is_area_word(word) for word in words)
 
 
 def _is_area_or_transit_name(name: str) -> bool:
     words = unicodedata.normalize("NFKC", name).casefold().split()
     if not words:
         return True
-    joined = "".join(words)
-    if _TRANSIT_NAME.search(joined):
+    if _TRANSIT_NAME.search("".join(words)):
         return True
-
-    def area(word: str) -> bool:
-        return (word in _REGION_WORDS or word in _BROAD_REGION_NAMES
-                or (bool(_ADMIN_AREA.fullmatch(word)) and word not in _ADMIN_AREA_NOT))
-
-    return all(area(word) for word in words)
+    return is_area_name(name)
 
 
 # 2차(거르기)가 일시 오류로 끝내 실패했을 때 1차 후보로 대신 내는 장소 수 상한과 확신도(#625).
@@ -772,6 +783,119 @@ def exclude_known_non_destinations(places: list[dict]) -> list[dict]:
             kept.append(place)
         elif not isinstance(name, str) or keep_destination_name(name):
             kept.append(place)
+    return kept
+
+
+# ---- 분석 뒤 오탐 거르기(ADR 0074) ----
+# 정답이 "장소 없음"인 영상에서 2차가 지역 이름(광안리·해운대)이나 1차 후보에 없던 이름(니모마을, 전주한옥마울카페)을 냈다.
+# 프롬프트 규칙(ADR 0072)은 100개 실측에서 효과가 없어, 모델 출력 뒤 코드로 거른다. 해변·관광지 자체는 카테고리로 지우지 않는다.
+
+# 1차의 구체적 후보(지역·분류 태그 제외)가 이 수 이하인 영상만 "근거가 얇다"고 보고 1차 후보 대응을 따진다.
+# 장소 없는 영상은 1차 후보가 지역 이름과 한두 개뿐이었다(14·92번). 후보가 많은 영상에서 2차가 1차가 놓친 곳을
+# 더한 경우(11번 여름의집)는 지우지 않는다.
+THIN_EVIDENCE_MAX_CANDIDATES = 2
+# 2차가 철자만 고친 이름(트롭페오비토리아→트로페오비토리아)을 같은 이름으로 보는 기준 — 길이는 한 글자 차이까지.
+SPELLING_MATCH_RATIO = 0.8
+# 관광지·동네 후보(한옥마을)에 업종을 덧붙인 이름(전주한옥마을카페)은 그 안의 다른 가게라 같은 이름이 아니다.
+# 상호 약칭에 업종을 붙인 이름(명월 → 명월카페)은 관광지 꼴이 아니라 같은 가게로 본다.
+_ATTRACTION_SUFFIXES = ("마을", "거리", "골목", "해변", "해수욕장", "시장", "공원", "항", "포구", "전망대", "섬",
+                        "길", "수목원", "정원", "폭포", "호수", "타워", "랜드", "궁", "성당", "사찰", "산")
+_BUSINESS_SUFFIXES = ("카페", "커피", "베이커리", "빵집", "식당", "맛집", "펜션", "호텔", "게스트하우스", "술집")
+# 약칭 해시태그(순고후문호떡)를 2차가 정식 이름(순천고등학교후문호떡)으로 늘린 경우를 이어진 것으로 보는 최소 약칭 길이.
+ABBREVIATION_MIN_LENGTH = 3
+
+
+def _compact(name: str) -> str:
+    return "".join(unicodedata.normalize("NFKC", name).split()).casefold()
+
+
+def _is_region_category_tag(compact: str) -> bool:
+    """지역+분류만인 말인가(제주동쪽여행코스, 순천맛집). 가게 이름 끝의 분류어(마리나베이커리)는 아니다."""
+    word, stripped, changed = compact, False, True
+    while changed and word:
+        changed = False
+        for suffix in _GENERIC_TAG_SUFFIXES:
+            if word.endswith(suffix):
+                word, stripped, changed = word[:-len(suffix)], True, True
+                break
+    return stripped and (not word or is_area_name(word))
+
+
+def specific_candidates(candidates: list) -> list[str]:
+    """1차 후보 중 지역·동네 이름과 지역·분류 태그를 뺀 것 — 가게·관광지 이름일 수 있는 후보."""
+    return [c for c in candidates
+            if isinstance(c, str) and _compact(c) and not is_area_name(c) and not _is_region_category_tag(_compact(c))]
+
+
+def _business_inside_attraction(candidate: str, target: str) -> bool:
+    """관광지·동네 후보 뒤에 업종을 덧붙인 이름인가(한옥마을 → 전주한옥마을카페)."""
+    if not candidate.endswith(_ATTRACTION_SUFFIXES):
+        return False
+    rest = target[target.index(candidate) + len(candidate):]
+    return bool(rest) and rest.endswith(_BUSINESS_SUFFIXES)
+
+
+def _is_abbreviation(short: str, full: str) -> bool:
+    """short가 full의 약칭인가 — 첫·끝 글자가 같고 short의 글자가 full에 차례로 들어 있다(순고후문호떡 → 순천고등학교후문호떡)."""
+    if len(short) < ABBREVIATION_MIN_LENGTH or len(short) >= len(full) or short[0] != full[0] or short[-1] != full[-1]:
+        return False
+    rest = iter(full)
+    return all(char in rest for char in short)
+
+
+def grounded_in_candidates(name: str, candidates: list) -> bool:
+    """이 이름이 1차의 구체적 후보와 이어지는가 — 어느 한쪽이 다른 쪽을 포함하거나(지점 덧붙임: 수원만두 영통매탄점,
+    지역 덧붙임: 군산 철길마을) 철자만 조금 다르거나(트롭페오비토리아→트로페오비토리아) 약칭을 늘린 이름이다(순고후문호떡).
+    관광지 후보에 업종을 덧붙인 이름(한옥마을 → 전주한옥마을카페)은 이어지지 않는다."""
+    target = _compact(name)
+    if not target:
+        return False
+    if any(isinstance(c, str) and _compact(c) == target for c in candidates):
+        return True  # 1차 후보에 그대로 있는 이름(지역과 같은 상호 포함)
+    for candidate in specific_candidates(candidates):
+        compact = _compact(candidate)
+        if compact in target and not _business_inside_attraction(compact, target):
+            return True
+        if target in compact:
+            return True
+        if (abs(len(compact) - len(target)) <= 1
+                and difflib.SequenceMatcher(None, compact, target).ratio() >= SPELLING_MATCH_RATIO):
+            return True
+        if _is_abbreviation(compact, target):
+            return True
+    return False
+
+
+def drop_ungrounded_places(places: list[dict], candidates: list) -> list[dict]:
+    """2차 결과에서 (1) 지역·동네 이름만인 장소와 (2) 근거가 얇은 영상에서 1차 후보 어디에도 이어지지 않는 장소를 뺀다.
+
+    - 1차 후보가 없으면(장소 아님 판정 뒤 단서로 2차를 부른 경우) 비교할 근거가 없어 그대로 둔다.
+    - 게시물·화면에 주소가 직접 적힌 장소는 근거가 있어 둔다. 지역 이름이어도 가게 업종이면 둔다(도시와 같은 상호).
+    - 해변·관광지를 카테고리로 지우지 않는다(해수욕장 10곳 영상 같은 정답이 많다).
+    - 대안 철자(nameCandidates) 중 하나라도 1차 후보와 이어지면 남긴다.
+    """
+    usable = [c for c in candidates if isinstance(c, str) and c.strip()]
+    if not usable:
+        return places
+    thin = len(specific_candidates(usable)) <= THIN_EVIDENCE_MAX_CANDIDATES
+    kept = []
+    for place in places:
+        name = place.get("name")
+        address = place.get("address")
+        if not isinstance(name, str) or (isinstance(address, str) and address.strip()):
+            kept.append(place)
+            continue
+        business = place.get("category") in {"restaurant", "cafe", "lodging", "shopping"}
+        if is_area_name(name) and not business:
+            emit_trace("post_filter", name=name, reason="area_name")
+            log_line(f"[extract_places] 지역 이름만이라 장소에서 뺌: {name}")
+            continue
+        names = [name] + [n for n in place.get("nameCandidates") or [] if isinstance(n, str)]
+        if thin and not any(grounded_in_candidates(n, usable) for n in names):
+            emit_trace("post_filter", name=name, reason="not_in_collect_candidates")
+            log_line(f"[extract_places] 1차 후보에 근거가 없어 장소에서 뺌: {name}")
+            continue
+        kept.append(place)
     return kept
 
 def extract_places(
@@ -831,6 +955,15 @@ def extract_places(
         places = fallback
     trace_selection(candidates, places, audit=audit)
     places = exclude_known_non_destinations(_normalize_video_notes(_normalize_name_candidates(_normalize_day_fields(places))))
+    # 분석 뒤 오탐 거르기(ADR 0074). 1차가 장소 아님이라 했는데 단서로 2차를 부른 경우는 1차 후보가 2차를 판단할 근거가
+    # 못 되고(1차가 놓친 이름을 찾으라고 부른 것), 확신도 상한으로 서버 검증을 이미 거치므로 건드리지 않는다.
+    # 보조 필터라, 오류가 나면 이미 성공한 2차 출력을 그대로 쓴다(작업 실패·재시도로 Gemini 한도를 다시 쓰지 않게).
+    if is_place_content:
+        try:
+            places = drop_ungrounded_places(places, candidates)
+        except Exception as error:  # noqa: BLE001
+            emit_trace("post_filter", error=type(error).__name__)
+            log_line(f"[extract_places] 분석 뒤 거르기 오류로 2차 결과를 그대로 씀: {type(error).__name__}")
     if not is_place_content and not places:
         raise SystemExit(not_place_message)
     if not is_place_content:
