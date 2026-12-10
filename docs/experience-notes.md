@@ -3800,3 +3800,11 @@ Linux ARM64·JDK 21에서 외부 네트워크를 끄고 최종 소스의 `./grad
 측정(같은 윈도우 도커, ABBA 전·후·후·전, opt-in `PersonalizationCastOnceMeasurementTest`): DB 안 시간 중앙값 신호 100 · 후보 20에서 283 → 19ms, 신호 1,000 · 후보 20에서 2,571 → 80ms, 결과 줄 해시 6설정 모두 같음. API 평균(DB 지연 30ms, Google 가짜 270ms) 빈 시간 1개 900 → 654ms, 3개 2,541 → 1,815ms, 대안 장소 API 1,027 → 778ms, SQL 수 그대로. T78 추정(630·1,750ms)보다 조금 덜 줄었다.
 
 남은 것: 안쪽 `places` 재훑기 없애기, text 왕복 제거(항등 증명 먼저), 운영 배포 뒤 지표 확인.
+
+## 2026-12-10 장소 없는 영상의 오탐을 분석 뒤 코드로 거르기 (#636, T77)
+
+프롬프트 규칙(PR #629)이 100개 실측에서 효과가 없어, 2차 결과 정리 끝(`drop_ungrounded_places`)에서 지역·동네 이름만인 장소와 근거가 얇은 영상(1차 구체 후보 2개 이하)의 1차 후보에 없는 이름을 뺐다. 결정과 비교표는 [ADR 0074](adr/0074-no-place-post-filter.md).
+
+확인: T75 수정 전 결과(100개)를 `eval/place-extract/experiments/2026-12-10-no-place-post-filter/before-t75.jsonl`로 남기고 `estimate_post_filter.py`로 후보 넷을 Gemini·카카오 없이 비교했다(`test_estimate_post_filter`가 표를 출력). 필터 없음 recall 0.927·precision 0.866은 T75 요약과 같아 채점 기준이 맞다. 고른 방법은 14·92번을 고치고 16번 광안리·해운대를 빼며, 정답은 81번 담양샌드 하나를 잃는다(recall 0.914). 근거 위치 방법(상한)은 한 가게 쇼츠 정답 19개를 잃었다. 추정 중 기존 시군구 판정이 판포포구를 "…구"로 봐 지역 이름으로 다루는 것을 찾아 같이 고쳤다(2차 실패 때 1차 후보 경로에도 영향). 새 `test_post_filter` 17건, `test_estimate_post_filter` 3건과 기존 추출 테스트 통과. Windows에서는 `worker_resources`의 `resource`(유닉스 전용) 때문에 run_pipeline을 불러오는 테스트 모듈 7개가 원래부터 불러오기 실패한다.
+
+남은 것: 25·40·65번(제목·해시태그에서 1차 후보로 들어온 이름)은 못 잡는다. 매니저의 100개 전후 실측으로 확정한다.
