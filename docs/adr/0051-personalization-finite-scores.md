@@ -20,6 +20,10 @@ Google types가 없으면 카탈로그의 null 분류를 유지한다. 빈 시�
 
 채팅의 두 도구 경로에서 혼합된 NaN·무한대 후순위, 유한 점수·동점 순서, 누락 유사도의 기존 0점 처리와 전부 NaN일 때 원래 순서를 검증한다. 0 벡터 임베딩과 NaN 조회 결과를 사용하는 `queryScores` 연결 테스트도 포함한다.
 
+## 추가: 묶음 SQL의 후보 벡터 변환은 후보마다 한 번 (2026-12-10, T79)
+
+묶음 SQL(`findCandidateSimilarities`)은 후보 벡터의 text 왕복 변환(`CAST(CAST(embedding AS text) AS vector)`)을 `WITH … AS MATERIALIZED` CTE에서 후보마다 한 번만 하고, LATERAL 안 top-5 검색은 그 값을 쓴다. LATERAL 안에서 바깥 `c.embedding`에 기대면 PostgreSQL이 신호 줄마다 다시 계산해, 신호 1,000 × 후보 20에서 DB 안 시간이 2.5초였다(고친 뒤 80ms). 변환 자체는 남겨 이전 후보별 경로와 값이 구조적으로 같게 했고(제거는 항등 증명이 먼저), LATERAL 서브쿼리 `OFFSET 0`·앱 계산·후보별 쿼리 복귀보다 뜻이 드러나고 변경이 SQL 한 개라 골랐다. `MATERIALIZED`를 빼면 `PersonalizationCastOnceTest`(실행 계획의 변환 횟수 ≤ 후보 수)가 실패한다. 측정·비교: `docs/monitoring/2026-12-10-personalization-cast-once/`.
+
 ## 다시 볼 조건
 
 신호 검색 top-5 자체를 바꾸거나 대안 기본/보충 검색 우선 정책을 바꿀 때 재검토한다. SQL 검색 범위나 요청 문장 기반 queryScores의 원시 유사도는 변경하지 않으며, 채팅에서는 이를 소비하는 최종 정렬에만 후순위 정책을 적용한다.
