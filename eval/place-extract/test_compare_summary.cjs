@@ -56,8 +56,21 @@ assert.deepEqual([scored(rec(71, [], [])).noPlace, scored(rec(71, [], [])).false
 const notPlace = scored(rec(75, [], [], {notPlace: true}));
 assert.deepEqual([notPlace.failed, notPlace.noPlace, notPlace.falsePositive], [false, true, false]);
 assert.equal(scored(rec(77, ['통영중앙시장'], [])).falsePositive, true);
-// 처리 실패(출력 null)는 기존 규칙대로 '맞음'이 아니라 처리 실패로 따로 센다(판정용 hit은 0).
-assert.deepEqual([scored(rec(84, null, [])).failed, scored(rec(84, null, [])).noPlace], [true, undefined]);
+// 사용자 결정(2026-12-10, "분석을 못 하면 결국엔 성공"): 장소 없음 영상의 처리 실패도 맞음(오탐 아님).
+// 단 처리 실패 칸에는 그대로 센다(숨기지 않음).
+const failedNoPlace = scored(rec(84, null, []));
+assert.deepEqual([failedNoPlace.failed, failedNoPlace.noPlace, failedNoPlace.falsePositive], [true, true, false]);
+const npConfig = [
+    '  - description: "84-youtube_shorts-a"', '    vars: {url: "u", expected: "[]"}',
+    '  - description: "85-youtube_shorts-b"', '    vars: {url: "u", expected: "[\\"가야랜드\\"]"}',
+].join('\n');
+const npSummary = summarize({before: [rec(84, [], []), rec(85, ['가야랜드'], [])],
+    after: [rec(84, null, []), rec(85, null, [])]}, loadExpected(npConfig));
+// 처리 실패 2(84·85 둘 다), 장소 없음 오탐 0/1(84는 맞음), recall 평균은 85(처리 실패)를 빼고 없음.
+assert.match(npSummary.markdown, /\| 쇼츠 \| 후 \| 2 \| - \| - \| - \| - \| 2 \| 0 \| 0\/1 \|/);
+assert.deepEqual(npSummary.missed, ['85']);  // 장소 있는 영상의 처리 실패는 지금처럼 틀림
+// 84는 전(출력 0개)·후(처리 실패) 모두 맞음 — 판정은 그대로, 실패 여부만 바뀜.
+assert.deepEqual(npSummary.changed, [{no: '84', verdict: '실패 여부만 바뀜'}, {no: '85', verdict: '새로 틀림'}]);
 
 // T76 위치 채점(주소만 정답, 56·90·95·96·98): 가짜 좌표 캐시로.
 const {loadAddresses, locationScore, haversineM} = require('./compare_summary.cjs');
@@ -110,11 +123,16 @@ assert.deepEqual(locSummary.changed, [{no: '56', verdict: '새로 맞춤'}]);
 assert.match(locSummary.markdown, /\| 쇼츠 \| 후 \| 3 \| 1\.000 \| 1\.000 \| 1\.000 \| 1\.000 \| 0 \| 0 \| 0\/1 \| 10\.0 \| 1\/1 \|/);
 assert.match(locSummary.markdown, /\| 쇼츠 \| 전\(main\) \| 3 \| 0\.500 \| 0\.500 \| .* \| 0\/1 \|$/m);
 assert.match(locSummary.markdown, /\| 56 \| \["\(주소\) 대전 동구 역전시장길 54"\] \| 위치 채점 \["대전역"\] \| 위치 채점 \["역전시장"\]/);
-// 좌표 캐시가 없으면 0점으로 섞지 않고 비교에서 뺀다.
+// 좌표 캐시가 없으면(카카오 키 없음 등) 0점·실패로 섞지 않고 비교에서 빼서 '위치 채점 대기'로 적는다.
 const pendingSummary = summarize({before: [rec(56, ['처음보는이름'], [])], after: [rec(56, ['역전시장'], [])]}, locExpected, locations);
 assert.deepEqual(pendingSummary.pending, ['56']);
 assert.equal(pendingSummary.byLabel.after.size, 0);
-assert.match(pendingSummary.markdown, /위치 채점 좌표가 없어 뺀 영상 1개: 56\(출력 이름 좌표 없음/);
+assert.match(pendingSummary.markdown, /위치 채점 대기 1개\(.*\): 56\(출력 이름 좌표 없음/);
+assert.match(pendingSummary.markdown, /\| 쇼츠 \| 후 \| 0 \| .* \| 0 \| 0 \| 0\/0 \| - \| 0\/0 \|/);  // 처리 실패 0
+// 캐시 파일이 아예 없을 때(키 없이 location_coords.py를 못 돌림): 정답 주소 좌표도 없음 → 대기.
+const noCache = summarize(locRuns, locExpected, {addresses: loadAddresses(locConfig), coords: {answers: {}, names: {}}});
+assert.deepEqual(noCache.pending, ['56']);
+assert.match(noCache.markdown, /위치 채점 대기 1개\(.*\): 56\(정답 주소 좌표 없음/);
 // 위치 정보를 넘기지 않으면(옛 호출) 기존처럼 이름 채점이다.
 assert.equal(summarize(locRuns, locExpected).byLabel.after.get('56-youtube_shorts-테스트').noPlace, true);
 console.log('compare_summary checks passed');

@@ -4,10 +4,12 @@
 // 정답은 jsonl에 적힌 expected가 아니라 지금의 promptfooconfig.yaml(answers.csv에서 생성)을 영상 번호로 찾아 쓴다 —
 // 실행 뒤 정답을 고쳐도(예: 79번) 다시 돌리지 않고 다시 채점할 수 있다. 지금 정답 목록에 없는 영상은 비교에서 뺀다.
 // 정답이 0개('장소 없음')인 영상은 recall/precision 평균에 넣지 않고 "출력도 0개면 맞음, 아니면 오탐"으로 따로 센다.
+// 이 영상의 처리 실패도 맞음이다(사용자 결정 2026-12-10, ADR 0073) — 처리 실패 칸에는 그대로 센다.
 // 정답이 주소뿐인 영상(설정의 answer_address, T76)은 위치로 채점한다: 출력 이름의 카카오 키워드 검색 1위 좌표가 정답 주소 좌표에서
 // 200m(score.py COORD_MATCH_M) 안이면 맞음. 정답이 1곳이라 recall은 맞으면 1/1(아니면 0), precision은 200m 안 출력 수/출력 수로
 // 다른 영상과 같이 평균에 합친다. 좌표는 location_coords.py가 채운 캐시(eval/extraction/answer_coords.json·name_coords.json)만
-// 읽는다 — 여기서는 API를 부르지 않는다. 캐시에 없는 좌표가 있으면 그 영상은 비교에서 빼고 표 위에 적는다.
+// 읽는다 — 여기서는 API를 부르지 않는다. 캐시에 없는 좌표가 있으면(카카오 키가 없어 location_coords.py를 못 돌린 경우 등)
+// 그 영상은 실패·0점으로 세지 않고 비교에서 빼서 표 위에 '위치 채점 대기'로 적는다.
 const fs = require('node:fs');
 const path = require('node:path');
 const {legacyRecall, legacyPrecision, score} = require('./scoring.cjs');
@@ -73,7 +75,8 @@ function scored(r, expected, location) {
     const names = expected ?? parseNames(r.expected);
     const base = {...r, expected: location ? [`(주소) ${location.address}`] : names,
         failed: !Array.isArray(r.output), location: Boolean(location)};
-    if (base.failed) return base;
+    // '장소 없음' 영상의 처리 실패는 맞음(사용자 결정 2026-12-10, ADR 0073) — 처리 실패 칸에는 그대로 센다.
+    if (base.failed) return !location && names.length === 0 ? {...base, noPlace: true, falsePositive: false} : base;
     if (location) return {...base, noPlace: false, ...locationScore(r.output, location.address, location.coords)};
     if (names.length === 0) {
         // '장소 없음' 영상: 엄격 채점 대신 출력 0개면 맞음, 아니면 오탐.
@@ -99,7 +102,7 @@ const defined = xs => xs.filter(x => x !== undefined);
 
 function row(label, group, rows) {
     const ok = rows.filter(r => !r.failed && !r.noPlace);
-    const noPlace = rows.filter(r => !r.failed && r.noPlace);
+    const noPlace = rows.filter(r => r.noPlace);  // 처리 실패도 포함(맞음으로 셈)
     const located = rows.filter(r => !r.failed && r.location);
     return `| ${group} | ${label} | ${rows.length} | ${fmt(mean(ok.map(r => r.recall)))} | ${fmt(mean(ok.map(r => r.precision)))} | `
         + `${fmt(mean(defined(ok.map(r => r.strictRecall))))} | ${fmt(mean(defined(ok.map(r => r.strictPrecision))))} | `
@@ -108,9 +111,9 @@ function row(label, group, rows) {
         + `${located.filter(r => r.recall === 1).length}/${located.length} |`;
 }
 
-// 장소 없음 영상은 출력 0개를 recall 1로, 오탐을 0으로 본다(판정용).
-const hit = r => r.failed ? 0 : r.noPlace ? (r.falsePositive ? 0 : 1) : r.recall;
-const prec = r => r.failed ? 0 : r.noPlace ? (r.falsePositive ? 0 : 1) : r.precision;
+// 장소 없음 영상은 출력 0개·처리 실패를 recall 1로, 오탐을 0으로 본다(판정용). 장소 있는 영상의 처리 실패는 0.
+const hit = r => r.noPlace ? (r.falsePositive ? 0 : 1) : r.failed ? 0 : r.recall;
+const prec = r => r.noPlace ? (r.falsePositive ? 0 : 1) : r.failed ? 0 : r.precision;
 
 // locations = {addresses: 영상 번호→정답 주소, coords: {answers, names}}. 없으면 위치 채점 영상이 없는 것으로 본다.
 function summarize(runs, currentExpected, locations) {
@@ -135,7 +138,10 @@ function summarize(runs, currentExpected, locations) {
         byLabel.after.delete(c);
     }
     const lines = [`비교한 영상: ${common.size}개 (전 ${runs.before.length}, 후 ${runs.after.length} 기록)`];
-    if (pending.length) lines.push(`위치 채점 좌표가 없어 뺀 영상 ${pending.length}개: ${pendingNote.join(', ')}`);
+    if (pending.length) {
+        lines.push(`위치 채점 대기 ${pending.length}개(좌표 캐시 없음 — 카카오 키로 location_coords.py를 돌린 뒤 다시 채점, `
+            + `실패로 세지 않고 비교에서 뺌): ${pendingNote.join(', ')}`);
+    }
     lines.push('',
         '| 구분 | 전/후 | 영상 | recall | precision | strict recall | strict precision | 처리 실패 | 장소 영상 아님 | 장소 없음 오탐 | 평균 시간(초) | 위치 채점 맞음 |',
         '|---|---|---|---|---|---|---|---|---|---|---|---|');
@@ -145,7 +151,7 @@ function summarize(runs, currentExpected, locations) {
             lines.push(row(label === 'before' ? '전(main)' : '후', group, rows));
         }
     }
-    lines.push('', '바뀐 영상(기존 recall 기준, 처리 실패는 0, 장소 없음 영상은 출력 0개=1·오탐=0, 위치 채점은 200m 안 1곳=1):', '',
+    lines.push('', '바뀐 영상(기존 recall 기준, 처리 실패는 0, 장소 없음 영상은 출력 0개·처리 실패=1·오탐=0, 위치 채점은 200m 안 1곳=1):', '',
         '| 영상 | 정답 | 전 출력 | 후 출력 | 전 recall | 후 recall | 판정 |', '|---|---|---|---|---|---|---|');
     const changed = [];
     for (const c of [...common].sort((a, b) => Number(caseNo(a)) - Number(caseNo(b)))) {
