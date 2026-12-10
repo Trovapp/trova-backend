@@ -38,18 +38,13 @@ def collect_names(record: dict) -> list[str]:
     return names
 
 
-def specific_candidates(names: list[str]) -> list[str]:
-    """지역·동네 이름과 지역·분류 해시태그(#제주동쪽여행코스)를 뺀 1차 후보."""
-    return [n for n in names if not ep.is_area_name(n) and not ep._is_generic_tag(norm(n))]
-
-
 # ---- 비교 후보(대용 규칙) ----
 
 def rule_evidence_position(record: dict, output: list[str]) -> list[str]:
     """후보 1(근거 위치) 상한 추정: 지역·분류를 뺀 1차 후보가 하나뿐인 영상(=다른 후보 없음)의 이름을 모두 버린다.
     실제 규칙은 '그 이름이 제목·해시태그에만 있고 화면·음성 근거가 없을 때'인데, 화면·음성 근거 여부는 JSONL에도
     운영 파이프라인에도 없다(모델이 적는 audit 근거는 검증되지 않은 자기 보고). 그래서 잡는 수·잃는 수 모두 상한이다."""
-    return [] if len(specific_candidates(collect_names(record))) == 1 else output
+    return [] if len(ep.specific_candidates(collect_names(record))) == 1 else output
 
 
 def rule_area_name(record: dict, output: list[str]) -> list[str]:
@@ -58,7 +53,7 @@ def rule_area_name(record: dict, output: list[str]) -> list[str]:
 
 
 def rule_ungrounded(record: dict, output: list[str]) -> list[str]:
-    """후보 4(1차 후보 대응): 지역·분류를 뺀 1차 후보 어느 것과도 이어지지 않는 이름을 버린다."""
+    """후보 4(1차 후보 대응), 모든 영상에 적용: 지역·분류를 뺀 1차 후보 어느 것과도 이어지지 않는 이름을 버린다."""
     candidates = collect_names(record)
     if not candidates:
         return output
@@ -75,8 +70,8 @@ def rule_chosen(record: dict, output: list[str]) -> list[str]:
 RULES = {
     "후보1 근거 위치(상한)": rule_evidence_position,
     "후보2 지역 이름(카카오 대용)": rule_area_name,
-    "후보4 1차 후보 대응": rule_ungrounded,
-    "고른 방법(2+4)": rule_chosen,
+    "후보4 1차 후보 대응(모든 영상)": rule_ungrounded,
+    "고른 방법(2 + 근거 얇은 영상만 4)": rule_chosen,
 }
 
 
@@ -100,7 +95,7 @@ def case_number(record: dict) -> str:
 
 def evaluate(records: list[dict], rule, targets: set[str]) -> dict:
     fixed, names_caught, lost_true, removed_false, examples = [], 0, [], 0, []
-    recalls, precisions = [], []
+    recalls, precisions, no_place_with_output, cases = [], [], 0, 0
     for record in records:
         output = record.get("output")
         if output is None:
@@ -120,13 +115,45 @@ def evaluate(records: list[dict], rule, targets: set[str]) -> dict:
             if output and not after:
                 fixed.append(case_number(record))
         r, p = legacy_scores(after, expected)
-        recalls.append(r)
-        precisions.append(p)
+        if expected:
+            recalls.append(r)
+            if after:
+                precisions.append(p)
+        if not expected and after:
+            no_place_with_output += 1
+        cases += 1
     return {
         "fixed": fixed, "namesCaught": names_caught, "lostTrue": lost_true, "removedFalse": removed_false,
-        "otherFalseRemoved": examples,
-        "recall": sum(recalls) / len(recalls), "precision": sum(precisions) / len(precisions), "cases": len(recalls),
+        "otherFalseRemoved": examples, "noPlaceWithOutput": no_place_with_output,
+        "recall": sum(recalls) / len(recalls), "precision": sum(precisions) / len(precisions), "cases": cases,
     }
+
+
+def load_records(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def render_table(records: list[dict], targets: set[str]) -> str:
+    target_names = sum(len(r.get("output") or []) for r in records if case_number(r) in targets)
+    base = evaluate(records, lambda record, output: output, targets)
+    lines = [
+        f"영상 {base['cases']}개, 대상 오탐 영상 {len(targets)}개(이름 {target_names}개). "
+        "recall·precision은 정답이 있는 영상의 평균(legacy 포함 채점), 장소 없음 영상은 따로 셈.",
+        "| 방법 | 대상 영상 해결 | 대상 이름 제거 | 잃는 정답 이름 | 그 밖에 지운 오답 이름 | 장소 없음 영상 오탐 | recall | precision |",
+        "|---|---|---|---|---|---|---|---|",
+        f"| 지금(필터 없음) | 0/{len(targets)} | 0/{target_names} | 0 | 0 | {base['noPlaceWithOutput']} "
+        f"| {base['recall']:.3f} | {base['precision']:.3f} |",
+    ]
+    for label, rule in RULES.items():
+        result = evaluate(records, rule, targets)
+        lost = ", ".join(result["lostTrue"]) or "없음"
+        other = ", ".join(result["otherFalseRemoved"]) or "없음"
+        lines.append(
+            f"| {label} | {len(result['fixed'])}/{len(targets)} ({','.join(result['fixed']) or '-'}) "
+            f"| {result['namesCaught']}/{target_names} | {len(result['lostTrue'])} ({lost}) "
+            f"| {len(result['otherFalseRemoved'])} ({other}) | {result['noPlaceWithOutput']} "
+            f"| {result['recall']:.3f} | {result['precision']:.3f} |")
+    return "\n".join(lines)
 
 
 def main() -> None:
@@ -134,22 +161,8 @@ def main() -> None:
     parser.add_argument("jsonl", type=Path)
     parser.add_argument("--targets", default=DEFAULT_TARGETS)
     args = parser.parse_args()
-    records = [json.loads(line) for line in args.jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
     targets = {t.strip() for t in args.targets.split(",") if t.strip()}
-    target_names = sum(len(r.get("output") or []) for r in records if case_number(r) in targets)
-
-    base = evaluate(records, lambda record, output: output, targets)
-    print(f"영상 {base['cases']}개, 대상 오탐 영상 {len(targets)}개(이름 {target_names}개)")
-    print("| 방법 | 대상 영상 해결 | 대상 이름 제거 | 잃는 정답 이름 | 그 밖에 지운 오탐 | recall | precision |")
-    print("|---|---|---|---|---|---|---|")
-    print(f"| 지금(필터 없음) | 0/{len(targets)} | 0/{target_names} | 0 | 0 | {base['recall']:.3f} | {base['precision']:.3f} |")
-    for label, rule in RULES.items():
-        result = evaluate(records, rule, targets)
-        lost = ", ".join(result["lostTrue"]) or "없음"
-        other = ", ".join(result["otherFalseRemoved"]) or "없음"
-        print(f"| {label} | {len(result['fixed'])}/{len(targets)} ({','.join(result['fixed']) or '-'}) "
-              f"| {result['namesCaught']}/{target_names} | {len(result['lostTrue'])} ({lost}) "
-              f"| {len(result['otherFalseRemoved'])} ({other}) | {result['recall']:.3f} | {result['precision']:.3f} |")
+    print(render_table(load_records(args.jsonl), targets))
 
 
 if __name__ == "__main__":
