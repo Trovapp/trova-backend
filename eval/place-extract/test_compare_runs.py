@@ -78,7 +78,7 @@ class LoadTestsTest(unittest.TestCase):
         located = sorted(int(t["case"].split("-", 1)[0]) for t in tests if "answer_address" in t)
         self.assertEqual(located, [56, 90, 95, 96, 98])
         empty = sorted(int(t["case"].split("-", 1)[0]) for t in tests if t["expected"] == "[]" and "answer_address" not in t)
-        self.assertTrue({71, 75, 77, 84, 85, 86} <= set(empty))
+        self.assertEqual(empty, [5, 14, 15, 16, 25, 40, 65, 91, 92])  # '장소 없음' 9개(71·75·77·84·85·86은 장소 정답)
 
 
 if __name__ == "__main__":

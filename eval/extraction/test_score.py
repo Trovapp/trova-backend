@@ -43,8 +43,12 @@ class LoadAnswersTest(unittest.TestCase):
     def test_주소만_정답은_남기고_빈_줄은_장소_없음으로_둔다(self):
         answers = score.load_answers()
         self.assertEqual([a["address_or_kakao_url"] for a in answers[56]], ["대전 동구 역전시장길 54"])
-        for no in (71, 75, 77, 84, 85, 86, 40):
+        for no in (5, 14, 15, 16, 25, 40, 65, 91, 92):  # '장소 없음' 9개
             self.assertEqual(answers[no], [], no)
+        # 71·75·77·84·85·86은 사용자 정답 문서(2026-12-10)의 장소 정답이다('장소 없음'으로 넣은 것은 실수).
+        names = {no: [a["place_name"] for a in answers[no]] for no in (71, 75, 77, 84, 85, 86)}
+        self.assertEqual(names, {71: ["김종구식맛치킨 전주점"], 75: ["가평화로산장"], 77: ["통영중앙시장"],
+                                 84: ["평창 알파인코스터"], 85: ["문발애직화불백"], 86: ["두물머리 연핫도그"]})
 
 
 if __name__ == "__main__":

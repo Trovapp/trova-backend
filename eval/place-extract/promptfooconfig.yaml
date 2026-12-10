@@ -133,7 +133,7 @@ tests:  # 아래는 build_config.py가 만든다 — 손으로 고치지 말 것
   - description: "70-youtube_shorts-전주"
     vars: {url: "https://www.youtube.com/shorts/rlYQrrPj0zs", expected: "[\"풍년제과 본점\"]"}
   - description: "71-youtube_shorts-전주"
-    vars: {url: "https://www.youtube.com/shorts/kyW-AFh7zK4", expected: "[]"}
+    vars: {url: "https://www.youtube.com/shorts/kyW-AFh7zK4", expected: "[\"김종구식맛치킨 전주점\"]"}
   - description: "72-youtube_shorts-경주"
     vars: {url: "https://www.youtube.com/shorts/6nTgdYJmFmU", expected: "[\"경주월드\"]"}
   - description: "73-youtube_shorts-대구"
@@ -141,11 +141,11 @@ tests:  # 아래는 build_config.py가 만든다 — 손으로 고치지 말 것
   - description: "74-youtube_shorts-대구"
     vars: {url: "https://www.youtube.com/shorts/8R_dY40Igs0", expected: "[\"서문시장\"]"}
   - description: "75-youtube_shorts-가평"
-    vars: {url: "https://www.youtube.com/shorts/sfGCwgNkcsM", expected: "[]"}
+    vars: {url: "https://www.youtube.com/shorts/sfGCwgNkcsM", expected: "[\"가평화로산장\"]"}
   - description: "76-youtube_shorts-통영"
     vars: {url: "https://www.youtube.com/shorts/1Pt5FFslLvg", expected: "[\"아라마린 요트투어\"]"}
   - description: "77-youtube_shorts-통영"
-    vars: {url: "https://www.youtube.com/shorts/ErZOvvzGr4w", expected: "[]"}
+    vars: {url: "https://www.youtube.com/shorts/ErZOvvzGr4w", expected: "[\"통영중앙시장\"]"}
   - description: "78-youtube_shorts-안동"
     vars: {url: "https://www.youtube.com/shorts/Nx1bSDroVSE", expected: "[\"안동 구시장 떡볶이 골목\"]"}
   - description: "79-youtube_shorts-순천"
@@ -159,11 +159,11 @@ tests:  # 아래는 build_config.py가 만든다 — 손으로 고치지 말 것
   - description: "83-youtube_shorts-여수"
     vars: {url: "https://www.youtube.com/shorts/Q0TdszK9PCA", expected: "[\"바다김밥\"]"}
   - description: "84-youtube_shorts-평창"
-    vars: {url: "https://www.youtube.com/shorts/kKXe4_E10F4", expected: "[]"}
+    vars: {url: "https://www.youtube.com/shorts/kKXe4_E10F4", expected: "[\"평창 알파인코스터\"]"}
   - description: "85-youtube_shorts-파주"
-    vars: {url: "https://www.youtube.com/shorts/oUS7J61v_Pg", expected: "[]"}
+    vars: {url: "https://www.youtube.com/shorts/oUS7J61v_Pg", expected: "[\"문발애직화불백\"]"}
   - description: "86-youtube_shorts-양평"
-    vars: {url: "https://www.youtube.com/shorts/kPSVuQoXQYo", expected: "[]"}
+    vars: {url: "https://www.youtube.com/shorts/kPSVuQoXQYo", expected: "[\"두물머리 연핫도그\"]"}
   - description: "87-instagram_reel-강릉"
     vars: {url: "https://www.instagram.com/reel/DPP3OZvjiXN/", expected: "[\"강릉짬뽕오징어순대\"]"}
   - description: "88-instagram_reel-안동"
