@@ -73,29 +73,37 @@ assert.deepEqual(npSummary.missed, ['85']);  // 장소 있는 영상의 처리 �
 assert.deepEqual(npSummary.changed, [{no: '84', verdict: '실패 여부만 바뀜'}, {no: '85', verdict: '새로 틀림'}]);
 
 // T76 위치 채점(주소만 정답, 56·90·95·96·98): 가짜 좌표 캐시로.
+// 이름 좌표는 정답 주소마다 따로 캐시한다(정답 좌표 반경 안 키워드 1위 — 같은 이름도 영상 지역마다 다른 지점).
 const {loadAddresses, locationScore, haversineM} = require('./compare_summary.cjs');
 const ANSWER = [36.3320, 127.4340];
+const ADDR = '대전 동구 역전시장길 54';
 const coords = {
-    answers: {'대전 동구 역전시장길 54': ANSWER, '못찾는주소': null},
+    answers: {[ADDR]: ANSWER, '못찾는주소': null},
     names: {
-        '역전시장': [36.3320 + 0.0010, 127.4340],  // 약 111m — 200m 안
-        '대전역': [36.3320 + 0.0030, 127.4340],   // 약 334m — 200m 밖
-        '없는가게': null,                          // 카카오 결과 없음
+        [ADDR]: {
+            '역전시장': [36.3320 + 0.0010, 127.4340],  // 약 111m — 200m 안
+            '대전역': [36.3320 + 0.0030, 127.4340],   // 약 334m — 200m 밖
+            '없는가게': null,                          // 정답 지역 안 카카오 결과 없음 → 위치 못 찾음(틀림)
+        },
     },
 };
-assert.ok(Math.abs(haversineM(ANSWER, coords.names['역전시장']) - 111) < 2);
-const inside = locationScore(['역전시장'], '대전 동구 역전시장길 54', coords);
+assert.ok(Math.abs(haversineM(ANSWER, coords.names[ADDR]['역전시장']) - 111) < 2);
+const inside = locationScore(['역전시장'], ADDR, coords);
 assert.deepEqual([inside.recall, inside.precision, inside.strictRecall, inside.strictPrecision], [1, 1, 1, 1]);
-const outside = locationScore(['대전역'], '대전 동구 역전시장길 54', coords);
+const outside = locationScore(['대전역'], ADDR, coords);
 assert.deepEqual([outside.recall, outside.precision], [0, 0]);
-const mixed = locationScore(['역전시장', '대전역'], '대전 동구 역전시장길 54', coords);
+const mixed = locationScore(['역전시장', '대전역'], ADDR, coords);
 assert.deepEqual([mixed.recall, mixed.precision], [1, 0.5]);
-const twoNear = locationScore(['역전시장', '역전시장'], '대전 동구 역전시장길 54', coords);
+const twoNear = locationScore(['역전시장', '역전시장'], ADDR, coords);
 assert.deepEqual([twoNear.precision, twoNear.strictPrecision], [1, 0.5]);  // 정답 1곳 — 엄격은 1번만 대응
-const noKakao = locationScore(['없는가게'], '대전 동구 역전시장길 54', coords);
-assert.deepEqual([noKakao.recall, noKakao.precision, noKakao.locationError], [0, 0, undefined]);
-assert.deepEqual([locationScore([], '대전 동구 역전시장길 54', coords).recall, locationScore([], '대전 동구 역전시장길 54', coords).precision], [0, 1]);
-assert.match(locationScore(['처음보는이름'], '대전 동구 역전시장길 54', coords).locationError, /출력 이름 좌표 없음/);
+// 지역 안에서 못 찾은 이름은 '위치 채점 대기'가 아니라 '위치 못 찾음'(틀림)이다.
+const noKakao = locationScore(['없는가게'], ADDR, coords);
+assert.deepEqual([noKakao.recall, noKakao.precision, noKakao.locationError, noKakao.notFound], [0, 0, undefined, ['없는가게']]);
+assert.deepEqual([locationScore([], ADDR, coords).recall, locationScore([], ADDR, coords).precision], [0, 1]);
+assert.match(locationScore(['처음보는이름'], ADDR, coords).locationError, /출력 이름 좌표 없음/);
+// 다른 정답 주소에서 찾은 같은 이름의 좌표는 쓰지 않는다(전국 1위·다른 지점으로 굳지 않게).
+const otherArea = {answers: {...coords.answers, '전북 익산시 어딘가': [35.94, 126.95]}, names: coords.names};
+assert.match(locationScore(['역전시장'], '전북 익산시 어딘가', otherArea).locationError, /출력 이름 좌표 없음/);
 assert.match(locationScore(['역전시장'], '캐시에없는주소', coords).locationError, /정답 주소 좌표 없음/);
 assert.match(locationScore(['역전시장'], '못찾는주소', coords).locationError, /정답 주소를 찾지 못함/);
 
@@ -109,7 +117,7 @@ const locConfig = [
 ].join('\n');
 const locExpected = loadExpected(locConfig);
 assert.deepEqual([...locExpected.keys()], ['56', '1', '71']);
-assert.deepEqual([...loadAddresses(locConfig)], [['56', '대전 동구 역전시장길 54']]);
+assert.deepEqual([...loadAddresses(locConfig)], [['56', ADDR]]);
 const locations = {addresses: loadAddresses(locConfig), coords};
 const locRuns = {
     before: [rec(56, ['대전역'], []), rec(1, ['가야랜드'], []), rec(71, [], [])],
@@ -119,10 +127,22 @@ const locSummary = summarize(locRuns, locExpected, locations);
 const loc56 = locSummary.byLabel.after.get('56-youtube_shorts-테스트');
 assert.deepEqual([loc56.location, loc56.noPlace, loc56.recall], [true, false, 1]);  // 빈 정답('장소 없음')으로 채점하지 않는다
 assert.deepEqual(locSummary.changed, [{no: '56', verdict: '새로 맞춤'}]);
-// 위치 채점 영상도 recall 평균에 합친다(56: 1, 1: 1 → 1.000), 위치 채점 맞음 칸 1/1, 장소 없음 0/1.
-assert.match(locSummary.markdown, /\| 쇼츠 \| 후 \| 3 \| 1\.000 \| 1\.000 \| 1\.000 \| 1\.000 \| 0 \| 0 \| 0\/1 \| 10\.0 \| 1\/1 \|/);
-assert.match(locSummary.markdown, /\| 쇼츠 \| 전\(main\) \| 3 \| 0\.500 \| 0\.500 \| .* \| 0\/1 \|$/m);
+// 위치 채점은 본 표(이름 채점) 숫자에 합치지 않는다 — 영상 수·recall·처리 실패는 이름 채점 영상(1·71)만, 마지막 칸에만 위치 채점.
+assert.match(locSummary.markdown, /\| 쇼츠 \| 후 \| 2 \| 1\.000 \| 1\.000 \| 1\.000 \| 1\.000 \| 0 \| 0 \| 0\/1 \| 10\.0 \| 1\/1 \|/);
+// 전: 56(200m 밖)을 합쳤다면 recall 0.500 — 이름 채점만이라 1.000, 위치 채점 맞음 0/1.
+assert.match(locSummary.markdown, /\| 쇼츠 \| 전\(main\) \| 2 \| 1\.000 \| 1\.000 \| .* \| 0\/1 \|$/m);
+assert.match(locSummary.markdown, /위치 채점은 같은 건물·시장의 다른 가게도 맞음이 될 수 있는 근사치/);
 assert.match(locSummary.markdown, /\| 56 \| \["\(주소\) 대전 동구 역전시장길 54"\] \| 위치 채점 \["대전역"\] \| 위치 채점 \["역전시장"\]/);
+// 위치 채점 영상의 처리 실패는 본 표 처리 실패 칸이 아니라 위치 채점 분모(n/5)에 틀림으로 들어간다.
+const failedLoc = summarize({before: [rec(56, ['역전시장'], []), rec(1, ['가야랜드'], [])],
+    after: [rec(56, null, []), rec(1, ['가야랜드'], [])]}, locExpected, locations);
+assert.match(failedLoc.markdown, /\| 쇼츠 \| 후 \| 1 \| 1\.000 \| 1\.000 \| 1\.000 \| 1\.000 \| 0 \| 0 \| 0\/0 \| 10\.0 \| 0\/1 \|/);
+assert.deepEqual(failedLoc.missed, ['56']);
+// 지역 안에서 못 찾은 이름은 대기로 빼지 않고 틀림으로 세며, 바뀐 영상 표에 '위치 못 찾음'으로 보인다.
+const notFoundSummary = summarize({before: [rec(56, ['역전시장'], [])], after: [rec(56, ['없는가게'], [])]}, locExpected, locations);
+assert.deepEqual(notFoundSummary.pending, []);
+assert.deepEqual(notFoundSummary.changed, [{no: '56', verdict: '새로 틀림'}]);
+assert.match(notFoundSummary.markdown, /위치 못 찾음: 없는가게/);
 // 좌표 캐시가 없으면(카카오 키 없음 등) 0점·실패로 섞지 않고 비교에서 빼서 '위치 채점 대기'로 적는다.
 const pendingSummary = summarize({before: [rec(56, ['처음보는이름'], [])], after: [rec(56, ['역전시장'], [])]}, locExpected, locations);
 assert.deepEqual(pendingSummary.pending, ['56']);
@@ -133,6 +153,10 @@ assert.match(pendingSummary.markdown, /\| 쇼츠 \| 후 \| 0 \| .* \| 0 \| 0 \| 
 const noCache = summarize(locRuns, locExpected, {addresses: loadAddresses(locConfig), coords: {answers: {}, names: {}}});
 assert.deepEqual(noCache.pending, ['56']);
 assert.match(noCache.markdown, /위치 채점 대기 1개\(.*\): 56\(정답 주소 좌표 없음/);
-// 위치 정보를 넘기지 않으면(옛 호출) 기존처럼 이름 채점이다.
-assert.equal(summarize(locRuns, locExpected).byLabel.after.get('56-youtube_shorts-테스트').noPlace, true);
+// 위치 정보(locations) 없이 불러도 주소 정답 영상을 '장소 없음'으로 채점하지 않고 '위치 채점 대기'로 뺀다.
+const noLocations = summarize(locRuns, locExpected);
+assert.equal(noLocations.byLabel.after.has('56-youtube_shorts-테스트'), false);
+assert.deepEqual(noLocations.pending, ['56']);
+assert.match(noLocations.markdown, /위치 채점 대기 1개\(.*\): 56\(위치 좌표 없이 채점/);
+assert.match(noLocations.markdown, /\| 쇼츠 \| 후 \| 2 \| 1\.000 \| 1\.000 \| .* \| 0\/1 \| 10\.0 \| 0\/0 \|/);
 console.log('compare_summary checks passed');

@@ -5,11 +5,12 @@
 // 실행 뒤 정답을 고쳐도(예: 79번) 다시 돌리지 않고 다시 채점할 수 있다. 지금 정답 목록에 없는 영상은 비교에서 뺀다.
 // 정답이 0개('장소 없음')인 영상은 recall/precision 평균에 넣지 않고 "출력도 0개면 맞음, 아니면 오탐"으로 따로 센다.
 // 이 영상의 처리 실패도 맞음이다(사용자 결정 2026-12-10, ADR 0073) — 처리 실패 칸에는 그대로 센다.
-// 정답이 주소뿐인 영상(설정의 answer_address, T76)은 위치로 채점한다: 출력 이름의 카카오 키워드 검색 1위 좌표가 정답 주소 좌표에서
-// 200m(score.py COORD_MATCH_M) 안이면 맞음. 정답이 1곳이라 recall은 맞으면 1/1(아니면 0), precision은 200m 안 출력 수/출력 수로
-// 다른 영상과 같이 평균에 합친다. 좌표는 location_coords.py가 채운 캐시(eval/extraction/answer_coords.json·name_coords.json)만
-// 읽는다 — 여기서는 API를 부르지 않는다. 캐시에 없는 좌표가 있으면(카카오 키가 없어 location_coords.py를 못 돌린 경우 등)
-// 그 영상은 실패·0점으로 세지 않고 비교에서 빼서 표 위에 '위치 채점 대기'로 적는다.
+// 정답이 주소뿐인 영상(설정의 answer_address, T76)은 위치로 채점한다: 출력 이름의 카카오 키워드 검색 1위(정답 좌표 반경 20km 안)
+// 좌표가 정답 주소 좌표에서 200m(score.py COORD_MATCH_M) 안이면 맞음. 반경 안 결과가 없는 이름은 '위치 못 찾음'(틀림).
+// 같은 건물·시장의 다른 가게도 맞음이 될 수 있는 근사치라 본 표 숫자(recall·precision·처리 실패 등)에는 합치지 않고
+// 마지막 칸 '위치 채점 맞음 n/전체'에만 센다(ADR 0073). 좌표는 location_coords.py가 채운 캐시(eval/extraction/answer_coords.json·
+// name_coords.json)만 읽는다 — 여기서는 API를 부르지 않는다. 캐시에 없는 좌표가 있거나 위치 정보 없이 불리면
+// 그 영상은 실패·0점·'장소 없음'으로 세지 않고 비교에서 빼서 표 위에 '위치 채점 대기'로 적는다.
 const fs = require('node:fs');
 const path = require('node:path');
 const {legacyRecall, legacyPrecision, score} = require('./scoring.cjs');
@@ -40,10 +41,14 @@ function parseTests(text) {
     return tests;
 }
 
-// 영상 번호 → 정답 이름 배열.
-const loadExpected = text => new Map(parseTests(text).map(([no, names]) => [no, names]));
 // 영상 번호 → 정답 주소(위치 채점 영상만).
 const loadAddresses = text => new Map(parseTests(text).filter(t => t[2]).map(([no, , address]) => [no, address]));
+// 영상 번호 → 정답 이름 배열. 위치 채점 영상 번호도 같이 들고 다녀(addresses) 위치 정보 없이 불려도 '장소 없음'으로 채점하지 않는다.
+function loadExpected(text) {
+    const expected = new Map(parseTests(text).map(([no, names]) => [no, names]));
+    expected.addresses = loadAddresses(text);
+    return expected;
+}
 
 function haversineM(a, b) {
     const rad = x => x * Math.PI / 180;
@@ -52,19 +57,23 @@ function haversineM(a, b) {
     return 2 * 6371000 * Math.asin(Math.sqrt(h));
 }
 
-// 위치 채점. coords = {answers: 주소→[위도,경도]|null, names: 이름→[위도,경도]|null}(location_coords.py 캐시).
-// 캐시에 아직 없는 주소·이름이 있으면 채점하지 않고 locationError로 표시한다.
+// 위치 채점. coords = {answers: 주소→[위도,경도]|null, names: 정답 주소→{이름→[위도,경도]|null}}(location_coords.py 캐시).
+// 이름 좌표는 정답 주소마다 따로(그 정답 좌표 반경 안 1위) — 다른 영상에서 찾은 같은 이름 좌표는 쓰지 않는다.
+// 캐시에 아직 없는 주소·이름이 있거나 coords가 없으면 채점하지 않고 locationError로 표시한다.
 function locationScore(output, address, coords) {
+    if (!coords) return {locationError: '위치 좌표 없이 채점 호출(locations 없음)'};
     if (!Object.hasOwn(coords.answers, address)) return {locationError: '정답 주소 좌표 없음(location_coords.py 먼저)'};
     const answer = coords.answers[address];
     if (!answer) return {locationError: '카카오에서 정답 주소를 찾지 못함'};
-    const unknown = output.filter(name => !Object.hasOwn(coords.names, name));
+    const names = coords.names[address] || {};
+    const unknown = output.filter(name => !Object.hasOwn(names, name));
     if (unknown.length) return {locationError: `출력 이름 좌표 없음(location_coords.py 먼저): ${unknown.join(', ')}`};
-    // 카카오 결과가 없는 이름(null)은 위치를 모르므로 맞음으로 세지 않는다.
-    const near = output.filter(name => coords.names[name] && haversineM(coords.names[name], answer) <= LOCATION_MATCH_M);
+    // 정답 지역 안 카카오 결과가 없는 이름(null)은 '위치 못 찾음' — 맞음으로 세지 않는다(틀림).
+    const notFound = output.filter(name => !names[name]);
+    const near = output.filter(name => names[name] && haversineM(names[name], answer) <= LOCATION_MATCH_M);
     const recall = near.length > 0 ? 1 : 0;
     return {recall, precision: output.length ? near.length / output.length : 1,
-        strictRecall: recall, strictPrecision: output.length ? Math.min(near.length, 1) / output.length : 1, nearby: near};
+        strictRecall: recall, strictPrecision: output.length ? Math.min(near.length, 1) / output.length : 1, nearby: near, notFound};
 }
 
 // jsonl의 expected는 JSON 문자열("[\"가야랜드\"]")로 적혀 있다. 배열이 와도 받는다.
@@ -100,29 +109,33 @@ const mean = xs => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 const fmt = (x, digits = 3) => x === null ? '-' : x.toFixed(digits);
 const defined = xs => xs.filter(x => x !== undefined);
 
-function row(label, group, rows) {
+// 본 표 칸은 이름 채점 영상만 센다. 위치 채점 영상(처리 실패 포함)은 마지막 칸 '맞음/전체'에만 센다(ADR 0073).
+function row(label, group, allRows) {
+    const located = allRows.filter(r => r.location);
+    const rows = allRows.filter(r => !r.location);
     const ok = rows.filter(r => !r.failed && !r.noPlace);
     const noPlace = rows.filter(r => r.noPlace);  // 처리 실패도 포함(맞음으로 셈)
-    const located = rows.filter(r => !r.failed && r.location);
     return `| ${group} | ${label} | ${rows.length} | ${fmt(mean(ok.map(r => r.recall)))} | ${fmt(mean(ok.map(r => r.precision)))} | `
         + `${fmt(mean(defined(ok.map(r => r.strictRecall))))} | ${fmt(mean(defined(ok.map(r => r.strictPrecision))))} | `
         + `${rows.filter(r => r.failed).length} | ${rows.filter(r => r.notPlace).length} | `
         + `${noPlace.filter(r => r.falsePositive).length}/${noPlace.length} | ${fmt(mean(rows.map(r => r.seconds)), 1)} | `
-        + `${located.filter(r => r.recall === 1).length}/${located.length} |`;
+        + `${located.filter(r => !r.failed && r.recall === 1).length}/${located.length} |`;
 }
 
 // 장소 없음 영상은 출력 0개·처리 실패를 recall 1로, 오탐을 0으로 본다(판정용). 장소 있는 영상의 처리 실패는 0.
 const hit = r => r.noPlace ? (r.falsePositive ? 0 : 1) : r.failed ? 0 : r.recall;
 const prec = r => r.noPlace ? (r.falsePositive ? 0 : 1) : r.failed ? 0 : r.precision;
 
-// locations = {addresses: 영상 번호→정답 주소, coords: {answers, names}}. 없으면 위치 채점 영상이 없는 것으로 본다.
+// locations = {addresses: 영상 번호→정답 주소, coords: {answers, names}}. 없으면 loadExpected가 들고 온 위치 채점 영상은
+// '장소 없음'으로 채점하지 않고 '위치 채점 대기'로 뺀다.
 function summarize(runs, currentExpected, locations) {
     const pick = r => !currentExpected || currentExpected.has(caseNo(r.case));
     const afterCases = new Set(runs.after.filter(pick).map(r => r.case));
     const common = new Set(runs.before.filter(pick).map(r => r.case).filter(c => afterCases.has(c)));
+    const addresses = locations ? locations.addresses : currentExpected && currentExpected.addresses;
     const locationOf = c => {
-        const address = locations && locations.addresses.get(caseNo(c));
-        return address ? {address, coords: locations.coords} : undefined;
+        const address = addresses && addresses.get(caseNo(c));
+        return address ? {address, coords: locations && locations.coords} : undefined;
     };
     const byLabel = {};
     for (const label of ['before', 'after']) {
@@ -139,7 +152,7 @@ function summarize(runs, currentExpected, locations) {
     }
     const lines = [`비교한 영상: ${common.size}개 (전 ${runs.before.length}, 후 ${runs.after.length} 기록)`];
     if (pending.length) {
-        lines.push(`위치 채점 대기 ${pending.length}개(좌표 캐시 없음 — 카카오 키로 location_coords.py를 돌린 뒤 다시 채점, `
+        lines.push(`위치 채점 대기 ${pending.length}개(좌표 없음 — 카카오 키로 location_coords.py를 돌린 뒤 다시 채점, `
             + `실패로 세지 않고 비교에서 뺌): ${pendingNote.join(', ')}`);
     }
     lines.push('',
@@ -151,6 +164,8 @@ function summarize(runs, currentExpected, locations) {
             lines.push(row(label === 'before' ? '전(main)' : '후', group, rows));
         }
     }
+    lines.push('', '본 표 숫자는 이름 채점 영상만이다. 마지막 칸(위치 채점 맞음 = 200m 안 출력이 있는 영상/위치 채점 영상, 처리 실패·위치 못 찾음은 틀림)은 '
+        + '따로 센다 — 위치 채점은 같은 건물·시장의 다른 가게도 맞음이 될 수 있는 근사치다.');
     lines.push('', '바뀐 영상(기존 recall 기준, 처리 실패는 0, 장소 없음 영상은 출력 0개·처리 실패=1·오탐=0, 위치 채점은 200m 안 1곳=1):', '',
         '| 영상 | 정답 | 전 출력 | 후 출력 | 전 recall | 후 recall | 판정 |', '|---|---|---|---|---|---|---|');
     const changed = [];
@@ -161,7 +176,8 @@ function summarize(runs, currentExpected, locations) {
         const verdict = ar > br ? '새로 맞춤' : ar < br ? '새로 틀림' : ap > bp ? '오탐 줄어듦' : ap < bp ? '오탐 늘어남' : '실패 여부만 바뀜';
         changed.push({no: caseNo(c), verdict});
         const show = r => r.failed ? `실패: ${(r.error || '').slice(0, 60)}`
-            : (r.location ? '위치 채점 ' : '') + (r.notPlace ? '장소 아님 ' : '') + JSON.stringify(r.output);
+            : (r.location ? '위치 채점 ' : '') + (r.notPlace ? '장소 아님 ' : '') + JSON.stringify(r.output)
+                + (r.notFound && r.notFound.length ? ` 위치 못 찾음: ${r.notFound.join(', ')}` : '');
         lines.push(`| ${caseNo(c)} | ${JSON.stringify(a.expected)} | ${show(b)} | ${show(a)} | ${fmt(br, 2)} | ${fmt(ar, 2)} | ${verdict} |`);
     }
     const missed = [...byLabel.after.values()].filter(r => !r.noPlace && hit(r) < 1)

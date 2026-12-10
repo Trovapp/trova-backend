@@ -4,7 +4,9 @@
     KAKAO_REST_API_KEY=<키> python3 eval/place-extract/location_coords.py <compare_runs 결과 폴더>
 
 - 정답 주소 → eval/extraction/answer_coords.json — Part A(score.py)의 answer_coord를 그대로 쓴다(주소 검색, 없으면 키워드 검색).
-- 분석이 낸 장소 이름 → eval/extraction/name_coords.json — 카카오 키워드 검색 1위의 좌표(결과가 없으면 null).
+- 분석이 낸 장소 이름 → eval/extraction/name_coords.json({정답 주소: {이름: 좌표|null}}) — 정답 주소 좌표에서 반경
+  NAME_SEARCH_RADIUS_M 안의 카카오 키워드 검색 1위(정확도순). 전국 1위를 쓰면 체인점·흔한 이름이 다른 지역 지점으로 굳는다(ADR 0073).
+  반경 안 결과가 없으면 null — 채점에서 '위치 못 찾음'(틀림)이다. 정답 주소 좌표를 못 받은 영상은 이름을 찾지 않는다.
 - 캐시에 있는 값은 다시 부르지 않는다(재현성). 위치 채점 영상(promptfooconfig.yaml의 answer_address)의 출력만 찾는다.
 - 키는 환경 변수로만 읽고 출력·캐시에 남기지 않는다. 채점(거리 계산)은 compare_summary.cjs가 캐시만 읽어 한다(API 호출 없음).
 """
@@ -23,30 +25,34 @@ import score  # noqa: E402
 
 ANSWER_CACHE = score.COORD_CACHE
 NAME_CACHE = EXTRACTION / "name_coords.json"
+NAME_SEARCH_RADIUS_M = 20000  # 정답 좌표 중심 20km(카카오 radius 최대) — 시·군 단위 '그 지역 안 1위'
 
 
-def kakao_keyword_top(name: str) -> list[dict]:
-    return score.kakao("/v2/local/search/keyword.json", {"query": name, "size": 1}).get("documents", [])
+def kakao_keyword_near(name: str, center: tuple) -> list[dict]:
+    """정답 좌표(center = 위도, 경도) 반경 안에서 정확도순 1위."""
+    params = {"query": name, "size": 1, "y": center[0], "x": center[1], "radius": NAME_SEARCH_RADIUS_M}
+    return score.kakao("/v2/local/search/keyword.json", params).get("documents", [])
 
 
-def name_coord(name: str, cache: dict, search=kakao_keyword_top):
+def name_coord(name: str, center: tuple, cache: dict, search=kakao_keyword_near):
     if name not in cache:
-        docs = search(name)
+        docs = search(name, center)
         cache[name] = [float(docs[0]["y"]), float(docs[0]["x"])] if docs else None
     return cache[name]
 
 
 def fill(tests: list[dict], records: list[dict], answer_cache: dict, name_cache: dict,
-         answer_lookup=score.answer_coord, search=kakao_keyword_top) -> dict:
+         answer_lookup=score.answer_coord, search=kakao_keyword_near) -> dict:
     """위치 채점 영상의 정답 주소와 출력 이름을 캐시에 채운다. 처리 실패(출력 없음) 기록은 건너뛴다."""
     addresses = {t["case"].split("-", 1)[0]: t["answer_address"] for t in tests if t.get("answer_address")}
-    for address in addresses.values():
-        answer_lookup({"place_name": "", "address_or_kakao_url": address}, answer_cache)
+    centers = {address: answer_lookup({"place_name": "", "address_or_kakao_url": address}, answer_cache)
+               for address in addresses.values()}
     names = 0
     for record in records:
-        if record["case"].split("-", 1)[0] in addresses and isinstance(record.get("output"), list):
+        address = addresses.get(record["case"].split("-", 1)[0])
+        if address and centers[address] and isinstance(record.get("output"), list):
             for name in record["output"]:
-                name_coord(name, name_cache, search)
+                name_coord(name, tuple(centers[address]), name_cache.setdefault(address, {}), search)
                 names += 1
     return {"addresses": len(addresses), "names": names}
 
