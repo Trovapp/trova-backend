@@ -121,6 +121,13 @@
 | `묶음_사실_조회는_따로_조회한_카카오_임베딩_개인화와_줄_순서_유사도_비트가_같다` | 중복 신호·영벡터·임베딩 없음·동점 벡터·신호 없는 사용자에서 따로 조회와 비트 단위로 같음 |
 | `요청당_SQL_지표는_빈_시간_1_2_3개에_4_7_10이다` | 운영 지표 `trova.db.queries.per.request` 값 |
 
+검증 지적으로 더한 `FirstVisitNeighborhoodEquivalenceTest`(실제 pgvector 도커) — 처음 보는 동네에서 묶음 경로와 이전 경로(묶음 조회가 null을 돌려줘 main처럼 따로 조회)의 응답이 같은지:
+
+| 테스트 | 지키는 것 |
+|---|---|
+| `처음_보는_동네의_빈_시간_추천은_묶음_경로와_이전_경로의_후보_순서_점수가_같다` | 기존 후보 5곳 + 카탈로그에 없던 새 후보 5곳(한 곳은 내 저장 장소 카카오 분류가 병원이라 빠짐). 두 경로 모두 새 후보가 없는 상태에서 시작해 `upsertAll`이 트랜잭션 밖 조회 → 쓰기 트랜잭션(prefetched, 새 후보 묶음 INSERT)을 탄다. 묶음 경로는 묶음 조회가 값을 돌려주고 새 후보 4곳의 임베딩을 만들어(`stats.places() > 0`) 저장 뒤 개인화를 다시 읽는다(`personalizationScores`, `scoresFrom` 아님). 후보별 개인화 점수 비트·응답(후보·순서·필드)이 같고, 기존 후보 id가 그대로다. |
+| `처음_보는_동네의_대안_장소는_묶음_경로와_이전_경로의_후보_순서_점수_이유가_같다` | 같은 구성으로 대안 장소(`embeddingStats.places() > 0` 분기). 점수 비트·응답(이유 문구 포함)이 같고, 상위 두 곳이 새 후보이며 이유가 `같은 종류의 음식점이에요 · 취향과 비슷해요`다. |
+
 **고치기 전(main) 실패 기록** `raw/failing-before-fix.xml` — 4개 모두 실패: 빈 시간 1개 8번(문장 6 + 커밋 2), 대안 장소 Google 뒤 7번, places 읽은 줄 10,855 vs 43,420(차이 32,565), (지금은 뺀) Google 동시 실행 래치 `[false, false, true]`. 묶음 조회 동등성·SQL 지표 테스트는 그 뒤에 추가했다. 동등성 테스트는 새 클래스를 쓰므로 main에서 컴파일되지 않고, SQL 지표 테스트의 main 값(6·11·16)은 측정의 sqlPerRequest와 H2 테스트 기존 기대값에서 왔다(main에서 따로 돌리지 않음).
 
 **고친 뒤** `raw/passing-after-fix.xml`. 함께 돌린 관련 테스트는 모두 통과, 건너뜀 0:
@@ -152,8 +159,11 @@
 | `upsertAll`에 `@Transactional` 다시 | 빈 시간 1개 왕복, 대안 장소 왕복 | `raw/mutation-b.log` |
 | 호출 기록을 JPA `save`로 | 빈 시간 1개 왕복, 대안 장소 왕복 | `raw/mutation-c.log` |
 | 묶음 조회를 끔 + 묶음 조회 정렬을 `distance DESC`로(함께) | 빈 시간 1개 왕복, SQL 지표, 묶음 동등성 | `raw/mutation-de.log` |
+| 새 임베딩을 만들어도 다시 읽지 않고 먼저 읽은 개인화 줄을 씀(`GapRecommendationService`·`AlternativeFinderService`의 `places() == 0` → `>= 0`) | 처음 보는 동네 2개 모두 — 분기 확인(`scoresFrom` 호출, 새 후보 점수 없음)에서 실패하고, 그 확인을 빼도 응답 비교(순서)에서 실패 | 기록 파일 없음(이 표 줄이 결과) |
 
 **전체 테스트** `./gradlew test --rerun --console=plain` (마지막 코드 커밋 `4e745898` 기준): BUILD SUCCESSFUL, 테스트 2,039개 · 실패 0 · 오류 0 · 건너뜀 27. 건너뜀은 모두 켜야 도는 측정·벤치마크·실제 서비스 테스트(16개 파일: `GapLatencyMeasurementTest`, `PersonalizationCastOnceMeasurementTest`, `EmbeddingSpeedTest`, Kafka·실제 사진 확인 등)다. `PersonalizationPgvectorEquivalenceTest`·`PersonalizationCastOnceTest`는 건너뜀 0.
+
+검증 지적 반영 뒤 `./gradlew build --console=plain`: BUILD SUCCESSFUL, 테스트 2,041개(위 2,039 + 처음 보는 동네 2) · 통과 2,014 · 실패 0 · 건너뜀 27(같은 측정·벤치마크 테스트). `FirstVisitNeighborhoodEquivalenceTest`·`GapLatencyGuardTest`·`PersonalizationPgvectorEquivalenceTest`는 건너뜀 0.
 
 처음 전체 실행에서 `AlternativeLatencyMeasurementTest`(H2)가 실패해 두 가지를 고쳤다: 묶음 조회를 PostgreSQL에서만 시도하게 했고(H2 요청마다 실패 SQL·경고 로그가 생기던 것), 이 테스트의 Hibernate 문장 수 가정을 고쳤다(아래).
 
@@ -164,3 +174,10 @@
 - 대안 장소에서 Gemini 설명 모드가 켜져 있으면 묶음 조회를 쓰지 않는다(이전 경로 그대로).
 - toxiproxy는 패킷마다 지연을 주므로 트랜잭션 안 문장이 2~3번 지연을 받는다. 운영에서의 절감은 왕복 수(빈 시간 1개 8 → 4번) 기준으로 보는 게 맞고, 이번 ms 절감을 운영에 그대로 옮기지 않는다.
 - 재지 않은 것: 운영 DB·운영 서버, 실제 Google 응답, 동시 요청 여러 개, Gemini 설명 모드의 대안 장소, 임베딩을 새로 만드는 경로(Gemini 호출)의 시간, 빈 시간별 Google 동시 실행의 실제 효과.
+
+## 7. 남은 것
+
+PR #640 검증 지적 중 낮음으로 남긴 것(코드 동작은 바꾸지 않음):
+- 묶음 조회가 PostgreSQL에서 실패하면 요청마다 스택이 붙은 경고 로그를 남기고 따로 조회로 돌아가 왕복이 이전보다 하나 많다(실패한 묶음 SQL + 따로 조회). 반복 실패를 줄이는 장치(한동안 끄기·로그 횟수 제한)는 없다.
+- `ApiCallLogService` 클래스 주석은 "예외를 던지지 않는다"였지만 `record`·`recordCall`은 저장 실패를 호출자에게 던진다(`recordBatch`만 삼킴) — 주석만 실제 동작에 맞게 고쳤다. 빈 시간 추천·대안 장소는 호출자가 잡아 검색 실패처럼 처리한다.
+- `PlaceCatalogService`의 prefetched 쓰기 경로는 트랜잭션 밖에서 읽은 기존 행을 다시 읽지 않고 쓴다 — 위치 보정이 필요 없고 쓰기 경로가 기존 행을 고치지 않는다는 가정이다. 기존 행을 고치는 쓰기가 생기면 이 가정을 다시 봐야 한다.
