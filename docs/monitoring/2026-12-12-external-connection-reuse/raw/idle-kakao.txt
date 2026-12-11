@@ -1,0 +1,12 @@
+ConnectionProbe.java:123: warning: [deprecation] URL(String) in URL has been deprecated
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(url).openConnection();
+                                                       ^
+1 warning
+idle target=kakao gap=10s first=401 second=status=401 → 서버가 연결을 유지함
+idle target=kakao gap=30s first=401 second=status=401 → 서버가 연결을 유지함
+idle target=kakao gap=60s first=401 second=status=401 → 서버가 연결을 유지함
+idle target=kakao gap=120s first=401 second=실패(IOException: 연결 끊김(EOF)) → 서버가 연결을 닫음
+idle target=kakao gap=240s first=401 second=실패(IOException: 연결 끊김(EOF)) → 서버가 연결을 닫음
+idle target=kakao gap=300s first=401 second=실패(IOException: 연결 끊김(EOF)) → 서버가 연결을 닫음
+idle target=kakao gap=400s first=401 second=실패(IOException: 연결 끊김(EOF)) → 서버가 연결을 닫음
+idle target=kakao gap=600s first=401 second=실패(IOException: 연결 끊김(EOF)) → 서버가 연결을 닫음

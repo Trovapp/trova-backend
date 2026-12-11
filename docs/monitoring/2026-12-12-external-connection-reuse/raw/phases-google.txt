@@ -1,0 +1,12 @@
+ConnectionProbe.java:129: warning: [deprecation] URL(String) in URL has been deprecated
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(url).openConnection();
+                                                       ^
+1 warning
+phases target=google status=403 dns=7ms tcp=37ms tls=290ms request=293ms 새연결합계=628ms | 재사용요청=75ms
+phases target=google status=403 dns=0ms tcp=37ms tls=55ms request=154ms 새연결합계=247ms | 재사용요청=113ms
+phases target=google status=403 dns=0ms tcp=38ms tls=52ms request=289ms 새연결합계=380ms | 재사용요청=71ms
+phases target=google status=403 dns=0ms tcp=34ms tls=44ms request=115ms 새연결합계=194ms | 재사용요청=74ms
+phases target=google status=403 dns=0ms tcp=31ms tls=52ms request=152ms 새연결합계=236ms | 재사용요청=110ms
+phases target=google status=403 dns=0ms tcp=34ms tls=44ms request=146ms 새연결합계=226ms | 재사용요청=76ms
+phases target=google status=403 dns=0ms tcp=34ms tls=43ms request=111ms 새연결합계=189ms | 재사용요청=73ms
+phases target=google status=403 dns=0ms tcp=33ms tls=50ms request=263ms 새연결합계=347ms | 재사용요청=72ms
