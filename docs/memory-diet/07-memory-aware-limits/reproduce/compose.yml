@@ -1,0 +1,187 @@
+# 서버 메모리 아끼기 7단계(T83) 본 실험 복제 — 운영과 같은 조건 + 실제 외부 API(가짜 응답 없음).
+# 3단계 compose(../../03-heavy-limits/reproduce/compose.yml)를 바탕으로 바꾼 점:
+# - 가짜 외부 API(mock)·가짜 분석(fake_pipeline.py)을 뺐다. 분석은 실제 pipeline-test/run_pipeline.py(yt-dlp·ffmpeg·Gemini),
+#   지오코딩·사진은 실제 카카오. Google Places는 0회(관문이 막고, 시도 1건이면 실행기가 부하를 멈춘다).
+# - 앱 → toxiproxy(지연 31ms, 실행기가 넣음) → DB. 운영 서버→Supabase 왕복 31.5ms(2026-11-04 실측, ADR 0036)를 흉내 낸다.
+# - Gemini·Google·카카오 이름은 앱의 /etc/hosts(extra_hosts)로 관문(gate, egress_gate.py)에 보낸다. 관문이 요청마다 세고
+#   승인 상한(전체 120·단계 몫)을 넘기 전에 거절한다. 그 밖의 인터넷(인스타·유튜브·이미지 CDN)은 egress 망으로 바로 나간다.
+# - 실행은 run_t83.py(또는 run_all.sh)가 한다. 직접 up 하지 말 것. 포트는 127.0.0.1만:
+#   19280 앱(공유 접수·상태 확인), 19283 관문 제어, 19284 k6 REST(단계 끝에 멈춤), 19287 Prometheus.
+# 경로 변수(CERT_DIR·EVIDENCE_DIR·JAR_DIR·OUT_DIR·PRIVATE_DIR·T83_STATE_DIR·T83_SECRETS_FILE)는 실행기가 절대 경로로 준다(윈도우는 C:/... 모양).
+# 비밀값은 T83_SECRETS_FILE(gitignore된 secrets.env 또는 실행기가 만든 임시 파일)로만 들어간다.
+# `docker compose config`는 비밀값을 화면에 펼치므로 문법 확인은 `config --quiet`로만 한다.
+name: trova-memdiet-t83
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    cpus: 0.75
+    mem_limit: 768m
+    memswap_limit: 768m
+    environment:
+      POSTGRES_DB: loadtest
+      POSTGRES_USER: loadtest
+      POSTGRES_PASSWORD: isolated-t83-only
+    networks: [backend]
+    volumes:
+      - ./:/seed:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U loadtest']
+      interval: 3s
+      retries: 60
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.9.0
+    command: [-host=0.0.0.0, -config=/config.json]
+    cpus: 0.25
+    mem_limit: 128m
+    memswap_limit: 128m
+    networks: [backend]
+    volumes: ['./toxiproxy.json:/config.json:ro']
+    depends_on:
+      db:
+        condition: service_healthy
+  kafka:
+    image: apache/kafka:3.9.1
+    cpus: 0.75
+    mem_limit: 768m
+    memswap_limit: 768m
+    networks: [backend]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+  gate:
+    image: python:3.12-slim
+    cpus: 0.5
+    mem_limit: 256m
+    memswap_limit: 256m
+    command: [python3, /reproduce/egress_gate.py]
+    environment:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GATE_CERT: /certs/gate.pem
+      GATE_KEY: /certs/gate.key
+      GATE_STATE_DIR: /state
+      # 120을 넘겨도 egress_gate.py가 120으로 자른다(승인 범위). 줄이는 것만 의미가 있다.
+      GEMINI_GLOBAL_CAP: ${GEMINI_GLOBAL_CAP:-120}
+      KAKAO_CAP: ${KAKAO_CAP:-3000}
+    volumes:
+      - ./:/reproduce:ro
+      - ${CERT_DIR:?실행기가 정한다}:/certs:ro
+      - ${T83_STATE_DIR:?실행기가 정한다}:/state
+    ports: ['127.0.0.1:19283:8099']
+    networks:
+      backend:
+        ipv4_address: 10.83.0.53
+      egress: {}
+  app:
+    build:
+      context: .
+      args:
+        YT_DLP_VERSION: ${YT_DLP_VERSION:-}
+    image: trova-memdiet-t83-app
+    cpus: ${APP_CPUS:-0.125}
+    cpuset: '0,1'
+    mem_limit: ${APP_MEMORY:-764m}
+    memswap_limit: ${APP_MEMORY:-764m}
+    restart: 'no'
+    networks: [backend, egress]
+    ports: ['127.0.0.1:19280:8080']
+    extra_hosts:
+      - generativelanguage.googleapis.com:10.83.0.53
+      - places.googleapis.com:10.83.0.53
+      - maps.googleapis.com:10.83.0.53
+      - dapi.kakao.com:10.83.0.53
+    # 운영 JVM 설정 c5(SerialGC·코드 캐시 80m·메타 256m·C1만·MALLOC_ARENA_MAX=2)와 비밀값(GEMINI_API_KEY·KAKAO_REST_API_KEY).
+    env_file:
+      - ../../03-heavy-limits/reproduce/configs/c5-c1only.env
+      - ${T83_SECRETS_FILE:?실행기가 정한다}
+    depends_on:
+      toxiproxy:
+        condition: service_started
+      kafka:
+        condition: service_started
+      gate:
+        condition: service_started
+    volumes:
+      - ../../../..:/workspace:ro
+      - ${EVIDENCE_DIR:?실행기가 정한다}:/evidence
+      - ${CERT_DIR}:/certs:ro
+      - ${JAR_DIR:?실행기가 정한다}:/jars:ro
+    command: [sh, /workspace/docs/memory-diet/07-memory-aware-limits/reproduce/app_entry.sh]
+    environment:
+      APP_JAR: ${APP_JAR:-before}
+      THP_MODE: ${THP_MODE:-off}
+      TZ: Asia/Seoul
+      PYTHONDONTWRITEBYTECODE: '1'
+      SSL_CERT_FILE: /tmp/t83-ca-bundle.pem
+      SPRING_DATASOURCE_URL: jdbc:postgresql://toxiproxy:15432/loadtest
+      SPRING_DATASOURCE_USERNAME: loadtest
+      SPRING_DATASOURCE_PASSWORD: isolated-t83-only
+      GOOGLE_CLIENT_ID: isolated
+      GOOGLE_CLIENT_SECRET: isolated
+      KAKAO_CLIENT_ID: isolated
+      KAKAO_CLIENT_SECRET: isolated
+      # 0단계 make_tokens.py의 격리용 비밀값과 같아야 한다(운영 값 아님).
+      JWT_SECRET: isolated-memdiet-587-secret-never-production-1234567
+      # Google은 키 자리만 채운다(실제 키 아님). 호출 시도는 관문에서 막히고 실행기가 부하를 멈춘다.
+      GOOGLE_PLACES_API_KEY: t83-blocked-not-a-key
+      APP_PHOTOS_GOOGLE_MONTHLY_CAP: '0'
+      APP_QUEUE_TYPE: kafka
+      APP_TRIP_EVENTS_TYPE: kafka
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      ACTUATOR_EXPOSE: health,prometheus
+      APP_INSTANCE_NAME: isolated-memdiet-t83
+      PIPELINE_SCRIPT_PATH: /workspace/pipeline-test/run_pipeline.py
+      ITINERARY_SCRIPT_PATH: /workspace/pipeline-test/generate_itinerary.py
+      VERIFY_SCRIPT_PATH: /workspace/pipeline-test/verify_places.py
+      SELECT_SCRIPT_PATH: /workspace/pipeline-test/select_place_match.py
+      TAG_PLACES_SCRIPT_PATH: /workspace/pipeline-test/tag_places.py
+      SUMMARIZE_REVIEWS_SCRIPT_PATH: /workspace/pipeline-test/summarize_reviews.py
+      PIPELINE_WORK_DIR: /tmp/pipeline-work
+      # 부하 시험용 사용자 한도만 푼다(운영 기본값은 사용자 보호용 — 이 실험은 사용자 300명이 테스트 계정).
+      IP_RATE_LIMIT_PER_MINUTE: '0'
+      QUOTA_SHARES_PER_WEEK: '100000'
+      QUOTA_PLACE_CALLS_PER_DAY: '100000'
+      APP_PHOTOS_USER_DAILY_LIMIT: '100000'
+      # 운영은 자동 초안이 켜져 있다(분석 뒤 Gemini 1회 더). 기본은 끔 — Gemini 몫을 분석에 쓰기 위해(README "정할 것").
+      AUTO_DRAFT_ENABLED: ${T83_AUTO_DRAFT:-false}
+      # 측정할 제한 지점(기본값은 운영과 같음). 계획 파일(app_env)이 회차마다 바꿀 수 있다.
+      APP_HEAVY_PHOTO_MAX_CONCURRENT: ${APP_HEAVY_PHOTO_MAX_CONCURRENT:-2}
+      APP_ADMISSION_MAX_CONCURRENT: ${APP_ADMISSION_MAX_CONCURRENT:-8}
+      APP_ADMISSION_MAX_QUEUE: ${APP_ADMISSION_MAX_QUEUE:-100}
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    cpus: 0.25
+    mem_limit: 256m
+    memswap_limit: 256m
+    networks: [backend, egress]
+    ports: ['127.0.0.1:19287:9090']
+    volumes: ['../../00-baseline/reproduce/prometheus.yml:/etc/prometheus/prometheus.yml:ro']
+  k6:
+    image: grafana/k6:0.54.0
+    profiles: [load]
+    user: '0:0'
+    cpus: 1
+    mem_limit: 768m
+    memswap_limit: 768m
+    networks: [backend, egress]
+    ports: ['127.0.0.1:19284:6565']
+    volumes:
+      - ./:/scripts:ro
+      - ${OUT_DIR:?실행기가 정한다}:/out
+      - ${PRIVATE_DIR:?실행기가 정한다}:/private:ro
+networks:
+  backend:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.83.0.0/24
+  egress: {}
