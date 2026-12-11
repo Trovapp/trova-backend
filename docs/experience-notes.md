@@ -3822,3 +3822,11 @@ Linux ARM64·JDK 21에서 외부 네트워크를 끄고 최종 소스의 `./grad
 배운 것: 시험 하네스에서 `SSLContext.getSocketFactory()`는 부를 때마다 새 객체라 HttpURLConnection 연결 캐시가 맞지 않아 재사용이 0이 된다 — 같은 팩토리 인스턴스를 써야 한다. 윈도우에서 java 출력을 파일로 돌리면 CP949로 저장된다(`-Dstdout.encoding=UTF-8`).
 
 남은 것: 운영 배포 뒤 `api_call_logs` Google 응답 분포가 한 무리로 모이는지(매니저), 다른 외부 클라이언트(`RestClientConfig` 사용처)는 그대로.
+
+### 수정 1 — PR #644 검증 지적 반영 (T85)
+
+`main()`의 `jdk.httpclient.keepalive.timeout=90`은 JVM 전체 static이라 웹 푸시(POST)·이미지 등 다른 JDK HttpClient 사용처에도 걸린다는 지적으로 지웠다. 대신 유지 주기를 JDK 21 기본 유지 시간 30초(측정: 25초 재사용·35초 NEW, `net.properties`에 덮어쓰는 값 없음)의 80%인 24초로 줄였다. 예열은 `app.external-warmup.enabled`가 비면 `app.instance-name=prod`에서만 켜지고(이 레포는 Spring 프로필을 쓰지 않음), 어떤 예외·Error든 경고 한 줄 뒤 다음 주기를 계속한다.
+
+확인: 시험 서버를 SSLServerSocket 기반으로 다시 써서 쉬는 연결 닫기 시간·헤더·본문 캡처·상태 지정·gzip 응답을 넣었다. 유지 시간·주기·간격을 1/10로 줄여 "24초 주기면 2분 간격에도 연결 하나", "예열 없으면 유지 시간 뒤 새 연결"을 고정. 두 클라이언트의 요청 내용·응답 해석·오류 처리 회귀 테스트 16+2개는 main의 HttpURLConnection으로 바꿔도 그대로 통과했다(요청 차이는 전송 라이브러리 헤더뿐 — 지금은 `Accept-Encoding: gzip, deflate`를 보내 압축 응답 풀기도 테스트로 고정). 변형 3개(주기 40초·유지 끔·Exception만 잡기) 모두 테스트 실패 확인 후 되돌림. 재측정(키 없음, 24초 유지): Google 1~240초 모두 재사용 75~85ms, 카카오는 대부분 재사용이고 9번 중 3번 간격과 무관한 NEW(약 40ms).
+
+배운 것: Spring 7 `JdkClientHttpRequestFactory`는 `Accept-Encoding: gzip, deflate`를 붙이고, RestClient는 `body(Class)`여도 Accept를 넣지 않는다(HttpURLConnection이 `Accept: */*`를 넣어 줬던 것).

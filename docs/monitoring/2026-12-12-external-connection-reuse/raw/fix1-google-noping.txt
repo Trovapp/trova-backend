@@ -1,0 +1,18 @@
+C:\Users\user\orca\workspaces\trova-backend\trova-backend-T85\docs\monitoring\2026-12-12-external-connection-reuse\ConnectionProbe.java:177: warning: [deprecation] URL(String) in URL has been deprecated
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(url).openConnection();
+                                                       ^
+1 warning
+client=jdk target=google http.keepAlive.time=null jdk.httpclient.keepalive.timeout=null warm=true ping=0s
+warm-up(GET /) status=404  520ms NEW
+예열 뒤 첫 호출      status=403   85ms reused
+back-to-back   status=403   77ms reused
+back-to-back   status=403   77ms reused
+back-to-back   status=403   78ms reused
+before-gap     status=403   73ms reused
+gap=1s         status=403   78ms reused
+before-gap     status=403   77ms reused
+gap=25s        status=403   75ms reused
+before-gap     status=403   79ms reused
+gap=35s        status=403  199ms NEW
+before-gap     status=403  114ms reused
+gap=120s       status=403  203ms NEW
