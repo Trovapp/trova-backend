@@ -46,6 +46,14 @@ public interface UserPreferenceSignalRepository extends JpaRepository<UserPrefer
      * sig: 사용자 신호 장소의 벡터를 한 번만 모은다(T82) — 전에는 후보마다 신호·places 조인을 다시 해서 places를
      * 후보 수만큼 다시 훑었다. 같은 장소의 신호가 둘이면 두 줄이다(조인과 같은 개수).
      */
+    /** 사용자 신호 장소 벡터(sig의 본문) — CandidateFactsJdbcRepository가 구글 장소 ID로 후보를 고르는 묶음 조회(T84)에서도 쓴다. */
+    String SIGNAL_VECTORS = """
+                SELECT p.embedding
+                FROM user_preference_signals s
+                JOIN places p ON s.place_id = p.id
+                WHERE s.user_id = :userId AND p.embedding IS NOT NULL
+            """;
+
     String CANDIDATE_AND_SIGNAL_VECTORS = """
             c AS MATERIALIZED (
                 SELECT id, CAST(CAST(embedding AS text) AS vector) AS ev
@@ -53,12 +61,7 @@ public interface UserPreferenceSignalRepository extends JpaRepository<UserPrefer
                 WHERE id IN (:candidateIds) AND embedding IS NOT NULL
             ),
             sig AS MATERIALIZED (
-                SELECT p.embedding
-                FROM user_preference_signals s
-                JOIN places p ON s.place_id = p.id
-                WHERE s.user_id = :userId AND p.embedding IS NOT NULL
-            )
-            """;
+            """ + SIGNAL_VECTORS + ")\n";
 
     /** 후보마다 가장 가까운 신호 top-5(유사도·거리). c·sig 뒤에 붙인다. */
     String TOP_SIGNALS = """

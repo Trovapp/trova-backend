@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.TreeMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Google Places 원시 후보를 Place 카탈로그에 upsert한다(배치 조회로 N+1 방지).
@@ -50,22 +51,45 @@ public class PlaceCatalogService {
      * 바깥 트랜잭션이 있으면 조회·쓰기 모두 그 안에서 실행된다(이전과 같음).
      */
     public List<Place> upsertAll(List<GooglePlacesNearbySearchResponse.Place> rawCandidates) {
-        Map<String, List<GooglePlacesNearbySearchResponse.Place>> groups = new TreeMap<>();
-        for (GooglePlacesNearbySearchResponse.Place raw : rawCandidates) {
-            groups.computeIfAbsent(raw.id(), ignored -> new ArrayList<>()).add(raw);
-        }
+        Map<String, List<GooglePlacesNearbySearchResponse.Place>> groups = groups(rawCandidates);
         Map<String, Place> found = new HashMap<>();
         placeRepository.findByGooglePlaceIdIn(List.copyOf(groups.keySet()))
                 .forEach(place -> found.put(place.getGooglePlaceId(), place));
         boolean missing = groups.keySet().stream().anyMatch(id -> !found.containsKey(id));
-        boolean repair = groups.values().stream().anyMatch(group -> {
-            Place place = found.get(group.getFirst().id());
-            return place != null && group.stream().anyMatch(raw -> needsLocationRepair(place, raw));
-        });
+        boolean repair = needsRepair(groups, found);
         if (!missing && !repair) {
             return rawCandidates.stream().map(raw -> found.get(raw.id())).toList();
         }
         return transactionTemplate.execute(status -> write(rawCandidates, groups, repair ? null : found));
+    }
+
+    /**
+     * 이미 읽은 카탈로그 행(CandidateFactsJdbcRepository.findKnown, T84)만으로 upsertAll과 같은 결과가 나오면 그 목록(검색 순서,
+     * 중복 ID 포함), 아니면 빈 값. upsertAll이 쓰지 않고 돌려주는 경우(빠진 장소도, 좌표 복구할 장소도 없음)와 같은 조건이다 —
+     * 빈 값이면 호출자가 upsertAll로 이전처럼 넣고 고친다.
+     */
+    public Optional<List<Place>> knownOnly(List<GooglePlacesNearbySearchResponse.Place> rawCandidates, Map<String, Place> found) {
+        Map<String, List<GooglePlacesNearbySearchResponse.Place>> groups = groups(rawCandidates);
+        if (groups.keySet().stream().anyMatch(id -> !found.containsKey(id)) || needsRepair(groups, found)) {
+            return Optional.empty();
+        }
+        return Optional.of(rawCandidates.stream().map(raw -> found.get(raw.id())).toList());
+    }
+
+    private static Map<String, List<GooglePlacesNearbySearchResponse.Place>> groups(
+            List<GooglePlacesNearbySearchResponse.Place> rawCandidates) {
+        Map<String, List<GooglePlacesNearbySearchResponse.Place>> groups = new TreeMap<>();
+        for (GooglePlacesNearbySearchResponse.Place raw : rawCandidates) {
+            groups.computeIfAbsent(raw.id(), ignored -> new ArrayList<>()).add(raw);
+        }
+        return groups;
+    }
+
+    private static boolean needsRepair(Map<String, List<GooglePlacesNearbySearchResponse.Place>> groups, Map<String, Place> found) {
+        return groups.values().stream().anyMatch(group -> {
+            Place place = found.get(group.getFirst().id());
+            return place != null && group.stream().anyMatch(raw -> needsLocationRepair(place, raw));
+        });
     }
 
     /**

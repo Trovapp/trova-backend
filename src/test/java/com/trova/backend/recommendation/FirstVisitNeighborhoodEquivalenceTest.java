@@ -53,6 +53,7 @@ import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doAnswer;
@@ -60,7 +61,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * T82: 처음 보는 동네(카탈로그에 없던 후보가 섞인 검색 결과)에서 묶음 경로가 이전 경로와 같은 응답을 내는지
- * 실제 PostgreSQL 17 + pgvector에서 확인한다.
+ * 실제 PostgreSQL 17 + pgvector에서 확인한다. T84: 이전 경로는 카탈로그·사실 한 문장 조회(findKnown)도 null로 막고,
+ * 처음 보는 동네에서는 한 문장 조회가 "카탈로그에 없는 후보 있음"으로 T82 경로에 넘기는지, 이미 본 동네에서는 한 문장으로
+ * 끝나고(find·upsertAll 쓰기 없음) 응답·점수 비트가 이전 경로와 같은지를 함께 본다.
  * - 묶음 경로: CandidateFactsJdbcRepository가 값을 돌려주고, 새 후보의 임베딩을 이번 요청에서 만들었으므로(stats.places() > 0)
  *   저장 뒤 개인화를 다시 읽는 분기(GapRecommendationService.rank, AlternativeFinderService.findAlternatives).
  * - 이전 경로: 묶음 조회가 null을 돌려주게 해서 main과 같이 카카오·임베딩 확인·개인화를 따로 조회한다.
@@ -113,10 +116,12 @@ class FirstVisitNeighborhoodEquivalenceTest {
     /** 임베딩 목: 텍스트 첫 단어(장소 이름)마다 정해 둔 벡터. */
     private final Map<String, float[]> vectorsByName = new HashMap<>();
 
-    /** true면 묶음 조회가 null을 돌려준다 — 호출자는 main처럼 따로 조회한다. */
+    /** true면 묶음 조회(find·findKnown)가 null을 돌려준다 — 호출자는 T82 전 main처럼 따로 조회한다. */
     private volatile boolean legacy;
-    /** 묶음 조회마다 값을 돌려줬는지. */
+    /** 묶음 조회(find)마다 값을 돌려줬는지. */
     private final List<Boolean> factsReturned = Collections.synchronizedList(new ArrayList<>());
+    /** 카탈로그·사실 묶음 조회(findKnown, T84)마다: null·partial(카탈로그에 없는 후보 있음)·complete. */
+    private final List<String> knownCalls = Collections.synchronizedList(new ArrayList<>());
     /** 개인화 점수 계산마다 "메서드 → googlePlaceId:점수 비트". */
     private final List<String> scoreCalls = Collections.synchronizedList(new ArrayList<>());
     /** 임베딩 생성 요청마다 보낸 문장 수. */
@@ -141,6 +146,14 @@ class FirstVisitNeighborhoodEquivalenceTest {
             factsReturned.add(facts != null);
             return facts;
         }).when(candidateFactsJdbcRepository).find(any(), anyList(), anyList());
+        doAnswer(inv -> {
+            CandidateFactsJdbcRepository.KnownCandidates known =
+                    legacy ? null : (CandidateFactsJdbcRepository.KnownCandidates) inv.callRealMethod();
+            List<String> googleIds = inv.getArgument(1);
+            knownCalls.add(known == null ? "null"
+                    : known.placesByGoogleId().keySet().containsAll(googleIds) ? "complete" : "partial");
+            return known;
+        }).when(candidateFactsJdbcRepository).findKnown(any(), anyList(), anyBoolean(), any());
         doAnswer(inv -> {
             @SuppressWarnings("unchecked")
             Map<Long, Double> scores = (Map<Long, Double>) inv.callRealMethod();
@@ -269,6 +282,7 @@ class FirstVisitNeighborhoodEquivalenceTest {
 
     private void clearLogs() {
         factsReturned.clear();
+        knownCalls.clear();
         scoreCalls.clear();
         embedBatches.clear();
     }
@@ -303,14 +317,19 @@ class FirstVisitNeighborhoodEquivalenceTest {
                 .orElseThrow().getFirst().recommendations();
         List<String> beforeScores = List.copyOf(scoreCalls);
         assertThat(factsReturned).containsExactly(false);
+        assertThat(knownCalls).containsExactly("null");
         assertThat(embedBatches).containsExactly(NEW - 1);
         assertInsertedThenForget(n, NEW - 1);
 
         assertFirstVisit(n);
         legacy = false;
         clearLogs();
+        long logs = googleLogRows();
         List<AlternativeCandidate> after = gapRecommendationService.findGaps(n.user().getId(), trip.getId(), 1)
                 .orElseThrow().getFirst().recommendations();
+        // T84 묶음 문장은 카탈로그에 없는 후보가 있어 이전 경로(upsertAll·find)로 넘겼다. 호출 기록은 그 문장에서 한 줄 저장됐다.
+        assertThat(knownCalls).containsExactly("partial");
+        assertThat(googleLogRows() - logs).isEqualTo(1);
         // 묶음 조회가 값을 돌려줬고, 새 후보 4곳의 임베딩을 만들었으므로 저장 뒤 개인화를 다시 읽었다(scoresFrom 아님).
         assertThat(factsReturned).containsExactly(true);
         assertThat(embedBatches).containsExactly(NEW - 1);
@@ -346,14 +365,18 @@ class FirstVisitNeighborhoodEquivalenceTest {
                 .orElseThrow();
         List<String> beforeScores = List.copyOf(scoreCalls);
         assertThat(factsReturned).containsExactly(false);
+        assertThat(knownCalls).containsExactly("null");
         assertThat(embedBatches).containsExactly(NEW);
         assertInsertedThenForget(n, NEW);
 
         assertFirstVisit(n);
         legacy = false;
         clearLogs();
+        long logs = googleLogRows();
         List<AlternativeCandidate> after = alternativeFinderService.findAlternatives(n.user(), target.getId(), filter)
                 .orElseThrow();
+        assertThat(knownCalls).containsExactly("partial");
+        assertThat(googleLogRows() - logs).isEqualTo(1);
         assertThat(factsReturned).containsExactly(true);
         assertThat(embedBatches).containsExactly(NEW);
         assertThat(scoreCalls).hasSize(1).allMatch(call -> call.startsWith("personalizationScores "));
@@ -369,5 +392,95 @@ class FirstVisitNeighborhoodEquivalenceTest {
         });
         assertThat(Set.copyOf(after.stream().map(AlternativeCandidate::googlePlaceId).toList()))
                 .containsAll(n.existingIds().keySet()).containsAll(n.newIds());
+    }
+
+    private long googleLogRows() {
+        return jdbc.queryForObject("SELECT count(*) FROM api_call_logs WHERE provider = 'google-places' "
+                + "AND operation = 'nearby-search-alternative' AND success", Long.class);
+    }
+
+    /** "메서드 후보:점수비트,..."에서 메서드 이름을 뺀다 — 이전 경로(personalizationScores)와 한 문장 경로(scoresFrom)의 점수 비교용. */
+    private static List<String> scoresOnly(List<String> calls) {
+        return calls.stream().map(call -> call.substring(call.indexOf(' ') + 1)).toList();
+    }
+
+    @Test
+    void 이미_본_동네의_빈_시간_추천은_한_문장_경로와_이전_경로의_후보_순서_점수가_같다() {
+        Neighborhood n = neighborhood("gap-known");
+        String hospital = n.newIds().get(2);
+        kakaoSaved(n.user(), hospital, "의료,건강 > 병원");
+        Trip trip = trips.save(new Trip(n.user(), "다시 방문", null, null));
+        Itinerary day = itineraries.save(new Itinerary(trip, 1, null));
+        TripPlace only = new TripPlace(day, "숙소 앞", "서울", "cafe", 37.5, 127.0, null, null, 1, PlaceSource.NORMAL, null);
+        only.applyDetails(LocalTime.of(9, 0), LocalTime.of(10, 0), null, null);
+        tripPlaces.save(only);
+        // 한 번 열어 새 후보를 카탈로그에 넣고 임베딩을 만든다. 병원인 후보는 걸러져 임베딩이 없다 — 이미 본 동네에도
+        // 임베딩 없는 후보가 섞인 경우다.
+        legacy = true;
+        gapRecommendationService.findGaps(n.user().getId(), trip.getId(), 1);
+
+        clearLogs();
+        List<AlternativeCandidate> before = gapRecommendationService.findGaps(n.user().getId(), trip.getId(), 1)
+                .orElseThrow().getFirst().recommendations();
+        List<String> beforeScores = List.copyOf(scoreCalls);
+        assertThat(knownCalls).containsExactly("null");
+        assertThat(factsReturned).containsExactly(false);
+        assertThat(embedBatches).isEmpty();
+
+        legacy = false;
+        clearLogs();
+        long logs = googleLogRows();
+        List<AlternativeCandidate> after = gapRecommendationService.findGaps(n.user().getId(), trip.getId(), 1)
+                .orElseThrow().getFirst().recommendations();
+        // 한 문장으로 끝났다: 모두 카탈로그에 있어 이전 경로(find)를 부르지 않고, 새 임베딩이 없어 읽은 줄로 점수를 낸다.
+        assertThat(knownCalls).containsExactly("complete");
+        assertThat(factsReturned).isEmpty();
+        assertThat(embedBatches).isEmpty();
+        assertThat(scoreCalls).hasSize(1).allMatch(call -> call.startsWith("scoresFrom "));
+        assertThat(googleLogRows() - logs).isEqualTo(1);
+
+        assertThat(scoresOnly(scoreCalls)).isEqualTo(scoresOnly(beforeScores));
+        assertThat(after).isEqualTo(before);
+        // 비교가 의미 있는지: 카카오 분류로 병원이 빠졌고, 개인화로 새 후보가 맨 앞이다.
+        assertThat(after).hasSize(EXISTING + NEW - 1).noneMatch(c -> c.googlePlaceId().equals(hospital));
+        assertThat(after.getFirst().googlePlaceId()).isIn(n.newIds());
+    }
+
+    @Test
+    void 이미_본_동네의_대안_장소는_한_문장_경로와_이전_경로의_후보_순서_점수_이유가_같다() {
+        Neighborhood n = neighborhood("alt-known");
+        Trip trip = trips.save(new Trip(n.user(), "다시 방문 대안", null, null));
+        Itinerary day = itineraries.save(new Itinerary(trip, 1, null));
+        TripPlace target = tripPlaces.save(new TripPlace(day, "원본", "서울", "restaurant",
+                37.5, 127.0, null, null, 1, PlaceSource.NORMAL, null));
+        AlternativeFilter filter = new AlternativeFilter(null, null, null, null, null);
+        legacy = true;
+        alternativeFinderService.findAlternatives(n.user(), target.getId(), filter);
+
+        clearLogs();
+        List<AlternativeCandidate> before = alternativeFinderService.findAlternatives(n.user(), target.getId(), filter)
+                .orElseThrow();
+        List<String> beforeScores = List.copyOf(scoreCalls);
+        assertThat(knownCalls).containsExactly("null");
+        assertThat(embedBatches).isEmpty();
+
+        legacy = false;
+        clearLogs();
+        long logs = googleLogRows();
+        List<AlternativeCandidate> after = alternativeFinderService.findAlternativesForUserId(
+                n.user().getId(), target.getId(), filter).orElseThrow();
+        assertThat(knownCalls).containsExactly("complete");
+        assertThat(factsReturned).isEmpty();
+        assertThat(embedBatches).isEmpty();
+        assertThat(scoreCalls).hasSize(1).allMatch(call -> call.startsWith("scoresFrom "));
+        assertThat(googleLogRows() - logs).isEqualTo(1);
+
+        assertThat(scoresOnly(scoreCalls)).isEqualTo(scoresOnly(beforeScores));
+        assertThat(after).isEqualTo(before);
+        assertThat(after).hasSize(EXISTING + NEW);
+        assertThat(after.subList(0, 2)).allSatisfy(c -> {
+            assertThat(c.googlePlaceId()).isIn(n.newIds());
+            assertThat(c.recommendationReason()).isEqualTo("같은 종류의 음식점이에요 · 취향과 비슷해요");
+        });
     }
 }

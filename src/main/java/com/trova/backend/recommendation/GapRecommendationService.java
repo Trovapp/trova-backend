@@ -188,26 +188,55 @@ public class GapRecommendationService {
     private List<AlternativeCandidate> rank(Long userId, List<GapPlaceRow> neighbors, SearchOutcome outcome) {
         // 검색 실패를 500으로 흘려보내지 않는다 — AlternativeFinderService와 같은 원칙. 한도 초과는 computeGaps가 먼저 던진다.
         // 호출 기록 저장이 실패하면 이전처럼 실패 기록을 남기고 빈 후보로 둔다.
-        GooglePlacesNearbySearchResponse response;
-        try {
-            if (outcome.failure() != null) {
-                throw outcome.failure();
-            }
-            response = outcome.response();
-            apiCallLogService.recordCall("google-places", "nearby-search-alternative", outcome.latencyMs(), true, null);
-        } catch (Exception e) {
-            apiCallLogService.recordCall("google-places", "nearby-search-alternative", outcome.latencyMs(), false, e.getMessage());
-            response = new GooglePlacesNearbySearchResponse(List.of());
+        if (outcome.failure() != null) {
+            apiCallLogService.recordCall("google-places", "nearby-search-alternative", outcome.latencyMs(), false,
+                    outcome.failure().getMessage());
+            return rankCandidates(userId, neighbors, List.of(), List.of(), Optional.empty());
         }
         List<GooglePlacesNearbySearchResponse.Place> raw =
-                response.places() != null ? response.places() : List.of();
-        List<Place> candidates = raw.isEmpty() ? List.of() : placeCatalogService.upsertAll(raw);
-        Map<String, List<String>> kakaoCategories = new HashMap<>();
-        Optional<CandidateFactsJdbcRepository.CandidateFacts> facts = Optional.empty();
-        if (!raw.isEmpty()) {
-            List<String> ids = raw.stream().map(GooglePlacesNearbySearchResponse.Place::id).distinct().toList();
+                outcome.response().places() != null ? outcome.response().places() : List.of();
+        List<String> ids = raw.stream().map(GooglePlacesNearbySearchResponse.Place::id).distinct().toList();
+        // 성공 기록은 바로 저장하지 않고 다음 SQL에 붙인다(T84) — 기록 INSERT·카탈로그 조회·카카오·임베딩 유무·개인화 줄을
+        // 왕복 한 번으로. 묶음을 쓸 수 없거나(H2·바깥 트랜잭션·결과 없음) 실패하면 이전처럼 기록을 따로 저장하고,
+        // 그 저장이 실패하면 이전처럼 실패 기록을 남기고 빈 후보로 둔다.
+        CandidateFactsJdbcRepository.CallLogRow pendingLog =
+                apiCallLogService.pendingSuccess("google-places", "nearby-search-alternative", outcome.latencyMs());
+        CandidateFactsJdbcRepository.KnownCandidates known = raw.isEmpty() ? null : knownCandidates(userId, ids, pendingLog);
+        if (known != null) {
+            apiCallLogService.pendingStored(pendingLog);
+        } else {
+            try {
+                apiCallLogService.storePending(pendingLog);
+            } catch (Exception e) {
+                apiCallLogService.recordCall("google-places", "nearby-search-alternative", outcome.latencyMs(), false, e.getMessage());
+                return rankCandidates(userId, neighbors, List.of(), List.of(), Optional.empty());
+            }
+        }
+        if (raw.isEmpty()) {
+            return rankCandidates(userId, neighbors, raw, List.of(), Optional.empty());
+        }
+        // 모두 카탈로그에 있고 좌표 복구가 필요 없으면(이미 본 동네 — 대부분) 묶음 결과로 끝난다. 아니면 이전 경로(T82).
+        Optional<List<Place>> knownOnly = known == null ? Optional.empty()
+                : placeCatalogService.knownOnly(raw, known.placesByGoogleId());
+        List<Place> candidates;
+        Optional<CandidateFactsJdbcRepository.CandidateFacts> facts;
+        if (knownOnly.isPresent()) {
+            candidates = knownOnly.get();
+            facts = Optional.of(known.facts());
+        } else {
+            candidates = placeCatalogService.upsertAll(raw);
             // 카카오 분류·임베딩 유무·개인화 줄을 한 번에 읽는다(T82). 실패하면(H2 등) 이전처럼 따로 읽는다.
             facts = candidateFacts(userId, candidates, ids);
+        }
+        return rankCandidates(userId, neighbors, raw, candidates, facts);
+    }
+
+    private List<AlternativeCandidate> rankCandidates(
+            Long userId, List<GapPlaceRow> neighbors, List<GooglePlacesNearbySearchResponse.Place> raw,
+            List<Place> candidates, Optional<CandidateFactsJdbcRepository.CandidateFacts> facts) {
+        Map<String, List<String>> kakaoCategories = new HashMap<>();
+        if (!raw.isEmpty()) {
+            List<String> ids = raw.stream().map(GooglePlacesNearbySearchResponse.Place::id).distinct().toList();
             List<SavedPlaceRepository.KakaoCategoryRow> kakaoRows = facts.isPresent()
                     ? facts.get().kakaoCategories() : savedPlaceRepository.findKakaoCategories(userId, ids);
             for (SavedPlaceRepository.KakaoCategoryRow row : kakaoRows) {
@@ -254,6 +283,17 @@ public class GapRecommendationService {
                         c.getUserRatingCount(), c.getLatitude(), c.getLongitude(), c.getAddress(),
                         null, null, false, null, null))
                 .toList();
+    }
+
+    private CandidateFactsJdbcRepository.KnownCandidates knownCandidates(
+            Long userId, List<String> googleIds, CandidateFactsJdbcRepository.CallLogRow pendingLog) {
+        try {
+            return candidateFactsJdbcRepository.findKnown(userId, googleIds, true, pendingLog);
+        } catch (Exception e) {
+            // 한 문장이라 붙인 기록 INSERT도 함께 취소됐다 — 호출자가 기록을 따로 저장하고 이전 경로로 간다.
+            log.warn("후보 카탈로그·사실 묶음 조회 실패, 이전 경로로 읽습니다", e);
+            return null;
+        }
     }
 
     private Optional<CandidateFactsJdbcRepository.CandidateFacts> candidateFacts(

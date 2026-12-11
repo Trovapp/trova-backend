@@ -63,7 +63,12 @@ public class PersonalizationService {
     }
 
     public PersonalizationResult retrieveAndScore(User user, Place candidate) {
-        List<UserPreferenceSignalRepository.SimilarSignal> similar = findSimilarSignals(user, candidate);
+        return retrieveAndScoreForUserId(user.getId(), candidate);
+    }
+
+    /** 사용자 ID만으로(ADR 0036) — retrieveAndScore(User, Place)와 같다. */
+    public PersonalizationResult retrieveAndScoreForUserId(Long userId, Place candidate) {
+        List<UserPreferenceSignalRepository.SimilarSignal> similar = findSimilarSignals(userId, candidate);
         double score = similar.isEmpty() ? 0.0 : similar.stream()
                 .mapToDouble(UserPreferenceSignalRepository.SimilarSignal::getSimilarity)
                 .average()
@@ -157,7 +162,7 @@ public class PersonalizationService {
     }
 
     public Optional<String> explainRecommendation(User user, Place candidate) {
-        List<UserPreferenceSignalRepository.SimilarSignal> similar = findSimilarSignals(user, candidate);
+        List<UserPreferenceSignalRepository.SimilarSignal> similar = findSimilarSignals(user.getId(), candidate);
         return explainFromSignals(candidate, similar);
     }
 
@@ -203,7 +208,7 @@ public class PersonalizationService {
                 .collect(Collectors.joining(",")) + "]";
     }
 
-    private List<UserPreferenceSignalRepository.SimilarSignal> findSimilarSignals(User user, Place candidate) {
+    private List<UserPreferenceSignalRepository.SimilarSignal> findSimilarSignals(Long userId, Place candidate) {
         // findEmbeddingText/findTopSimilarSignals 둘 다 네이티브 쿼리라(embedding은 pgvector
         // 타입이라 JPA 필드로 매핑되지 않음 — PlaceRepository 참고), 운영 Postgres가 아닌
         // 환경(H2 테스트 DB 등 vector 타입/embedding 컬럼이 없는 곳)에서 호출되면 SQL 문법
@@ -215,7 +220,7 @@ public class PersonalizationService {
                 return List.of();
             }
             // 0 벡터 cosine의 NaN은 선호 근거가 아니다. 평균과 이유 생성 모두에서 제외한다(#487).
-            return userPreferenceSignalRepository.findTopSimilarSignals(user.getId(), embeddingText.get()).stream()
+            return userPreferenceSignalRepository.findTopSimilarSignals(userId, embeddingText.get()).stream()
                     .filter(signal -> Double.isFinite(signal.getSimilarity()))
                     .toList();
         } catch (Exception e) {
