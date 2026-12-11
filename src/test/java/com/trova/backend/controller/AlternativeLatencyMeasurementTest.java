@@ -139,14 +139,17 @@ class AlternativeLatencyMeasurementTest {
                 double sql = (sqlTotal() - before) / times.length;
                 System.out.printf("P8 mode=%s candidates=%d coldSql=%d coldHibernate=%d warmSql=%.1f hibernateSql=%.1f medianMs=%.3f minMs=%.3f maxMs=%.3f%n",
                         mode, count, coldSql, coldPrepared, sql, prepared / 30.0, (times[14] + times[15]) / 2, times[0], times[29]);
-                assertThat(sql).isEqualTo(count == 0 ? 3 : 7);
+                // T84: 사용자 행을 읽지 않고(ADR 0036) 대상 장소·여행 장소·권한을 한 SQL로 읽어 3·7 → 2·5.
+                // H2는 PostgreSQL이 아니라 카탈로그·사실 묶음 조회(findKnown)를 시도하지 않는다 — 기록·카탈로그·임베딩 확인·개인화가 따로다.
+                assertThat(sql).isEqualTo(count == 0 ? 2 : 5);
                 // Google 호출 기록은 직접 JDBC INSERT 한 문장이다(T82, 트랜잭션·커밋 왕복 없이). 지표에는 들어가고 Hibernate에는 안 보인다.
                 assertThat(prepared / 30.0).isEqualTo(sql - 1);
                 verify(embedding, times(mode.equals("new-vector") && count > 0 ? 1 : 0)).embedBatch(any());
                 if (mode.equals("new-vector") && count > 0) {
                     // 신규 임베딩의 기록·저장 외에 카탈로그 5곳 이상은 JDBC INSERT 한 문장이다. Google 호출 기록 JDBC 1문장(T82).
                     assertThat(coldSql - coldPrepared).isEqualTo(2L * count + (count >= 5 ? 1 : 0) + 1);
-                    assertThat(coldSql).isEqualTo(9L + 2L * count);
+                    // 처음 요청은 사용자 존재 확인 1번(KnownUsers 예열) + 위 경로. T84 전에는 9 + 2 × 후보 수(여행 장소 따로 조회).
+                    assertThat(coldSql).isEqualTo(8L + 2L * count);
                 }
             }
         }

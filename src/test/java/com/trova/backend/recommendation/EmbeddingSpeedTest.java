@@ -173,7 +173,7 @@ class EmbeddingSpeedTest {
         doAnswer(inv -> {
             PersonalizationService.PersonalizationResult result = (PersonalizationService.PersonalizationResult) inv.callRealMethod();
             scores.put(((Place) inv.getArgument(1)).getId(), result.score()); return result;
-        }).when(personal).retrieveAndScore(any(), any());
+        }).when(personal).retrieveAndScoreForUserId(any(), any());
         Class<?> embeddingClass = baseline ? Class.forName("com.trova.backend.recommendation.BeforePlaceEmbeddingService") : PlaceEmbeddingService.class;
         Object embeddingService = embeddingClass.getConstructors()[0].newInstance(fakeGemini, repository, jdbc, apiLog);
         Class<?> finderClass = baseline ? Class.forName("com.trova.backend.recommendation.BeforeAlternativeFinderService") : AlternativeFinderService.class;

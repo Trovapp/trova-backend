@@ -23,10 +23,12 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
@@ -40,6 +42,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -96,7 +101,7 @@ class AlternativeFinderServiceTest {
         when(googlePlacesApiClient.searchNearby(37.5, 127.0, 2000, "cafe"))
                 .thenReturn(new GooglePlacesNearbySearchResponse(raw));
         prepareCandidates(raw);
-        when(personalizationService.retrieveAndScore(eq(owner), any()))
+        when(personalizationService.retrieveAndScoreForUserId(eq(owner.getId()), any()))
                 .thenReturn(new PersonalizationService.PersonalizationResult(0, List.of()));
         when(personalizationService.explainFromSignals(any(), any())).thenAnswer(invocation ->
                 Optional.of(((Place) invocation.getArgument(0)).getGooglePlaceId() + " Gemini 이유"));
@@ -105,7 +110,7 @@ class AlternativeFinderServiceTest {
         assertThat(actual).extracting(AlternativeCandidate::recommendationReason)
                 .containsExactly("first Gemini 이유", "second Gemini 이유", null);
         verify(personalizationService, times(2)).explainFromSignals(any(), eq(List.of()));
-        verify(personalizationService, times(3)).retrieveAndScore(eq(owner), any());
+        verify(personalizationService, times(3)).retrieveAndScoreForUserId(eq(owner.getId()), any());
         verify(personalizationService, never()).personalizationScores(anyLong(), anyList());
     }
 
@@ -155,7 +160,7 @@ class AlternativeFinderServiceTest {
         assertEquals("원래 장소에서 직선 142m · 같은 종류의 카페예요", actual.get(0).recommendationReason());
         assertEquals("원래 장소에서 직선 142m · 같은 종류의 카페예요", actual.get(1).recommendationReason());
         assertThat(actual.get(2).recommendationReason()).isNull();
-        verify(personalizationService, never()).retrieveAndScore(any(), any());
+        verify(personalizationService, never()).retrieveAndScoreForUserId(any(), any());
         verify(personalizationService, never()).explainFromSignals(any(), any());
     }
 
@@ -592,7 +597,7 @@ class AlternativeFinderServiceTest {
         when(googlePlacesApiClient.searchNearby(37.5, 127.0, 2000, "cafe"))
                 .thenReturn(new GooglePlacesNearbySearchResponse(raw));
         prepareCandidates(raw);
-        when(personalizationService.retrieveAndScore(any(), any())).thenAnswer(invocation -> {
+        when(personalizationService.retrieveAndScoreForUserId(any(), any())).thenAnswer(invocation -> {
             Place candidate = invocation.getArgument(1);
             double score = switch (candidate.getGooglePlaceId()) {
                 case "nan" -> Double.NaN;
@@ -619,7 +624,7 @@ class AlternativeFinderServiceTest {
         when(googlePlacesApiClient.searchNearby(37.5, 127.0, 2000, null))
                 .thenReturn(new GooglePlacesNearbySearchResponse(List.of(supplement)));
         prepareCandidates(List.of(nan, primary, supplement));
-        when(personalizationService.retrieveAndScore(any(), any())).thenAnswer(invocation -> {
+        when(personalizationService.retrieveAndScoreForUserId(any(), any())).thenAnswer(invocation -> {
             Place candidate = invocation.getArgument(1);
             double score = switch (candidate.getGooglePlaceId()) {
                 case "nan" -> Double.NaN;
@@ -740,6 +745,108 @@ class AlternativeFinderServiceTest {
         assertThat(result.orElseThrow()).extracting(AlternativeCandidate::googlePlaceId).containsExactly("카페");
         verify(apiCallLogService).recordCall(
                 eq("google-places"), eq("nearby-search-alternative"), anyLong(), eq(false), eq("보충 검색 실패"));
+    }
+
+    // ---- T84: 성공 기록은 마지막 검색 하나만 다음 SQL에 붙이고, 못 붙이면 따로 저장(실패면 그 검색을 실패로) ----
+
+    private void pendingLogs() {
+        when(apiCallLogService.pendingSuccess(eq("google-places"), eq("nearby-search-alternative"), anyLong()))
+                .thenAnswer(inv -> new CandidateFactsJdbcRepository.CallLogRow(
+                        "google-places", "nearby-search-alternative", inv.getArgument(2), LocalDateTime.now()));
+    }
+
+    @Test
+    void 기본_검색_기록_저장이_실패하면_이전처럼_후보가_없다() {
+        User owner = prepareTarget();
+        pendingLogs();
+        when(googlePlacesApiClient.searchNearby(37.5, 127.0, 2000, "cafe")).thenReturn(new GooglePlacesNearbySearchResponse(
+                List.of(rawPlace("카페1", "cafe"), rawPlace("카페2", "cafe"), rawPlace("카페3", "cafe"))));
+        doThrow(new IllegalStateException("기록 실패")).when(apiCallLogService).storePending(any());
+
+        assertThat(alternativeFinderService.findAlternatives(owner, 1L,
+                new AlternativeFilter(null, null, null, null, null)).orElseThrow()).isEmpty();
+        verify(apiCallLogService).recordCall(eq("google-places"), eq("nearby-search-alternative"), anyLong(),
+                eq(false), eq("기록 실패"));
+        verify(placeCatalogService, never()).upsertAll(anyList());
+    }
+
+    @Test
+    void 보충할_때는_기본_검색_기록을_보충_검색_전에_따로_저장한다() {
+        User owner = prepareTarget();
+        pendingLogs();
+        GooglePlacesNearbySearchResponse.Place cafe = rawPlace("카페", "cafe");
+        GooglePlacesNearbySearchResponse.Place park = rawPlace("공원", "park");
+        when(googlePlacesApiClient.searchNearby(37.5, 127.0, 2000, "cafe")).thenReturn(new GooglePlacesNearbySearchResponse(List.of(cafe)));
+        when(googlePlacesApiClient.searchNearby(37.5, 127.0, 2000, null)).thenReturn(new GooglePlacesNearbySearchResponse(List.of(park)));
+        prepareCandidates(List.of(cafe, park));
+
+        assertThat(alternativeFinderService.findAlternatives(owner, 1L, new AlternativeFilter(null, null, null, null, null))
+                .orElseThrow()).extracting(AlternativeCandidate::googlePlaceId).containsExactly("카페", "공원");
+        // 기본 검색 기록 저장 → 보충 검색 → (묶음 조회를 못 써서) 보충 검색 기록 저장. 이전 순서와 같다.
+        InOrder order = inOrder(apiCallLogService, googlePlacesApiClient);
+        order.verify(googlePlacesApiClient).searchNearby(37.5, 127.0, 2000, "cafe");
+        order.verify(apiCallLogService).storePending(any());
+        order.verify(googlePlacesApiClient).searchNearby(37.5, 127.0, 2000, null);
+        order.verify(apiCallLogService).storePending(any());
+    }
+
+    @Test
+    void 보충_전_기본_검색_기록_저장이_실패하면_이전처럼_보충하지_않고_후보가_없다() {
+        User owner = prepareTarget();
+        pendingLogs();
+        when(googlePlacesApiClient.searchNearby(37.5, 127.0, 2000, "cafe"))
+                .thenReturn(new GooglePlacesNearbySearchResponse(List.of(rawPlace("카페", "cafe"))));
+        doThrow(new IllegalStateException("기록 실패")).when(apiCallLogService).storePending(any());
+
+        assertThat(alternativeFinderService.findAlternatives(owner, 1L,
+                new AlternativeFilter(null, null, null, null, null)).orElseThrow()).isEmpty();
+        verify(googlePlacesApiClient, never()).searchNearby(37.5, 127.0, 2000, null);
+    }
+
+    @Test
+    void 보충_검색_기록_저장이_실패하면_이전처럼_기본_검색_후보만_남는다() {
+        User owner = prepareTarget();
+        pendingLogs();
+        GooglePlacesNearbySearchResponse.Place cafe = rawPlace("카페", "cafe");
+        when(googlePlacesApiClient.searchNearby(37.5, 127.0, 2000, "cafe")).thenReturn(new GooglePlacesNearbySearchResponse(List.of(cafe)));
+        when(googlePlacesApiClient.searchNearby(37.5, 127.0, 2000, null))
+                .thenReturn(new GooglePlacesNearbySearchResponse(List.of(rawPlace("공원", "park"))));
+        doNothing().doThrow(new IllegalStateException("보충 기록 실패")).when(apiCallLogService).storePending(any());
+        prepareCandidates(List.of(cafe));
+
+        assertThat(alternativeFinderService.findAlternatives(owner, 1L, new AlternativeFilter(null, null, null, null, null))
+                .orElseThrow()).extracting(AlternativeCandidate::googlePlaceId).containsExactly("카페");
+        verify(apiCallLogService).recordCall(eq("google-places"), eq("nearby-search-alternative"), anyLong(),
+                eq(false), eq("보충 기록 실패"));
+    }
+
+    @Test
+    void 한_문장_조회로_끝나면_기록을_따로_저장하지_않고_카탈로그를_다시_읽지_않는다() {
+        User owner = prepareTarget();
+        pendingLogs();
+        List<GooglePlacesNearbySearchResponse.Place> raw = List.of(rawPlace("카페1", "cafe"), rawPlace("카페2", "cafe"),
+                rawPlace("카페3", "cafe"));
+        when(googlePlacesApiClient.searchNearby(37.5, 127.0, 2000, "cafe")).thenReturn(new GooglePlacesNearbySearchResponse(raw));
+        List<Place> places = raw.stream().map(p -> {
+            Place place = new Place(p.id(), p.id(), "cafe", 4.0, 10, null, 37.501, 127.001, "주소");
+            setId(place, (long) raw.indexOf(p) + 10);
+            return place;
+        }).toList();
+        CandidateFactsJdbcRepository.CandidateFacts facts = new CandidateFactsJdbcRepository.CandidateFacts(
+                List.of(), Set.of(10L, 11L, 12L), List.of(new CandidateFactsJdbcRepository.Similarity(12L, 0.9)));
+        when(candidateFactsJdbcRepository.findKnown(eq(owner.getId()), eq(List.of("카페1", "카페2", "카페3")), eq(false), any()))
+                .thenReturn(new CandidateFactsJdbcRepository.KnownCandidates(Map.of(), facts));
+        when(placeCatalogService.knownOnly(raw, Map.of())).thenReturn(Optional.of(places));
+        when(placeEmbeddingService.ensureEmbeddingsWithWork(eq(places), eq(facts.embeddedIds()), any()))
+                .thenReturn(new PlaceEmbeddingService.EmbeddingStats(0, 0));
+        when(personalizationService.scoresFrom(facts.similarities(), places)).thenReturn(Map.of(12L, 0.9));
+
+        assertThat(alternativeFinderService.findAlternatives(owner, 1L, new AlternativeFilter(null, null, null, null, null))
+                .orElseThrow()).extracting(AlternativeCandidate::googlePlaceId).containsExactly("카페3", "카페1", "카페2");
+        verify(apiCallLogService).pendingStored(any());
+        verify(apiCallLogService, never()).storePending(any());
+        verify(placeCatalogService, never()).upsertAll(anyList());
+        verify(candidateFactsJdbcRepository, never()).find(any(), anyList(), anyList());
     }
 
     @Test

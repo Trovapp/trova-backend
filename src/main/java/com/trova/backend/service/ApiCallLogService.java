@@ -6,12 +6,14 @@ import com.trova.backend.entity.ApiCallLog;
 import com.trova.backend.shipandping.RequestIoTime;
 import com.trova.backend.repository.ApiCallLogJdbcRepository;
 import com.trova.backend.repository.ApiCallLogRepository;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -86,6 +88,36 @@ public class ApiCallLogService {
                 .tag("success", String.valueOf(success))
                 .register(meterRegistry)
                 .record(latencyMs, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * 성공한 외부 호출 한 건의 기록 줄을 만들되 아직 저장하지 않는다(T84) — 호출자가 다음 SQL(CandidateFactsJdbcRepository.findKnown)에
+     * 붙여 보내 DB 왕복을 하나 줄인다. 외부 호출 시간(RequestIoTime)은 recordCall처럼 지금 남긴다. 그 뒤 반드시
+     * pendingStored(붙여 저장됨) 또는 storePending(따로 저장) 중 하나를 부른다 — 둘을 합치면 recordCall과 같은 줄·같은 지표다.
+     */
+    public CandidateFactsJdbcRepository.CallLogRow pendingSuccess(String provider, String operation, long latencyMs) {
+        RequestIoTime.recordExternal(provider, latencyMs);
+        return new CandidateFactsJdbcRepository.CallLogRow(provider, operation, latencyMs, LocalDateTime.now());
+    }
+
+    /** pendingSuccess 줄이 다른 SQL과 함께 저장됐다 — recordCall의 지표 부분. */
+    public void pendingStored(CandidateFactsJdbcRepository.CallLogRow row) {
+        successTimer(row).record(row.latencyMs(), TimeUnit.MILLISECONDS);
+    }
+
+    /** pendingSuccess 줄을 붙여 보내지 못했다 — recordCall처럼 자동 커밋 INSERT 한 번으로 저장한다. 저장 실패는 던진다. */
+    public void storePending(CandidateFactsJdbcRepository.CallLogRow row) {
+        apiCallLogJdbcRepository.insertCopies(new ApiCallLog(
+                row.provider(), row.operation(), null, row.latencyMs(), true, null, null, null, null), 1);
+        pendingStored(row);
+    }
+
+    private Timer successTimer(CandidateFactsJdbcRepository.CallLogRow row) {
+        return Timer.builder("trova.api_call")
+                .tag("provider", row.provider())
+                .tag("operation", row.operation())
+                .tag("success", "true")
+                .register(meterRegistry);
     }
 
     public void record(

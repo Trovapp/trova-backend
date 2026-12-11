@@ -121,17 +121,38 @@ public class AlternativeFinderService {
     }
 
     public Optional<List<AlternativeCandidate>> findAlternatives(User user, Long tripPlaceId, AlternativeFilter filter) {
-        return findAlternatives(user, tripPlaceId, filter, true);
+        return findAlternativesForUserId(user.getId(), tripPlaceId, filter, true);
     }
 
     public Optional<List<AlternativeCandidate>> findAlternatives(
             User user, Long tripPlaceId, AlternativeFilter filter, boolean allowSupplement) {
-        Optional<TripPlace> maybeTarget = tripPlaceRepository.findById(tripPlaceId)
-                .filter(p -> isOwner(p, user));
-        if (maybeTarget.isEmpty()) {
-            return Optional.empty();
+        return findAlternativesForUserId(user.getId(), tripPlaceId, filter, allowSupplement);
+    }
+
+    /** 사용자 ID만으로 찾는다(ADR 0036) — 대안 장소 API는 사용자 행을 읽지 않는다(T84). */
+    public Optional<List<AlternativeCandidate>> findAlternativesForUserId(Long userId, Long tripPlaceId, AlternativeFilter filter) {
+        return findAlternativesForUserId(userId, tripPlaceId, filter, true);
+    }
+
+    public Optional<List<AlternativeCandidate>> findAlternativesForUserId(
+            Long userId, Long tripPlaceId, AlternativeFilter filter, boolean allowSupplement) {
+        // 대상 장소·같은 여행의 장소·권한을 SQL 한 번으로 읽는다(T84). 예전에는 대상 장소 findById(트랜잭션)와
+        // Google 검색 뒤의 여행 장소 목록 조회가 따로였다.
+        List<TripPlace> tripPlaces = tripPlaceRepository.findTripPlacesForMember(tripPlaceId, userId);
+        TripPlace found = tripPlaces.stream().filter(p -> tripPlaceId.equals(p.getId())).findFirst().orElse(null);
+        if (found == null) {
+            // 없거나 권한이 없다 — 이전처럼 대상 장소를 읽어 없으면 404(빈 값), 권한이 없으면 403을 던진다.
+            // 그사이 멤버가 됐다면(경합) 이전 경로대로 여행 장소를 다시 읽고 계속한다.
+            Optional<TripPlace> maybeTarget = tripPlaceRepository.findById(tripPlaceId)
+                    .filter(p -> TripAccess.requireMember(p.getItinerary().getTrip(), userId));
+            if (maybeTarget.isEmpty()) {
+                return Optional.empty();
+            }
+            found = maybeTarget.get();
+            tripPlaces = tripPlaceRepository.findByTripOrderByDayAndVisitOrder(found.getItinerary().getTrip());
         }
-        TripPlace target = maybeTarget.get();
+        TripPlace target = found;
+        List<TripPlace> inTrip = tripPlaces;
         if (target.getLatitude() == null || target.getLongitude() == null) {
             return Optional.of(List.of());
         }
@@ -144,28 +165,54 @@ public class AlternativeFinderService {
         // 명시 필터 없이 같은 종류 검색에 성공했고 원본을 뺀 후보가 3곳 미만이면 한 번만 보충한다.
         // 검색 실패와 성공한 빈 결과를 구분하고, 보충 실패가 이미 확보한 후보를 지우지 않도록 한다.
         long searchStart = System.currentTimeMillis();
-        Optional<List<GooglePlacesNearbySearchResponse.Place>> primarySearch = searchNearby(target, includedType);
-        List<GooglePlacesNearbySearchResponse.Place> primary = primarySearch.orElse(List.of());
+        // 성공한 검색의 호출 기록은 마지막 하나만 다음 SQL에 붙여 저장한다(T84). 보충 검색을 하면 기본 검색 기록은 이전처럼
+        // 보충 검색 전에 저장한다 — 그 저장이 실패하면 이전처럼 기본 검색을 실패로 보고 보충하지 않는다.
+        Search primarySearch = searchNearby(target, includedType);
+        List<GooglePlacesNearbySearchResponse.Place> primary = primarySearch.places().orElse(List.of());
+        boolean supplemented = allowSupplement && filter.category() == null && includedType != null
+                && primarySearch.places().isPresent() && countExcludingTarget(primary, target) < 3;
+        Search supplementSearch = null;
+        if (supplemented) {
+            if (!storeLog(primarySearch)) {
+                primary = List.of();
+                supplemented = false;
+            } else {
+                supplementSearch = searchNearby(target, null);
+            }
+        }
+        Search pendingSearch = supplemented ? supplementSearch : primarySearch;
+        List<GooglePlacesNearbySearchResponse.Place> supplement =
+                supplementSearch == null ? List.of() : supplementSearch.places().orElse(List.of());
+        long searchMs = System.currentTimeMillis() - searchStart;
+        List<GooglePlacesNearbySearchResponse.Place> raw = mergeSearches(primary, supplement);
+
+        long upsertStart = System.currentTimeMillis();
+        // 대기 중인 기록 INSERT·카탈로그 조회·임베딩 유무·개인화 줄을 왕복 한 번으로(T84). Gemini 설명 모드는 이전 경로.
+        // 마지막 검색이 실패했으면(기록은 이미 남김) 붙일 기록 없이 읽는다.
+        CandidateFactsJdbcRepository.CallLogRow pendingLog = pendingSearch.places().isPresent() ? pendingSearch.log() : null;
+        CandidateFactsJdbcRepository.KnownCandidates known = raw.isEmpty() || geminiExplanationEnabled
+                ? null : knownCandidates(userId, raw, pendingLog);
+        if (known != null) {
+            if (pendingSearch.places().isPresent()) {
+                apiCallLogService.pendingStored(pendingLog);
+            }
+        } else if (!storeLog(pendingSearch)) {
+            // 이전처럼 기록 저장 실패는 그 검색의 실패다: 기본 검색이면 후보 없음, 보충 검색이면 기본 검색 결과만.
+            if (pendingSearch == primarySearch) {
+                primary = List.of();
+            }
+            raw = mergeSearches(primary, List.of());
+        }
         Set<String> primaryIds = primary.stream()
                 .map(GooglePlacesNearbySearchResponse.Place::id).collect(Collectors.toSet());
-        Map<String, GooglePlacesNearbySearchResponse.Place> rawById = new LinkedHashMap<>();
-        primary.forEach(p -> rawById.putIfAbsent(p.id(), p));
-        long primaryCount = primaryIds.stream()
-                .filter(id -> !Objects.equals(id, target.getGooglePlaceId()))
-                .count();
-        boolean supplemented = allowSupplement && filter.category() == null && includedType != null
-                && primarySearch.isPresent() && primaryCount < 3;
-        if (supplemented) {
-            searchNearby(target, null).orElse(List.of()).forEach(p -> rawById.putIfAbsent(p.id(), p));
-        }
-        long searchMs = System.currentTimeMillis() - searchStart;
-        List<GooglePlacesNearbySearchResponse.Place> raw = new ArrayList<>(rawById.values());
         if (raw.isEmpty()) {
             return Optional.of(List.of());
         }
 
-        long upsertStart = System.currentTimeMillis();
-        List<Place> candidates = placeCatalogService.upsertAll(raw);
+        // 모두 카탈로그에 있고 좌표 복구가 필요 없으면(이미 본 동네 — 대부분) 묶음 결과로 끝난다. 아니면 이전 경로(T82).
+        Optional<List<Place>> knownOnly = known == null ? Optional.empty()
+                : placeCatalogService.knownOnly(raw, known.placesByGoogleId());
+        List<Place> candidates = knownOnly.isPresent() ? knownOnly.get() : placeCatalogService.upsertAll(raw);
         long upsertMs = System.currentTimeMillis() - upsertStart;
 
         // 교체 대상 자기 자신이 후보로 딸려오면 안 된다 — 선택 시 applyReplacement가
@@ -178,7 +225,6 @@ public class AlternativeFinderService {
 
         // 같은 여행에 이미 있는 장소가 대안으로 나오면 안 된다 — 진관사계곡 대안으로 같은 여행의 은평한옥마을이 나왔다(#177).
         // 영상에서 온 장소는 구글 장소 ID가 없어 이름(공백 무시)으로도 거른다. 같은 주소의 다른 가게가 있어 거리로는 거르지 않는다.
-        List<TripPlace> inTrip = tripPlaceRepository.findByTripOrderByDayAndVisitOrder(target.getItinerary().getTrip());
         TripPlace next = findNext(target, inTrip);
         Set<String> tripGoogleIds = inTrip.stream().map(TripPlace::getGooglePlaceId)
                 .filter(Objects::nonNull).collect(Collectors.toSet());
@@ -279,9 +325,11 @@ public class AlternativeFinderService {
             }
             congestionMs[0] = System.currentTimeMillis() - start;
         };
-        // 임베딩 유무와 개인화 줄을 왕복 한 번으로 읽는다(T82). 실패하면(H2 등)·복구 모드면 이전처럼 따로 읽는다.
+        // 임베딩 유무와 개인화 줄을 왕복 한 번으로 읽는다(T82). 묶음 조회(T84)가 끝났으면 그 결과를 쓴다 — 거른 뒤의 후보보다
+        // 넓은 집합의 사실이지만 후보마다 따로 계산한 값이라 같다. 실패하면(H2 등)·복구 모드면 이전처럼 따로 읽는다.
         Optional<CandidateFactsJdbcRepository.CandidateFacts> facts = geminiExplanationEnabled
-                ? Optional.empty() : candidateFacts(user.getId(), candidates);
+                ? Optional.empty()
+                : knownOnly.isPresent() ? Optional.of(known.facts()) : candidateFacts(userId, candidates);
         PlaceEmbeddingService.EmbeddingStats embeddingStats = facts.isPresent()
                 ? placeEmbeddingService.ensureEmbeddingsWithWork(candidates, facts.get().embeddedIds(), congestionWork)
                 : placeEmbeddingService.ensureEmbeddingsWithWork(candidates, congestionWork);
@@ -294,7 +342,7 @@ public class AlternativeFinderService {
             // 새로 만든 임베딩이 없으면 이미 읽은 개인화 줄과 같다.
             personalizationScores = personalizationService.scoresFrom(facts.get().similarities(), candidates);
         } else {
-            personalizationScores = personalizationService.personalizationScores(user.getId(), candidates);
+            personalizationScores = personalizationService.personalizationScores(userId, candidates);
         }
         long personalizationMs = System.currentTimeMillis() - personalizationStart;
 
@@ -319,7 +367,7 @@ public class AlternativeFinderService {
 
             long candidatePersonalizationStart = System.currentTimeMillis();
             PersonalizationService.PersonalizationResult personalization = geminiExplanationEnabled
-                    ? personalizationService.retrieveAndScore(user, candidate)
+                    ? personalizationService.retrieveAndScoreForUserId(userId, candidate)
                     : new PersonalizationService.PersonalizationResult(
                             personalizationScores.getOrDefault(candidate.getId(), 0.0), List.of());
             personalizationMs += System.currentTimeMillis() - candidatePersonalizationStart;
@@ -386,19 +434,70 @@ public class AlternativeFinderService {
 
     private record LocatedCandidate(Place place, Double distanceToNextKm, Integer estimatedTravelMinutes) {}
 
-    private Optional<List<GooglePlacesNearbySearchResponse.Place>> searchNearby(TripPlace target, String includedType) {
+    /** 검색 한 번의 결과(실패면 빈 값)와, 성공했으면 아직 저장하지 않은 호출 기록 줄(T84). */
+    private record Search(Optional<List<GooglePlacesNearbySearchResponse.Place>> places,
+                          CandidateFactsJdbcRepository.CallLogRow log, long latencyMs) {
+    }
+
+    /** 실패는 이전처럼 바로 기록한다. 성공 기록은 storeLog 또는 묶음 조회(knownCandidates)가 저장한다. */
+    private Search searchNearby(TripPlace target, String includedType) {
         long start = System.currentTimeMillis();
+        List<GooglePlacesNearbySearchResponse.Place> places;
         try {
             GooglePlacesNearbySearchResponse response = googlePlacesApiClient.searchNearby(
                     target.getLatitude(), target.getLongitude(), SEARCH_RADIUS_METERS, includedType);
-            // 자동 커밋 INSERT 한 번(T82) — record와 같은 줄, COMMIT 왕복 없음.
-            apiCallLogService.recordCall("google-places", "nearby-search-alternative",
-                    System.currentTimeMillis() - start, true, null);
-            return Optional.of(response.places() != null ? response.places() : List.of());
+            places = response.places() != null ? response.places() : List.of();
         } catch (Exception e) {
-            apiCallLogService.recordCall("google-places", "nearby-search-alternative",
-                    System.currentTimeMillis() - start, false, e.getMessage());
-            return Optional.empty();
+            long latency = System.currentTimeMillis() - start;
+            apiCallLogService.recordCall("google-places", "nearby-search-alternative", latency, false, e.getMessage());
+            return new Search(Optional.empty(), null, latency);
+        }
+        long latency = System.currentTimeMillis() - start;
+        return new Search(Optional.of(places),
+                apiCallLogService.pendingSuccess("google-places", "nearby-search-alternative", latency), latency);
+    }
+
+    /**
+     * 성공한 검색의 기록을 따로 저장한다(자동 커밋 INSERT 한 번, T82와 같은 줄). 저장이 실패하면 이전처럼 실패 기록을 남기고
+     * false — 호출자는 그 검색을 실패로 본다. 실패한 검색(기록 이미 남김)이면 아무것도 하지 않고 true.
+     */
+    private boolean storeLog(Search search) {
+        if (search.places().isEmpty()) {
+            return true;
+        }
+        try {
+            apiCallLogService.storePending(search.log());
+            return true;
+        } catch (Exception e) {
+            apiCallLogService.recordCall("google-places", "nearby-search-alternative", search.latencyMs(), false, e.getMessage());
+            return false;
+        }
+    }
+
+    private static long countExcludingTarget(List<GooglePlacesNearbySearchResponse.Place> primary, TripPlace target) {
+        return primary.stream().map(GooglePlacesNearbySearchResponse.Place::id).distinct()
+                .filter(id -> !Objects.equals(id, target.getGooglePlaceId()))
+                .count();
+    }
+
+    /** 기본 검색 뒤에 보충 검색을 붙이고 같은 ID는 처음 것만 남긴다(이전과 같은 순서). */
+    private static List<GooglePlacesNearbySearchResponse.Place> mergeSearches(
+            List<GooglePlacesNearbySearchResponse.Place> primary, List<GooglePlacesNearbySearchResponse.Place> supplement) {
+        Map<String, GooglePlacesNearbySearchResponse.Place> rawById = new LinkedHashMap<>();
+        primary.forEach(p -> rawById.putIfAbsent(p.id(), p));
+        supplement.forEach(p -> rawById.putIfAbsent(p.id(), p));
+        return new ArrayList<>(rawById.values());
+    }
+
+    private CandidateFactsJdbcRepository.KnownCandidates knownCandidates(
+            Long userId, List<GooglePlacesNearbySearchResponse.Place> raw, CandidateFactsJdbcRepository.CallLogRow pendingLog) {
+        try {
+            return candidateFactsJdbcRepository.findKnown(userId,
+                    raw.stream().map(GooglePlacesNearbySearchResponse.Place::id).distinct().toList(), false, pendingLog);
+        } catch (Exception e) {
+            // 한 문장이라 붙인 기록 INSERT도 함께 취소됐다 — 호출자가 기록을 따로 저장하고 이전 경로로 간다.
+            log.warn("후보 카탈로그·사실 묶음 조회 실패, 이전 경로로 읽습니다", e);
+            return null;
         }
     }
 
@@ -431,10 +530,6 @@ public class AlternativeFinderService {
 
     private static String normalizeName(String name) {
         return name == null ? "" : name.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
-    }
-
-    private boolean isOwner(TripPlace place, User user) {
-        return TripAccess.requireMember(place.getItinerary().getTrip(), user);
     }
 
     private TripPlace findNext(TripPlace target, List<TripPlace> inTrip) {

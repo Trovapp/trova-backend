@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.trova.backend.embedding.GeminiEmbeddingClient;
 import com.trova.backend.embedding.GeminiTextClient;
+import com.trova.backend.entity.ApiCallLog;
 import com.trova.backend.entity.Itinerary;
 import com.trova.backend.entity.Place;
 import com.trova.backend.entity.PlaceSource;
@@ -15,6 +16,7 @@ import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.entity.UserPreferenceSignal;
+import com.trova.backend.repository.ApiCallLogJdbcRepository;
 import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.ItineraryRepository;
 import com.trova.backend.repository.PlaceRepository;
@@ -25,6 +27,7 @@ import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.UserPreferenceSignalRepository;
 import com.trova.backend.repository.UserRepository;
 import com.trova.backend.security.JwtService;
+import com.trova.backend.service.ApiCallLogService;
 import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,6 +47,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -58,10 +64,19 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -196,6 +211,9 @@ class GapLatencyGuardTest {
     @Autowired private SavedPlaceRepository savedPlaces;
     @Autowired private ProcessingJobRepository jobs;
     @Autowired private CandidateFactsJdbcRepository candidateFacts;
+    @Autowired private ApiCallLogService apiCallLogService;
+    @Autowired private ApiCallLogJdbcRepository apiCallLogJdbcRepository;
+    @Autowired private PlatformTransactionManager transactionManager;
 
     private final Random random = new Random(82);
     private final ObjectMapper mapper = new ObjectMapper();
@@ -304,23 +322,36 @@ class GapLatencyGuardTest {
     }
 
     @Test
-    void 빈_시간_1개_요청의_DB_왕복은_여행_조회_1번과_Google_뒤_3번이다() throws Exception {
+    void 빈_시간_1개_요청의_DB_왕복은_여행_조회_1번과_Google_뒤_1번이다() throws Exception {
         User user = userWithSignals(30);
         List<Place> candidates = catalog("gap1-" + UUID.randomUUID(), 20);
         kakaoSaved(user, candidates.get(3).getGooglePlaceId());
-        when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any()))
-                .thenReturn(new GooglePlacesNearbySearchResponse(candidates.stream().map(GapLatencyGuardTest::raw).toList()));
+        when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any())).thenAnswer(inv -> {
+            RoundTrips.CALLS.add("google");
+            return new GooglePlacesNearbySearchResponse(candidates.stream().map(GapLatencyGuardTest::raw).toList());
+        });
         Trip trip = trip(user, "09:00-10:00");
+        long logsBefore = googleLogRows();
 
         List<String> calls = roundTrips("/api/trips/" + trip.getId() + "/days/1/gap-recommendations", user);
 
-        // 고치기 전: 문장 6번(여행 장소·호출 기록·카탈로그·카카오·임베딩 확인·개인화) + 커밋 2번(호출 기록·카탈로그) = 8번.
-        assertThat(calls).as(String.join("\n", calls)).hasSize(4);
+        // T82 전: 문장 6번(여행 장소·호출 기록·카탈로그·카카오·임베딩 확인·개인화) + 커밋 2번(호출 기록·카탈로그) = 8번.
+        // T82: 4번(여행 장소·호출 기록·카탈로그·카카오+임베딩+개인화 묶음). T84: Google 뒤 넷을 한 문장으로 — 2번.
+        assertThat(calls).as(String.join("\n", calls)).hasSize(3);
+        assertThat(calls.get(1)).isEqualTo("google");
+        assertThat(calls.get(2)).contains("INSERT INTO api_call_logs").contains("FROM places p").contains("saved_places");
         assertThat(calls).noneMatch(call -> call.startsWith("conn:"));
+        // 예열 요청과 잰 요청 모두 Google 호출 기록이 한 줄씩 남는다(묶음 문장 안 INSERT).
+        assertThat(googleLogRows() - logsBefore).isEqualTo(2);
+    }
+
+    private long googleLogRows() {
+        return jdbc.queryForObject("SELECT count(*) FROM api_call_logs WHERE provider = 'google-places' "
+                + "AND operation = 'nearby-search-alternative' AND success", Long.class);
     }
 
     @Test
-    void 대안_장소_요청의_DB_왕복은_Google_뒤_4번이다() throws Exception {
+    void 대안_장소_요청의_DB_왕복은_Google_앞_1번과_뒤_1번이다() throws Exception {
         User user = userWithSignals(30);
         List<Place> candidates = catalog("alt-" + UUID.randomUUID(), 20);
         when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any()))
@@ -336,13 +367,20 @@ class GapLatencyGuardTest {
             return new GooglePlacesNearbySearchResponse(candidates.stream().map(GapLatencyGuardTest::raw).toList());
         });
 
+        long logsBefore = googleLogRows();
         List<String> calls = roundTrips("/api/trip-places/" + target + "/alternatives", user);
 
+        List<String> beforeGoogle = calls.subList(0, calls.indexOf("google"));
         List<String> afterGoogle = calls.subList(calls.lastIndexOf("google") + 1, calls.size());
-        // 고치기 전: Google 뒤 문장 5번(호출 기록·카탈로그·여행 장소·임베딩 확인·개인화) + 커밋 2번 = 7번.
-        // 고친 뒤: 호출 기록(자동 커밋)·카탈로그(트랜잭션 없음)·여행 장소·임베딩 확인과 개인화 묶음 = 4번.
-        assertThat(afterGoogle).as(String.join("\n", calls)).hasSize(4);
-        assertThat(afterGoogle).noneMatch(call -> call.startsWith("conn:"));
+        // T82 전: Google 뒤 문장 5번(호출 기록·카탈로그·여행 장소·임베딩 확인·개인화) + 커밋 2번 = 7번. T82: 4번.
+        // T84: Google 앞의 사용자 행(트랜잭션)·대상 장소 findById(트랜잭션) = 문장 2 + 커밋 2를 여행 장소 한 SQL로,
+        // Google 뒤는 호출 기록·카탈로그·임베딩 유무·개인화를 한 문장으로.
+        assertThat(beforeGoogle).as(String.join("\n", calls)).hasSize(1);
+        assertThat(beforeGoogle.get(0)).contains("trip_places").doesNotContain("from users");
+        assertThat(afterGoogle).as(String.join("\n", calls)).hasSize(1);
+        assertThat(afterGoogle.get(0)).contains("INSERT INTO api_call_logs").contains("FROM places p");
+        assertThat(calls).noneMatch(call -> call.startsWith("conn:"));
+        assertThat(googleLogRows() - logsBefore).isEqualTo(2);
     }
 
     @Test
@@ -392,8 +430,169 @@ class GapLatencyGuardTest {
         }
     }
 
+    /** 카탈로그 행에서 응답·필터·점수가 쓰는 칸(엔티티 비교 — 지연 컬렉션은 빼고). */
+    private static List<Object> columns(Place p) {
+        return Arrays.asList(p.getId(), p.getGooglePlaceId(), p.getName(), p.getCategory(), p.getMood(), p.getSpace(),
+                p.getSpaceTaggedAt(), p.getRating(), p.getUserRatingCount(), p.getPriceLevel(), p.getLatitude(), p.getLongitude(),
+                p.getAddress(), p.getLastSyncedAt(), p.getReviewSummary(), p.getReviewSummaryGeneratedAt(), p.getPhone(),
+                p.getPhoneCheckedAt());
+    }
+
     @Test
-    void 요청당_SQL_지표는_빈_시간_1_2_3개에_4_7_10이다() throws Exception {
+    void 카탈로그_사실_한_문장_조회는_따로_조회한_카탈로그_행_카카오_임베딩_개인화와_같다() {
+        // 묶음 사실 조회 동등성 테스트와 같은 구성: 중복 신호·0 벡터(NaN)·임베딩 없는 신호, 동점 벡터·0 벡터·임베딩 없는 후보.
+        User user = userWithSignals(20);
+        List<Place> extraSignalPlaces = catalog("known-extra-" + UUID.randomUUID(), 3);
+        jdbc.update("UPDATE places SET embedding = CAST(? AS vector) WHERE id = ?",
+                literal(new float[DIMENSIONS]), extraSignalPlaces.get(1).getId());
+        jdbc.update("UPDATE places SET embedding = NULL WHERE id = ?", extraSignalPlaces.get(2).getId());
+        signals.saveAll(List.of(
+                new UserPreferenceSignal(user, extraSignalPlaces.get(0), SignalType.BOOKMARK),
+                new UserPreferenceSignal(user, extraSignalPlaces.get(0), SignalType.BOOKMARK),
+                new UserPreferenceSignal(user, extraSignalPlaces.get(1), SignalType.BOOKMARK),
+                new UserPreferenceSignal(user, extraSignalPlaces.get(2), SignalType.BOOKMARK)));
+        List<Place> candidates = catalog("known-" + UUID.randomUUID(), 12);
+        jdbc.update("UPDATE places SET embedding = (SELECT embedding FROM places WHERE id = ?) WHERE id IN (?, ?)",
+                extraSignalPlaces.get(0).getId(), candidates.get(0).getId(), candidates.get(1).getId());
+        jdbc.update("UPDATE places SET embedding = CAST(? AS vector) WHERE id = ?",
+                literal(new float[DIMENSIONS]), candidates.get(2).getId());
+        jdbc.update("UPDATE places SET embedding = NULL WHERE id = ?", candidates.get(3).getId());
+        // 좌표 없는 행·공간 태그 있는 행도 엔티티 칸이 같은지 본다.
+        jdbc.update("UPDATE places SET latitude = NULL, longitude = NULL WHERE id = ?", candidates.get(6).getId());
+        jdbc.update("UPDATE places SET space = 'INDOOR', space_tagged_at = now(), mood = '조용한' WHERE id = ?", candidates.get(7).getId());
+        kakaoSaved(user, candidates.get(4).getGooglePlaceId());
+        kakaoSaved(user, candidates.get(4).getGooglePlaceId());
+        kakaoSaved(user, candidates.get(5).getGooglePlaceId());
+        User noSignals = userWithSignals(0);
+
+        for (User who : List.of(user, noSignals)) {
+            for (List<Place> subset : List.of(candidates, candidates.subList(0, 4), List.of(candidates.get(3)))) {
+                List<Long> ids = subset.stream().map(Place::getId).toList();
+                List<String> googleIds = subset.stream().map(Place::getGooglePlaceId).toList();
+                CandidateFactsJdbcRepository.KnownCandidates known = candidateFacts.findKnown(who.getId(), googleIds, true, null);
+                CandidateFactsJdbcRepository.CandidateFacts separate = candidateFacts.find(who.getId(), ids, googleIds);
+
+                Map<String, List<Object>> expectedRows = new HashMap<>();
+                places.findByGooglePlaceIdIn(googleIds).forEach(p -> expectedRows.put(p.getGooglePlaceId(), columns(p)));
+                Map<String, List<Object>> actualRows = new HashMap<>();
+                known.placesByGoogleId().forEach((id, p) -> actualRows.put(id, columns(p)));
+                assertThat(actualRows).isEqualTo(expectedRows);
+                assertThat(Set.copyOf(known.facts().kakaoCategories())).isEqualTo(Set.copyOf(separate.kakaoCategories()));
+                assertThat(known.facts().kakaoCategories()).hasSameSizeAs(separate.kakaoCategories());
+                assertThat(known.facts().embeddedIds()).isEqualTo(separate.embeddedIds());
+                List<String> expected = separate.similarities().stream()
+                        .map(r -> r.candidateId() + ":" + Double.doubleToRawLongBits(r.similarity())).toList();
+                List<String> actual = known.facts().similarities().stream()
+                        .map(r -> r.candidateId() + ":" + Double.doubleToRawLongBits(r.similarity())).toList();
+                assertThat(actual).isEqualTo(expected);
+                if (who == user && subset == candidates) {
+                    assertThat(actual).hasSize(55);
+                    assertThat(actual).anyMatch(s -> s.endsWith(":" + Double.doubleToRawLongBits(Double.NaN)));
+                    assertThat(known.facts().kakaoCategories()).hasSize(2);
+                }
+            }
+            assertThat(candidateFacts.findKnown(who.getId(), List.of(candidates.get(4).getGooglePlaceId()), false, null)
+                    .facts().kakaoCategories()).isEmpty();
+        }
+        // 카탈로그에 없는 ID는 돌려주지 않는다(호출자가 이전 경로로 간다).
+        assertThat(candidateFacts.findKnown(user.getId(), List.of(candidates.get(0).getGooglePlaceId(), "없는-" + UUID.randomUUID()),
+                true, null).placesByGoogleId()).containsOnlyKeys(candidates.get(0).getGooglePlaceId());
+    }
+
+    @Test
+    void 카탈로그_사실_한_문장_조회의_호출_기록은_따로_저장한_줄과_같고_바깥_트랜잭션에서는_시도하지_않는다() {
+        Place candidate = catalog("known-log-" + UUID.randomUUID(), 1).getFirst();
+        User user = userWithSignals(0);
+        jdbc.update("DELETE FROM api_call_logs WHERE operation = 'known-log-test'");
+        LocalDateTime at = LocalDateTime.of(2026, 12, 11, 12, 0, 0, 123_000_000);
+        candidateFacts.findKnown(user.getId(), List.of(candidate.getGooglePlaceId()), true,
+                new CandidateFactsJdbcRepository.CallLogRow("google-places", "known-log-test", 87, at));
+        apiCallLogService.storePending(new CandidateFactsJdbcRepository.CallLogRow("google-places", "known-log-test", 87, at));
+        List<Map<String, Object>> rows = jdbc.queryForList("SELECT provider, operation, job_id, latency_ms, success, error_message, "
+                + "prompt_tokens, response_tokens, total_tokens, attempts, waited_ms FROM api_call_logs WHERE operation = 'known-log-test'");
+        assertThat(rows).hasSize(2);
+        assertThat(rows.get(0)).isEqualTo(rows.get(1));
+        assertThat(rows.get(0)).containsEntry("latency_ms", 87L).containsEntry("success", true);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM api_call_logs WHERE operation = 'known-log-test' "
+                + "AND created_at = ?", Long.class, Timestamp.valueOf(at))).isEqualTo(1);
+
+        // 바깥 트랜잭션이 있으면 자기 연결에서 자동 커밋으로 도는 이 조회를 섞지 않는다 — null(호출자는 이전 경로).
+        Object inTransaction = new TransactionTemplate(transactionManager)
+                .execute(status -> candidateFacts.findKnown(user.getId(), List.of(candidate.getGooglePlaceId()), true, null));
+        assertThat(inTransaction).isNull();
+    }
+
+    @Test
+    void 한_문장_조회의_호출_기록_시각은_이전_경로와_마이크로초_반올림까지_같다() {
+        Place candidate = catalog("known-at-" + UUID.randomUUID(), 1).getFirst();
+        User user = userWithSignals(0);
+        List<LocalDateTime> edges = List.of(
+                LocalDateTime.of(2026, 12, 11, 12, 0, 0, 123_456_500),   // 0.5µs → 올림
+                LocalDateTime.of(2026, 12, 11, 12, 0, 0, 123_456_499),   // 내림
+                LocalDateTime.of(2026, 12, 11, 12, 0, 59, 999_999_500),  // 올리면 다음 분
+                LocalDateTime.of(2026, 12, 31, 23, 59, 59, 999_999_999), // 올리면 다음 해
+                LocalDateTime.of(2026, 12, 11, 12, 0, 0, 0),
+                LocalDateTime.of(2026, 12, 11, 12, 0, 0, 100));
+        for (LocalDateTime at : edges) {
+            jdbc.update("DELETE FROM api_call_logs WHERE operation IN ('at-new', 'at-old')");
+            candidateFacts.findKnown(user.getId(), List.of(candidate.getGooglePlaceId()), true,
+                    new CandidateFactsJdbcRepository.CallLogRow("google-places", "at-new", 1, at));
+            // 이전 경로: ApiCallLogJdbcRepository.insertCopies(setTimestamp(Timestamp.valueOf(createdAt))).
+            ApiCallLog old = new ApiCallLog("google-places", "at-old", null, 1L, true, null, null, null, null);
+            ReflectionTestUtils.setField(old, "createdAt", at);
+            apiCallLogJdbcRepository.insertCopies(old, 1);
+            assertThat(jdbc.queryForObject("SELECT created_at FROM api_call_logs WHERE operation = 'at-new'", Timestamp.class))
+                    .as(at.toString())
+                    .isEqualTo(jdbc.queryForObject("SELECT created_at FROM api_call_logs WHERE operation = 'at-old'", Timestamp.class));
+        }
+    }
+
+    @Test
+    void 한_문장_조회는_준비된_문장이_돼도_pgjdbc가_Sync_왕복을_먼저_하지_않는다() {
+        // 시각을 형 없는 매개변수로 넘기면 pgjdbc가 문장을 설명해 두고, 결과 줄 크기를 셀 수 없는(text) 설명된 문장은 실행마다
+        // Sync를 먼저 보내 응답을 기다린다 — 같은 연결에서 prepareThreshold(5)를 넘겨 여러 번 실행해 그 로그가 없는지 본다.
+        List<Place> candidates = catalog("known-sync-" + UUID.randomUUID(), 3);
+        List<String> googleIds = candidates.stream().map(Place::getGooglePlaceId).toList();
+        User user = userWithSignals(5);
+        Logger pgLogger = Logger.getLogger("org.postgresql.core.v3.QueryExecutorImpl");
+        List<String> messages = Collections.synchronizedList(new ArrayList<>());
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                messages.add(String.valueOf(record.getMessage()));
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        Level before = pgLogger.getLevel();
+        handler.setLevel(Level.ALL);
+        pgLogger.addHandler(handler);
+        pgLogger.setLevel(Level.FINEST);
+        try {
+            for (int i = 0; i < 12; i++) {
+                assertThat(candidateFacts.findKnown(user.getId(), googleIds, true,
+                        new CandidateFactsJdbcRepository.CallLogRow("google-places", "sync-test", 1, LocalDateTime.now()))
+                        .placesByGoogleId()).hasSize(3);
+            }
+        } finally {
+            pgLogger.removeHandler(handler);
+            pgLogger.setLevel(before);
+        }
+        // 로그가 실제로 잡히는지(아니면 아래 확인은 의미가 없다).
+        assertThat(messages).anyMatch(m -> m.contains("FE=> Execute"));
+        // 준비된(이름 있는) 문장으로 실행됐다 — 설명·Sync 문제가 생기는 조건.
+        assertThat(messages).anyMatch(m -> m.contains("FE=> Bind(stmt=S_"));
+        assertThat(messages).noneMatch(m -> m.contains("Forcing Sync"));
+    }
+
+    @Test
+    void 요청당_SQL_지표는_빈_시간_1_2_3개에_2_3_4이다() throws Exception {
         User user = userWithSignals(10);
         List<Place> candidates = catalog("metric-" + UUID.randomUUID(), 8);
         when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any()))
@@ -411,8 +610,9 @@ class GapLatencyGuardTest {
             assertThat(mvc.perform(get(uri).header("Authorization", bearer)).andReturn().getResponse().getStatus()).isEqualTo(200);
             sql.add(summary.totalAmount() - before);
         }
-        // 고치기 전 6·11·16(빈 시간마다 호출 기록·카탈로그·카카오·임베딩 확인·개인화 5개). 지금은 빈 시간마다 3개.
-        assertThat(sql).containsExactly(4.0, 7.0, 10.0);
+        // T82 전 6·11·16(빈 시간마다 호출 기록·카탈로그·카카오·임베딩 확인·개인화 5개). T82 4·7·10(빈 시간마다 3개).
+        // T84: 빈 시간마다 묶음 문장 1개.
+        assertThat(sql).containsExactly(2.0, 3.0, 4.0);
     }
 
     /** places 스캔 노드가 읽은 줄 수(실제 줄 × 반복)의 합. */

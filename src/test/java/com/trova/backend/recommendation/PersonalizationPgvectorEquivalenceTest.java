@@ -332,7 +332,9 @@ class PersonalizationPgvectorEquivalenceTest {
         // #518: 여행 전체 조회로 다음 장소도 찾아, 같은 일차 장소 조회와 그 일차의 EAGER 연관 조회 2회를 없앴다.
         // T82: Hibernate가 준비하는 문장만 센다 — 호출 기록 INSERT와 임베딩 확인·개인화 묶음 조회(CandidateFactsJdbcRepository)는
         // 직접 JDBC라 빠진다(요청 전체 SQL은 4 + 2 = 6, 고치기 전 7). 후보 수와 무관한지가 이 확인의 목적이다.
-        assertThat(counts).containsExactly(4L, 4L, 4L);
+        // T84: 사용자 행을 읽지 않고(ADR 0036 — 첫 요청만 사용자 존재 확인 1번) 대상·여행 장소·권한을 한 SQL로, Google 뒤에는
+        // 호출 기록·카탈로그·임베딩 유무·개인화를 Hibernate 네이티브 문장 하나(CandidateFactsJdbcRepository.findKnown)로 읽어 2번.
+        assertThat(counts).containsExactly(3L, 2L, 2L);
         org.mockito.Mockito.verifyNoInteractions(geminiTextClient, geminiEmbeddingClient);
         org.mockito.Mockito.verify(googlePlacesApiClient, org.mockito.Mockito.times(3))
                 .searchNearby(anyDouble(), anyDouble(), anyDouble(), any());

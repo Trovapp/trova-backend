@@ -307,7 +307,7 @@ class ConversationControllerTest {
                 new GooglePlacesNearbySearchResponse.Place.Location(37.581, 126.971), "서울 어딘가");
         when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any()))
                 .thenReturn(new GooglePlacesNearbySearchResponse(List.of(raw)));
-        when(personalizationService.retrieveAndScore(any(), any()))
+        when(personalizationService.retrieveAndScoreForUserId(any(), any()))
                 .thenReturn(new PersonalizationService.PersonalizationResult(0.0, List.of()));
 
         var functionCall = new GeminiChatClient.FunctionCall("find_alternatives", Map.of(), "sig");

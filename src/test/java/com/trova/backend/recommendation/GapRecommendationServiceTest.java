@@ -18,18 +18,23 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.reflect.Field;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -349,6 +354,106 @@ class GapRecommendationServiceTest {
         assertThatThrownBy(() -> gapRecommendationService.findGaps(USER_ID, 1L, 1))
                 .isInstanceOf(org.springframework.dao.IncorrectResultSizeDataAccessException.class);
         verify(googlePlacesApiClient, never()).searchNearby(anyDouble(), anyDouble(), anyDouble(), any());
+    }
+
+    // ---- T84: Google 뒤 한 문장(호출 기록 + 카탈로그 + 사실) ----
+
+    private static final CandidateFactsJdbcRepository.CallLogRow LOG =
+            new CandidateFactsJdbcRepository.CallLogRow("google-places", "nearby-search-alternative", 5, LocalDateTime.MIN);
+
+    private void oneGapWithCandidates(List<String> googleIds) {
+        when(tripPlaceRepository.findGapPlaceRows(1L, USER_ID, 1)).thenReturn(
+                List.of(row(10L, "09:00", "10:00", 37.5, 127.0, null)));
+        when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any()))
+                .thenReturn(new GooglePlacesNearbySearchResponse(googleIds.stream().map(GapRecommendationServiceTest::raw).toList()));
+        when(apiCallLogService.pendingSuccess(eq("google-places"), eq("nearby-search-alternative"), anyLong()))
+                .thenReturn(LOG);
+    }
+
+    @Test
+    void 한_문장_조회로_끝나면_기록을_따로_저장하지_않고_카탈로그를_다시_읽지_않는다() {
+        oneGapWithCandidates(List.of("a", "b"));
+        // 기본 점수는 b가 높지만(4·ln 21 > 4·ln 11) 묶음 문장에서 읽은 개인화 줄로 a가 앞선다.
+        Place a = place(1L, "a", "cafe", 4.0, 10);
+        Place b = place(2L, "b", "cafe", 4.0, 20);
+        CandidateFactsJdbcRepository.CandidateFacts facts = new CandidateFactsJdbcRepository.CandidateFacts(
+                List.of(), Set.of(1L, 2L), List.of(new CandidateFactsJdbcRepository.Similarity(1L, 0.9)));
+        when(candidateFactsJdbcRepository.findKnown(USER_ID, List.of("a", "b"), true, LOG))
+                .thenReturn(new CandidateFactsJdbcRepository.KnownCandidates(Map.of("a", a, "b", b), facts));
+        when(placeCatalogService.knownOnly(anyList(), eq(Map.of("a", a, "b", b)))).thenReturn(Optional.of(List.of(a, b)));
+        when(placeEmbeddingService.ensureEmbeddingsWithWork(List.of(a, b), facts.embeddedIds(), PlaceEmbeddingService.NO_WORK))
+                .thenReturn(new PlaceEmbeddingService.EmbeddingStats(0, 0));
+        when(personalizationService.scoresFrom(facts.similarities(), List.of(a, b))).thenReturn(Map.of(1L, 0.9));
+
+        var recommendations = gapRecommendationService.findGaps(USER_ID, 1L, 1).orElseThrow().getFirst().recommendations();
+
+        assertThat(recommendations).extracting(AlternativeCandidate::googlePlaceId).containsExactly("a", "b");
+        verify(apiCallLogService).pendingStored(LOG);
+        verify(apiCallLogService, never()).storePending(any());
+        verify(placeCatalogService, never()).upsertAll(anyList());
+        verify(candidateFactsJdbcRepository, never()).find(any(), anyList(), anyList());
+        verify(savedPlaceRepository, never()).findKakaoCategories(any(), anyList());
+    }
+
+    @Test
+    void 카탈로그에_없는_후보가_있으면_이전처럼_넣고_따로_조회한다() {
+        oneGapWithCandidates(List.of("a", "new"));
+        Place a = place(1L, "a", "cafe", 4.0, 10);
+        when(candidateFactsJdbcRepository.findKnown(USER_ID, List.of("a", "new"), true, LOG))
+                .thenReturn(new CandidateFactsJdbcRepository.KnownCandidates(Map.of("a", a),
+                        new CandidateFactsJdbcRepository.CandidateFacts(List.of(), Set.of(), List.of())));
+        when(placeCatalogService.upsertAll(anyList())).thenReturn(List.of(a, place(2L, "new", "cafe", 4.0, 10)));
+
+        gapRecommendationService.findGaps(USER_ID, 1L, 1);
+
+        // 기록은 묶음 문장에서 저장됐다(따로 저장하지 않음). 카탈로그·사실은 T82 경로로 다시 읽는다.
+        verify(apiCallLogService).pendingStored(LOG);
+        verify(apiCallLogService, never()).storePending(any());
+        verify(placeCatalogService).upsertAll(anyList());
+        verify(candidateFactsJdbcRepository).find(eq(USER_ID), eq(List.of(1L, 2L)), eq(List.of("a", "new")));
+    }
+
+    @Test
+    void 한_문장_조회가_실패하면_기록을_따로_저장하고_이전_경로로_읽는다() {
+        oneGapWithCandidates(List.of("a"));
+        when(candidateFactsJdbcRepository.findKnown(any(), anyList(), anyBoolean(), any()))
+                .thenThrow(new IllegalStateException("묶음 실패"));
+        when(placeCatalogService.upsertAll(anyList())).thenReturn(List.of(place(1L, "a", "cafe", 4.0, 10)));
+
+        var recommendations = gapRecommendationService.findGaps(USER_ID, 1L, 1).orElseThrow().getFirst().recommendations();
+
+        assertThat(recommendations).extracting(AlternativeCandidate::googlePlaceId).containsExactly("a");
+        verify(apiCallLogService).storePending(LOG);
+        verify(apiCallLogService, never()).pendingStored(any());
+    }
+
+    @Test
+    void 따로_저장한_기록이_실패하면_이전처럼_실패_기록을_남기고_후보를_비운다() {
+        oneGapWithCandidates(List.of("a"));
+        doThrow(new IllegalStateException("기록 실패")).when(apiCallLogService).storePending(LOG);
+
+        var recommendations = gapRecommendationService.findGaps(USER_ID, 1L, 1).orElseThrow().getFirst().recommendations();
+
+        assertThat(recommendations).isEmpty();
+        verify(apiCallLogService).recordCall(eq("google-places"), eq("nearby-search-alternative"), anyLong(),
+                eq(false), eq("기록 실패"));
+        verify(placeCatalogService, never()).upsertAll(anyList());
+    }
+
+    @Test
+    void Google_검색이_실패하면_실패_기록만_남기고_묶음_조회를_하지_않는다() {
+        when(tripPlaceRepository.findGapPlaceRows(1L, USER_ID, 1)).thenReturn(
+                List.of(row(10L, "09:00", "10:00", 37.5, 127.0, null)));
+        when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any()))
+                .thenThrow(new RuntimeException("Google 실패"));
+
+        var recommendations = gapRecommendationService.findGaps(USER_ID, 1L, 1).orElseThrow().getFirst().recommendations();
+
+        assertThat(recommendations).isEmpty();
+        verify(apiCallLogService).recordCall(eq("google-places"), eq("nearby-search-alternative"),
+                anyLong(), eq(false), eq("Google 실패"));
+        verify(apiCallLogService, never()).pendingSuccess(any(), any(), anyLong());
+        verifyNoInteractions(candidateFactsJdbcRepository);
     }
 
     @Test
