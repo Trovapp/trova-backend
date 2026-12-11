@@ -2,6 +2,7 @@ package com.trova.backend.repository;
 
 import com.trova.backend.config.RequestDbQueryMetrics;
 import com.trova.backend.shipandping.RequestIoTime;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -16,7 +17,7 @@ import java.util.Set;
  * 임베딩이 이미 있는 후보, 후보별 개인화 top-5 유사도. 전에는 SavedPlaceRepository.findKakaoCategories,
  * PlaceRepository.findIdsWithEmbedding, UserPreferenceSignalRepository.findCandidateSimilarities를 차례로 불러 왕복이 세 번이었다.
  * 개인화 줄은 findCandidateSimilarities와 같은 SQL 조각(UserPreferenceSignalRepository 상수)으로 계산해 값·순서가 같다.
- * pgvector가 없는 DB(H2 테스트)에서는 실패한다 — 호출자가 잡아 이전 경로(따로 조회)로 돌아간다.
+ * PostgreSQL이 아닌 DB(H2 테스트)에서는 시도하지 않고 null을 돌려준다. 실패하면 호출자가 잡아 이전 경로(따로 조회)로 돌아간다.
  */
 @Repository
 public class CandidateFactsJdbcRepository {
@@ -43,6 +44,8 @@ public class CandidateFactsJdbcRepository {
     static final String ORDER = "ORDER BY kind, candidate_id, distance";
 
     private final NamedParameterJdbcTemplate jdbc;
+    // PostgreSQL(pgvector)인지 처음 한 번만 본다. 아니면(H2 테스트) 시도하지 않아 실패 SQL·경고 로그가 요청마다 생기지 않는다.
+    private volatile Boolean postgres;
 
     public CandidateFactsJdbcRepository(NamedParameterJdbcTemplate jdbc) {
         this.jdbc = jdbc;
@@ -50,8 +53,12 @@ public class CandidateFactsJdbcRepository {
 
     /**
      * candidateIds는 비어 있으면 안 된다(IN ()는 SQL 오류). googleIds가 비어 있으면 카카오 분류는 읽지 않는다.
+     * PostgreSQL이 아니면 null — 호출자는 이전 경로(따로 조회)로 간다.
      */
     public CandidateFacts find(Long userId, List<Long> candidateIds, List<String> googleIds) {
+        if (!isPostgres()) {
+            return null;
+        }
         boolean withKakao = !googleIds.isEmpty();
         String sql = "WITH " + UserPreferenceSignalRepository.CANDIDATE_AND_SIGNAL_VECTORS
                 + SIMILARITIES + "UNION ALL " + EMBEDDED + (withKakao ? "UNION ALL " + KAKAO : "") + ORDER;
@@ -78,5 +85,16 @@ public class CandidateFactsJdbcRepository {
             timer.jdbcExecuteStatementEnd();
         }
         return new CandidateFacts(kakao, embedded, similarities);
+    }
+
+    private boolean isPostgres() {
+        Boolean known = postgres;
+        if (known == null) {
+            String product = jdbc.getJdbcTemplate().execute(
+                    (ConnectionCallback<String>) connection -> connection.getMetaData().getDatabaseProductName());
+            known = "PostgreSQL".equals(product);
+            postgres = known;
+        }
+        return known;
     }
 }

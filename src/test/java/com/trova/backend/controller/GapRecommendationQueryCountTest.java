@@ -524,9 +524,7 @@ class GapRecommendationQueryCountTest {
             medians.add(String.format("%.3f", medianMillis(bearer, trip.getId(), 1)));
         }
         System.out.println("P7 one-gap candidates=0,1,5,20 SQL=" + sql + " medianMs=" + medians);
-        // H2 기준. T82의 묶음 사실 조회(카카오·임베딩 유무·개인화)는 pgvector가 없는 H2에서 실패하고 이전처럼 따로 읽어 1개가
-        // 더 보인다(6 → 7). 운영과 같은 PostgreSQL에서는 4개다(GapLatencyGuardTest가 지킨다).
-        assertThat(sql).containsExactly(2L, 7L, 7L, 7L);
+        assertThat(sql).containsExactly(2L, 6L, 6L, 6L);
     }
 
     @Test
@@ -546,7 +544,6 @@ class GapRecommendationQueryCountTest {
             sql.add(warmSql(bearer(user), trip.getId(), 1));
         }
         System.out.println("P7 gaps=1,2,3 candidates=20 SQL=" + sql);
-        // H2 기준(빈 시간마다 묶음 사실 조회 실패 1개 포함, 위 주석). PostgreSQL에서는 4·7·10개.
-        assertThat(sql).containsExactly(7L, 13L, 19L);
+        assertThat(sql).containsExactly(6L, 11L, 16L);
     }
 }
