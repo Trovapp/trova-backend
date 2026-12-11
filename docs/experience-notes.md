@@ -3810,3 +3810,15 @@ Linux ARM64·JDK 21에서 외부 네트워크를 끄고 최종 소스의 `./grad
 결과(윈도우 도커, ABBA ×4, 16개 시나리오): 빈 시간 1개 평균 238.9 → 176.5ms · p95 430.5 → 368.5ms, 대안 장소 434.1 → 181.5ms · p95 605.1 → 352.9ms, 응답 SHA-256 16개 모두 같음. 전체 빌드 테스트 2,057개 실패 0. p95 400ms를 넘는 남은 5개(빈 시간 3개, Google 느림, 카탈로그 4만·신호 1,000)는 Google 직렬 대기(ADR 0057)와 개인화 SQL 계산 몫이다. 숫자·비교는 `docs/monitoring/2026-12-11-gap-latency-2/README.md`.
 
 남은 것: 빈 시간 여러 개의 Google 대기(ADR 0057 결정 필요), 신호 많은 사용자의 개인화 SQL, 운영 배포 뒤 지표 확인.
+
+## 2026-12-12 Google·카카오 외부 호출 연결 재사용 (T85)
+
+먼저 가설을 쟀다(키 없는 요청, Google 403·카카오 401 — 과금 없음). HttpURLConnection은 서버가 Keep-Alive 헤더를 주지 않아 쉬는 연결을 5초만 두고, 6초 간격부터 매번 새 연결(Google 재사용 72~83ms → 새 연결 152~321ms)이었다. 서버는 Google 120초+, 카카오 60초 전후까지 연결을 살려 둔다. 운영 Google 응답의 두 무리(65~110 / 240~276ms)와 같은 모양이라 가설이 맞았다.
+
+고른 것: JDK HttpClient(`JdkClientHttpRequestFactory`, 새 의존성 없음, HTTP/1.1 고정 — #253 HTTP/2 운영 시간 초과 기록). Apache HC5는 의존성 추가, OkHttp는 Spring 7에 팩토리가 없고 전이 의존성뿐이라 뺐다. 운영 호출은 드물어 30초 기본 유지로는 부족해 `main()`에서 유지 90초, `ExternalConnectionWarmup`이 시작 직후와 45초마다 키 없는 `GET /`(404)로 연결을 유지한다(ADR 0072).
+
+확인: 로컬 HTTPS 시험 서버(SSLEngine 수 = 핸드셰이크 수)로 연속 재사용·예열 뒤 6초 첫 요청 재사용을 고정. main과 같은 HttpURLConnection으로 바꾸면 예열 테스트 2개 실패, 요청마다 새 HttpClient(재사용 끔)면 4개 모두 실패. 측정 후: 45초 유지 요청과 함께 240초 간격까지 모두 재사용(67~95ms), 유지 요청 없으면 120초에서 NEW 306ms.
+
+배운 것: 시험 하네스에서 `SSLContext.getSocketFactory()`는 부를 때마다 새 객체라 HttpURLConnection 연결 캐시가 맞지 않아 재사용이 0이 된다 — 같은 팩토리 인스턴스를 써야 한다. 윈도우에서 java 출력을 파일로 돌리면 CP949로 저장된다(`-Dstdout.encoding=UTF-8`).
+
+남은 것: 운영 배포 뒤 `api_call_logs` Google 응답 분포가 한 무리로 모이는지(매니저), 다른 외부 클라이언트(`RestClientConfig` 사용처)는 그대로.
