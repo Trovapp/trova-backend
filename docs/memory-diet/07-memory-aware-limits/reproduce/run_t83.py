@@ -108,7 +108,8 @@ def gate_stage(name, allowance):
 
 
 def app_cid(env):
-    return dc(env, "ps", "-q", "app", check=False).stdout.strip()
+    # 멈춘 컨테이너도(-a) — 앱이 죽은 뒤에도 OOMKilled·종료 코드를 읽기 위해.
+    return dc(env, "ps", "-a", "-q", "app", check=False).stdout.strip()
 
 
 def app_state(env):
