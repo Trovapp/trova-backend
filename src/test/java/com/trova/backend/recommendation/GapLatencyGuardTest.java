@@ -62,8 +62,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -76,7 +74,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 /**
  * T82: 빈 시간 추천·대안 장소 응답 시간을 지키는 상한 테스트(실제 PostgreSQL 17 + pgvector).
- * DB 왕복 수(문장 실행 + 커밋·롤백), 개인화 SQL의 places 재훑기, 빈 시간 여러 개의 Google 검색 직렬 대기를 잡는다.
+ * DB 왕복 수(문장 실행 + 커밋·롤백), 개인화 SQL의 places 재훑기, 묶음 사실 조회가 따로 조회와 같은지를 잡는다.
  * H2에는 vector 형이 없어 개인화·임베딩 확인 SQL이 실패하고 폴백하므로 이 숫자들은 컨테이너에서만 의미가 있다.
  * Docker가 없으면 건너뛴다(실행할 때 건너뜀 0을 따로 확인한다).
  */
@@ -184,6 +182,7 @@ class GapLatencyGuardTest {
     @Autowired private MockMvc mvc;
     @Autowired private JwtService jwt;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private io.micrometer.core.instrument.MeterRegistry meterRegistry;
     @Autowired private UserRepository users;
     @Autowired private PlaceRepository places;
     @Autowired private UserPreferenceSignalRepository signals;
@@ -192,6 +191,7 @@ class GapLatencyGuardTest {
     @Autowired private TripPlaceRepository tripPlaces;
     @Autowired private SavedPlaceRepository savedPlaces;
     @Autowired private ProcessingJobRepository jobs;
+    @Autowired private com.trova.backend.repository.CandidateFactsJdbcRepository candidateFacts;
 
     private final Random random = new Random(82);
     private final ObjectMapper mapper = new ObjectMapper();
@@ -316,7 +316,7 @@ class GapLatencyGuardTest {
     }
 
     @Test
-    void 대안_장소_요청의_DB_왕복은_Google_뒤_3번이다() throws Exception {
+    void 대안_장소_요청의_DB_왕복은_Google_뒤_4번이다() throws Exception {
         User user = userWithSignals(30);
         List<Place> candidates = catalog("alt-" + UUID.randomUUID(), 20);
         when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any()))
@@ -336,30 +336,80 @@ class GapLatencyGuardTest {
 
         List<String> afterGoogle = calls.subList(calls.lastIndexOf("google") + 1, calls.size());
         // 고치기 전: Google 뒤 문장 5번(호출 기록·카탈로그·여행 장소·임베딩 확인·개인화) + 커밋 2번 = 7번.
+        // 고친 뒤: 호출 기록(자동 커밋)·카탈로그(트랜잭션 없음)·여행 장소·임베딩 확인과 개인화 묶음 = 4번.
         assertThat(afterGoogle).as(String.join("\n", calls)).hasSize(4);
         assertThat(afterGoogle).noneMatch(call -> call.startsWith("conn:"));
     }
 
     @Test
-    void 빈_시간_3개의_Google_검색은_서로를_기다리지_않고_겹친다() throws Exception {
+    void 묶음_사실_조회는_따로_조회한_카카오_임베딩_개인화와_줄_순서_유사도_비트가_같다() {
+        // 신호: 보통 20개 + 같은 장소 두 번 + 0 벡터(NaN) + 임베딩 없는 장소. 후보: 보통 + 신호와 같은 벡터(거리 동점) + 0 벡터 + 임베딩 없음.
+        User user = userWithSignals(20);
+        List<Place> extraSignalPlaces = catalog("sig-extra-" + UUID.randomUUID(), 3);
+        jdbc.update("UPDATE places SET embedding = CAST(? AS vector) WHERE id = ?",
+                literal(new float[DIMENSIONS]), extraSignalPlaces.get(1).getId());
+        jdbc.update("UPDATE places SET embedding = NULL WHERE id = ?", extraSignalPlaces.get(2).getId());
+        signals.saveAll(List.of(
+                new UserPreferenceSignal(user, extraSignalPlaces.get(0), SignalType.BOOKMARK),
+                new UserPreferenceSignal(user, extraSignalPlaces.get(0), SignalType.BOOKMARK),
+                new UserPreferenceSignal(user, extraSignalPlaces.get(1), SignalType.BOOKMARK),
+                new UserPreferenceSignal(user, extraSignalPlaces.get(2), SignalType.BOOKMARK)));
+        List<Place> candidates = catalog("facts-" + UUID.randomUUID(), 12);
+        jdbc.update("UPDATE places SET embedding = (SELECT embedding FROM places WHERE id = ?) WHERE id IN (?, ?)",
+                extraSignalPlaces.get(0).getId(), candidates.get(0).getId(), candidates.get(1).getId());
+        jdbc.update("UPDATE places SET embedding = CAST(? AS vector) WHERE id = ?",
+                literal(new float[DIMENSIONS]), candidates.get(2).getId());
+        jdbc.update("UPDATE places SET embedding = NULL WHERE id = ?", candidates.get(3).getId());
+        kakaoSaved(user, candidates.get(4).getGooglePlaceId());
+        kakaoSaved(user, candidates.get(4).getGooglePlaceId());
+        kakaoSaved(user, candidates.get(5).getGooglePlaceId());
+        User noSignals = userWithSignals(0);
+
+        List<Long> ids = candidates.stream().map(Place::getId).toList();
+        List<String> googleIds = candidates.stream().map(Place::getGooglePlaceId).toList();
+        for (User who : List.of(user, noSignals)) {
+            for (List<Long> subset : List.of(ids, ids.subList(0, 4), List.of(ids.get(3)))) {
+                com.trova.backend.repository.CandidateFactsJdbcRepository.CandidateFacts facts =
+                        candidateFacts.find(who.getId(), subset, googleIds);
+                assertThat(Set.copyOf(facts.kakaoCategories()))
+                        .isEqualTo(Set.copyOf(savedPlaces.findKakaoCategories(who.getId(), googleIds)));
+                assertThat(facts.embeddedIds()).isEqualTo(Set.copyOf(places.findIdsWithEmbedding(subset)));
+                List<String> expected = signals.findCandidateSimilarities(who.getId(), subset).stream()
+                        .map(r -> r.getCandidateId() + ":" + Double.doubleToRawLongBits(r.getSimilarity())).toList();
+                List<String> actual = facts.similarities().stream()
+                        .map(r -> r.candidateId() + ":" + Double.doubleToRawLongBits(r.similarity())).toList();
+                assertThat(actual).isEqualTo(expected);
+                if (who == user && subset == ids) {
+                    // 신호 있는 사용자·후보 12개: 임베딩 있는 후보 11개 × top-5, NaN(0 벡터 후보) 줄 포함.
+                    assertThat(actual).hasSize(55);
+                    assertThat(facts.kakaoCategories()).hasSize(2);
+                }
+            }
+            assertThat(candidateFacts.find(who.getId(), ids, List.of()).kakaoCategories()).isEmpty();
+        }
+    }
+
+    @Test
+    void 요청당_SQL_지표는_빈_시간_1_2_3개에_4_7_10이다() throws Exception {
         User user = userWithSignals(10);
-        List<Place> candidates = catalog("gap3-" + UUID.randomUUID(), 5);
-        CountDownLatch allStarted = new CountDownLatch(3);
-        List<Boolean> sawOthers = Collections.synchronizedList(new ArrayList<>());
-        when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any())).thenAnswer(inv -> {
-            allStarted.countDown();
-            // 직렬이면 첫 검색이 끝나기 전에는 다음 검색이 시작되지 않아 여기서 시간이 다 된다.
-            sawOthers.add(allStarted.await(1500, TimeUnit.MILLISECONDS));
-            return new GooglePlacesNearbySearchResponse(candidates.stream().map(GapLatencyGuardTest::raw).toList());
-        });
-        Trip trip = trip(user, "09:00-10:00", "11:00-12:00", "13:00-14:00");
-
-        MvcResult result = mvc.perform(get("/api/trips/" + trip.getId() + "/days/1/gap-recommendations")
-                .header("Authorization", "Bearer " + jwt.issue(user))).andReturn();
-
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
-        assertThat(mapper.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8))).hasSize(3);
-        assertThat(sawOthers).hasSize(3).containsOnly(true);
+        List<Place> candidates = catalog("metric-" + UUID.randomUUID(), 8);
+        when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any()))
+                .thenReturn(new GooglePlacesNearbySearchResponse(candidates.stream().map(GapLatencyGuardTest::raw).toList()));
+        String bearer = "Bearer " + jwt.issue(user);
+        List<Double> sql = new ArrayList<>();
+        for (String[] slots : List.of(new String[] {"09:00-10:00"}, new String[] {"09:00-10:00", "11:00-12:00"},
+                new String[] {"09:00-10:00", "11:00-12:00", "13:00-14:00"})) {
+            Trip trip = trip(user, slots);
+            String uri = "/api/trips/" + trip.getId() + "/days/1/gap-recommendations";
+            mvc.perform(get(uri).header("Authorization", bearer)).andReturn();
+            io.micrometer.core.instrument.DistributionSummary summary = meterRegistry.find("trova.db.queries.per.request")
+                    .tags("uri", "/api/trips/{tripId}/days/{day}/gap-recommendations", "method", "GET").summary();
+            double before = summary.totalAmount();
+            assertThat(mvc.perform(get(uri).header("Authorization", bearer)).andReturn().getResponse().getStatus()).isEqualTo(200);
+            sql.add(summary.totalAmount() - before);
+        }
+        // 고치기 전 6·11·16(빈 시간마다 호출 기록·카탈로그·카카오·임베딩 확인·개인화 5개). 지금은 빈 시간마다 3개.
+        assertThat(sql).containsExactly(4.0, 7.0, 10.0);
     }
 
     /** places 스캔 노드가 읽은 줄 수(실제 줄 × 반복)의 합. */

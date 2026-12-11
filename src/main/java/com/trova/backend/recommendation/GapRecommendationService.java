@@ -12,8 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -23,10 +21,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 
 /**
  * 시간이 입력된 연속 장소 사이에 30분 넘는 공백이 있으면, 두 장소의 중간지점
@@ -122,70 +116,15 @@ public class GapRecommendationService {
     }
 
     private List<Gap> computeGaps(List<GapPlaceRow> places, Long userId, Long beforePlaceId) {
-        List<GapSpec> specs = findGapSpecs(places, beforePlaceId);
-        // 한도는 빈 시간 순서대로 하나씩 쓴다. 넘치면 그 앞 빈 시간까지만 검색·처리하고 429를 던진다(이전과 같음 —
-        // GapRecommendationQueryCountTest "한도가 하나면 첫 검색만"). 검색을 한꺼번에 시작하려고 처리 전에 한도를 먼저 쓴다.
-        RuntimeException quotaFailure = null;
-        int allowed = 0;
-        for (int i = 0; i < specs.size(); i++) {
-            try {
-                dailyQuotaService.consumePlaceCall(userId);
-            } catch (RuntimeException e) {
-                quotaFailure = e;
-                break;
-            }
-            allowed++;
-        }
-        List<SearchOutcome> outcomes = search(specs.subList(0, allowed));
         List<Gap> gaps = new ArrayList<>();
-        for (int i = 0; i < allowed; i++) {
-            GapSpec spec = specs.get(i);
+        for (GapSpec spec : findGapSpecs(places, beforePlaceId)) {
+            // ADR 0057: Google 검색 직전에 한 번 차감한다. 한도 초과는 검색 실패 폴백 바깥에서 던져 429가 된다 —
+            // 빈 시간이 둘이고 남은 한도가 하나면 첫 검색·처리만 하고 두 번째 직전에 끝난다.
+            dailyQuotaService.consumePlaceCall(userId);
             gaps.add(new Gap(spec.beforePlaceId(), spec.afterPlaceId(), spec.gapMinutes(),
-                    rank(userId, spec.neighbors(), outcomes.get(i))));
-        }
-        if (quotaFailure != null) {
-            throw quotaFailure;
+                    rank(userId, spec.neighbors(), searchOne(spec))));
         }
         return gaps;
-    }
-
-    /**
-     * 빈 시간마다 Google 근처 검색을 한다. 빈 시간이 여럿이면 검색끼리 기다리지 않게 가상 스레드에서 동시에 한다(T82) —
-     * 전에는 빈 시간 3개면 검색 3번을 줄지어 기다렸다(가짜 270ms 기준 약 810ms). 검색 스레드는 DB를 쓰지 않는다:
-     * 호출 기록·카탈로그·개인화는 모두 요청 스레드에서 빈 시간 순서대로 한다(요청당 SQL 지표도 요청 스레드에서만 센다).
-     * 요청별 외부 호출 시간(RequestIoTime)을 이어 세도록 요청 속성만 넘긴다. 하나면 요청 스레드에서 바로 한다.
-     */
-    private List<SearchOutcome> search(List<GapSpec> specs) {
-        if (specs.size() <= 1) {
-            return specs.stream().map(this::searchOne).toList();
-        }
-        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
-        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            List<Future<SearchOutcome>> futures = new ArrayList<>();
-            for (GapSpec spec : specs) {
-                futures.add(executor.submit(() -> {
-                    RequestContextHolder.setRequestAttributes(attributes);
-                    try {
-                        return searchOne(spec);
-                    } finally {
-                        RequestContextHolder.resetRequestAttributes();
-                    }
-                }));
-            }
-            List<SearchOutcome> outcomes = new ArrayList<>();
-            for (Future<SearchOutcome> future : futures) {
-                try {
-                    outcomes.add(future.get());
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    throw new IllegalStateException("빈 시간 검색 대기 중 인터럽트", e);
-                } catch (ExecutionException e) {
-                    // searchOne은 예외를 결과로 돌려주므로 여기 오지 않는다.
-                    throw new IllegalStateException("빈 시간 검색 실패", e.getCause());
-                }
-            }
-            return outcomes;
-        }
     }
 
     private SearchOutcome searchOne(GapSpec spec) {

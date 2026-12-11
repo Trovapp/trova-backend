@@ -24,6 +24,10 @@ class PlaceCatalogServiceTest {
     @Mock
     private PlaceRepository placeRepository;
 
+    // 쓰기 경로는 TransactionTemplate으로 연다(T82). 목 관리자는 콜백을 그대로 실행한다.
+    @Mock
+    private org.springframework.transaction.PlatformTransactionManager transactionManager;
+
     @InjectMocks
     private PlaceCatalogService placeCatalogService;
 

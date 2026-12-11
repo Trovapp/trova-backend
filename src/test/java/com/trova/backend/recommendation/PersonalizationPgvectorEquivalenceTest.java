@@ -330,7 +330,9 @@ class PersonalizationPgvectorEquivalenceTest {
             assertThat(response.get(0).get("recommendationReason").asText()).isEqualTo("같은 종류의 음식점이에요 · 취향과 비슷해요");
         }
         // #518: 여행 전체 조회로 다음 장소도 찾아, 같은 일차 장소 조회와 그 일차의 EAGER 연관 조회 2회를 없앴다.
-        assertThat(counts).containsExactly(7L, 7L, 7L);
+        // T82: Hibernate가 준비하는 문장만 센다 — 호출 기록 INSERT와 임베딩 확인·개인화 묶음 조회(CandidateFactsJdbcRepository)는
+        // 직접 JDBC라 빠진다(요청 전체 SQL은 4 + 2 = 6, 고치기 전 7). 후보 수와 무관한지가 이 확인의 목적이다.
+        assertThat(counts).containsExactly(4L, 4L, 4L);
         org.mockito.Mockito.verifyNoInteractions(geminiTextClient, geminiEmbeddingClient);
         org.mockito.Mockito.verify(googlePlacesApiClient, org.mockito.Mockito.times(3))
                 .searchNearby(anyDouble(), anyDouble(), anyDouble(), any());
