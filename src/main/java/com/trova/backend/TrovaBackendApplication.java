@@ -14,7 +14,16 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class TrovaBackendApplication {
 
+	// 외부 API 연결 풀(PooledHttpClient, T85)이 쉬는 연결을 두는 시간(JDK 21 기본 30초). Google은 120초, 카카오는 60초 넘게 쉬는 연결을
+	// 살려 두고, ExternalConnectionWarmup이 45초마다 연결을 쓰므로 그보다 넉넉히 둔다. JDK HttpClient가 처음 쓰이기 전에 정해야 해서 여기서 둔다.
+	static final String KEEPALIVE_PROPERTY = "jdk.httpclient.keepalive.timeout";
+	static final String KEEPALIVE_SECONDS = "90";
+
 	public static void main(String[] args) {
+		// 실행 옵션(-D)으로 이미 정했으면 그 값을 쓴다.
+		if (System.getProperty(KEEPALIVE_PROPERTY) == null) {
+			System.setProperty(KEEPALIVE_PROPERTY, KEEPALIVE_SECONDS);
+		}
 		SpringApplication.run(TrovaBackendApplication.class, args);
 	}
 
