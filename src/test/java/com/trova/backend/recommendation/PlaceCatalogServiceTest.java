@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,10 @@ class PlaceCatalogServiceTest {
 
     @Mock
     private PlaceRepository placeRepository;
+
+    // 쓰기 경로는 TransactionTemplate으로 연다(T82). 목 관리자는 콜백을 그대로 실행한다.
+    @Mock
+    private PlatformTransactionManager transactionManager;
 
     @InjectMocks
     private PlaceCatalogService placeCatalogService;

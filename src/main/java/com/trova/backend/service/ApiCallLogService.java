@@ -17,8 +17,9 @@ import java.util.concurrent.TimeUnit;
 /**
  * 유료 전환 가능성이 있는 외부 API(Gemini, 카카오 등) 호출 1건당 지연시간·토큰·성공여부를
  * 기록한다. 무료 티어를 쓰고 있어도 기록해서, 나중에 트래픽당 예상 비용을 계산할 근거로
- * 남긴다. 로깅 실패가 파이프라인 본 동작을 절대 막아선 안 되므로, 이 클래스의 메서드는
- * 예외를 던지지 않고 문제가 있으면 경고 로그만 남긴다.
+ * 남긴다. 저장 실패를 다루는 방식은 메서드마다 다르다: recordBatch는 예외를 삼키고 경고 로그만 남기고,
+ * record·recordCall은 저장 실패를 호출자에게 던진다 — 기록 실패가 본 동작을 막지 않게 하는 것은 호출자 몫이다
+ * (예: 빈 시간 추천·대안 장소의 Google 검색 기록은 호출자가 잡아 검색 실패처럼 처리한다).
  *
  * DB 기록과 별도로 Micrometer 지표(trova.api_call)도 같이 남겨서, Postgres를 직접
  * 조회하지 않아도 Grafana에서 호출 현황을 바로 볼 수 있게 한다.
@@ -68,6 +69,23 @@ public class ApiCallLogService {
         for (int i = 0; i < count; i++) {
             timer.record(latencyMs, TimeUnit.MILLISECONDS);
         }
+    }
+
+    /**
+     * 토큰·재시도 정보가 없는 외부 호출 한 건을 남긴다 — record(..., null, null, null)와 같은 줄을 저장하지만, JPA save의
+     * 트랜잭션(INSERT 뒤 COMMIT 왕복) 없이 자동 커밋 INSERT 한 번으로 보낸다(T82, 응답을 기다리는 빈 시간 추천·대안 장소의
+     * Google 검색 기록). 저장 실패는 record처럼 호출자에게 던진다. 바깥 트랜잭션이 있으면 그 안에서 실행된다.
+     */
+    public void recordCall(String provider, String operation, long latencyMs, boolean success, String errorMessage) {
+        RequestIoTime.recordExternal(provider, latencyMs);
+        apiCallLogJdbcRepository.insertCopies(new ApiCallLog(
+                provider, operation, null, latencyMs, success, errorMessage, null, null, null), 1);
+        Timer.builder("trova.api_call")
+                .tag("provider", provider)
+                .tag("operation", operation)
+                .tag("success", String.valueOf(success))
+                .register(meterRegistry)
+                .record(latencyMs, TimeUnit.MILLISECONDS);
     }
 
     public void record(

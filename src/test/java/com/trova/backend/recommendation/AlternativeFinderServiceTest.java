@@ -12,6 +12,7 @@ import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.pipeline.PlaceTag;
 import com.trova.backend.pipeline.PlaceTaggingRunner;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.service.ApiCallLogService;
@@ -58,6 +59,8 @@ class AlternativeFinderServiceTest {
     @Mock private PlaceEmbeddingService placeEmbeddingService;
     @Mock private PersonalizationService personalizationService;
     @Mock private PlaceRepository placeRepository;
+    // 목은 null을 돌려준다 — 묶음 조회 없이 이전 경로(따로 조회)로 간다.
+    @Mock private CandidateFactsJdbcRepository candidateFactsJdbcRepository;
     @Spy private SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     @InjectMocks private AlternativeFinderService alternativeFinderService;
 
@@ -735,9 +738,8 @@ class AlternativeFinderServiceTest {
                 owner, 1L, new AlternativeFilter(null, null, null, null, null));
 
         assertThat(result.orElseThrow()).extracting(AlternativeCandidate::googlePlaceId).containsExactly("카페");
-        verify(apiCallLogService).record(
-                eq("google-places"), eq("nearby-search-alternative"), eq(null), anyLong(),
-                eq(false), eq("보충 검색 실패"), eq(null), eq(null), eq(null));
+        verify(apiCallLogService).recordCall(
+                eq("google-places"), eq("nearby-search-alternative"), anyLong(), eq(false), eq("보충 검색 실패"));
     }
 
     @Test

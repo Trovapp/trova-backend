@@ -11,6 +11,7 @@ import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.pipeline.PlaceTaggingRunner;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.PlaceEmbeddingJdbcRepository;
 import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.TripPlaceRepository;
@@ -180,7 +181,8 @@ class EmbeddingSpeedTest {
                 ? finderClass.getConstructors()[0].newInstance(google, catalog, trips, mock(PlaceTaggingRunner.class),
                         crowd, apiLog, embeddingService, personal)
                 : new AlternativeFinderService(google, catalog, trips, mock(PlaceTaggingRunner.class),
-                        crowd, apiLog, (PlaceEmbeddingService) embeddingService, personal, repository, new SimpleMeterRegistry());
+                        crowd, apiLog, (PlaceEmbeddingService) embeddingService, personal, repository, new SimpleMeterRegistry(),
+                        mock(CandidateFactsJdbcRepository.class));
         ReflectionTestUtils.setField(finder, "geminiExplanationEnabled", explanations);
         long start = System.nanoTime();
         Optional<List<AlternativeCandidate>> actual = (Optional<List<AlternativeCandidate>>) finderClass.getMethod("findAlternatives", User.class, Long.class, AlternativeFilter.class)

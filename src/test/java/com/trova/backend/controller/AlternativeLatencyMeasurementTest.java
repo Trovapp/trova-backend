@@ -140,11 +140,12 @@ class AlternativeLatencyMeasurementTest {
                 System.out.printf("P8 mode=%s candidates=%d coldSql=%d coldHibernate=%d warmSql=%.1f hibernateSql=%.1f medianMs=%.3f minMs=%.3f maxMs=%.3f%n",
                         mode, count, coldSql, coldPrepared, sql, prepared / 30.0, (times[14] + times[15]) / 2, times[0], times[29]);
                 assertThat(sql).isEqualTo(count == 0 ? 3 : 7);
-                assertThat(prepared / 30.0).isEqualTo(sql);
+                // Google 호출 기록은 직접 JDBC INSERT 한 문장이다(T82, 트랜잭션·커밋 왕복 없이). 지표에는 들어가고 Hibernate에는 안 보인다.
+                assertThat(prepared / 30.0).isEqualTo(sql - 1);
                 verify(embedding, times(mode.equals("new-vector") && count > 0 ? 1 : 0)).embedBatch(any());
                 if (mode.equals("new-vector") && count > 0) {
-                    // 신규 임베딩의 기록·저장 외에 카탈로그 5곳 이상은 JDBC INSERT 한 문장이다.
-                    assertThat(coldSql - coldPrepared).isEqualTo(2L * count + (count >= 5 ? 1 : 0));
+                    // 신규 임베딩의 기록·저장 외에 카탈로그 5곳 이상은 JDBC INSERT 한 문장이다. Google 호출 기록 JDBC 1문장(T82).
+                    assertThat(coldSql - coldPrepared).isEqualTo(2L * count + (count >= 5 ? 1 : 0) + 1);
                     assertThat(coldSql).isEqualTo(9L + 2L * count);
                 }
             }

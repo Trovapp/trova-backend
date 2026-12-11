@@ -2,11 +2,14 @@ package com.trova.backend.recommendation;
 
 import com.trova.backend.entity.Place;
 import com.trova.backend.entity.User;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.GapPlaceRow;
 import com.trova.backend.repository.SavedPlaceRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.service.ApiCallLogService;
 import com.trova.backend.service.DailyQuotaService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +29,8 @@ import java.util.Optional;
  */
 @Service
 public class GapRecommendationService {
+
+    private static final Logger log = LoggerFactory.getLogger(GapRecommendationService.class);
 
     private static final Duration GAP_THRESHOLD = Duration.ofMinutes(30);
     static final LocalTime DAY_END = LocalTime.of(21, 0);
@@ -50,13 +55,15 @@ public class GapRecommendationService {
     private final PlaceEmbeddingService placeEmbeddingService;
     private final PersonalizationService personalizationService;
     private final DailyQuotaService dailyQuotaService;
+    private final CandidateFactsJdbcRepository candidateFactsJdbcRepository;
 
     public GapRecommendationService(
             SavedPlaceRepository savedPlaceRepository, TripPlaceRepository tripPlaceRepository,
             GooglePlacesApiClient googlePlacesApiClient, PlaceCatalogService placeCatalogService, ApiCallLogService apiCallLogService,
             PlaceEmbeddingService placeEmbeddingService, PersonalizationService personalizationService,
-            DailyQuotaService dailyQuotaService
+            DailyQuotaService dailyQuotaService, CandidateFactsJdbcRepository candidateFactsJdbcRepository
     ) {
+        this.candidateFactsJdbcRepository = candidateFactsJdbcRepository;
         this.savedPlaceRepository = savedPlaceRepository;
         this.tripPlaceRepository = tripPlaceRepository;
         this.googlePlacesApiClient = googlePlacesApiClient;
@@ -99,8 +106,43 @@ public class GapRecommendationService {
         return Optional.of(computeGaps(places, userId, beforePlaceId));
     }
 
+    /** 추천을 찾을 빈 시간 하나(검색 위치·시간대·이웃 장소). */
+    private record GapSpec(Long beforePlaceId, Long afterPlaceId, int gapMinutes, double lat, double lng,
+                           LocalTime from, LocalTime to, List<GapPlaceRow> neighbors) {
+    }
+
+    /** Google 근처 검색 결과(성공이면 response, 실패면 failure)와 걸린 시간. */
+    private record SearchOutcome(GooglePlacesNearbySearchResponse response, Exception failure, long latencyMs) {
+    }
+
     private List<Gap> computeGaps(List<GapPlaceRow> places, Long userId, Long beforePlaceId) {
         List<Gap> gaps = new ArrayList<>();
+        for (GapSpec spec : findGapSpecs(places, beforePlaceId)) {
+            // ADR 0057: Google 검색 직전에 한 번 차감한다. 한도 초과는 검색 실패 폴백 바깥에서 던져 429가 된다 —
+            // 빈 시간이 둘이고 남은 한도가 하나면 첫 검색·처리만 하고 두 번째 직전에 끝난다.
+            dailyQuotaService.consumePlaceCall(userId);
+            gaps.add(new Gap(spec.beforePlaceId(), spec.afterPlaceId(), spec.gapMinutes(),
+                    rank(userId, spec.neighbors(), searchOne(spec))));
+        }
+        return gaps;
+    }
+
+    private SearchOutcome searchOne(GapSpec spec) {
+        // 점심·저녁 시간대가 걸리면 식당부터 찾는다 — 점심 시간 빈칸에 호텔·역·대학교가 20개 넘게 섞여 나왔다(#414).
+        String includedType = overlaps(spec.from(), spec.to(), LUNCH_FROM, LUNCH_TO)
+                || overlaps(spec.from(), spec.to(), DINNER_FROM, DINNER_TO) ? "restaurant" : null;
+        long searchStart = System.currentTimeMillis();
+        try {
+            GooglePlacesNearbySearchResponse response =
+                    googlePlacesApiClient.searchNearby(spec.lat(), spec.lng(), SEARCH_RADIUS_METERS, includedType);
+            return new SearchOutcome(response, null, System.currentTimeMillis() - searchStart);
+        } catch (Exception e) {
+            return new SearchOutcome(null, e, System.currentTimeMillis() - searchStart);
+        }
+    }
+
+    private List<GapSpec> findGapSpecs(List<GapPlaceRow> places, Long beforePlaceId) {
+        List<GapSpec> gaps = new ArrayList<>();
 
         for (int i = 0; i < places.size() - 1; i++) {
             GapPlaceRow before = places.get(i);
@@ -121,8 +163,8 @@ public class GapRecommendationService {
             }
             double midLat = (before.latitude() + after.latitude()) / 2;
             double midLng = (before.longitude() + after.longitude()) / 2;
-            gaps.add(new Gap(before.placeId(), after.placeId(), (int) gap.toMinutes(),
-                    recommend(userId, midLat, midLng, endTime, startTime, List.of(before, after))));
+            gaps.add(new GapSpec(before.placeId(), after.placeId(), (int) gap.toMinutes(),
+                    midLat, midLng, endTime, startTime, List.of(before, after)));
         }
 
         // 마지막 장소 뒤 ~ 하루 끝(21:00)도 빈 시간이다 — 장소 사이만 봐서 09:00~10:00 한 곳뿐인 날에
@@ -135,42 +177,40 @@ public class GapRecommendationService {
                     && endTime != null && endTime.isBefore(DAY_END) && last.latitude() != null && last.longitude() != null) {
                 Duration gap = Duration.between(endTime, DAY_END);
                 if (gap.compareTo(GAP_THRESHOLD) > 0) {
-                    gaps.add(new Gap(last.placeId(), null, (int) gap.toMinutes(),
-                            recommend(userId, last.latitude(), last.longitude(), endTime, DAY_END, List.of(last))));
+                    gaps.add(new GapSpec(last.placeId(), null, (int) gap.toMinutes(),
+                            last.latitude(), last.longitude(), endTime, DAY_END, List.of(last)));
                 }
             }
         }
         return gaps;
     }
 
-    private List<AlternativeCandidate> recommend(Long userId, double lat, double lng, LocalTime from, LocalTime to,
-                                                 List<GapPlaceRow> neighbors) {
-        // 점심·저녁 시간대가 걸리면 식당부터 찾는다 — 점심 시간 빈칸에 호텔·역·대학교가 20개 넘게 섞여 나왔다(#414).
-        String includedType = overlaps(from, to, LUNCH_FROM, LUNCH_TO) || overlaps(from, to, DINNER_FROM, DINNER_TO)
-                ? "restaurant" : null;
-        // 검색 실패를 500으로 흘려보내지 않는다 — AlternativeFinderService와 같은 원칙.
-        long searchStart = System.currentTimeMillis();
+    private List<AlternativeCandidate> rank(Long userId, List<GapPlaceRow> neighbors, SearchOutcome outcome) {
+        // 검색 실패를 500으로 흘려보내지 않는다 — AlternativeFinderService와 같은 원칙. 한도 초과는 computeGaps가 먼저 던진다.
+        // 호출 기록 저장이 실패하면 이전처럼 실패 기록을 남기고 빈 후보로 둔다.
         GooglePlacesNearbySearchResponse response;
-        // Keep quota rejection outside the search fallback so HTTP 429 reaches the caller.
-        dailyQuotaService.consumePlaceCall(userId);
         try {
-            response = googlePlacesApiClient.searchNearby(lat, lng, SEARCH_RADIUS_METERS, includedType);
-            apiCallLogService.record(
-                    "google-places", "nearby-search-alternative", null,
-                    System.currentTimeMillis() - searchStart, true, null, null, null, null);
+            if (outcome.failure() != null) {
+                throw outcome.failure();
+            }
+            response = outcome.response();
+            apiCallLogService.recordCall("google-places", "nearby-search-alternative", outcome.latencyMs(), true, null);
         } catch (Exception e) {
-            apiCallLogService.record(
-                    "google-places", "nearby-search-alternative", null,
-                    System.currentTimeMillis() - searchStart, false, e.getMessage(), null, null, null);
+            apiCallLogService.recordCall("google-places", "nearby-search-alternative", outcome.latencyMs(), false, e.getMessage());
             response = new GooglePlacesNearbySearchResponse(List.of());
         }
         List<GooglePlacesNearbySearchResponse.Place> raw =
                 response.places() != null ? response.places() : List.of();
         List<Place> candidates = raw.isEmpty() ? List.of() : placeCatalogService.upsertAll(raw);
         Map<String, List<String>> kakaoCategories = new HashMap<>();
+        Optional<CandidateFactsJdbcRepository.CandidateFacts> facts = Optional.empty();
         if (!raw.isEmpty()) {
             List<String> ids = raw.stream().map(GooglePlacesNearbySearchResponse.Place::id).distinct().toList();
-            for (SavedPlaceRepository.KakaoCategoryRow row : savedPlaceRepository.findKakaoCategories(userId, ids)) {
+            // 카카오 분류·임베딩 유무·개인화 줄을 한 번에 읽는다(T82). 실패하면(H2 등) 이전처럼 따로 읽는다.
+            facts = candidateFacts(userId, candidates, ids);
+            List<SavedPlaceRepository.KakaoCategoryRow> kakaoRows = facts.isPresent()
+                    ? facts.get().kakaoCategories() : savedPlaceRepository.findKakaoCategories(userId, ids);
+            for (SavedPlaceRepository.KakaoCategoryRow row : kakaoRows) {
                 kakaoCategories.computeIfAbsent(row.googlePlaceId(), ignored -> new ArrayList<>()).add(row.category());
             }
         }
@@ -184,11 +224,21 @@ public class GapRecommendationService {
                 filteredCandidates.add(candidate);
             }
         }
-        placeEmbeddingService.ensureEmbeddings(filteredCandidates);
         // Comparator 안에서 점수를 계산하면 정렬 비교마다(O(n log n)회) 매번 다시 계산된다 — 후보당 한 번만
         // 계산해 맵에 담아두고 정렬은 맵 조회만 한다. 개인화 점수는 후보마다 pgvector를 2번씩 조회하던 것을
         // 후보 전체에 대해 한 번으로 묶었다(#482, 운영 요청당 SQL 평균 20회의 대부분).
-        Map<Long, Double> personalization = personalizationService.personalizationScores(userId, filteredCandidates);
+        Map<Long, Double> personalization;
+        if (facts.isPresent()) {
+            PlaceEmbeddingService.EmbeddingStats stats = placeEmbeddingService.ensureEmbeddingsWithWork(
+                    filteredCandidates, facts.get().embeddedIds(), PlaceEmbeddingService.NO_WORK);
+            // 새로 임베딩을 만든 후보가 있으면 이전처럼 저장 뒤에 개인화를 다시 읽는다. 없으면 이미 읽은 줄과 같다.
+            personalization = stats.places() == 0
+                    ? personalizationService.scoresFrom(facts.get().similarities(), filteredCandidates)
+                    : personalizationService.personalizationScores(userId, filteredCandidates);
+        } else {
+            placeEmbeddingService.ensureEmbeddings(filteredCandidates);
+            personalization = personalizationService.personalizationScores(userId, filteredCandidates);
+        }
         Map<Long, Double> scoreByPlaceId = new HashMap<>();
         for (Place c : filteredCandidates) {
             double score = Math.max(PlaceScoring.baseScore(c), MIN_BASE_SCORE_FOR_BOOST)
@@ -204,6 +254,20 @@ public class GapRecommendationService {
                         c.getUserRatingCount(), c.getLatitude(), c.getLongitude(), c.getAddress(),
                         null, null, false, null, null))
                 .toList();
+    }
+
+    private Optional<CandidateFactsJdbcRepository.CandidateFacts> candidateFacts(
+            Long userId, List<Place> candidates, List<String> googleIds) {
+        List<Long> ids = candidates.stream().map(Place::getId).distinct().toList();
+        if (ids.isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.ofNullable(candidateFactsJdbcRepository.find(userId, ids, googleIds));
+        } catch (Exception e) {
+            log.warn("후보 사실 묶음 조회 실패, 따로 조회합니다", e);
+            return Optional.empty();
+        }
     }
 
     private static boolean overlaps(LocalTime from, LocalTime to, LocalTime windowFrom, LocalTime windowTo) {
