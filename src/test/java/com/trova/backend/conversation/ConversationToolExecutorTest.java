@@ -14,6 +14,7 @@ import com.trova.backend.recommendation.GooglePlacesNearbySearchResponse;
 import com.trova.backend.recommendation.PersonalizationService;
 import com.trova.backend.recommendation.PlaceCatalogService;
 import com.trova.backend.recommendation.PlaceEmbeddingService;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.GapPlaceRow;
 import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.ProcessingJobRepository;
@@ -105,7 +106,7 @@ class ConversationToolExecutorTest {
                 mock(SavedPlaceRepository.class), rows, google,
                 mock(PlaceCatalogService.class), apiCallLogService,
                 placeEmbeddingService, personalizationService, quota,
-                mock(com.trova.backend.repository.CandidateFactsJdbcRepository.class));
+                mock(CandidateFactsJdbcRepository.class));
         ConversationToolExecutor realExecutor = new ConversationToolExecutor(alternativeFinderService, realGap,
                 personalizationService, placeRepository, userPreferenceSignalRepository, placeEmbeddingService, apiCallLogService);
         ConversationToolExecutor.ToolExecutionResult result = realExecutor.execute(user,

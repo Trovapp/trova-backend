@@ -15,6 +15,7 @@ import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.entity.UserPreferenceSignal;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.ItineraryRepository;
 import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.ProcessingJobRepository;
@@ -24,6 +25,8 @@ import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.UserPreferenceSignalRepository;
 import com.trova.backend.repository.UserRepository;
 import com.trova.backend.security.JwtService;
+import io.micrometer.core.instrument.DistributionSummary;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +52,7 @@ import org.testcontainers.utility.DockerImageName;
 import javax.sql.DataSource;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
@@ -117,7 +121,7 @@ class GapLatencyGuardTest {
 
         record Handler(Object target, String sql) implements InvocationHandler {
             @Override
-            public Object invoke(Object proxy, java.lang.reflect.Method method, Object[] args) throws Throwable {
+            public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
                 String name = method.getName();
                 if (method.getDeclaringClass() == Object.class) {
                     return switch (name) {
@@ -182,7 +186,7 @@ class GapLatencyGuardTest {
     @Autowired private MockMvc mvc;
     @Autowired private JwtService jwt;
     @Autowired private JdbcTemplate jdbc;
-    @Autowired private io.micrometer.core.instrument.MeterRegistry meterRegistry;
+    @Autowired private MeterRegistry meterRegistry;
     @Autowired private UserRepository users;
     @Autowired private PlaceRepository places;
     @Autowired private UserPreferenceSignalRepository signals;
@@ -191,7 +195,7 @@ class GapLatencyGuardTest {
     @Autowired private TripPlaceRepository tripPlaces;
     @Autowired private SavedPlaceRepository savedPlaces;
     @Autowired private ProcessingJobRepository jobs;
-    @Autowired private com.trova.backend.repository.CandidateFactsJdbcRepository candidateFacts;
+    @Autowired private CandidateFactsJdbcRepository candidateFacts;
 
     private final Random random = new Random(82);
     private final ObjectMapper mapper = new ObjectMapper();
@@ -369,8 +373,7 @@ class GapLatencyGuardTest {
         List<String> googleIds = candidates.stream().map(Place::getGooglePlaceId).toList();
         for (User who : List.of(user, noSignals)) {
             for (List<Long> subset : List.of(ids, ids.subList(0, 4), List.of(ids.get(3)))) {
-                com.trova.backend.repository.CandidateFactsJdbcRepository.CandidateFacts facts =
-                        candidateFacts.find(who.getId(), subset, googleIds);
+                CandidateFactsJdbcRepository.CandidateFacts facts = candidateFacts.find(who.getId(), subset, googleIds);
                 assertThat(Set.copyOf(facts.kakaoCategories()))
                         .isEqualTo(Set.copyOf(savedPlaces.findKakaoCategories(who.getId(), googleIds)));
                 assertThat(facts.embeddedIds()).isEqualTo(Set.copyOf(places.findIdsWithEmbedding(subset)));
@@ -402,7 +405,7 @@ class GapLatencyGuardTest {
             Trip trip = trip(user, slots);
             String uri = "/api/trips/" + trip.getId() + "/days/1/gap-recommendations";
             mvc.perform(get(uri).header("Authorization", bearer)).andReturn();
-            io.micrometer.core.instrument.DistributionSummary summary = meterRegistry.find("trova.db.queries.per.request")
+            DistributionSummary summary = meterRegistry.find("trova.db.queries.per.request")
                     .tags("uri", "/api/trips/{tripId}/days/{day}/gap-recommendations", "method", "GET").summary();
             double before = summary.totalAmount();
             assertThat(mvc.perform(get(uri).header("Authorization", bearer)).andReturn().getResponse().getStatus()).isEqualTo(200);

@@ -49,6 +49,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -73,6 +74,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiFunction;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -147,7 +149,7 @@ class GapLatencyMeasurementTest {
     }
 
     static int toxiproxy(String method, String path, String body) throws Exception {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(java.net.URI.create(
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(
                 "http://" + TOXIPROXY.getHost() + ":" + TOXIPROXY.getMappedPort(8474) + path));
         if (body == null) {
             builder.method(method, HttpRequest.BodyPublishers.noBody());
@@ -696,9 +698,9 @@ class GapLatencyMeasurementTest {
         IntFunction<List<GooglePlacesNearbySearchResponse.Place>> one = i -> g1;
         IntFunction<List<GooglePlacesNearbySearchResponse.Place>> three = g3::get;
         IntFunction<List<GooglePlacesNearbySearchResponse.Place>> alts = i -> alt;
-        java.util.function.BiFunction<String, Trip, MockHttpServletRequestBuilder> gapReq = (who, trip) ->
+        BiFunction<String, Trip, MockHttpServletRequestBuilder> gapReq = (who, trip) ->
                 get("/api/trips/" + trip.getId() + "/days/1/gap-recommendations").header("Authorization", bearer.get(who));
-        java.util.function.BiFunction<String, Long, MockHttpServletRequestBuilder> altReq = (who, id) ->
+        BiFunction<String, Long, MockHttpServletRequestBuilder> altReq = (who, id) ->
                 get("/api/trip-places/" + id + "/alternatives").header("Authorization", bearer.get(who));
 
         List<Scenario> small = List.of(

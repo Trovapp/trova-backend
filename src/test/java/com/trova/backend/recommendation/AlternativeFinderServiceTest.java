@@ -12,6 +12,7 @@ import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.pipeline.PlaceTag;
 import com.trova.backend.pipeline.PlaceTaggingRunner;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.service.ApiCallLogService;
@@ -59,7 +60,7 @@ class AlternativeFinderServiceTest {
     @Mock private PersonalizationService personalizationService;
     @Mock private PlaceRepository placeRepository;
     // 목은 null을 돌려준다 — 묶음 조회 없이 이전 경로(따로 조회)로 간다.
-    @Mock private com.trova.backend.repository.CandidateFactsJdbcRepository candidateFactsJdbcRepository;
+    @Mock private CandidateFactsJdbcRepository candidateFactsJdbcRepository;
     @Spy private SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     @InjectMocks private AlternativeFinderService alternativeFinderService;
 
