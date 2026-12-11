@@ -253,6 +253,16 @@ app:
       wait-retry-after-seconds: ${APP_HEAVY_PHOTO_WAIT_RETRY_AFTER_SECONDS:8}
       # 거절한 새 검색을 뒤에서 해 두는 대기열 상한(기다림 + 처리 중). 0이면 끔.
       backfill-capacity: ${APP_HEAVY_PHOTO_BACKFILL_CAPACITY:4}
+      # 남은 메모리 기준(T83, docs/memory-diet/07-memory-aware-limits/design.md). max-concurrent까지는 늘 주고, 그 위 hard-max까지는
+      # 남은 메모리(cgroup 상한 − 사용 + inactive_file, 상한 없으면 MemAvailable)가 min-free-mib 이상이고 PSI some avg10이
+      # 메모리 max-memory-pressure·CPU max-cpu-pressure 이하일 때만. 값을 못 읽으면 max-concurrent 고정. false면 T83 전과 같음.
+      # 실험 브랜치 기본값 — 운영 반영은 ABBA 뒤 별도 승인.
+      memory-aware:
+        enabled: ${APP_HEAVY_PHOTO_MEMORY_AWARE:true}
+        hard-max: ${APP_HEAVY_PHOTO_HARD_MAX:4}
+        min-free-mib: ${APP_HEAVY_PHOTO_MIN_FREE_MIB:200}
+        max-memory-pressure: ${APP_HEAVY_PHOTO_MAX_MEMORY_PRESSURE:1.0}
+        max-cpu-pressure: ${APP_HEAVY_PHOTO_MAX_CPU_PRESSURE:50.0}
   kakao:
     rest-api-key: ${KAKAO_REST_API_KEY:}
   google:

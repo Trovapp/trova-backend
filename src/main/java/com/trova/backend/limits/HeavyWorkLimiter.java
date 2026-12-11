@@ -43,29 +43,54 @@ public class HeavyWorkLimiter {
 
     private final String lane;
     private final int maxConcurrent;
+    private final int hardMax;
     private final Semaphore semaphore;
+    private final Semaphore extra;
+    private final MemoryHeadroomGate gate;
     private final long waitNanos;
     private final int retryAfterSeconds;
     private final int waitRetryAfterSeconds;
     private final AtomicInteger active = new AtomicInteger();
     private final EnumMap<Reason, Counter> rejected = new EnumMap<>(Reason.class);
+    private final EnumMap<MemoryHeadroomGate.Decision, Counter> extraDecisions = new EnumMap<>(MemoryHeadroomGate.Decision.class);
+    private final Counter extraHardMax;
 
     public HeavyWorkLimiter(String lane, int maxConcurrent, Duration wait, int retryAfterSeconds, MeterRegistry registry) {
         this(lane, maxConcurrent, wait, retryAfterSeconds, retryAfterSeconds, registry);
     }
 
     /**
+     * 고정 개수만(남은 메모리를 보지 않음, T83 전과 같음).
+     *
      * @param retryAfterSeconds     자리 없음·뒤 작업 진행 중 거절의 Retry-After(뒤에서 찾기가 끝날 만큼)
      * @param waitRetryAfterSeconds 진행 중인 검색을 기다리다 마감한 거절의 Retry-After(그 검색은 곧 끝나 저장된다, #603)
      */
     public HeavyWorkLimiter(String lane, int maxConcurrent, Duration wait, int retryAfterSeconds, int waitRetryAfterSeconds,
                             MeterRegistry registry) {
+        this(lane, maxConcurrent, maxConcurrent, null, wait, retryAfterSeconds, waitRetryAfterSeconds, registry);
+    }
+
+    /**
+     * 남은 메모리 기준(T83): maxConcurrent(기본 자리)까지는 늘 주고, 그 위 hardMax까지는 gate가 ALLOW일 때만 준다.
+     * hardMax == maxConcurrent면 gate를 보지 않는다(고정 개수와 같음).
+     */
+    public HeavyWorkLimiter(String lane, int maxConcurrent, int hardMax, MemoryHeadroomGate gate, Duration wait,
+                            int retryAfterSeconds, int waitRetryAfterSeconds, MeterRegistry registry) {
         if (maxConcurrent < 1) {
             throw new IllegalArgumentException("동시 처리 상한은 1 이상이어야 합니다: " + lane + "=" + maxConcurrent);
         }
+        if (hardMax < maxConcurrent) {
+            throw new IllegalArgumentException("하드 상한은 기본 상한 이상이어야 합니다: " + lane + "=" + hardMax);
+        }
+        if (hardMax > maxConcurrent && gate == null) {
+            throw new IllegalArgumentException("기본 상한 위로 주려면 남은 메모리 판단기가 있어야 합니다: " + lane);
+        }
         this.lane = lane;
         this.maxConcurrent = maxConcurrent;
+        this.hardMax = hardMax;
         this.semaphore = new Semaphore(maxConcurrent);
+        this.extra = new Semaphore(hardMax - maxConcurrent);
+        this.gate = hardMax > maxConcurrent ? gate : null;
         this.waitNanos = Math.max(0, wait.toNanos());
         this.retryAfterSeconds = Math.max(1, retryAfterSeconds);
         this.waitRetryAfterSeconds = Math.max(1, waitRetryAfterSeconds);
@@ -77,6 +102,14 @@ public class HeavyWorkLimiter {
                 .description("무거운 경로의 동시 처리 상한")
                 .tag("lane", lane)
                 .register(registry);
+        Gauge.builder("trova.heavy.max.hard", this, limiter -> limiter.hardMax)
+                .description("무거운 경로의 하드 상한(남은 메모리가 넉넉할 때 기본 상한 위로 줄 수 있는 최대)")
+                .tag("lane", lane)
+                .register(registry);
+        for (MemoryHeadroomGate.Decision decision : MemoryHeadroomGate.Decision.values()) {
+            extraDecisions.put(decision, extraCounter(registry, lane, decision.tag()));
+        }
+        this.extraHardMax = extraCounter(registry, lane, "hard_max");
         for (Reason reason : Reason.values()) {
             rejected.put(reason, Counter.builder("trova.heavy.rejected")
                     .description("503으로 거절한 무거운 요청 수(reason: 거절 까닭)")
@@ -86,13 +119,54 @@ public class HeavyWorkLimiter {
         }
     }
 
-    /** 자리를 얻으면 Permit(닫으면 돌려줌), 기다린 뒤에도 없으면 null(reason=busy 거절 수를 센다). */
+    private static Counter extraCounter(MeterRegistry registry, String lane, String outcome) {
+        return Counter.builder("trova.heavy.extra")
+                .description("기본 자리가 차서 남은 메모리로 더 줄지 본 결과(outcome: allow·low_memory·memory_pressure·"
+                        + "cpu_pressure·unreadable·hard_max)")
+                .tag("lane", lane)
+                .tag("outcome", outcome)
+                .register(registry);
+    }
+
+    /**
+     * 자리를 얻으면 Permit(닫으면 돌려줌), 기다린 뒤에도 없으면 null(reason=busy 거절 수를 센다).
+     * 기본 자리가 차 있으면 남은 메모리를 보고 하드 상한까지 더 준다(T83). 그래도 없으면 기본 자리를 wait만큼 기다린다.
+     */
     public Permit tryAcquire() {
-        Permit permit = acquireWithin(waitNanos);
+        Permit permit = semaphore.tryAcquire() ? granted(semaphore) : tryExtra();
+        if (permit == null) {
+            permit = acquireWithin(waitNanos);
+        }
         if (permit == null) {
             rejected.get(Reason.BUSY).increment();
         }
         return permit;
+    }
+
+    /** 기본 자리 위의 자리: 하드 상한 안이고 남은 메모리 판단이 ALLOW일 때만. 기다리지 않는다. */
+    private Permit tryExtra() {
+        if (gate == null) {
+            return null;
+        }
+        if (extra.availablePermits() == 0) {
+            extraHardMax.increment();
+            return null;
+        }
+        MemoryHeadroomGate.Decision decision = gate.decide();
+        extraDecisions.get(decision).increment();
+        if (decision != MemoryHeadroomGate.Decision.ALLOW) {
+            return null;
+        }
+        if (!extra.tryAcquire()) {
+            extraHardMax.increment();
+            return null;
+        }
+        return granted(extra);
+    }
+
+    private Permit granted(Semaphore source) {
+        active.incrementAndGet();
+        return new Permit(source);
     }
 
     /**
@@ -103,9 +177,11 @@ public class HeavyWorkLimiter {
     public Permit acquire(Duration maxWait) {
         long deadline = System.nanoTime() + Math.max(0, maxWait.toNanos());
         while (true) {
-            if (!semaphore.hasQueuedThreads() && semaphore.tryAcquire()) {
-                active.incrementAndGet();
-                return new Permit();
+            if (!semaphore.hasQueuedThreads()) {
+                Permit permit = semaphore.tryAcquire() ? granted(semaphore) : tryExtra();
+                if (permit != null) {
+                    return permit;
+                }
             }
             long remaining = deadline - System.nanoTime();
             if (remaining <= 0) {
@@ -131,8 +207,7 @@ public class HeavyWorkLimiter {
         if (!acquired) {
             return null;
         }
-        active.incrementAndGet();
-        return new Permit();
+        return granted(semaphore);
     }
 
     /** tryAcquire가 null을 준 뒤 던질 거절(이미 busy로 셌으므로 다시 세지 않는다). */
@@ -151,19 +226,26 @@ public class HeavyWorkLimiter {
         return lane;
     }
 
-    /** 한 번만 돌려준다(두 번 닫아도 안전). */
+    /** 동시에 줄 수 있는 최대 자리(남은 메모리 기준을 끄면 기본 상한과 같다) — 실행기 스레드 수. */
+    public int hardMax() {
+        return hardMax;
+    }
+
+    /** 한 번만 돌려준다(두 번 닫아도 안전). 받은 곳(기본 자리·더 준 자리)으로 돌려준다. */
     public final class Permit implements AutoCloseable {
 
         private final AtomicBoolean released = new AtomicBoolean();
+        private final Semaphore source;
 
-        private Permit() {
+        private Permit(Semaphore source) {
+            this.source = source;
         }
 
         @Override
         public void close() {
             if (released.compareAndSet(false, true)) {
                 active.decrementAndGet();
-                semaphore.release();
+                source.release();
             }
         }
     }
