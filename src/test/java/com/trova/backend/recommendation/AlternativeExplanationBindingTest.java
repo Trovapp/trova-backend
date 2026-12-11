@@ -36,7 +36,8 @@ class AlternativeExplanationBindingTest {
                     mock(GooglePlacesApiClient.class), mock(PlaceCatalogService.class), mock(TripPlaceRepository.class),
                     mock(PlaceTaggingRunner.class), mock(SeoulCongestionApiClient.class), mock(ApiCallLogService.class),
                     mock(PlaceEmbeddingService.class), mock(PersonalizationService.class), mock(com.trova.backend.repository.PlaceRepository.class),
-                    new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
+                    new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),
+                    mock(com.trova.backend.repository.CandidateFactsJdbcRepository.class)));
             context.refresh();
             assertThat(ReflectionTestUtils.getField(context.getBean(AlternativeFinderService.class), "geminiExplanationEnabled"))
                     .isEqualTo(expected);

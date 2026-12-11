@@ -70,6 +70,23 @@ public class ApiCallLogService {
         }
     }
 
+    /**
+     * 토큰·재시도 정보가 없는 외부 호출 한 건을 남긴다 — record(..., null, null, null)와 같은 줄을 저장하지만, JPA save의
+     * 트랜잭션(INSERT 뒤 COMMIT 왕복) 없이 자동 커밋 INSERT 한 번으로 보낸다(T82, 응답을 기다리는 빈 시간 추천·대안 장소의
+     * Google 검색 기록). 저장 실패는 record처럼 호출자에게 던진다. 바깥 트랜잭션이 있으면 그 안에서 실행된다.
+     */
+    public void recordCall(String provider, String operation, long latencyMs, boolean success, String errorMessage) {
+        RequestIoTime.recordExternal(provider, latencyMs);
+        apiCallLogJdbcRepository.insertCopies(new ApiCallLog(
+                provider, operation, null, latencyMs, success, errorMessage, null, null, null), 1);
+        Timer.builder("trova.api_call")
+                .tag("provider", provider)
+                .tag("operation", operation)
+                .tag("success", String.valueOf(success))
+                .register(meterRegistry)
+                .record(latencyMs, TimeUnit.MILLISECONDS);
+    }
+
     public void record(
             String provider, String operation, Long jobId, long latencyMs, boolean success,
             String errorMessage, Integer promptTokens, Integer responseTokens, Integer totalTokens

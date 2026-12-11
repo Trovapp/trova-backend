@@ -10,6 +10,7 @@ import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.pipeline.PlaceTag;
 import com.trova.backend.pipeline.PlaceTaggingRunner;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.repository.PlaceRepository;
 import io.micrometer.core.instrument.Counter;
@@ -85,6 +86,7 @@ public class AlternativeFinderService {
     private final ApiCallLogService apiCallLogService;
     private final PlaceEmbeddingService placeEmbeddingService;
     private final PersonalizationService personalizationService;
+    private final CandidateFactsJdbcRepository candidateFactsJdbcRepository;
 
     public AlternativeFinderService(
             GooglePlacesApiClient googlePlacesApiClient,
@@ -96,8 +98,10 @@ public class AlternativeFinderService {
             PlaceEmbeddingService placeEmbeddingService,
             PersonalizationService personalizationService,
             PlaceRepository placeRepository,
-            MeterRegistry meterRegistry
+            MeterRegistry meterRegistry,
+            CandidateFactsJdbcRepository candidateFactsJdbcRepository
     ) {
+        this.candidateFactsJdbcRepository = candidateFactsJdbcRepository;
         this.googlePlacesApiClient = googlePlacesApiClient;
         this.placeCatalogService = placeCatalogService;
         this.tripPlaceRepository = tripPlaceRepository;
@@ -275,12 +279,23 @@ public class AlternativeFinderService {
             }
             congestionMs[0] = System.currentTimeMillis() - start;
         };
-        PlaceEmbeddingService.EmbeddingStats embeddingStats =
-                placeEmbeddingService.ensureEmbeddingsWithWork(candidates, congestionWork);
+        // 임베딩 유무와 개인화 줄을 왕복 한 번으로 읽는다(T82). 실패하면(H2 등)·복구 모드면 이전처럼 따로 읽는다.
+        Optional<CandidateFactsJdbcRepository.CandidateFacts> facts = geminiExplanationEnabled
+                ? Optional.empty() : candidateFacts(user.getId(), candidates);
+        PlaceEmbeddingService.EmbeddingStats embeddingStats = facts.isPresent()
+                ? placeEmbeddingService.ensureEmbeddingsWithWork(candidates, facts.get().embeddedIds(), congestionWork)
+                : placeEmbeddingService.ensureEmbeddingsWithWork(candidates, congestionWork);
         long embeddingMs = System.currentTimeMillis() - embeddingStart;
         long personalizationStart = System.currentTimeMillis();
-        Map<Long, Double> personalizationScores = geminiExplanationEnabled ? Map.of()
-                : personalizationService.personalizationScores(user.getId(), candidates);
+        Map<Long, Double> personalizationScores;
+        if (geminiExplanationEnabled) {
+            personalizationScores = Map.of();
+        } else if (facts.isPresent() && embeddingStats.places() == 0) {
+            // 새로 만든 임베딩이 없으면 이미 읽은 개인화 줄과 같다.
+            personalizationScores = personalizationService.scoresFrom(facts.get().similarities(), candidates);
+        } else {
+            personalizationScores = personalizationService.personalizationScores(user.getId(), candidates);
+        }
         long personalizationMs = System.currentTimeMillis() - personalizationStart;
 
         List<AlternativeCandidate> result = new ArrayList<>();
@@ -376,14 +391,26 @@ public class AlternativeFinderService {
         try {
             GooglePlacesNearbySearchResponse response = googlePlacesApiClient.searchNearby(
                     target.getLatitude(), target.getLongitude(), SEARCH_RADIUS_METERS, includedType);
-            apiCallLogService.record(
-                    "google-places", "nearby-search-alternative", null,
-                    System.currentTimeMillis() - start, true, null, null, null, null);
+            // 자동 커밋 INSERT 한 번(T82) — record와 같은 줄, COMMIT 왕복 없음.
+            apiCallLogService.recordCall("google-places", "nearby-search-alternative",
+                    System.currentTimeMillis() - start, true, null);
             return Optional.of(response.places() != null ? response.places() : List.of());
         } catch (Exception e) {
-            apiCallLogService.record(
-                    "google-places", "nearby-search-alternative", null,
-                    System.currentTimeMillis() - start, false, e.getMessage(), null, null, null);
+            apiCallLogService.recordCall("google-places", "nearby-search-alternative",
+                    System.currentTimeMillis() - start, false, e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    private Optional<CandidateFactsJdbcRepository.CandidateFacts> candidateFacts(Long userId, List<Place> candidates) {
+        List<Long> ids = candidates.stream().map(Place::getId).distinct().toList();
+        if (ids.isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.ofNullable(candidateFactsJdbcRepository.find(userId, ids, List.of()));
+        } catch (Exception e) {
+            log.warn("후보 사실 묶음 조회 실패, 따로 조회합니다", e);
             return Optional.empty();
         }
     }

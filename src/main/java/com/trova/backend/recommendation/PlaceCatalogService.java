@@ -7,7 +7,8 @@ import com.trova.backend.repository.PlaceRepository;
 import jakarta.persistence.EntityManager;
 import org.hibernate.Session;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.sql.PreparedStatement;
 import java.sql.Savepoint;
@@ -29,26 +30,58 @@ public class PlaceCatalogService {
     private final PlaceRepository placeRepository;
 
     private final EntityManager entityManager;
+    private final TransactionTemplate transactionTemplate;
 
-    public PlaceCatalogService(PlaceRepository placeRepository, EntityManager entityManager) {
+    public PlaceCatalogService(PlaceRepository placeRepository, EntityManager entityManager,
+                               PlatformTransactionManager transactionManager) {
         this.placeRepository = placeRepository;
         this.entityManager = entityManager;
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
     /**
      * 후보를 카탈로그에 저장하고 입력 순서대로 돌려준다. 이미 있는 장소는 그대로 쓴다.
      * 없는 장소는 INSERT ... ON CONFLICT DO NOTHING으로 넣고 다시 조회한다 — 같은 검색 결과를
      * 여러 요청이 동시에 저장해도(여러 사용자의 같은 동네 검색 등) 유니크 제약 에러가 나지 않는다(#37).
+     *
+     * 먼저 트랜잭션 없이 한 번 조회하고, 넣거나 좌표를 고칠 것이 없으면(이미 본 동네 — 대부분의 요청) 그대로 돌려준다(T82).
+     * 전에는 쓰지 않을 때도 트랜잭션을 열어 COMMIT 왕복이 한 번 더 들었다. 쓸 것이 있으면 아래 쓰기 경로를 트랜잭션 안에서
+     * 이전과 같이 실행한다(READ COMMITTED라 첫 조회를 트랜잭션 안에서 했을 때와 보이는 행이 같다 — 문장마다 새로 본다).
+     * 바깥 트랜잭션이 있으면 조회·쓰기 모두 그 안에서 실행된다(이전과 같음).
      */
-    @Transactional
     public List<Place> upsertAll(List<GooglePlacesNearbySearchResponse.Place> rawCandidates) {
         Map<String, List<GooglePlacesNearbySearchResponse.Place>> groups = new TreeMap<>();
         for (GooglePlacesNearbySearchResponse.Place raw : rawCandidates) {
             groups.computeIfAbsent(raw.id(), ignored -> new ArrayList<>()).add(raw);
         }
-        Map<String, Place> byGoogleId = new HashMap<>();
+        Map<String, Place> found = new HashMap<>();
         placeRepository.findByGooglePlaceIdIn(List.copyOf(groups.keySet()))
-                .forEach(place -> byGoogleId.put(place.getGooglePlaceId(), place));
+                .forEach(place -> found.put(place.getGooglePlaceId(), place));
+        boolean missing = groups.keySet().stream().anyMatch(id -> !found.containsKey(id));
+        boolean repair = groups.values().stream().anyMatch(group -> {
+            Place place = found.get(group.getFirst().id());
+            return place != null && group.stream().anyMatch(raw -> needsLocationRepair(place, raw));
+        });
+        if (!missing && !repair) {
+            return rawCandidates.stream().map(raw -> found.get(raw.id())).toList();
+        }
+        return transactionTemplate.execute(status -> write(rawCandidates, groups, repair ? null : found));
+    }
+
+    /**
+     * 이전 upsertAll의 쓰기 경로(트랜잭션 안). prefetched가 null이면(기존 행 좌표 복구 — refresh하려면 이 트랜잭션에서 읽은
+     * 행이어야 한다) 이전처럼 여기서 다시 조회한다. 아니면 트랜잭션 밖에서 읽은 행을 쓴다 — 기존 행은 고치지 않으므로 그대로 둔다.
+     */
+    private List<Place> write(List<GooglePlacesNearbySearchResponse.Place> rawCandidates,
+                              Map<String, List<GooglePlacesNearbySearchResponse.Place>> groups,
+                              Map<String, Place> prefetched) {
+        Map<String, Place> byGoogleId = new HashMap<>();
+        if (prefetched != null) {
+            byGoogleId.putAll(prefetched);
+        } else {
+            placeRepository.findByGooglePlaceIdIn(List.copyOf(groups.keySet()))
+                    .forEach(place -> byGoogleId.put(place.getGooglePlaceId(), place));
+        }
 
         // INSERT와 좌표 복구 UPDATE를 같은 ID 순서로 실행한다. 마지막 일괄 조회 뒤에는 쓰지 않는다.
         List<String> inserted = new ArrayList<>();
@@ -135,9 +168,13 @@ public class PlaceCatalogService {
                 raw.priceLevel(), lat, lng, raw.formattedAddress(), now) == 1;
     }
 
+    private static boolean needsLocationRepair(Place place, GooglePlacesNearbySearchResponse.Place raw) {
+        return (place.getLatitude() == null || place.getLongitude() == null) && raw.location() != null
+                && Math.abs(raw.location().latitude()) <= 90 && Math.abs(raw.location().longitude()) <= 180;
+    }
+
     private void repairLocationIfMissing(Place place, GooglePlacesNearbySearchResponse.Place raw) {
-        if ((place.getLatitude() == null || place.getLongitude() == null) && raw.location() != null
-                && Math.abs(raw.location().latitude()) <= 90 && Math.abs(raw.location().longitude()) <= 180) {
+        if (needsLocationRepair(place, raw)) {
             placeRepository.repairMissingLocation(place.getId(), raw.location().latitude(),
                     raw.location().longitude(), raw.formattedAddress());
             entityManager.refresh(place);

@@ -45,6 +45,8 @@ class GapRecommendationServiceTest {
     @Mock private PlaceEmbeddingService placeEmbeddingService;
     @Mock private PersonalizationService personalizationService;
     @Mock private DailyQuotaService dailyQuotaService;
+    // 목은 null을 돌려준다 — 묶음 조회 없이 이전 경로(따로 조회)로 간다.
+    @Mock private com.trova.backend.repository.CandidateFactsJdbcRepository candidateFactsJdbcRepository;
     @InjectMocks private GapRecommendationService gapRecommendationService;
 
     private static final Long USER_ID = 1L;

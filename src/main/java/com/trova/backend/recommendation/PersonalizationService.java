@@ -4,6 +4,7 @@ import com.trova.backend.embedding.GeminiEmbeddingClient;
 import com.trova.backend.embedding.GeminiTextClient;
 import com.trova.backend.entity.Place;
 import com.trova.backend.entity.User;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.UserPreferenceSignalRepository;
 import com.trova.backend.service.AiTextSanitizer;
@@ -18,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -94,6 +96,26 @@ public class PersonalizationService {
         for (UserPreferenceSignalRepository.CandidateSimilarity row : rows) {
             similaritiesById.computeIfAbsent(row.getCandidateId(), id -> new ArrayList<>()).add(row.getSimilarity());
         }
+        return average(similaritiesById);
+    }
+
+    /**
+     * CandidateFactsJdbcRepository가 이미 읽은 개인화 줄(같은 SQL 조각)로 personalizationScores와 같은 점수를 만든다(T82).
+     * 줄은 후보 id·거리 순이고, candidates에 없는 후보의 줄은 버린다 — 후보별 top-5는 다른 후보와 무관하게 정해지므로
+     * 더 넓은 후보 묶음으로 계산한 줄에서 골라도 값·순서가 같다.
+     */
+    public Map<Long, Double> scoresFrom(List<CandidateFactsJdbcRepository.Similarity> rows, List<Place> candidates) {
+        Set<Long> ids = candidates.stream().map(Place::getId).collect(Collectors.toSet());
+        Map<Long, List<Double>> similaritiesById = new LinkedHashMap<>();
+        for (CandidateFactsJdbcRepository.Similarity row : rows) {
+            if (ids.contains(row.candidateId())) {
+                similaritiesById.computeIfAbsent(row.candidateId(), id -> new ArrayList<>()).add(row.similarity());
+            }
+        }
+        return average(similaritiesById);
+    }
+
+    private static Map<Long, Double> average(Map<Long, List<Double>> similaritiesById) {
         Map<Long, Double> scores = new HashMap<>();
         // retrieveAndScore와 같은 계산(같은 순서의 DoubleStream 평균)이라 점수가 비트 단위로 같다.
         similaritiesById.forEach((id, similarities) -> scores.put(id,

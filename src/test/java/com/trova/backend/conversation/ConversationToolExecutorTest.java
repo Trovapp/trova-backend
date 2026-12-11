@@ -104,7 +104,8 @@ class ConversationToolExecutorTest {
         GapRecommendationService realGap = new GapRecommendationService(
                 mock(SavedPlaceRepository.class), rows, google,
                 mock(PlaceCatalogService.class), apiCallLogService,
-                placeEmbeddingService, personalizationService, quota);
+                placeEmbeddingService, personalizationService, quota,
+                mock(com.trova.backend.repository.CandidateFactsJdbcRepository.class));
         ConversationToolExecutor realExecutor = new ConversationToolExecutor(alternativeFinderService, realGap,
                 personalizationService, placeRepository, userPreferenceSignalRepository, placeEmbeddingService, apiCallLogService);
         ConversationToolExecutor.ToolExecutionResult result = realExecutor.execute(user,
