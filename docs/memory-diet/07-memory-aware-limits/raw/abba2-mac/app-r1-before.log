@@ -1,0 +1,942 @@
+app_entry: truststore·CA 묶음 준비(관문 인증서 포함), JAR before.jar
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-12T14:39:53.877+09:00  INFO 1 --- [           main] c.trova.backend.TrovaBackendApplication  : Starting TrovaBackendApplication v0.0.1-SNAPSHOT using Java 21.0.13 with PID 1 (/jars/before.jar started by root in /workspace)
+2026-12-12T14:39:53.880+09:00  INFO 1 --- [           main] c.trova.backend.TrovaBackendApplication  : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T14:39:55.033+09:00  INFO 1 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-12T14:39:55.152+09:00  INFO 1 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 114 ms. Found 29 JPA repository interfaces.
+2026-12-12T14:39:55.538+09:00  INFO 1 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-12T14:39:55.546+09:00  INFO 1 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-12T14:39:55.546+09:00  INFO 1 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-12T14:39:55.565+09:00  INFO 1 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1655 ms
+2026-12-12T14:39:55.694+09:00  INFO 1 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-12T14:39:55.740+09:00  INFO 1 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-12T14:39:56.092+09:00  INFO 1 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-12T14:39:56.108+09:00  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-12T14:39:56.433+09:00  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@77f95e19
+2026-12-12T14:39:56.434+09:00  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-12T14:39:56.696+09:00  INFO 1 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://toxiproxy:15432/loadtest]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.8
+	Default catalog/schema: loadtest/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-12T14:39:57.609+09:00  INFO 1 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-12T14:39:59.127+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:39:59.127+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukbis6iib01vn60ws70bbn37s0p" of relation "analytics_consents" does not exist, skipping
+2026-12-12T14:39:59.196+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:39:59.197+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukovanpqaak72v0pr62ni62mu8u" of relation "analytics_deletion_jobs" does not exist, skipping
+2026-12-12T14:39:59.269+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:39:59.269+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk99pie2n6pocv6d5pwa485kk0e" of relation "bookmarks" does not exist, skipping
+2026-12-12T14:39:59.394+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:39:59.394+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukgv6ndxie1le1o6fel9cadp6i9" of relation "deferred_draft_requests" does not exist, skipping
+2026-12-12T14:39:59.551+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:39:59.552+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk3lxjwksisxe86em4u8grej72c" of relation "expo_push_tokens" does not exist, skipping
+2026-12-12T14:39:59.665+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:39:59.665+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukc4tbm0moqxiavawlj1e95dyge" of relation "places" does not exist, skipping
+2026-12-12T14:39:59.780+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:39:59.780+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk6vabkyu7g789ehysoff7cfumf" of relation "push_subscriptions" does not exist, skipping
+2026-12-12T14:39:59.933+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:39:59.934+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukbdagx3xtfknjo7gaism5vwtcg" of relation "share_keys" does not exist, skipping
+2026-12-12T14:40:00.005+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:40:00.005+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk9htujp5nk2nsglll9flpvdkv" of relation "share_keys" does not exist, skipping
+2026-12-12T14:40:00.252+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:40:00.252+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukhg97io4ecao95cff2peffr9u9" of relation "trip_members" does not exist, skipping
+2026-12-12T14:40:00.318+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:40:00.319+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk18c9m1d2f0v8dcm77rvo95m7a" of relation "trip_share_links" does not exist, skipping
+2026-12-12T14:40:00.401+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:40:00.402+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukpb9ktgshccqokrwby8a479am7" of relation "user_consents" does not exist, skipping
+2026-12-12T14:40:00.477+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:40:00.477+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk33o3h905bsjma0c5ucp0haaak" of relation "user_preferences" does not exist, skipping
+2026-12-12T14:40:00.553+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+2026-12-12T14:40:00.553+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukieiivcpfkhqmium8o6xr9kkd1" of relation "users" does not exist, skipping
+2026-12-12T14:40:01.626+09:00  INFO 1 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-12T14:40:01.702+09:00  INFO 1 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-12T14:40:02.144+09:00  INFO 1 --- [           main] o.s.boot.web.servlet.RegistrationBean    : Filter jwtAuthenticationFilterRegistration was not registered (disabled)
+2026-12-12T14:40:02.144+09:00  INFO 1 --- [           main] o.s.boot.web.servlet.RegistrationBean    : Filter shareKeyAuthenticationFilterRegistration was not registered (disabled)
+2026-12-12T14:40:02.144+09:00  INFO 1 --- [           main] o.s.boot.web.servlet.RegistrationBean    : Filter apiAdmissionFilterRegistration was not registered (disabled)
+2026-12-12T14:40:02.144+09:00  INFO 1 --- [           main] o.s.boot.web.servlet.RegistrationBean    : Filter mobileLoginFlagFilterRegistration was not registered (disabled)
+2026-12-12T14:40:03.660+09:00  INFO 1 --- [           main] com.trova.backend.push.VapidKeys         : 웹 푸시 꺼짐: VAPID 키가 설정되지 않았어요
+2026-12-12T14:40:03.789+09:00  INFO 1 --- [           main] c.t.backend.events.KafkaTripEventBus     : 여행 이벤트 Kafka 수신 그룹 trova-trip-events-df881888c87b-853e9847
+2026-12-12T14:40:04.146+09:00  INFO 1 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-12T14:40:04.354+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : AdminClientConfig values: 
+	bootstrap.controllers = []
+	bootstrap.servers = [kafka:9092]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	config.providers = []
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = false
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-12T14:40:04.426+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-12T14:40:04.427+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-12T14:40:04.427+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1797054004426
+2026-12-12T14:40:04.772+09:00  INFO 1 --- [           main] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-12T14:40:04.772+09:00  INFO 1 --- [           main] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-12T14:40:04.772+09:00  INFO 1 --- [           main] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-12T14:40:04.772+09:00  INFO 1 --- [| adminclient-1] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-1 unregistered
+2026-12-12T14:40:04.774+09:00  INFO 1 --- [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-12T14:40:04.774+09:00  INFO 1 --- [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-12T14:40:04.774+09:00  INFO 1 --- [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-12T14:40:04.784+09:00  INFO 1 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-12T14:40:04.803+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.servers = [kafka:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-trova-replan-jobs-1
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = trova-replan-jobs
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 900000
+	max.poll.records = 1
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-12T14:40:04.832+09:00  INFO 1 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-12T14:40:04.861+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-12T14:40:04.861+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-12T14:40:04.861+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1797054004861
+2026-12-12T14:40:04.865+09:00  INFO 1 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Subscribed to topic(s): trova.replan-jobs
+2026-12-12T14:40:04.868+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.servers = [kafka:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-trova-share-jobs-2
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = trova-share-jobs
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 900000
+	max.poll.records = 1
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-12T14:40:04.868+09:00  INFO 1 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-12T14:40:04.869+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-12T14:40:04.869+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-12T14:40:04.869+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1797054004869
+2026-12-12T14:40:04.872+09:00  INFO 1 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Subscribed to topic(s): trova.share-jobs
+2026-12-12T14:40:04.873+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.servers = [kafka:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-trova-share-jobs-3
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = trova-share-jobs
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 900000
+	max.poll.records = 1
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-12T14:40:04.873+09:00  INFO 1 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-12T14:40:04.881+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-12T14:40:04.881+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-12T14:40:04.881+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1797054004881
+2026-12-12T14:40:04.882+09:00  INFO 1 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Subscribed to topic(s): trova.share-jobs
+2026-12-12T14:40:04.884+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = latest
+	bootstrap.servers = [kafka:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-trova-trip-events-df881888c87b-853e9847-4
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = trova-trip-events-df881888c87b-853e9847
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 900000
+	max.poll.records = 1
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-12T14:40:04.884+09:00  INFO 1 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-12T14:40:04.886+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-12T14:40:04.886+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-12T14:40:04.886+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1797054004886
+2026-12-12T14:40:04.889+09:00  INFO 1 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Subscribed to topic(s): trova.trip-events
+2026-12-12T14:40:04.889+09:00  INFO 1 --- [ntainer#2-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-12T14:40:04.889+09:00  INFO 1 --- [ntainer#3-1-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-12T14:40:04.889+09:00  INFO 1 --- [ntainer#3-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-12T14:40:04.890+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.servers = [kafka:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-trova-draft-jobs-5
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = trova-draft-jobs
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 900000
+	max.poll.records = 1
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-12T14:40:04.890+09:00  INFO 1 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-12T14:40:04.890+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-12T14:40:04.890+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-12T14:40:04.890+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1797054004890
+2026-12-12T14:40:04.891+09:00  INFO 1 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Subscribed to topic(s): trova.draft-jobs
+2026-12-12T14:40:04.893+09:00  INFO 1 --- [ntainer#0-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-12T14:40:04.894+09:00  INFO 1 --- [ntainer#1-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-12T14:40:04.898+09:00  INFO 1 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 11.315 seconds (process running for 11.604)
+2026-12-12T14:40:05.022+09:00  INFO 1 --- [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-12T14:40:05.022+09:00  INFO 1 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-12T14:40:05.023+09:00  INFO 1 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-12T14:40:05.051+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.051+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.051+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.052+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.052+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.052+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] (Re-)joining group
+2026-12-12T14:40:05.072+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] (Re-)joining group
+2026-12-12T14:40:05.073+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] (Re-)joining group
+2026-12-12T14:40:05.073+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] (Re-)joining group
+2026-12-12T14:40:05.074+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] (Re-)joining group
+2026-12-12T14:40:05.100+09:00  INFO 1 --- [ startup-warmup] com.trova.backend.config.StartupWarmup   : 예열 건너뜀: 사용자 없음
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false) is unavailable or invalid due to cause: error response NOT_COORDINATOR. isDisconnected: false. Rediscovery will be attempted.
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Requesting disconnect from last known coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false) is unavailable or invalid due to cause: error response NOT_COORDINATOR. isDisconnected: false. Rediscovery will be attempted.
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false) is unavailable or invalid due to cause: error response NOT_COORDINATOR. isDisconnected: false. Rediscovery will be attempted.
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Requesting disconnect from last known coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] JoinGroup failed: This is not the correct coordinator. Marking coordinator unknown. Sent generation was Generation{generationId=-1, memberId='', protocol='null'}
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] JoinGroup failed: This is not the correct coordinator. Marking coordinator unknown. Sent generation was Generation{generationId=-1, memberId='', protocol='null'}
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false) is unavailable or invalid due to cause: error response NOT_COORDINATOR. isDisconnected: false. Rediscovery will be attempted.
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Requesting disconnect from last known coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] JoinGroup failed: This is not the correct coordinator. Marking coordinator unknown. Sent generation was Generation{generationId=-1, memberId='', protocol='null'}
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#3-0-C-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Client requested disconnect from node 2147483646
+2026-12-12T14:40:05.143+09:00  INFO 1 --- [ntainer#1-0-C-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Client requested disconnect from node 2147483646
+2026-12-12T14:40:05.143+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false) is unavailable or invalid due to cause: error response NOT_COORDINATOR. isDisconnected: false. Rediscovery will be attempted.
+2026-12-12T14:40:05.143+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Requesting disconnect from last known coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.143+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] JoinGroup failed: This is not the correct coordinator. Marking coordinator unknown. Sent generation was Generation{generationId=-1, memberId='', protocol='null'}
+2026-12-12T14:40:05.143+09:00  INFO 1 --- [ntainer#0-0-C-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Client requested disconnect from node 2147483646
+2026-12-12T14:40:05.143+09:00  INFO 1 --- [ntainer#3-1-C-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Client requested disconnect from node 2147483646
+2026-12-12T14:40:05.142+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Requesting disconnect from last known coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.143+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] JoinGroup failed: This is not the correct coordinator. Marking coordinator unknown. Sent generation was Generation{generationId=-1, memberId='', protocol='null'}
+2026-12-12T14:40:05.143+09:00  INFO 1 --- [ntainer#2-0-C-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Client requested disconnect from node 2147483646
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false) is unavailable or invalid due to cause: coordinator unavailable. isDisconnected: false. Rediscovery will be attempted.
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Requesting disconnect from last known coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false) is unavailable or invalid due to cause: coordinator unavailable. isDisconnected: false. Rediscovery will be attempted.
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Requesting disconnect from last known coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false) is unavailable or invalid due to cause: coordinator unavailable. isDisconnected: false. Rediscovery will be attempted.
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Requesting disconnect from last known coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false) is unavailable or invalid due to cause: coordinator unavailable. isDisconnected: false. Rediscovery will be attempted.
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Requesting disconnect from last known coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.144+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false) is unavailable or invalid due to cause: coordinator unavailable. isDisconnected: false. Rediscovery will be attempted.
+2026-12-12T14:40:05.145+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Requesting disconnect from last known coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.229+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.229+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Request joining group due to: rebalance failed due to 'This is not the correct coordinator.' (NotCoordinatorException)
+2026-12-12T14:40:05.229+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] (Re-)joining group
+2026-12-12T14:40:05.231+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.231+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Request joining group due to: rebalance failed due to 'This is not the correct coordinator.' (NotCoordinatorException)
+2026-12-12T14:40:05.231+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] (Re-)joining group
+2026-12-12T14:40:05.238+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.238+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.238+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Request joining group due to: rebalance failed due to 'This is not the correct coordinator.' (NotCoordinatorException)
+2026-12-12T14:40:05.238+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] (Re-)joining group
+2026-12-12T14:40:05.239+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Request joining group due to: rebalance failed due to 'This is not the correct coordinator.' (NotCoordinatorException)
+2026-12-12T14:40:05.240+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] (Re-)joining group
+2026-12-12T14:40:05.241+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Request joining group due to: need to re-join with the given member-id: consumer-trova-trip-events-df881888c87b-853e9847-4-71caf369-6721-460c-9fac-a5e3bb1a2a82
+2026-12-12T14:40:05.241+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] (Re-)joining group
+2026-12-12T14:40:05.241+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Request joining group due to: need to re-join with the given member-id: consumer-trova-replan-jobs-1-2baab082-5526-4cad-a845-19351bdafa84
+2026-12-12T14:40:05.241+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Request joining group due to: need to re-join with the given member-id: consumer-trova-share-jobs-3-5a0d1c25-e860-4a31-be17-e0a9f6834f5c
+2026-12-12T14:40:05.241+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] (Re-)joining group
+2026-12-12T14:40:05.241+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] (Re-)joining group
+2026-12-12T14:40:05.243+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Request joining group due to: need to re-join with the given member-id: consumer-trova-share-jobs-2-48a8e80d-f1ad-47bd-9adf-bc6f39aa0499
+2026-12-12T14:40:05.243+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] (Re-)joining group
+2026-12-12T14:40:05.244+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Successfully joined group with generation Generation{generationId=1, memberId='consumer-trova-share-jobs-3-5a0d1c25-e860-4a31-be17-e0a9f6834f5c', protocol='range'}
+2026-12-12T14:40:05.245+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Successfully joined group with generation Generation{generationId=1, memberId='consumer-trova-trip-events-df881888c87b-853e9847-4-71caf369-6721-460c-9fac-a5e3bb1a2a82', protocol='range'}
+2026-12-12T14:40:05.245+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Successfully joined group with generation Generation{generationId=1, memberId='consumer-trova-replan-jobs-1-2baab082-5526-4cad-a845-19351bdafa84', protocol='range'}
+2026-12-12T14:40:05.248+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Finished assignment for group at generation 1: {consumer-trova-share-jobs-3-5a0d1c25-e860-4a31-be17-e0a9f6834f5c=Assignment(partitions=[trova.share-jobs-0, trova.share-jobs-1])}
+2026-12-12T14:40:05.248+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Finished assignment for group at generation 1: {consumer-trova-trip-events-df881888c87b-853e9847-4-71caf369-6721-460c-9fac-a5e3bb1a2a82=Assignment(partitions=[trova.trip-events-0])}
+2026-12-12T14:40:05.249+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Finished assignment for group at generation 1: {consumer-trova-replan-jobs-1-2baab082-5526-4cad-a845-19351bdafa84=Assignment(partitions=[trova.replan-jobs-0, trova.replan-jobs-1])}
+2026-12-12T14:40:05.255+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] SyncGroup failed: The group began another rebalance. Need to re-join the group. Sent generation was Generation{generationId=1, memberId='consumer-trova-share-jobs-3-5a0d1c25-e860-4a31-be17-e0a9f6834f5c', protocol='range'}
+2026-12-12T14:40:05.255+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Request joining group due to: rebalance failed due to 'The group is rebalancing, so a rejoin is needed.' (RebalanceInProgressException)
+2026-12-12T14:40:05.255+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] (Re-)joining group
+2026-12-12T14:40:05.256+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Successfully synced group in generation Generation{generationId=1, memberId='consumer-trova-trip-events-df881888c87b-853e9847-4-71caf369-6721-460c-9fac-a5e3bb1a2a82', protocol='range'}
+2026-12-12T14:40:05.256+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Successfully synced group in generation Generation{generationId=1, memberId='consumer-trova-replan-jobs-1-2baab082-5526-4cad-a845-19351bdafa84', protocol='range'}
+2026-12-12T14:40:05.256+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Notifying assignor about the new Assignment(partitions=[trova.trip-events-0])
+2026-12-12T14:40:05.256+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Notifying assignor about the new Assignment(partitions=[trova.replan-jobs-0, trova.replan-jobs-1])
+2026-12-12T14:40:05.257+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Successfully joined group with generation Generation{generationId=2, memberId='consumer-trova-share-jobs-2-48a8e80d-f1ad-47bd-9adf-bc6f39aa0499', protocol='range'}
+2026-12-12T14:40:05.257+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Successfully joined group with generation Generation{generationId=2, memberId='consumer-trova-share-jobs-3-5a0d1c25-e860-4a31-be17-e0a9f6834f5c', protocol='range'}
+2026-12-12T14:40:05.257+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Finished assignment for group at generation 2: {consumer-trova-share-jobs-2-48a8e80d-f1ad-47bd-9adf-bc6f39aa0499=Assignment(partitions=[trova.share-jobs-0]), consumer-trova-share-jobs-3-5a0d1c25-e860-4a31-be17-e0a9f6834f5c=Assignment(partitions=[trova.share-jobs-1])}
+2026-12-12T14:40:05.258+09:00  INFO 1 --- [ntainer#0-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Adding newly assigned partitions: [trova.trip-events-0]
+2026-12-12T14:40:05.258+09:00  INFO 1 --- [ntainer#2-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Adding newly assigned partitions: [trova.replan-jobs-0, trova.replan-jobs-1]
+2026-12-12T14:40:05.258+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Successfully synced group in generation Generation{generationId=2, memberId='consumer-trova-share-jobs-3-5a0d1c25-e860-4a31-be17-e0a9f6834f5c', protocol='range'}
+2026-12-12T14:40:05.258+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-12T14:40:05.259+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Request joining group due to: rebalance failed due to 'This is not the correct coordinator.' (NotCoordinatorException)
+2026-12-12T14:40:05.259+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] (Re-)joining group
+2026-12-12T14:40:05.259+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Successfully synced group in generation Generation{generationId=2, memberId='consumer-trova-share-jobs-2-48a8e80d-f1ad-47bd-9adf-bc6f39aa0499', protocol='range'}
+2026-12-12T14:40:05.259+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Notifying assignor about the new Assignment(partitions=[trova.share-jobs-1])
+2026-12-12T14:40:05.259+09:00  INFO 1 --- [ntainer#3-1-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Adding newly assigned partitions: [trova.share-jobs-1]
+2026-12-12T14:40:05.261+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Request joining group due to: need to re-join with the given member-id: consumer-trova-draft-jobs-5-b7498a5b-303e-45f8-967e-9e9c1cb8f1e5
+2026-12-12T14:40:05.261+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] (Re-)joining group
+2026-12-12T14:40:05.261+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Notifying assignor about the new Assignment(partitions=[trova.share-jobs-0])
+2026-12-12T14:40:05.261+09:00  INFO 1 --- [ntainer#3-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Adding newly assigned partitions: [trova.share-jobs-0]
+2026-12-12T14:40:05.263+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Successfully joined group with generation Generation{generationId=1, memberId='consumer-trova-draft-jobs-5-b7498a5b-303e-45f8-967e-9e9c1cb8f1e5', protocol='range'}
+2026-12-12T14:40:05.263+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Finished assignment for group at generation 1: {consumer-trova-draft-jobs-5-b7498a5b-303e-45f8-967e-9e9c1cb8f1e5=Assignment(partitions=[trova.draft-jobs-0, trova.draft-jobs-1])}
+2026-12-12T14:40:05.264+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Found no committed offset for partition trova.replan-jobs-0
+2026-12-12T14:40:05.264+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Found no committed offset for partition trova.replan-jobs-1
+2026-12-12T14:40:05.265+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Found no committed offset for partition trova.share-jobs-1
+2026-12-12T14:40:05.338+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Found no committed offset for partition trova.trip-events-0
+2026-12-12T14:40:05.338+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Successfully synced group in generation Generation{generationId=1, memberId='consumer-trova-draft-jobs-5-b7498a5b-303e-45f8-967e-9e9c1cb8f1e5', protocol='range'}
+2026-12-12T14:40:05.338+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Notifying assignor about the new Assignment(partitions=[trova.draft-jobs-0, trova.draft-jobs-1])
+2026-12-12T14:40:05.338+09:00  INFO 1 --- [ntainer#1-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Adding newly assigned partitions: [trova.draft-jobs-0, trova.draft-jobs-1]
+2026-12-12T14:40:05.338+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Found no committed offset for partition trova.share-jobs-0
+2026-12-12T14:40:05.339+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Found no committed offset for partition trova.draft-jobs-1
+2026-12-12T14:40:05.339+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Found no committed offset for partition trova.draft-jobs-0
+2026-12-12T14:40:05.339+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Found no committed offset for partition trova.trip-events-0
+2026-12-12T14:40:05.342+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Resetting offset for partition trova.draft-jobs-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-12T14:40:05.343+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Resetting offset for partition trova.share-jobs-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-12T14:40:05.343+09:00  INFO 1 --- [ntainer#3-1-C-1] o.s.k.l.KafkaMessageListenerContainer    : trova-share-jobs: partitions assigned: [trova.share-jobs-1]
+2026-12-12T14:40:05.343+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Resetting offset for partition trova.trip-events-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-12T14:40:05.344+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Resetting offset for partition trova.replan-jobs-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-12T14:40:05.344+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Resetting offset for partition trova.replan-jobs-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-12T14:40:05.344+09:00  INFO 1 --- [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : trova-replan-jobs: partitions assigned: [trova.replan-jobs-0, trova.replan-jobs-1]
+2026-12-12T14:40:05.344+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Resetting offset for partition trova.share-jobs-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-12T14:40:05.344+09:00  INFO 1 --- [ntainer#3-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : trova-share-jobs: partitions assigned: [trova.share-jobs-0]
+2026-12-12T14:40:05.345+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Resetting offset for partition trova.draft-jobs-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-12T14:40:05.345+09:00  INFO 1 --- [ntainer#1-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : trova-draft-jobs: partitions assigned: [trova.draft-jobs-0, trova.draft-jobs-1]
+2026-12-12T14:40:05.360+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Seeking to AutoOffsetResetStrategy{type=latest} offset of partition trova.trip-events-0
+2026-12-12T14:40:05.360+09:00  INFO 1 --- [ntainer#0-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : trova-trip-events-df881888c87b-853e9847: partitions assigned: [trova.trip-events-0]
+2026-12-12T14:40:05.361+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-trip-events-df881888c87b-853e9847-4, groupId=trova-trip-events-df881888c87b-853e9847] Resetting offset for partition trova.trip-events-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-12T14:43:11.378+09:00  INFO 1 --- [nio-8080-exec-8] com.trova.backend.controller.ApiErrors   : API 오류 status=503 code=HEAVY_WORK_BUSY traceId=f8b534f6-2d4a-4d25-b963-e786647194b0
+2026-12-12T14:43:11.472+09:00  INFO 1 --- [nio-8080-exec-1] com.trova.backend.controller.ApiErrors   : API 오류 status=503 code=HEAVY_WORK_BUSY traceId=d313d7ed-4418-4361-a296-94b10363d945
+2026-12-12T14:43:13.279+09:00  INFO 1 --- [io-8080-exec-10] com.trova.backend.controller.ApiErrors   : API 오류 status=503 code=HEAVY_WORK_BUSY traceId=6187571a-8913-42fd-9602-118acd3e159a
+2026-12-12T14:43:13.373+09:00  INFO 1 --- [nio-8080-exec-2] com.trova.backend.controller.ApiErrors   : API 오류 status=503 code=HEAVY_WORK_BUSY traceId=99dd8f59-2dee-4ed1-b1b3-843c88b4676f
+2026-12-12T14:43:20.674+09:00  INFO 1 --- [ photo-search-2] c.trova.backend.photo.PlacePhotoService  : 장소 사진 새 검색 시간(placeId=2, 사진 0장, traceId=null): 실행기 대기 4ms · 한도 확인 1495ms · 이름 보정 4806ms · 이미지 검색 696ms · 저장 1362ms · 합계 9398ms
+2026-12-12T14:43:23.875+09:00  INFO 1 --- [nio-8080-exec-5] com.trova.backend.controller.ApiErrors   : API 오류 status=503 code=HEAVY_WORK_BUSY traceId=b83d451c-61bf-475f-af21-712c94a68f47
+2026-12-12T14:43:34.379+09:00  INFO 1 --- [nio-8080-exec-6] com.trova.backend.controller.ApiErrors   : API 오류 status=503 code=HEAVY_WORK_BUSY traceId=93f5efaf-6646-4f2b-b8e5-7d38328b2799
+2026-12-12T14:43:42.007+09:00  INFO 1 --- [nio-8080-exec-4] com.trova.backend.controller.ApiErrors   : API 오류 status=503 code=HEAVY_WORK_BUSY traceId=2a7d77f8-d7f2-4ec1-ae99-f236956508f0
+2026-12-12T14:43:42.175+09:00  INFO 1 --- [nio-8080-exec-5] com.trova.backend.controller.ApiErrors   : API 오류 status=503 code=HEAVY_WORK_BUSY traceId=d86479dc-1dbd-4edd-b3aa-be4ed1d357df
+2026-12-12T14:43:45.274+09:00  INFO 1 --- [nio-8080-exec-3] com.trova.backend.controller.ApiErrors   : API 오류 status=503 code=HEAVY_WORK_BUSY traceId=885f4e88-b3c1-408a-84a2-3fb6aed2a952
+2026-12-12T14:43:55.879+09:00  INFO 1 --- [nio-8080-exec-9] com.trova.backend.controller.ApiErrors   : API 오류 status=503 code=HEAVY_WORK_BUSY traceId=61861e9d-4b13-48da-a109-ac0e0f684b30
+2026-12-12T14:44:00.508+09:00  INFO 1 --- [ photo-search-1] c.trova.backend.photo.PlacePhotoService  : 장소 사진 새 검색 시간(placeId=3, 사진 3장, traceId=null): 실행기 대기 1ms · 한도 확인 1372ms · 이름 보정 4931ms · 이미지 검색 697ms · 이미지 받기 20803ms(10회) · 줄이기 3999ms(8회) · Gemini 16072ms · 저장 355ms · 합계 49232ms
+2026-12-12T14:44:00.980+09:00  INFO 1 --- [ photo-backfill] c.trova.backend.photo.PlacePhotoService  : 장소 사진 뒤에서 찾기 시간(placeId=4, 사진 3장, traceId=null): 실행기 대기 9300ms · 한도 확인 1004ms · 이름 보정 195ms · 이미지 검색 204ms · 이미지 받기 18516ms(10회) · 줄이기 15692ms(8회) · Gemini 3426ms · 저장 573ms · 합계 49507ms
+2026-12-12T14:44:10.273+09:00  INFO 1 --- [ photo-backfill] c.trova.backend.photo.PlacePhotoService  : 장소 사진 뒤에서 찾기 시간(placeId=1, 사진 3장, traceId=null): 실행기 대기 0ms · 한도 확인 417ms · 이름 보정 152ms · 이미지 검색 100ms · 이미지 받기 2332ms(8회) · 줄이기 3198ms(8회) · Gemini 2329ms · 저장 357ms · 합계 9192ms
+Certificate was added to keystore
+thp_off_exec: PR_GET_THP_DISABLE = 1
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1
