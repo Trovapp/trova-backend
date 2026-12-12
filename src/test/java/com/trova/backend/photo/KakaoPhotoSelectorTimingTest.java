@@ -41,8 +41,9 @@ class KakaoPhotoSelectorTimingTest {
     private final KakaoImageSearchClient kakaoImages = mock(KakaoImageSearchClient.class);
     private final ImageFetcher imageFetcher = mock(ImageFetcher.class);
     private final GeminiPhotoPicker picker = mock(GeminiPhotoPicker.class);
+    // 가짜 시계를 받기 안에서 돌리므로 검색 스레드에서 한 장씩 받게 한다(겹쳐 받기는 KakaoPhotoSelectorFetchTest).
     private final KakaoPhotoSelector selector = new KakaoPhotoSelector(kakaoLocal, kakaoImages, imageFetcher, picker,
-            mock(ApiCallLogService.class));
+            mock(ApiCallLogService.class), Runnable::run, 1);
 
     @Test
     void 이름_보정_이미지_검색_받기_줄이기_Gemini_시간을_단계별로_적는다() {

@@ -1,0 +1,17 @@
+{
+  "name": "abba-t86",
+  "description": "T86 사진 새 검색 이미지 받기 앞서 받기(4장) 전/후. T83 ABBA 2차(abba2)와 같은 단계(사용자 10, 분석 0, 사진 4곳 동시)를 그대로 쓰고, 전/후 모두 남은 메모리 기준을 켠다(T83 after와 같은 조건). 차이는 JAR(before = origin/main 4bbffd8e, after = T86 커밋)뿐. 볼 것: 로그 '장소 사진 새 검색 시간'의 이미지 받기·줄이기·Gemini·합계, 사진 준비 시간, 컨테이너 최대 메모리·OOM. Gemini 남은 몫 32 = 4회차 × 사진 4 × 2(사진 1곳 1회 + 503 재시도 여유).",
+  "uses_gemini": true,
+  "gemini_per_analysis": 5,
+  "gemini_per_photo": 2,
+  "order": "before after after before",
+  "cooldown_s": 60,
+  "stop_after_failed_stage": false,
+  "fail_rule": {"no_response_ratio": 0.2, "any_5xx": true},
+  "app_env": {"APP_HEAVY_PHOTO_MEMORY_AWARE": "true"},
+  "jar_note": "before = 4bbffd8e(T83 병합본, 사진 새 검색 시간 나누기 로그 있음), after = T86 PR 마지막 커밋. 앞서 받는 장 수는 after JAR 기본값 4(APP_PHOTOS_KAKAO_FETCH_AHEAD는 07 compose.yml이 넘기지 않는다).",
+  "stages": [
+    {"name": "u10-a0-p4", "users": 10, "analyses": 0, "photos": 4, "photo_start_s": 60, "photo_ready_cap_s": 150,
+     "min_s": 240, "max_s": 600}
+  ]
+}
