@@ -3,17 +3,20 @@
 -- 1) 여행 장소에 google_place_id를 넣지 않는다 — 조회 사용자가 사진·상세 경로로 실제 외부 API를 부르지 않게(조회는 DB만).
 -- 2) 사진 새 검색은 실제 국내 장소 40곳(places id 1~40)으로만 한다(/api/places/{id}/photos → 실제 카카오 이미지 검색 + Gemini 1회).
 --    이름·주소는 공개 관광지, 좌표는 대략값(사진 검색은 이름·주소로 검색어를 만든다). 국내라 Google 경로를 타지 않는다.
+-- 3) 여행·일차 날짜는 오늘 60일 전(과거)이다. 날씨 스케줄러(WeatherCheckScheduler, 한국 8·12·16·20시)는 오늘~5일 뒤 일차만
+--    보는데, 예전 고정 날짜(2026-12-10~12)는 실험 날짜와 겹쳐 ABBA 1차 r1(11:58 시작)에서 12시 정각에 일차 100개의 장소 태깅이
+--    Gemini를 불렀고, 관문의 단계 몫을 먼저 써서 영상 분석 2개가 403으로 실패했다(README "ABBA 1차 결과와 원인").
 -- 사용자: 1~100 조회, 201~300 영상 분석 접수(사용자마다 다른 영상 — 같은 영상 합류·재사용(ADR 0067)이 섞이지 않게). 운영 덤프 없음.
 CREATE EXTENSION IF NOT EXISTS vector;
 ALTER TABLE places ADD COLUMN IF NOT EXISTS embedding vector(768);
 INSERT INTO users(id,provider,provider_user_id,nickname,created_at)
 SELECT n,'google','isolated-memdiet-t83-'||n,'메모리측정'||n,now() FROM generate_series(1,300)n;
 INSERT INTO trips(id,user_id,title,start_date,end_date,created_at,updated_at,version)
-SELECT n,n,'격리 측정 여행 '||n,'2026-12-10'::date,'2026-12-10'::date + (n % 3),now(),now(),0 FROM generate_series(1,300)n;
+SELECT n,n,'격리 측정 여행 '||n,current_date - 60,current_date - 60 + (n % 3),now(),now(),0 FROM generate_series(1,300)n;
 INSERT INTO trip_members(trip_id,user_id,role,joined_at)
 SELECT n,n,'OWNER',now() FROM generate_series(1,300)n;
 INSERT INTO itineraries(id,trip_id,day_number,date)
-SELECT (n-1)*3+d,n,d,'2026-12-10'::date + (d-1)
+SELECT (n-1)*3+d,n,d,current_date - 60 + (d-1)
 FROM generate_series(1,300)n CROSS JOIN generate_series(1,3)d WHERE d <= 1 + n % 3;
 INSERT INTO trip_places(id,itinerary_id,place_name,region,category,latitude,longitude,visit_order,source,visit_start_time,visit_end_time,created_at,version)
 SELECT ((n-1)*3+(d-1))*6+p,(n-1)*3+d,'합성 장소 '||n||'-'||d||'-'||p,'서울','tourist_attraction',

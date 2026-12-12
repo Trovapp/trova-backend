@@ -3,7 +3,7 @@
 // 외부 API를 부르는 화면(여행 장소 상세·빈 시간 추천·대안 장소·저장 장소 사진 = Google)은 넣지 않는다 — Google 0회.
 // 사진은 실제 국내 장소(places 1~40)의 /api/places/{id}/photos 하나씩(회차 안에서 같은 장소를 두 번 새로 찾지 않음).
 // 실행기는 분석이 다 끝나면 k6 REST(/v1/status)로 멈춘다. DURATION은 그래도 안 끝날 때의 상한.
-// env: BASE, USERS, DURATION, PHOTOS, PHOTO_FIRST, PHOTO_START, LABEL
+// env: BASE, USERS, DURATION, PHOTOS, PHOTO_FIRST, PHOTO_START, PHOTO_READY_CAP_S, LABEL
 import http from 'k6/http';
 import exec from 'k6/execution';
 import { sleep } from 'k6';
@@ -69,18 +69,36 @@ export function handleSummary(data) {
   return out;
 }
 
+// 사진 준비 시간: 첫 요청부터 Retry-After를 따라 다시 물어 처음 2xx를 받기까지(ADR 0066: 503이면 검색은 뒤에서 끝나 저장된다).
+// ABBA 1차는 한 번만 다시 물어(첫 요청 + 8초 뒤) 4/4가 503이었지만, 그 검색은 0.125 CPU에서 20~75초 걸려 끝나 저장됐다 —
+// "사진 성공 0"이 "사진이 끝내 안 나옴"이 아니었다. 그래서 상한(PHOTO_READY_CAP_S)까지 따라가 준비 시간을 잰다.
+const PHOTO_READY_CAP_S = parseInt(__ENV.PHOTO_READY_CAP_S || '120', 10);
+const photoReady = new Trend('lat_photo_ready', true);
+const photoFirstOk = new Counter('n_photo_first_ok');
+const photoReadyCount = new Counter('n_photo_ready');
+const photoNotReady = new Counter('n_photo_not_ready');
+
 export function photo() {
   const i = exec.scenario.iterationInTest;
   const placeId = PHOTO_FIRST + i;
   const user = 101 + (i % 100); // 사진 사용자 101~200(조회 사용자와 따로 — 사용자 한도가 섞이지 않게)
   const params = Object.assign(auth(user), { timeout: '30s', tags: { name: '/api/places/{id}/photos' } });
+  const started = Date.now();
   let r = http.get(`${BASE}/api/places/${placeId}/photos`, params);
   count('photo', r);
-  if (r.status === 503) {
-    // 앱처럼 Retry-After만큼 기다렸다 한 번 더(거절된 새 검색은 뒤에서 끝나 저장돼 있다, ADR 0066). 상한 30초.
+  if (r.status >= 200 && r.status < 300) photoFirstOk.add(1);
+  while (r.status === 503) {
+    // 앱처럼 Retry-After만큼 기다렸다 다시(상한 30초씩). 전체 상한을 넘을 것 같으면 멈춘다.
     const wait = Math.min(30, parseInt(r.headers['Retry-After'] || '5', 10) || 5);
+    if ((Date.now() - started) / 1000 + wait > PHOTO_READY_CAP_S) break;
     sleep(wait);
     r = http.get(`${BASE}/api/places/${placeId}/photos`, params);
     count('photo', r);
+  }
+  if (r.status >= 200 && r.status < 300) {
+    photoReadyCount.add(1);
+    photoReady.add(Date.now() - started);
+  } else {
+    photoNotReady.add(1);
   }
 }

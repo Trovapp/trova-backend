@@ -155,6 +155,9 @@ services:
       AUTO_DRAFT_ENABLED: ${T83_AUTO_DRAFT:-false}
       # 측정할 제한 지점(기본값은 운영과 같음). 계획 파일(app_env)이 회차마다 바꿀 수 있다.
       APP_HEAVY_PHOTO_MAX_CONCURRENT: ${APP_HEAVY_PHOTO_MAX_CONCURRENT:-2}
+      # 남은 메모리 기준(T83) 켜기·끄기. 기본 true(이 브랜치 JAR 기본과 같음, main JAR는 이 키를 모름 — 빈 값은 boolean으로
+      # 못 읽어 기동이 실패하므로 비우지 않는다). ABBA 2차는 같은 JAR로 before만 false(계획 app_env_by_jar).
+      APP_HEAVY_PHOTO_MEMORY_AWARE: ${APP_HEAVY_PHOTO_MEMORY_AWARE:-true}
       APP_ADMISSION_MAX_CONCURRENT: ${APP_ADMISSION_MAX_CONCURRENT:-8}
       APP_ADMISSION_MAX_QUEUE: ${APP_ADMISSION_MAX_QUEUE:-100}
   prometheus:

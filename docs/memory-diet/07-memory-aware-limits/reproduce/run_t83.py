@@ -46,6 +46,8 @@ APP_URL = "http://127.0.0.1:19280"
 GATE_URL = "http://127.0.0.1:19283"
 K6_URL = "http://127.0.0.1:19284"
 PROM_URL = "http://127.0.0.1:19287"
+# 영상 공유 접수(POST /api/shares) 응답 기다림. 30초였을 때 갓 띄운 JVM에서 넘쳐 jobId를 잃었다(ABBA 1차 r4).
+SHARE_POST_TIMEOUT_S = 120
 DB_LATENCY_MS = int(os.environ.get("T83_DB_LATENCY_MS", "31"))  # 운영 왕복 31.5ms(ADR 0036)에 가장 가까운 정수
 STATE_DIR = Path(os.environ.get("T83_STATE_DIR", str(HERE.parent / "state"))).resolve()
 SECRETS = Path(os.environ.get("T83_SECRETS_FILE", str(HERE / "secrets.env"))).resolve()
@@ -372,6 +374,16 @@ def k6_values(path: Path):
         row["total"] = total
         row["no_response_ratio"] = round(row["timeout"] / total, 4) if total else 0.0
         out[kind] = row
+    # 사진 준비 시간(t83.js): 첫 요청부터 Retry-After를 따라 다시 물어 처음 2xx를 받을 때까지. 상한 안에 못 받으면 not_ready.
+    # 첫 응답 성공(first_ok)은 ABBA 1차의 "사진 성공"과 같은 뜻(요청 한 번에 사진을 받음).
+    ready = m.get("lat_photo_ready", {}).get("values", {})
+    out["photo_ready"] = {
+        "first_ok": int(m.get("n_photo_first_ok", {}).get("values", {}).get("count", 0)),
+        "ready": int(m.get("n_photo_ready", {}).get("values", {}).get("count", 0)),
+        "not_ready": int(m.get("n_photo_not_ready", {}).get("values", {}).get("count", 0)),
+        "med_s": round((ready.get("med", 0) or 0) / 1000, 1),
+        "max_s": round((ready.get("max", 0) or 0) / 1000, 1),
+    }
     return out
 
 
@@ -380,6 +392,14 @@ def k6_values(path: Path):
 def boot(ctx, jar_label):
     env = ctx["env"]
     env["APP_JAR"] = jar_label
+    # 회차(JAR 이름)별 앱 환경 값(계획의 app_env_by_jar). 같은 JAR로 전/후를 나눌 때 쓴다 — 예: before는 남은 메모리 기준을 끈다.
+    # 다른 이름에만 있는 키는 지워 앞 회차 값이 남지 않게 한다.
+    by_jar = ctx.get("app_env_by_jar") or {}
+    for key in {k for values in by_jar.values() for k in values}:
+        if key in by_jar.get(jar_label, {}):
+            env[key] = str(by_jar[jar_label][key])
+        else:
+            env.pop(key, None)
     env["APP_CPUS"] = "1"  # 기동·예열만 1 CPU(앞 단계와 같음), 측정은 0.125
     log(f"회차 {ctx['rep']}({jar_label}): 깨끗이 내리고 올림")
     dc(env, "--profile", "load", "down", "-v", "--remove-orphans", check=False)
@@ -423,6 +443,17 @@ def boot(ctx, jar_label):
     time.sleep(60)
 
 
+def recover_job_id(env, user, tries=6, wait_s=5):
+    """접수 응답을 못 받았을 때 그 사용자의 가장 최근 분석 작업 id를 DB에서 찾는다(분석 사용자 201~는 회차마다 한 번만 접수).
+    서버가 아직 저장 중일 수 있어 잠깐씩 몇 번 다시 본다. 못 찾으면 None."""
+    for _ in range(tries):
+        rows = psql(env, f"SELECT id FROM processing_jobs WHERE user_id = {int(user)} ORDER BY id DESC LIMIT 1") or []
+        if rows and rows[0] and rows[0][0]:
+            return int(rows[0][0])
+        time.sleep(wait_s)
+    return None
+
+
 def run_stage(ctx, plan, st):
     env, out, label = ctx["env"], ctx["out"], f"{ctx['run_label']}-{st['name']}"
     allowance = safety.stage_allowance(plan, st)
@@ -455,7 +486,8 @@ def run_stage(ctx, plan, st):
     log(f"단계 {label}: 사용자 {st['users']}, 분석 {row['analyses']}, 사진 {row['photos']}, Gemini 몫 {allowance}")
     t0 = time.time()
     p = k6_start(env, label, {"USERS": st["users"], "DURATION": f"{st['max_s']}s", "PHOTOS": row["photos"],
-                              "PHOTO_FIRST": ctx["photo_ptr"], "PHOTO_START": f"{st.get('photo_start_s', 20)}s"}, st["max_s"] + 240)
+                              "PHOTO_FIRST": ctx["photo_ptr"], "PHOTO_START": f"{st.get('photo_start_s', 20)}s",
+                              "PHOTO_READY_CAP_S": st.get("photo_ready_cap_s", 120)}, st["max_s"] + 240)
     ctx["photo_ptr"] += row["photos"]
     time.sleep(st.get("analysis_start_s", 10))
     jobs = []
@@ -465,8 +497,17 @@ def run_stage(ctx, plan, st):
         url = ctx["urls"][ctx["url_ptr"] % len(ctx["urls"])]
         user = 201 + ctx["url_ptr"]
         ctx["url_ptr"] += 1
-        status, data = http_json("POST", f"{APP_URL}/api/shares", {"url": url}, token=ctx["tokens"][user - 1], timeout=30)
-        jobs.append({"user": user, "url": url, "status": status, "jobId": (data or {}).get("jobId"),
+        # 회차마다 JVM을 새로 띄워 첫 접수는 0.125 CPU에서 18~30초 걸렸고(ABBA 1차 r1 19초·r2 22초·r3 29초), r4는 30초를 넘어
+        # 응답을 못 받았다(status 0). 서버는 그 분석을 끝까지 했는데(앱 로그 ProcessingJob 1 DONE) 실행기가 jobId를 잃어
+        # "분석 미완료"로 셌다. 그래서 기다림을 늘리고, 그래도 못 받으면 그 사용자의 작업을 DB에서 찾는다.
+        status, data = http_json("POST", f"{APP_URL}/api/shares", {"url": url}, token=ctx["tokens"][user - 1],
+                                 timeout=SHARE_POST_TIMEOUT_S)
+        job_id = (data or {}).get("jobId")
+        recovered = False
+        if not job_id:
+            job_id = recover_job_id(env, user)
+            recovered = job_id is not None
+        jobs.append({"user": user, "url": url, "status": status, "jobId": job_id, "jobIdFromDb": recovered,
                      "alreadyAnalyzed": (data or {}).get("alreadyAnalyzed"), "submitted": time.time()})
     ids = [j["jobId"] for j in jobs if j["jobId"]]
     done_rows = {}
@@ -597,6 +638,9 @@ def prom_stage(t0, t1):
         "hikari_pending_max": f"max(max_over_time(hikaricp_connections_pending[{w}]))",
         "heavy_rejected": f"sum without (instance, job)(increase(trova_heavy_rejected_total[{w}]))",
         "heavy_active_max": f"max without (instance, job)(max_over_time(trova_heavy_active[{w}]))",
+        # 기본 자리가 찼을 때 남은 메모리 판단 결과(allow·low_memory·memory_pressure·cpu_pressure·unreadable·hard_max).
+        # ABBA 1차는 사진 2개 = 기본 자리 2개라 이 값이 0이었다(변경이 한 번도 안 쓰임) — README "ABBA 1차 결과와 원인".
+        "heavy_extra": f"sum by (outcome)(increase(trova_heavy_extra_total[{w}]))",
     }
     return {k: prom(v, t1) for k, v in q.items()}
 
@@ -663,6 +707,21 @@ def run_rep(ctx, plan, jar_label):
 
 # ---------------------------------------------------------------- 요약
 
+def _labelled(rows, label):
+    """Prometheus 결과 [{metric: {label: v}, value: "3"}] → "v 3, …"(0인 것은 뺀다). 결과가 없으면 —."""
+    if not rows:
+        return "—"
+    parts = []
+    for r in rows:
+        try:
+            n = round(float(r.get("value") or 0))
+        except (TypeError, ValueError):
+            continue
+        if n > 0:
+            parts.append(f"{(r.get('metric') or {}).get(label, '?')} {n}")
+    return ", ".join(parts) if parts else "0"
+
+
 def write_summary(out: Path):
     res = json.loads((out / "results.json").read_text(encoding="utf-8"))
     lines = [f"# T83 결과 — {res['meta'].get('plan')} ({res['meta'].get('mode')})", "",
@@ -670,22 +729,29 @@ def write_summary(out: Path):
              f"- 관문 누적(실험 전체) 시작 {res['meta'].get('gate_total_start')} → 끝 {res['meta'].get('gate_total_end')}",
              f"- 멈춤·오류: {res['meta'].get('stops') or '없음'} / {res['meta'].get('errors') or '없음'}",
              f"- 한국 시간 창(01~07시): {'시간 창 예외: ' + res['meta']['window_override'] if res['meta'].get('window_override') else '적용'}", "",
-             "| 회차 | 단계 | 사용자 | 분석 완료/접수 | 분석 끝(중앙·최대 초) | 조회 성공/503/5xx/응답없음 | 사진 성공/503/응답없음 | 컨테이너 최대 MiB | 남은(cgroup) 최저 MiB | VM MemAvailable 최저 MiB | PSI mem some/full avg10 최대 | CPU 코어·제한% | OOM | Gemini 보냄/거절 | 카카오 | Google | 판정 |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "| 회차 | 단계 | 사용자 | 분석 완료/접수 | 분석 끝(중앙·최대 초) | 조회 성공/503/5xx/응답없음 | 사진 성공/503/응답없음 | 사진 첫 응답 성공·준비/못 받음·준비 중앙·최대 초 | 사진 거절 이유 | 더 준 자리 판단 | 컨테이너 최대 MiB | 남은(cgroup) 최저 MiB | VM MemAvailable 최저 MiB | PSI mem some/full avg10 최대 | PSI cpu some avg10 최대 | CPU 코어·제한% | OOM | Gemini 보냄/거절 | 카카오 | Google | 판정 |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in res["rows"]:
         if r.get("skipped"):
-            lines.append(f"| {r['run']} | {r['stage']} | {r['users']} | — | — | — | — | — | — | — | — | — | — | — | — | — | 건너뜀: {r['skipped']} |")
+            lines.append(f"| {r['run']} | {r['stage']} | {r['users']} |" + " — |" * 17 + f" 건너뜀: {r['skipped']} |")
             continue
         b, ph, s, g = r["k6"].get("browse", {}), r["k6"].get("photo", {}), r["samples"], r["gate"]
+        pr = r["k6"].get("photo_ready") or {}
         ds = r.get("analysis_done_s") or {}
+        pm = r.get("prom") or {}
         lines.append(
             f"| {r['run']} | {r['stage']} | {r['users']} | {r['analysis_done']}/{r['analyses']} | {ds.get('median', '—')}·{ds.get('max', '—')} |"
             f" {b.get('ok')}/{b.get('c503')}/{b.get('c5xx')}/{b.get('timeout')} | {ph.get('ok')}/{ph.get('c503')}/{ph.get('timeout')} |"
+            f" {pr.get('first_ok', '—')}·{pr.get('ready', '—')}/{pr.get('not_ready', '—')}·{pr.get('med_s', '—')}·{pr.get('max_s', '—')} |"
+            f" {_labelled(pm.get('heavy_rejected'), 'reason')} | {_labelled(pm.get('heavy_extra'), 'outcome')} |"
             f" {s.get('mem_current_max_mib')} | {s.get('cgroup_avail_min_mib')} | {s.get('vm_mem_available_min_mib')} |"
-            f" {s.get('psi_mem_some_avg10_max')}/{s.get('psi_mem_full_avg10_max')} | {s.get('cpu_cores_avg')}·{s.get('cpu_throttled_pct')} |"
+            f" {s.get('psi_mem_some_avg10_max')}/{s.get('psi_mem_full_avg10_max')} | {s.get('psi_cpu_some_avg10_max')} |"
+            f" {s.get('cpu_cores_avg')}·{s.get('cpu_throttled_pct')} |"
             f" {s.get('oom_kill')} | {g['gemini_forwarded']}/{g['gemini_blocked']} | {g['kakao_forwarded']} | {g['google_attempts']} | {r['verdict']} |")
     lines += ["", "- VM MemAvailable·VM PSI는 Docker VM 전체 값이라 운영 서버 값과 뜻이 다르다(참고용). 비교는 cgroup 값으로 한다.",
-              "- Gemini 보냄은 관문이 실제 서버로 보낸 HTTP 요청 수(재시도 포함). 카카오도 같은 방식."]
+              "- Gemini 보냄은 관문이 실제 서버로 보낸 HTTP 요청 수(재시도 포함). 카카오도 같은 방식.",
+              "- 사진 준비: 첫 요청부터 Retry-After를 따라 다시 물어 처음 2xx를 받기까지(상한 PHOTO_READY_CAP_S). 사진 성공/503은 그 모든 응답의 수.",
+              "- 더 준 자리 판단: 기본 자리가 찼을 때 남은 메모리 판단 결과 수(allow면 기본 위 자리를 줌). 비어 있으면 기본 자리가 한 번도 안 찼다."]
     (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -802,7 +868,8 @@ def main():
         meta["gate_total_start"] = (gate_status() or {}).get("total")
         dc(env, "down", "-v", "--remove-orphans", check=False)
         ctx = {"env": env, "out": out, "tokens": tokens, "urls": read_urls(), "meta": meta, "lock": threading.Lock(),
-               "uses_gemini": bool(plan.get("uses_gemini"))}
+               "uses_gemini": bool(plan.get("uses_gemini")), "app_env_by_jar": plan.get("app_env_by_jar", {})}
+        meta["app_env_by_jar"] = ctx["app_env_by_jar"]
         rows = []
         for rep, jar_label in enumerate(order, start=1):
             ctx["rep"] = rep

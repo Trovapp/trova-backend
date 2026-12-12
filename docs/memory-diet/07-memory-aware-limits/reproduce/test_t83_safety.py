@@ -142,6 +142,20 @@ class SafetyTest(unittest.TestCase):
         self.assertFalse(safety.budget_check(13, 14)[0])
         self.assertTrue(safety.budget_check(14, 14)[0])
 
+    def test_ABBA_2차는_남은_몫_32_안에서_기본_자리보다_많은_사진을_찾는다(self):
+        abba2 = json.loads((HERE / "plans/abba2.json").read_text(encoding="utf-8"))
+        stage = abba2["stages"][0]
+        rounds = len(abba2["order"].split())
+        # 1차 뒤 관문 누적 88/120 — 남은 32를 넘지 않는다.
+        self.assertLessEqual(rounds * safety.stage_allowance(abba2, stage), 120 - 88)
+        # 기본 자리(max-concurrent 2)보다 많아야 남은 메모리 기준(더 준 자리)이 쓰인다.
+        self.assertGreater(stage["photos"], 2)
+        # 사진 준비를 기다리는 상한이 단계 최소 시간 안에 끝난다(분석이 없으면 min_s에서 단계가 끝난다).
+        self.assertLessEqual(stage["photo_start_s"] + stage["photo_ready_cap_s"], stage["min_s"])
+        # 같은 JAR로 전/후를 나눈다: 남은 메모리 기준만 다르다.
+        self.assertEqual(abba2["app_env_by_jar"]["before"], {"APP_HEAVY_PHOTO_MEMORY_AWARE": "false"})
+        self.assertEqual(abba2["app_env_by_jar"]["after"], {"APP_HEAVY_PHOTO_MEMORY_AWARE": "true"})
+
     def test_우회_의심(self):
         self.assertFalse(safety.bypass_suspected(3, 5))
         self.assertTrue(safety.bypass_suspected(6, 5))

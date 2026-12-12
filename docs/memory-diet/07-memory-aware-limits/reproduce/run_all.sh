@@ -7,6 +7,7 @@
 #   bash .../run_all.sh smoke <JAR>                                                                # 분석 없음, Gemini·Google 0 확인
 #   bash .../run_all.sh limit <JAR> [결과 이름]                                                      # 한계 찾기(한국 시간 01~07시만)
 #   bash .../run_all.sh abba <전 JAR> <후 JAR> [결과 이름]                                            # 전/후 ABBA(01~07시만)
+#   bash .../run_all.sh abba2 <전 JAR> <후 JAR> [결과 이름]                                           # ABBA 2차: 사진 4곳 동시, 분석 없음
 #   bash .../run_all.sh report <결과 이름>  |  down
 # 결과: docs/memory-diet/07-memory-aware-limits/raw/<결과 이름>/(results.json·summary.md). 이미 있으면 멈춘다(덮지 않음).
 # 이 프로젝트(trova-memdiet-t83) 밖의 컨테이너·볼륨, 운영 서버·운영/개발 DB는 건드리지 않는다.
@@ -53,7 +54,11 @@ case "$MODE" in
     BEFORE="${2:?전 JAR}"; AFTER="${3:?후 JAR}"; NAME="${4:-abba}"; name_ok "$NAME"
     "${RUN[@]}" run --plan plans/abba.json --jar "before=$BEFORE" --jar "after=$AFTER" --order "before after after before" --out "$BASE/raw/$NAME"
     ;;
+  abba2)
+    BEFORE="${2:?전 JAR}"; AFTER="${3:?후 JAR}"; NAME="${4:-abba2}"; name_ok "$NAME"
+    "${RUN[@]}" run --plan plans/abba2.json --jar "before=$BEFORE" --jar "after=$AFTER" --order "before after after before" --out "$BASE/raw/$NAME"
+    ;;
   report) NAME="${2:?결과 이름}"; name_ok "$NAME"; "${RUN[@]}" report "$BASE/raw/$NAME" ;;
   down) "${RUN[@]}" down ;;
-  *) echo "사용: run_all.sh preflight | build-jar <커밋> <라벨> | smoke <JAR> | limit <JAR> [이름] | abba <전 JAR> <후 JAR> [이름] | report <이름> | down"; exit 2 ;;
+  *) echo "사용: run_all.sh preflight | build-jar <커밋> <라벨> | smoke <JAR> | limit <JAR> [이름] | abba|abba2 <전 JAR> <후 JAR> [이름] | report <이름> | down"; exit 2 ;;
 esac
