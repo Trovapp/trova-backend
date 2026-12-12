@@ -64,6 +64,7 @@
 
 - `pipeline-test/frames.py`: `_keyframe_slots`·`_mixed_plan`·`_extract_mixed`·`_keyframe_command`·`_probe_packets`, `_seek_commands(slots=)`(출력 번호만 구간대로).
   끄기 `PIPELINE_FRAME_KEYFRAMES=0`. 키프레임 고르기는 `-copyts` + `select='lt(abs(t-…),0.001)+…'`로 ffprobe 시각 그대로.
+  고른 장면을 시각대로 내보내는 옵션은 `-vsync passthrough`를 먼저 쓰고, 그 옵션을 모르는 ffmpeg면 `-fps_mode passthrough`로 한 번 다시 실행한다(9절 — 처음엔 `-fps_mode`만 써서 운영 4.4에서 매번 되돌아갔다).
 - `pipeline-test/run_pipeline.py`: `audio_stream`(코덱·비트레이트·길이를 ffprobe 한 번에 — 예전 소리 유무 확인을 대신함), `audio_command`·`extract_audio_for_gemini`(옮기기 실패 시 mp3).
   끄기 `PIPELINE_AUDIO_COPY=0`. `extract_audio`(늘 mp3)·`has_audio_stream`은 평가·측정 스크립트용으로 남김.
 - `pipeline-test/extract_places.py`: `.aac`는 `audio/aac`로 보냄(확장자 표는 OS마다 다름 — 윈도는 `audio/vnd.dlna.adts`). mp3는 예전 그대로.
@@ -209,9 +210,56 @@ bash docs/memory-diet/09-analysis-cpu/run_t87.sh report abba-mac
 - 영상 3개, 회차 2번씩(영상·조건당 2건)이라 중앙값은 두 값의 평균이다. 다만 20초 이상 두 영상은 전 4건(4737~5172ms)과 후 4건(1269~1585ms)이 겹치지 않는다.
 - 0.125 CPU는 운영(E2.1.Micro)의 T83 복제 조건이고 운영 자체가 아니다. 전 두 회차의 끝 시간(267·160초)이 크게 다른 것처럼 맥 Docker 쪽 흔들림이 있다(첫 회차가 더 느림).
 - 조용한 단계(사용자 0)만 쟀다. 조회와 겹치는 한계 단계(`u100-a3-p2`)는 재지 않았다.
+- **ffmpeg 버전이 운영과 달랐다**(9절): 측정 이미지(eclipse-temurin:21-jdk = Ubuntu 24.04 apt ffmpeg 6.x)는 `-fps_mode`를 알아 키프레임 경로가 돌았지만,
+  운영(Python 3.10 / ffmpeg 4.4)에서는 그 코드가 매번 예전 방식으로 되돌아갔을 것이다. 7-2절 숫자는 9절 수정 뒤 4.4 확인으로 다시 뒷받침해야 한다.
 
 ## 8. 남은 것
 
-- 정확도 평가(6절) 통과 → 맥 Docker 측정(7-2절) 통과 → 운영 반영은 별도 승인.
+- 정확도 평가(6절) 통과 → 맥 Docker 측정(7-2절) 통과 → **ffmpeg 4.4 확인(9절, 매니저 실행 대기)** → 운영 반영은 별도 승인.
+  운영 ffmpeg 버전은 문서(`docs/experience-notes.md` 11-04 기록, `docs/bench/frame-seek-20261104.md`)로만 알고 있다 — 반영 전 운영에서 `ffmpeg -version` 한 줄 확인.
 - 20초 미만 릴스는 소리만 줄었다. 그쪽 CPU를 더 줄이려면 yt-dlp(켜기·병합)나 짧은 영상 전체 디코딩을 다시 봐야 한다.
 - av1·hevc 영상은 재 보지 않아 예전 방식이다. 운영에서 그런 형식이 보이면 같은 시험(키프레임 구간 PSNR·장 수)으로 표에 더한다.
+- 검증 낮음 지적 중 고치지 않은 것:
+  - 브랜치 이름(`perf/T87-analysis-cpu`)이 `타입/#이슈번호-내용` 형식이 아니고 PR 본문에 `Closes #…`가 없다 — T82~T85와 같은 관행. 이슈를 만들면 PR 본문에 더한다(브랜치는 열린 PR이라 바꾸지 않음).
+  - `audio_stream`이 ffprobe 실패·JSON 깨짐을 "소리 없음"으로 본다(T87 전 `has_audio_stream`도 ffprobe 실패면 소리 없음이었다). 바꾸지 않고 시험으로 고정했다.
+
+## 9. 운영 ffmpeg 4.4 호환 (검증 지적 반영, 2026-12-13)
+
+검증(PR #647 리뷰) 중간 지적 2건: ① 키프레임 명령의 `-fps_mode`는 ffmpeg 5.1부터라 운영 4.4에서는 인자 해석부터 실패 → 매번 예전 방식으로 되돌아가 **운영 프레임 절감 0**,
+② 그 되돌아가기 경로의 시험이 없었다.
+
+### 옵션 고르기 — 하나로는 4.4와 최신을 다 못 맞춘다
+
+| 옵션 | 4.4(운영) | 5.1~7.x | 9.0.1(로컬 맥, 확인) | 비고 |
+|---|---|---|---|---|
+| `-vsync passthrough` | 있음 | 있음, "deprecated" 경고(-loglevel error라 안 보임) | **없음** — `Unrecognized option 'vsync'`, exit 8 | 같은 동작(장면 복제·버림 없음) |
+| `-fps_mode passthrough` | **없음** | 있음(5.1부터) | 있음 | 출력별 옵션 |
+| 옵션 없음 | – | – | – | 사진 출력이 일정 간격(cfr)이라 고른 장면 사이를 첫 장면으로 채워 장 수가 맞지 않음 |
+
+- 9.0.1 결과는 이 작업에서 로컬 시험으로 확인했다(`-vsync`만 쓴 첫 수정이 6개 시험에서 위 오류로 실패). 4.4·5.x~7.x 칸은 ffmpeg 변경 기록 기준이고, 4.4는 아래 확인 스크립트로 실측한다. 8.0은 확인하지 않았다(아래 방식이면 어느 쪽이어도 동작).
+- **고른 방식**: `KEYFRAME_SYNC_OPTIONS = [-vsync, -fps_mode]`를 차례로. 처음엔 운영에 맞는 `-vsync`를 쓰고, 실패 문구가 `Unrecognized option '<그 옵션>'`이면 다음 옵션으로 한 번 다시 실행한 뒤 그 프로세스 동안 기억한다.
+  - 운영(4.4): 추가 실행 0. 최신(9.x): 분석 1건(파이썬 프로세스 하나)에 인자 해석에서 끝나는 실패 실행 1번(영상은 읽지 않음).
+  - 버린 안: 시작할 때 `ffmpeg -version`을 읽어 고르기 — 운영에서도 늘 프로세스 하나가 더 들고, 직접 빌드한 버전 문자열(`N-12345-g…`)은 숫자를 못 읽는다.
+- 키프레임 명령의 나머지 옵션(`-skip_frame nokey` 디코더 옵션, `-discard nokey` 입력 옵션, `-copyts`, `select`의 `t`, `-frames:v`)과
+  소리 복사 명령(`-map 0:a:0 -vn -c:a copy -f adts`)은 4.4에도 있는 옵션이다. 4.4 실측은 아래 스크립트의 `test_audio`(실제 ffmpeg로 ADTS 패킷 크기 비교)·`test_frames`가 맡는다.
+
+### 시험 추가 (`pipeline-test`)
+
+- `test_frames.KeyframeFallbackTest`(실제 ffmpeg, 40초·키프레임 6초 영상): 키프레임 명령이 옵션을 몰라 실패 / 키프레임 장 수 부족 / 섞은 방식 안의 남은 구간 지점 이동 실패 →
+  세 경우 모두 **결과 폴더가 T87 전 방식과 파일 이름·바이트까지 같다**(`kf_*.jpg`나 구간 번호로 옮긴 사진이 남지 않음). 첫 옵션을 모르면 다음 옵션으로 넘어가 섞은 방식 결과와 같다.
+- `test_frames`: 옵션 다시 실행(가짜 실행 — 9.0.1의 실제 오류 문구, 다음 실행부터 기억), 다른 이유의 실패는 옵션을 바꾸지 않음, **이 ffmpeg에서 키프레임 명령이 되돌아가기 없이 성공**(stderr 빈 문자열, `_extract_mixed`가 8장을 돌려주고 전체 디코딩을 부르지 않음).
+- 끄기 값: 새 파이썬 프로세스로 모듈을 읽어 `PIPELINE_FRAME_KEYFRAMES`·`PIPELINE_AUDIO_COPY`가 `0`·` 0 `이면 꺼지고 없거나 `1`이면 켜짐(낮음 지적).
+- `test_audio`(낮음 지적): 상한 경계(정확히 4MiB면 옮김, 바로 위면 mp3), returncode 0인데 빈 파일이면 mp3, ffprobe 실패·JSON 깨짐이면 None, 옮기기 실패 시 일부만 쓰인 `audio.aac`를 지움(코드도 고침).
+- 결정 기록: ADR 0038에 후속(T87) 절을 더했다(낮음 지적 — 4MiB 상한, av1·hevc 제외, 옵션 순서, 다시 볼 조건).
+
+### ffmpeg 4.4 확인 스크립트 — `check_ffmpeg44.sh` (매니저 실행, 작업자는 docker를 돌리지 않음)
+
+```sh
+bash docs/memory-diet/09-analysis-cpu/check_ffmpeg44.sh ffmpeg44 3
+```
+
+- `ubuntu:22.04`(apt ffmpeg 4.4, python3 3.10)에 레포를 **읽기 전용**으로 마운트, 결과는 `raw/ffmpeg44/`에만(`versions.txt`·`tests.log`·`bench.json`·`bench.log`·`summary.md`). 이미 있으면 멈춘다.
+- 1) `python3 -m unittest -v test_frames test_audio` 2) `bench_cpu.py --reps 3`(합성 영상, 외부 API 호출 0 — apt 내려받기만 네트워크).
+- `summary.md`: (a) 영상마다 섞은 방식 실행 수/되돌아간 수와 고른 옵션(4.4면 `-vsync`, 다시 실행 False가 기대값) (b) 프레임·소리·합 자식 CPU 전→후 중앙값.
+  판정은 `summarize_check44.py`(섞음 영상이 모두 되돌아가기 0이면 통과). 시험 실패나 (a) 실패면 0이 아닌 값으로 끝난다.
+- `DOCKER_CPUS=0.125`로 운영 복제 CPU를 줄 수 있다(기본은 제한 없음 — 이 확인의 목적은 호환·되돌아가기 여부이고, CPU 숫자는 비율만 본다).

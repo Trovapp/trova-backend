@@ -1,7 +1,9 @@
 """프레임 뽑기(#323). 실행: python3 -m unittest test_frames (pipeline-test 폴더에서). ffmpeg가 없으면 영상 검사는 건너뛴다."""
+import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import unittest.mock
@@ -117,7 +119,8 @@ class KeyframeCommandTest(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
 
     def test_키프레임만_풀어_고른_시각만_줄여_저장한다(self):
-        cmd = frames._keyframe_command(Path("v.mp4"), Path("out"), [0.0, 6.0, 20.5], 512, "h264")
+        with unittest.mock.patch.object(frames, "_sync_index", 0):
+            cmd = frames._keyframe_command(Path("v.mp4"), Path("out"), [0.0, 6.0, 20.5], 512, "h264")
         i = cmd.index("-i")
         self.assertEqual(cmd[i - 5:i], ["-threads", "1", "-skip_frame", "nokey", "-copyts"])
         vp9 = frames._keyframe_command(Path("v.mp4"), Path("out"), [0.0], 512, "vp9")
@@ -127,8 +130,37 @@ class KeyframeCommandTest(unittest.TestCase):
         self.assertEqual(vf, "select='lt(abs(t-0.000000),0.001)+lt(abs(t-6.000000),0.001)+lt(abs(t-20.500000),0.001)',"
                              "scale=512:-1")
         self.assertEqual(cmd[cmd.index("-frames:v") + 1], "3")
-        self.assertEqual(cmd[cmd.index("-fps_mode") + 1], "passthrough")
+        # 운영 ffmpeg 4.4에는 -fps_mode(5.1부터)가 없다 — 처음엔 4.4가 아는 -vsync를 쓴다.
+        self.assertNotIn("-fps_mode", cmd)
+        self.assertEqual(cmd[cmd.index("-vsync") + 1], "passthrough")
         self.assertTrue(cmd[-1].endswith("kf_%03d.jpg"))
+        self.assertEqual(frames.KEYFRAME_SYNC_OPTIONS, [["-vsync", "passthrough"], ["-fps_mode", "passthrough"]])
+
+    def test_옵션을_모르는_ffmpeg면_다음_옵션으로_한_번_다시_하고_기억한다(self):
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            calls.append(cmd)
+            if "-vsync" in cmd:  # ffmpeg 9.0.1의 실제 오류 문구
+                return subprocess.CompletedProcess(cmd, 8, "", "Unrecognized option 'vsync'.\nError splitting the argument list")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with unittest.mock.patch.object(frames, "_sync_index", 0), \
+                unittest.mock.patch.object(frames.subprocess, "run", side_effect=fake_run):
+            first = frames._run_keyframe_command(Path("v.mp4"), Path("out"), [0.0], 512, "h264")
+            second = frames._run_keyframe_command(Path("v.mp4"), Path("out"), [0.0], 512, "h264")
+            self.assertEqual(frames._sync_index, 1)
+        self.assertEqual((first.returncode, second.returncode), (0, 0))
+        self.assertEqual([("-vsync" in c, "-fps_mode" in c) for c in calls], [(True, False), (False, True), (False, True)])
+
+    def test_다른_이유로_실패하면_옵션을_바꾸지_않고_실패를_돌려준다(self):
+        failed = subprocess.CompletedProcess([], 1, "", "v.mp4: Invalid data found when processing input")
+        with unittest.mock.patch.object(frames, "_sync_index", 0), \
+                unittest.mock.patch.object(frames.subprocess, "run", return_value=failed) as run:
+            result = frames._run_keyframe_command(Path("v.mp4"), Path("out"), [0.0], 512, "h264")
+            self.assertEqual(frames._sync_index, 0)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(run.call_count, 1)
 
     def test_키프레임이_없는_구간은_예전과_같은_명령으로_번호만_구간대로_뽑는다(self):
         # Gemini 입력이 바이트 단위로 같으려면 같은 명령이어야 한다 — 출력 이름만 구간 번호를 따른다.
@@ -260,6 +292,32 @@ class VideoTest(unittest.TestCase):
                 else:  # 예전 방식으로 되돌아가지 않고 그 구간의 키프레임 장면을 뽑았다
                     self.assertGreater(psnr(Path(tmp) / "new" / name, keyed / name), 35, name)
 
+    def test_키프레임_명령이_이_ffmpeg에서_되돌아가기_없이_성공한다(self):
+        # 운영 ffmpeg 4.4 확인(check_ffmpeg44.sh)이 이 시험으로 "옵션을 못 알아들어 예전 방식으로 되돌아감"을 잡는다.
+        with tempfile.TemporaryDirectory() as tmp:
+            video = Path(tmp) / "v.mp4"
+            make_video(video, 40, 150)
+            out = Path(tmp) / "kf"
+            out.mkdir()
+            result = frames._run_keyframe_command(video, out, [0.0, 5.0, 35.0], 512, "h264")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+            self.assertEqual(len(list(out.glob("kf_*.jpg"))), 3)
+            returned = []
+            real = frames._extract_mixed
+
+            def spy(*args, **kwargs):
+                returned.append(real(*args, **kwargs))
+                return returned[-1]
+
+            with unittest.mock.patch.object(frames, "_extract_mixed", spy), \
+                    unittest.mock.patch.object(frames, "extract_frames_full_decode") as full:
+                frames.extract_frames(video, Path(tmp) / "new")
+            self.assertEqual(len(returned), 1)
+            self.assertIsNotNone(returned[0])
+            self.assertEqual(len(returned[0]), 8)
+            full.assert_not_called()
+
     def test_다시_뽑으면_이전_프레임을_지운다(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "out"
@@ -270,6 +328,99 @@ class VideoTest(unittest.TestCase):
             result = frames.extract_frames(video, out)
             self.assertNotIn(out / "frame_009.jpg", result)
             self.assertFalse((out / "frame_009.jpg").exists())
+
+
+@unittest.skipUnless(HAS_FFMPEG, "ffmpeg 없음")
+class KeyframeFallbackTest(unittest.TestCase):
+    """T87 검증 지적: 섞은 방식이 실패하면(운영 ffmpeg 4.4가 옵션을 모름, 키프레임 장 수 부족, 남은 구간 지점 이동 실패)
+    T87 전 방식과 같은 사진 8장이 남고, kf_*.jpg나 구간 번호로 옮긴 사진이 섞이지 않아야 한다."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.video = self.tmp / "v.mp4"
+        make_video(self.video, 40, 180)  # 키프레임 6초마다 → 구간 5초 중 일부만 키프레임(섞은 방식)
+        original = frames.KEYFRAME_PICKS
+        frames.KEYFRAME_PICKS = False
+        try:
+            self.old = frames.extract_frames(self.video, self.tmp / "old")
+        finally:
+            frames.KEYFRAME_PICKS = original
+        self.assertEqual(len(self.old), 8)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def assert_same_as_old(self, out_dir: Path):
+        self.assertEqual(sorted(p.name for p in out_dir.iterdir()), [p.name for p in self.old])
+        for old in self.old:
+            self.assertEqual((out_dir / old.name).read_bytes(), old.read_bytes(), old.name)
+
+    def test_키프레임_명령이_실패하면_예전_방식과_같은_사진이다(self):
+        # 운영 ffmpeg 4.4가 -fps_mode를 모르던 것과 같은 상황: 인자 해석에서 실패한다.
+        with unittest.mock.patch.object(frames, "KEYFRAME_SYNC_OPTIONS", [["-no_such_option_t87", "passthrough"]]), \
+                unittest.mock.patch.object(frames, "_sync_index", 0):
+            new = frames.extract_frames(self.video, self.tmp / "new")
+        self.assertEqual(len(new), 8)
+        self.assert_same_as_old(self.tmp / "new")
+
+    def test_첫_옵션을_모르면_다음_옵션으로_키프레임_사진을_뽑는다(self):
+        # 이 ffmpeg가 아는 옵션(4.4면 -vsync, 9.0이면 -fps_mode)까지 넘어가 섞은 방식을 그대로 쓴다.
+        options = [["-no_such_option_t87", "passthrough"], ["-vsync", "passthrough"], ["-fps_mode", "passthrough"]]
+        with unittest.mock.patch.object(frames, "KEYFRAME_SYNC_OPTIONS", options), \
+                unittest.mock.patch.object(frames, "_sync_index", 0):
+            new = frames.extract_frames(self.video, self.tmp / "new")
+            self.assertGreaterEqual(frames._sync_index, 1)
+        reference = frames.extract_frames(self.video, self.tmp / "ref")
+        self.assertEqual([p.read_bytes() for p in new], [p.read_bytes() for p in reference])
+        self.assertNotEqual([p.read_bytes() for p in new], [p.read_bytes() for p in self.old])
+
+    def test_키프레임_장_수가_모자라면_예전_방식과_같은_사진이다(self):
+        # 디코더가 키프레임으로 보지 않는 장면(IDR이 아닌 I 장면)이 섞인 경우: 고른 시각 중 첫 것만 나온다.
+        real = frames._keyframe_command
+
+        def short(video_path, out_dir, keyframe_times, width, codec, sync=None):
+            cmd = real(video_path, out_dir, keyframe_times[:1], width, codec, sync)
+            cmd[cmd.index("-frames:v") + 1] = str(len(keyframe_times))
+            return cmd
+
+        with unittest.mock.patch.object(frames, "_keyframe_command", short):
+            new = frames.extract_frames(self.video, self.tmp / "new")
+        self.assertEqual(len(new), 8)
+        self.assert_same_as_old(self.tmp / "new")
+
+    def test_섞은_방식의_남은_구간_지점_이동이_실패하면_예전_방식과_같은_사진이다(self):
+        real = frames._run_all
+        calls = []
+
+        def fail_first(commands):
+            calls.append(commands)
+            return False if len(calls) == 1 else real(commands)
+
+        with unittest.mock.patch.object(frames, "_run_all", fail_first):
+            new = frames.extract_frames(self.video, self.tmp / "new")
+        self.assertEqual(len(calls), 2)  # 섞은 방식 안의 지점 이동(실패) → 예전 지점 이동
+        self.assertEqual(len(new), 8)
+        self.assert_same_as_old(self.tmp / "new")
+
+
+class EnvSwitchTest(unittest.TestCase):
+    """끄기 값을 잘못 읽으면 ABBA의 '전' 회차가 T87 켠 상태가 된다 — 모듈을 새로 읽을 때의 값을 본다."""
+
+    def module_value(self, env_value: str | None, expr: str) -> str:
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PIPELINE_")}
+        if env_value is not None:
+            env["PIPELINE_FRAME_KEYFRAMES"] = env_value
+            env["PIPELINE_AUDIO_COPY"] = env_value
+        return subprocess.run([sys.executable, "-c", f"import frames, run_pipeline; print(({expr}))"],
+                              cwd=Path(__file__).parent, env=env, capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_0이면_끄고_없거나_다른_값이면_켠다(self):
+        expr = "frames.KEYFRAME_PICKS, run_pipeline.AUDIO_COPY"
+        self.assertEqual(self.module_value("0", expr), "(False, False)")
+        self.assertEqual(self.module_value(" 0 ", expr), "(False, False)")
+        self.assertEqual(self.module_value(None, expr), "(True, True)")
+        self.assertEqual(self.module_value("1", expr), "(True, True)")
 
 
 if __name__ == "__main__":

@@ -14,7 +14,6 @@ import worker_resources  # 가장 먼저 읽어 작업 시작 시각을 잡는�
 
 import html
 import json
-import os
 import re
 import subprocess
 import sys
@@ -37,7 +36,7 @@ MAX_FRAMES = 8
 # T87: 소리가 AAC면 다시 인코딩(AAC 풀기 → 16kHz 모노 mp3 만들기)하지 않고 패킷 그대로 ADTS(.aac)로 옮긴다.
 # Gemini는 audio/aac를 받고, 소리는 길이로 토큰을 센다(초당 32) — 형식·비트레이트가 바뀌어도 토큰 수는 같다.
 # 끄면(0) 예전처럼 늘 mp3 — 정확도 비교(eval)·되돌리기용.
-AUDIO_COPY = os.environ.get("PIPELINE_AUDIO_COPY", "1").strip() != "0"
+AUDIO_COPY = frames_mod.env_on("PIPELINE_AUDIO_COPY")
 # 그대로 옮기면 원본 비트레이트(릴스 보통 128kbps)라 mp3(64kbps)보다 크다. 요청은 inline이라(상한 20MB, base64로 4/3배)
 # 긴 영상(유튜브 폴백)은 예전처럼 mp3로 줄인다. 4MiB ≈ 128kbps 4분 22초.
 AUDIO_COPY_MAX_BYTES = 4 * 1024 * 1024
@@ -86,6 +85,7 @@ def extract_audio_for_gemini(video_path: Path, work_dir: Path, info: dict) -> Pa
         if result.returncode == 0 and out.exists() and out.stat().st_size > 0:
             return out
         log_line(f"[pipeline] 소리 그대로 옮기기 실패 — mp3로 다시: {result.stderr[:200]}")
+        out.unlink(missing_ok=True)  # 일부만 쓰인 audio.aac가 같은 작업 폴더를 다시 쓰는 평가·측정에서 헷갈리지 않게
     return extract_audio(video_path, work_dir / "audio.mp3")
 
 

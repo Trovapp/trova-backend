@@ -52,11 +52,28 @@ def child_cpu_ms() -> float:
     return (usage.ru_utime + usage.ru_stime) * 1000
 
 
+# 섞은 방식(_extract_mixed)이 불린 수·실패해 예전 방식으로 되돌아간 수. 운영 ffmpeg 4.4 확인(check_ffmpeg44.sh)에서
+# "키프레임 경로가 되돌아가기 없이 쓰였나"를 본다 — 되돌아가면 후 방식도 전과 같은 CPU라 숫자만 보고는 모른다.
+MIXED = {"calls": 0, "fallbacks": 0}
+_real_extract_mixed = frames._extract_mixed
+
+
+def _counted_extract_mixed(*args, **kwargs):
+    result = _real_extract_mixed(*args, **kwargs)
+    MIXED["calls"] += 1
+    MIXED["fallbacks"] += result is None
+    return result
+
+
+frames._extract_mixed = _counted_extract_mixed
+
+
 def run_variant(video: Path, work: Path, variant: str) -> dict:
     after = variant == "after"
     frames.KEYFRAME_PICKS = after
     run_pipeline.AUDIO_COPY = after
     out = {}
+    mixed0 = dict(MIXED)
     cpu0, wall0 = child_cpu_ms(), time.perf_counter()
     info = run_pipeline.audio_stream(video)
     audio = run_pipeline.extract_audio_for_gemini(video, work / variant, info)
@@ -70,6 +87,8 @@ def run_variant(video: Path, work: Path, variant: str) -> dict:
     out["framesBytes"] = sum(p.stat().st_size for p in shots)
     out["totalCpuMs"] = round(child_cpu_ms() - cpu0, 1)
     out["wallMs"] = round((time.perf_counter() - wall0) * 1000, 1)
+    out["keyframeCalls"] = MIXED["calls"] - mixed0["calls"]
+    out["keyframeFallbacks"] = MIXED["fallbacks"] - mixed0["fallbacks"]
     return out
 
 
@@ -122,11 +141,17 @@ def main() -> int:
                         s[key] for s in row["samples"][variant])
             b, a = row["beforeMedianTotalCpuMs"], row["afterMedianTotalCpuMs"]
             row["totalCpuChange"] = round((a - b) / b, 3) if b else None
+            row["afterKeyframeCalls"] = sum(s["keyframeCalls"] for s in row["samples"]["after"])
+            row["afterKeyframeFallbacks"] = sum(s["keyframeFallbacks"] for s in row["samples"]["after"])
             print(json.dumps({k: row[k] for k in ("video", "afterMode", "keyframeSlots", "maxShiftSec",
+                                                  "afterKeyframeCalls", "afterKeyframeFallbacks",
                                                   "beforeMedianFramesCpuMs", "afterMedianFramesCpuMs",
                                                   "beforeMedianAudioCpuMs", "afterMedianAudioCpuMs", "totalCpuChange")},
                              ensure_ascii=False), flush=True)
             result["videos"].append(row)
+    # 이 ffmpeg에서 고른 '장면을 시각대로 내보내기' 옵션(4.4면 -vsync, 9.0이면 다시 실행 뒤 -fps_mode)
+    result["keyframeSyncOption"] = frames.KEYFRAME_SYNC_OPTIONS[frames._sync_index][0]
+    result["keyframeSyncRetried"] = frames._sync_index > 0
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     return 0

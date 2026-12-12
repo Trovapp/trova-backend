@@ -73,7 +73,12 @@ def _run_all(commands: list[list[str]]) -> bool:
 
 
 # T87: 구간마다 그 구간 안의 키프레임을 쓸지. 끄면(0) #323 방식(구간 가운데 직전 장면)만 쓴다 — 정확도 비교(eval)·되돌리기용.
-KEYFRAME_PICKS = os.environ.get("PIPELINE_FRAME_KEYFRAMES", "1").strip() != "0"
+def env_on(name: str) -> bool:
+    """T87 끄기 값: 없거나 0이 아니면 켜짐. 앞뒤 공백은 무시한다(ABBA 측정의 '전' 회차가 0을 넘긴다)."""
+    return os.environ.get(name, "1").strip() != "0"
+
+
+KEYFRAME_PICKS = env_on("PIPELINE_FRAME_KEYFRAMES")
 # 키프레임 한 장을 푸는 비용을 보통 장면 몇 장으로 칠지. 키프레임은 혼자 풀리는 대신 크다(보통 장면의 몇 배) — 넉넉히 3.
 KEYFRAME_DECODE_WEIGHT = 3
 # 코덱별로 키프레임만 푸는 입력 옵션. 로컬 측정(T87, docs/memory-diet/09-analysis-cpu):
@@ -142,8 +147,7 @@ def _extract_mixed(
     for stale in out_dir.glob("kf_*.jpg"):
         stale.unlink()
     chosen = [(k, s) for k, s in enumerate(slots) if s is not None]
-    result = subprocess.run(_keyframe_command(video_path, out_dir, [s for _, s in chosen], width, codec),
-                            capture_output=True, text=True)
+    result = _run_keyframe_command(video_path, out_dir, [s for _, s in chosen], width, codec)
     produced = sorted(out_dir.glob("kf_*.jpg"))
     if result.returncode != 0 or len(produced) != len(chosen):
         # 디코더가 키프레임으로 보지 않는 장면(예: IDR이 아닌 I 장면)이 섞이면 수가 모자란다 — 예전 방식으로.
@@ -161,17 +165,46 @@ def _extract_mixed(
     return sorted(out_dir.glob("frame_*.jpg"))
 
 
-def _keyframe_command(video_path: Path, out_dir: Path, keyframe_times: list[float], width: int, codec: str) -> list[str]:
+def _keyframe_command(
+    video_path: Path, out_dir: Path, keyframe_times: list[float], width: int, codec: str, sync: list[str] | None = None
+) -> list[str]:
     """키프레임만 풀고(KEYFRAME_ONLY_INPUT) 고른 시각의 것만 줄여 저장한다. -copyts로 ffprobe가 준 시각 그대로 고른다
-    (안 주면 ffmpeg가 파일 시작 시각을 빼서, 소리가 먼저 시작하는 영상 등에서 시각이 어긋난다). 마지막 것을 뽑으면 멈춘다."""
+    (안 주면 ffmpeg가 파일 시작 시각을 빼서, 소리가 먼저 시작하는 영상 등에서 시각이 어긋난다). 마지막 것을 뽑으면 멈춘다.
+    sync: 장면을 시각대로 내보내는 옵션(KEYFRAME_SYNC_OPTIONS 중 하나). 없으면 이 프로세스에서 지금 고른 것."""
     select = "+".join(f"lt(abs(t-{t:.6f}),0.001)" for t in keyframe_times)
     return [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-threads", "1", *KEYFRAME_ONLY_INPUT[codec], "-copyts", "-i", str(video_path),
         "-vf", f"select='{select}',scale={width}:-1",
-        "-fps_mode", "passthrough", "-frames:v", str(len(keyframe_times)),
+        *(sync if sync is not None else KEYFRAME_SYNC_OPTIONS[_sync_index]), "-frames:v", str(len(keyframe_times)),
         str(out_dir / "kf_%03d.jpg"),
     ]
+
+
+# 고른 장면만 시각대로(장면 복제·버림 없이) 내보내는 옵션. 이게 없으면 사진 출력은 일정 간격(cfr)이라 첫 장면이 복제된다.
+# 같은 뜻의 옵션 이름이 ffmpeg 버전마다 다르다(T87 검증 지적 — -fps_mode만 쓰면 운영 4.4에서 매번 예전 방식으로 되돌아가 절감 0):
+# - -vsync passthrough: 4.4(운영 Python 3.10/ffmpeg 4.4)·5.x~7.x(5.1부터 "deprecated" 경고만, -loglevel error라 안 보임).
+#   ffmpeg 9.0.1(로컬 맥)에는 없다("Unrecognized option 'vsync'").
+# - -fps_mode passthrough: 5.1부터.
+# 운영에 맞는 -vsync를 먼저 쓰고, 그 옵션을 모르는 ffmpeg면 다음 것으로 한 번 다시 실행해 이 프로세스 동안 기억한다.
+KEYFRAME_SYNC_OPTIONS = [["-vsync", "passthrough"], ["-fps_mode", "passthrough"]]
+_sync_index = 0
+
+
+def _run_keyframe_command(
+    video_path: Path, out_dir: Path, keyframe_times: list[float], width: int, codec: str
+) -> subprocess.CompletedProcess:
+    """키프레임 명령을 돌린다. 옵션을 모른다는 실패(인자 해석 단계라 영상은 읽지 않음)면 다음 옵션으로 다시."""
+    global _sync_index
+    while True:
+        sync = KEYFRAME_SYNC_OPTIONS[_sync_index]
+        result = subprocess.run(_keyframe_command(video_path, out_dir, keyframe_times, width, codec, sync),
+                                capture_output=True, text=True)
+        unknown = result.returncode != 0 and f"Unrecognized option '{sync[0].lstrip('-')}'" in result.stderr
+        if not unknown or _sync_index + 1 >= len(KEYFRAME_SYNC_OPTIONS):
+            return result
+        print(f"[frames] 이 ffmpeg는 {sync[0]}를 모름 — {KEYFRAME_SYNC_OPTIONS[_sync_index + 1][0]}로 다시", file=sys.stderr)
+        _sync_index += 1
 
 
 def _seek_commands(

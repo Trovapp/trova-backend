@@ -35,6 +35,13 @@ class AudioStreamTest(unittest.TestCase):
         with mock.patch.object(run_pipeline.subprocess, "run", return_value=_probe(out)):
             self.assertEqual(run_pipeline.audio_stream(Path("v.webm")), {"codec": "opus", "bit_rate": None, "duration": None})
 
+    def test_ffprobe가_실패하거나_JSON이_깨지면_소리_없음(self):
+        failed = subprocess.CompletedProcess(args=["ffprobe"], returncode=1, stdout="", stderr="Invalid data")
+        with mock.patch.object(run_pipeline.subprocess, "run", return_value=failed):
+            self.assertIsNone(run_pipeline.audio_stream(Path("v.mp4")))
+        with mock.patch.object(run_pipeline.subprocess, "run", return_value=_probe('{"streams": [{"codec_name": "aa')):
+            self.assertIsNone(run_pipeline.audio_stream(Path("v.mp4")))
+
 
 class AudioCommandTest(unittest.TestCase):
     def test_작은_AAC는_다시_인코딩하지_않고_ADTS로_옮긴다(self):
@@ -80,6 +87,41 @@ class AudioCommandTest(unittest.TestCase):
                                                         {"codec": "aac", "bit_rate": 64000, "duration": 10.0})
         self.assertEqual(out.name, "audio.mp3")
         self.assertEqual(len(calls), 2)
+
+    def test_옮기기가_실패하면_일부만_쓰인_aac를_지운다(self):
+        def fake_run(cmd, **kwargs):
+            if "copy" in cmd:
+                Path(cmd[-1]).write_bytes(b"half")
+                return subprocess.CompletedProcess(cmd, 1, "", "boom")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(run_pipeline.subprocess, "run", side_effect=fake_run):
+            run_pipeline.extract_audio_for_gemini(Path("v.mp4"), Path(tmp), {"codec": "aac", "bit_rate": 64000, "duration": 10.0})
+            self.assertFalse((Path(tmp) / "audio.aac").exists())
+
+    def test_옮기기가_성공했다고_해도_빈_파일이면_mp3로_다시_뽑는다(self):
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            calls.append(cmd)
+            if "copy" in cmd:
+                Path(cmd[-1]).write_bytes(b"")  # returncode 0인데 소리 패킷이 없는 경우
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(run_pipeline.subprocess, "run", side_effect=fake_run):
+            out = run_pipeline.extract_audio_for_gemini(Path("v.mp4"), Path(tmp),
+                                                        {"codec": "aac", "bit_rate": 64000, "duration": 10.0})
+            self.assertFalse((Path(tmp) / "audio.aac").exists())
+        self.assertEqual(out.name, "audio.mp3")
+        self.assertEqual(calls[1], run_pipeline.mp3_command(Path("v.mp4"), out))
+
+    def test_상한_4MiB까지는_옮기고_넘으면_mp3(self):
+        # 131072bps = 초당 16384바이트, 256초 = 정확히 4MiB
+        self.assertEqual(run_pipeline.AUDIO_COPY_MAX_BYTES, 4 * 1024 * 1024)
+        at_limit = {"codec": "aac", "bit_rate": 131072, "duration": 256.0}
+        over = {"codec": "aac", "bit_rate": 131072, "duration": 256.001}
+        self.assertEqual(run_pipeline.audio_command(Path("v.mp4"), Path("w"), at_limit)[1].name, "audio.aac")
+        self.assertEqual(run_pipeline.audio_command(Path("v.mp4"), Path("w"), over)[1].name, "audio.mp3")
 
 
 class AudioMimeTest(unittest.TestCase):
