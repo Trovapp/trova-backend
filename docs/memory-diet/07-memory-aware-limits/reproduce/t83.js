@@ -28,9 +28,14 @@ for (const k of KINDS) {
   lat[k] = new Trend(`lat_${k}`, true);
 }
 
-const scenarios = {
-  browse: { executor: 'constant-vus', exec: 'browse', vus: USERS, duration: DURATION, gracefulStop: '30s' },
-};
+const scenarios = {};
+if (USERS > 0) {
+  scenarios.browse = { executor: 'constant-vus', exec: 'browse', vus: USERS, duration: DURATION, gracefulStop: '30s' };
+} else if (PHOTOS <= 0) {
+  // 조용한 단계(T87: 사용자 0·사진 0, 분석만): constant-vus는 vus 0을 받지 않고 시나리오가 없으면 k6가 시작하지 않는다.
+  // 요청 없이 기다리기만 하는 1 VU를 둬서 실행기가 REST로 멈출 때까지(또는 DURATION) 살아 있게 한다. 조회 수는 0으로 남는다.
+  scenarios.idle = { executor: 'constant-vus', exec: 'idle', vus: 1, duration: DURATION, gracefulStop: '5s' };
+}
 if (PHOTOS > 0) {
   scenarios.photo = { executor: 'shared-iterations', exec: 'photo', vus: PHOTOS, iterations: PHOTOS,
     startTime: __ENV.PHOTO_START || '20s', maxDuration: '10m', gracefulStop: '30s' };
@@ -60,6 +65,10 @@ export function browse() {
   const r = http.get(`${BASE}${path}`, Object.assign(auth(user), { timeout: '30s', tags: { name: path.replace(/\/\d+$/, '/{id}') } }));
   count('browse', r);
   sleep(1 + Math.random() * 2);
+}
+
+export function idle() {
+  sleep(5);
 }
 
 // 결과 JSON: /out/k6-<LABEL>.json. REST로 멈춰도 handleSummary는 불린다(멈춘 시점까지의 수).

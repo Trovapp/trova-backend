@@ -1,0 +1,60 @@
+test_0이면_끄고_없거나_다른_값이면_켠다 (test_frames.EnvSwitchTest) ... ok
+test_다른_이유로_실패하면_옵션을_바꾸지_않고_실패를_돌려준다 (test_frames.KeyframeCommandTest) ... ok
+test_옵션을_모르는_ffmpeg면_다음_옵션으로_한_번_다시_하고_기억한다 (test_frames.KeyframeCommandTest) ... [frames] 이 ffmpeg는 -vsync를 모름 — -fps_mode로 다시
+ok
+test_코덱마다_키프레임만_푸는_방법이_다르고_모르는_코덱은_쓰지_않는다 (test_frames.KeyframeCommandTest) ... ok
+test_키프레임만_풀어_고른_시각만_줄여_저장한다 (test_frames.KeyframeCommandTest) ... ok
+test_키프레임이_없는_구간은_예전과_같은_명령으로_번호만_구간대로_뽑는다 (test_frames.KeyframeCommandTest) ... ok
+test_패킷_시각과_함께_코덱_이름을_한_번에_읽는다 (test_frames.KeyframeCommandTest) ... ok
+test_섞은_방식의_남은_구간_지점_이동이_실패하면_예전_방식과_같은_사진이다 (test_frames.KeyframeFallbackTest) ... ok
+test_첫_옵션을_모르면_다음_옵션으로_키프레임_사진을_뽑는다 (test_frames.KeyframeFallbackTest) ... [frames] 이 ffmpeg는 -no_such_option_t87를 모름 — -vsync로 다시
+ok
+test_키프레임_명령이_실패하면_예전_방식과_같은_사진이다 (test_frames.KeyframeFallbackTest) ... [frames] 키프레임 추출 0/7장 — 예전 방식으로 다시: Unrecognized option 'no_such_option_t87'.
+Error splitting the argument list: Option not found
+
+ok
+test_키프레임_장_수가_모자라면_예전_방식과_같은_사진이다 (test_frames.KeyframeFallbackTest) ... [frames] 키프레임 추출 1/7장 — 예전 방식으로 다시: 
+ok
+test_32초_5초_키프레임_영상은_섞은_방식을_고른다 (test_frames.KeyframeSlotTest) ... ok
+test_가운데에서_같은_거리면_앞의_것을_고른다 (test_frames.KeyframeSlotTest) ... ok
+test_구간_경계의_키프레임은_뒤_구간에_속한다 (test_frames.KeyframeSlotTest) ... ok
+test_구간_안_키프레임_중_가운데에_가장_가까운_것을_고르고_없으면_비운다 (test_frames.KeyframeSlotTest) ... ok
+test_끄면_섞지_않는다 (test_frames.KeyframeSlotTest) ... ok
+test_시작_시각이_0이_아니어도_구간을_시작_기준으로_나눈다 (test_frames.KeyframeSlotTest) ... ok
+test_키프레임_구간이_없거나_드물어_비싸면_섞지_않는다 (test_frames.KeyframeSlotTest) ... ok
+test_키프레임_구간이_있으면_섞은_방식의_비용이_더_작다 (test_frames.KeyframeSlotTest) ... ok
+test_구간_가운데_직전의_마지막_장면을_고른다 (test_frames.PickTest) ... ok
+test_영상_끝을_넘는_구간은_뽑지_않는다 (test_frames.PickTest) ... ok
+test_키프레임이_드물고_영상이_짧으면_전체_디코딩을_고른다 (test_frames.PickTest) ... ok
+test_남는_지점이_홀수면_마지막_명령에_하나만_연다 (test_frames.SeekCommandTest) ... ok
+test_입력마다_스레드_하나로_2곳씩_나눠_번호를_이어_붙인다 (test_frames.SeekCommandTest) ... ok
+test_전체_디코딩도_스레드_하나로_연다 (test_frames.SeekCommandTest) ... ok
+test_vp9도_키프레임_구간은_그_키프레임을_뽑는다 (test_frames.VideoTest) ... ok
+test_다시_뽑으면_이전_프레임을_지운다 (test_frames.VideoTest) ... ok
+test_섞은_방식의_키프레임_없는_구간은_예전과_바이트가_같다 (test_frames.VideoTest) ... ok
+test_키프레임_구간은_그_키프레임을_구간_번호_자리에_8장_순서대로_뽑는다 (test_frames.VideoTest) ... ok
+test_키프레임_명령이_이_ffmpeg에서_되돌아가기_없이_성공한다 (test_frames.VideoTest) ... ok
+test_키프레임이_5초마다인_영상에서_지점_이동으로_예전과_같은_장면을_뽑는다 (test_frames.VideoTest) ... ok
+test_AAC가_아니거나_크거나_비트레이트를_모르면_예전처럼_mp3 (test_audio.AudioCommandTest) ... ok
+test_mp3_명령은_예전과_같다 (test_audio.AudioCommandTest) ... ok
+test_끄면_AAC도_mp3 (test_audio.AudioCommandTest) ... ok
+test_상한_4MiB까지는_옮기고_넘으면_mp3 (test_audio.AudioCommandTest) ... ok
+test_옮기기가_성공했다고_해도_빈_파일이면_mp3로_다시_뽑는다 (test_audio.AudioCommandTest) ... [pipeline] 소리 그대로 옮기기 실패 — mp3로 다시: 
+ok
+test_옮기기가_실패하면_mp3로_다시_뽑는다 (test_audio.AudioCommandTest) ... [pipeline] 소리 그대로 옮기기 실패 — mp3로 다시: boom
+ok
+test_옮기기가_실패하면_일부만_쓰인_aac를_지운다 (test_audio.AudioCommandTest) ... [pipeline] 소리 그대로 옮기기 실패 — mp3로 다시: boom
+ok
+test_작은_AAC는_다시_인코딩하지_않고_ADTS로_옮긴다 (test_audio.AudioCommandTest) ... ok
+test_ADTS는_Gemini_문서의_audio_aac로_보낸다 (test_audio.AudioMimeTest) ... ok
+test_mp3는_예전과_같은_방식으로_정한다 (test_audio.AudioMimeTest) ... ok
+test_ffprobe가_실패하거나_JSON이_깨지면_소리_없음 (test_audio.AudioStreamTest) ... ok
+test_비트레이트_길이가_없어도_소리는_있고_값은_None (test_audio.AudioStreamTest) ... ok
+test_소리_스트림이_없으면_None (test_audio.AudioStreamTest) ... ok
+test_코덱_비트레이트_길이를_한_번에_읽는다 (test_audio.AudioStreamTest) ... ok
+test_AAC_영상의_소리를_원본_패킷_그대로_옮긴다 (test_audio.AudioVideoTest) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 16.232s
+
+OK
