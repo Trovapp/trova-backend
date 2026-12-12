@@ -28,7 +28,8 @@ public class HeavyWorkLimitsConfig {
 
     /**
      * 사진 새 검색 자리. max-concurrent까지는 늘 주고, memory-aware가 켜져 있으면 그 위 hard-max까지는 남은 메모리가 min-free-mib
-     * 이상이고 메모리·CPU 압박(PSI some avg10)이 각 상한 이하일 때만 준다(T83, docs/memory-diet/07-memory-aware-limits/design.md).
+     * 이상이고 JVM 힙(old 세대) 여유가 min-heap-free-mib 이상이고 메모리·CPU 압박(PSI some avg10)이 각 상한 이하일 때만 준다
+     * (T83, docs/memory-diet/07-memory-aware-limits/design.md, ADR 0066).
      * 끄면 max-concurrent 고정(T83 전과 같음).
      */
     @Bean
@@ -40,6 +41,7 @@ public class HeavyWorkLimitsConfig {
             @Value("${app.heavy-limits.photo.memory-aware.enabled:true}") boolean memoryAware,
             @Value("${app.heavy-limits.photo.memory-aware.hard-max:4}") int hardMax,
             @Value("${app.heavy-limits.photo.memory-aware.min-free-mib:200}") long minFreeMib,
+            @Value("${app.heavy-limits.photo.memory-aware.min-heap-free-mib:16}") long minHeapFreeMib,
             @Value("${app.heavy-limits.photo.memory-aware.max-memory-pressure:1.0}") double maxMemoryPressure,
             @Value("${app.heavy-limits.photo.memory-aware.max-cpu-pressure:50.0}") double maxCpuPressure,
             HostResources hostResources,
@@ -49,7 +51,8 @@ public class HeavyWorkLimitsConfig {
             return new HeavyWorkLimiter("photo", maxConcurrent, Duration.ofMillis(waitMs), retryAfterSeconds,
                     waitRetryAfterSeconds, registry);
         }
-        MemoryHeadroomGate gate = new MemoryHeadroomGate(hostResources, minFreeMib, maxMemoryPressure, maxCpuPressure);
+        MemoryHeadroomGate gate = new MemoryHeadroomGate(hostResources, minFreeMib, minHeapFreeMib, maxMemoryPressure,
+                maxCpuPressure);
         return new HeavyWorkLimiter("photo", maxConcurrent, hardMax, gate, Duration.ofMillis(waitMs), retryAfterSeconds,
                 waitRetryAfterSeconds, registry);
     }

@@ -21,7 +21,7 @@ class MemoryAwareHeavyWorkLimiterTest {
     private final FakeHost host = new FakeHost();
 
     private HeavyWorkLimiter limiter(int base, int hardMax) {
-        MemoryHeadroomGate gate = new MemoryHeadroomGate(host, 200, 1.0, 50.0);
+        MemoryHeadroomGate gate = new MemoryHeadroomGate(host, 200, 16, 1.0, 50.0);
         return new HeavyWorkLimiter("photo", base, hardMax, gate, Duration.ofMillis(20), 30, 8, registry);
     }
 
@@ -94,11 +94,67 @@ class MemoryAwareHeavyWorkLimiterTest {
         host.available = 500 * MIB;
         host.memoryPressure = OptionalDouble.empty();
         HeavyWorkLimiter pressureUnknown = new HeavyWorkLimiter("photo2", 1, 4,
-                new MemoryHeadroomGate(host, 200, 1.0, 50.0), Duration.ofMillis(20), 30, 8, registry);
+                new MemoryHeadroomGate(host, 200, 16, 1.0, 50.0), Duration.ofMillis(20), 30, 8, registry);
         assertThat(pressureUnknown.tryAcquire()).isNotNull();
         assertThat(pressureUnknown.tryAcquire()).isNull();
 
         assertThat(extra("unreadable")).isEqualTo(1.0);
+    }
+
+    /**
+     * 서버 메모리가 넉넉해도 JVM 힙(운영 -Xmx144m, ExitOnOutOfMemoryError)이 모자라면 더 주지 않는다 — 힙이 넘치면 앱 전체가
+     * 내려간다(T83 수정 1, 검증 지적 2).
+     */
+    @Test
+    void 힙_여유가_기준_아래면_서버_메모리가_넉넉해도_기본_자리만_준다() {
+        host.available = 900 * MIB;
+        host.heapFree = OptionalDouble.of(15 * MIB);
+        HeavyWorkLimiter limiter = limiter(1, 4);
+
+        assertThat(limiter.tryAcquire()).isNotNull();
+        assertThat(limiter.tryAcquire()).isNull();
+        assertThat(extra("low_heap")).isEqualTo(1.0);
+        assertThat(extra("allow")).isZero();
+    }
+
+    @Test
+    void 힙_여유가_기준과_같으면_받는다() {
+        host.available = 300 * MIB;
+        host.heapFree = OptionalDouble.of(16 * MIB);
+        HeavyWorkLimiter limiter = limiter(1, 2);
+
+        assertThat(limiter.tryAcquire()).isNotNull();
+        assertThat(limiter.tryAcquire()).isNotNull();
+    }
+
+    @Test
+    void 힙_여유를_못_읽으면_더_주지_않는다() {
+        host.available = 300 * MIB;
+        host.heapFree = OptionalDouble.empty();
+        HeavyWorkLimiter limiter = limiter(1, 4);
+
+        assertThat(limiter.tryAcquire()).isNotNull();
+        assertThat(limiter.tryAcquire()).isNull();
+        assertThat(extra("unreadable")).isEqualTo(1.0);
+    }
+
+    @Test
+    void 힙_기준은_0_이상이어야_한다() {
+        assertThatThrownBy(() -> new MemoryHeadroomGate(host, 200, -1, 1.0, 50.0))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /** 뒤 작업은 100ms마다 다시 보지만, 더 준 자리 판단 지표는 한 번 기다리는 동안 처음 한 번만 센다(검증 지적 낮음). */
+    @Test
+    void 뒤_작업이_자리를_다시_봐도_더_준_자리_판단은_한_번만_센다() {
+        host.available = 100 * MIB;
+        HeavyWorkLimiter limiter = limiter(1, 2);
+        HeavyWorkLimiter.Permit held = limiter.tryAcquire();
+
+        assertThat(limiter.acquire(Duration.ofMillis(450))).isNull();
+
+        assertThat(extra("low_memory")).isEqualTo(1.0);
+        held.close();
     }
 
     @Test
@@ -175,6 +231,7 @@ class MemoryAwareHeavyWorkLimiterTest {
 
     private static final class FakeHost implements HostResources {
         double available = Double.NaN;
+        OptionalDouble heapFree = OptionalDouble.of(500 * MIB);
         OptionalDouble memoryPressure = OptionalDouble.of(0.0);
         OptionalDouble cpuPressure = OptionalDouble.of(0.0);
         int reads;
@@ -183,6 +240,11 @@ class MemoryAwareHeavyWorkLimiterTest {
         public OptionalDouble availableMemoryBytes() {
             reads++;
             return Double.isNaN(available) ? OptionalDouble.empty() : OptionalDouble.of(available);
+        }
+
+        @Override
+        public OptionalDouble heapFreeBytes() {
+            return heapFree;
         }
 
         @Override

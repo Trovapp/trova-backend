@@ -54,6 +54,7 @@ class HeavyWorkLimitsYamlTest {
         assertThat(props.getProperty(prefix + "enabled")).isEqualTo("${APP_HEAVY_PHOTO_MEMORY_AWARE:true}");
         assertThat(props.getProperty(prefix + "hard-max")).isEqualTo("${APP_HEAVY_PHOTO_HARD_MAX:4}");
         assertThat(props.getProperty(prefix + "min-free-mib")).isEqualTo("${APP_HEAVY_PHOTO_MIN_FREE_MIB:200}");
+        assertThat(props.getProperty(prefix + "min-heap-free-mib")).isEqualTo("${APP_HEAVY_PHOTO_MIN_HEAP_FREE_MIB:16}");
         assertThat(props.getProperty(prefix + "max-memory-pressure")).isEqualTo("${APP_HEAVY_PHOTO_MAX_MEMORY_PRESSURE:1.0}");
         assertThat(props.getProperty(prefix + "max-cpu-pressure")).isEqualTo("${APP_HEAVY_PHOTO_MAX_CPU_PRESSURE:50.0}");
 
@@ -69,6 +70,7 @@ class HeavyWorkLimitsYamlTest {
                 "${" + prefix + "enabled:true}",
                 "${" + prefix + "hard-max:4}",
                 "${" + prefix + "min-free-mib:200}",
+                "${" + prefix + "min-heap-free-mib:16}",
                 "${" + prefix + "max-memory-pressure:1.0}",
                 "${" + prefix + "max-cpu-pressure:50.0}");
     }

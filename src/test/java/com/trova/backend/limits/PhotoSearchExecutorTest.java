@@ -43,7 +43,8 @@ class PhotoSearchExecutorTest {
 
     @Test
     void 남은_메모리_기준을_켜면_스레드는_하드_상한_개다() {
-        MemoryHeadroomGate gate = new MemoryHeadroomGate(new CgroupHostResources(Path.of("none"), Path.of("none")), 200, 1.0, 50.0);
+        MemoryHeadroomGate gate = new MemoryHeadroomGate(new CgroupHostResources(Path.of("none"), Path.of("none")), 200, 16,
+                1.0, 50.0);
         HeavyWorkLimiter limiter = new HeavyWorkLimiter("photo", 2, 4, gate, Duration.ofMillis(10), 30, 8,
                 new SimpleMeterRegistry());
         PhotoSearchExecutor executor = new HeavyWorkLimitsConfig().photoSearchExecutor(limiter);

@@ -77,4 +77,12 @@ class CgroupHostResourcesTest {
         assertThat(host.memoryPressureSomeAvg10()).isEqualTo(OptionalDouble.empty());
         assertThat(host.cpuPressureSomeAvg10()).isEqualTo(OptionalDouble.empty());
     }
+
+    @Test
+    void 힙_여유는_파일과_상관없이_지금_JVM에서_읽는다() {
+        CgroupHostResources host = new CgroupHostResources(dir.resolve("none"), dir.resolve("none"));
+
+        assertThat(host.heapFreeBytes()).isPresent();
+        assertThat(host.heapFreeBytes().getAsDouble()).isGreaterThanOrEqualTo(0);
+    }
 }

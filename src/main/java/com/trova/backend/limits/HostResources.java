@@ -11,6 +11,12 @@ public interface HostResources {
     /** 새로 쓸 수 있는 메모리(바이트). */
     OptionalDouble availableMemoryBytes();
 
+    /**
+     * JVM 힙 여유(바이트) — 서버 메모리가 남아도 힙(-Xmx)이 차면 OutOfMemoryError로 앱이 내려가므로 따로 본다(T83 수정 1).
+     * 운영 구현은 {@link JvmHeapHeadroom#current()}(old 세대 상한 − 사용).
+     */
+    OptionalDouble heapFreeBytes();
+
     /** PSI memory some avg10(%) — 최근 10초 동안 메모리를 기다리며 멈춘 시간 비율. */
     OptionalDouble memoryPressureSomeAvg10();
 

@@ -121,8 +121,8 @@ public class HeavyWorkLimiter {
 
     private static Counter extraCounter(MeterRegistry registry, String lane, String outcome) {
         return Counter.builder("trova.heavy.extra")
-                .description("기본 자리가 차서 남은 메모리로 더 줄지 본 결과(outcome: allow·low_memory·memory_pressure·"
-                        + "cpu_pressure·unreadable·hard_max)")
+                .description("기본 자리가 차서 남은 메모리로 더 줄지 본 결과(outcome: allow·low_memory·low_heap·"
+                        + "memory_pressure·cpu_pressure·unreadable·hard_max)")
                 .tag("lane", lane)
                 .tag("outcome", outcome)
                 .register(registry);
@@ -133,7 +133,7 @@ public class HeavyWorkLimiter {
      * 기본 자리가 차 있으면 남은 메모리를 보고 하드 상한까지 더 준다(T83). 그래도 없으면 기본 자리를 wait만큼 기다린다.
      */
     public Permit tryAcquire() {
-        Permit permit = semaphore.tryAcquire() ? granted(semaphore) : tryExtra();
+        Permit permit = semaphore.tryAcquire() ? granted(semaphore) : tryExtra(true);
         if (permit == null) {
             permit = acquireWithin(waitNanos);
         }
@@ -143,25 +143,37 @@ public class HeavyWorkLimiter {
         return permit;
     }
 
-    /** 기본 자리 위의 자리: 하드 상한 안이고 남은 메모리 판단이 ALLOW일 때만. 기다리지 않는다. */
-    private Permit tryExtra() {
+    /**
+     * 기본 자리 위의 자리: 하드 상한 안이고 남은 메모리 판단이 ALLOW일 때만. 기다리지 않는다.
+     *
+     * @param count 판단 결과를 trova.heavy.extra에 셀지 — 뒤 작업이 같은 기다림에서 다시 볼 때는 세지 않는다(한 번 기다림 = 한 번)
+     */
+    private Permit tryExtra(boolean count) {
         if (gate == null) {
             return null;
         }
         if (extra.availablePermits() == 0) {
-            extraHardMax.increment();
+            countHardMax(count);
             return null;
         }
         MemoryHeadroomGate.Decision decision = gate.decide();
-        extraDecisions.get(decision).increment();
+        if (count) {
+            extraDecisions.get(decision).increment();
+        }
         if (decision != MemoryHeadroomGate.Decision.ALLOW) {
             return null;
         }
         if (!extra.tryAcquire()) {
-            extraHardMax.increment();
+            countHardMax(count);
             return null;
         }
         return granted(extra);
+    }
+
+    private void countHardMax(boolean count) {
+        if (count) {
+            extraHardMax.increment();
+        }
     }
 
     private Permit granted(Semaphore source) {
@@ -176,12 +188,14 @@ public class HeavyWorkLimiter {
      */
     public Permit acquire(Duration maxWait) {
         long deadline = System.nanoTime() + Math.max(0, maxWait.toNanos());
+        boolean firstExtraLook = true;
         while (true) {
             if (!semaphore.hasQueuedThreads()) {
-                Permit permit = semaphore.tryAcquire() ? granted(semaphore) : tryExtra();
+                Permit permit = semaphore.tryAcquire() ? granted(semaphore) : tryExtra(firstExtraLook);
                 if (permit != null) {
                     return permit;
                 }
+                firstExtraLook = false;
             }
             long remaining = deadline - System.nanoTime();
             if (remaining <= 0) {

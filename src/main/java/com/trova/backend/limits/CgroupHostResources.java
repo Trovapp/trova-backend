@@ -43,6 +43,12 @@ public class CgroupHostResources implements HostResources {
         return kib.isPresent() ? OptionalDouble.of(kib.getAsDouble() * 1024) : OptionalDouble.empty();
     }
 
+    /** 파일이 아니라 지금 JVM의 메모리 영역에서 읽는다(캐시하지 않음 — 메서드 호출이라 싸다). */
+    @Override
+    public OptionalDouble heapFreeBytes() {
+        return JvmHeapHeadroom.current();
+    }
+
     @Override
     public OptionalDouble memoryPressureSomeAvg10() {
         return pressure("memory");
