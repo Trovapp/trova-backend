@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.trova.backend.recommendation.GapRecommendationTimeBreakdownTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-10T06:14:16.752Z" hostname="BOOK-SQ31JOHR76" time="733.6">
+  <properties/>
+  <testcase name="응답_종류별로_전체_시간을_SQL과_외부_호출과_나머지로_나눈다()" classname="com.trova.backend.recommendation.GapRecommendationTimeBreakdownTest" time="535.653"/>
+  <testcase name="묶음_개인화_SQL의_DB_안_시간을_신호_수와_후보_수별로_잰다()" classname="com.trova.backend.recommendation.GapRecommendationTimeBreakdownTest" time="167.664"/>
+  <system-out><![CDATA[15:14:17.046 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.trova.backend.TrovaBackendApplication for test class com.trova.backend.recommendation.GapRecommendationTimeBreakdownTest
+15:14:17.181 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.trova.backend.TrovaBackendApplication for test class com.trova.backend.recommendation.GapRecommendationTimeBreakdownTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-10T15:14:17.796+09:00  INFO 50712 --- [    Test worker] org.testcontainers.DockerClientFactory   : Testcontainers version: 2.0.5
+2026-12-10T15:14:18.095+09:00  INFO 50712 --- [    Test worker] o.t.d.DockerClientProviderStrategy       : Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+2026-12-10T15:14:23.583+09:00  INFO 50712 --- [    Test worker] o.t.d.DockerClientProviderStrategy       : Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+2026-12-10T15:14:23.587+09:00  INFO 50712 --- [    Test worker] org.testcontainers.DockerClientFactory   : Docker host IP address is localhost
+2026-12-10T15:14:23.611+09:00  INFO 50712 --- [    Test worker] org.testcontainers.DockerClientFactory   : Connected to docker: 
+  Server Version: 29.10.1
+  API Version: 1.57
+  Operating System: Docker Desktop
+  Total Memory: 15739 MB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+2026-12-10T15:14:23.728+09:00  INFO 50712 --- [    Test worker] tc.testcontainers/ryuk:0.14.0            : Creating container for image: testcontainers/ryuk:0.14.0
+2026-12-10T15:14:23.859+09:00  INFO 50712 --- [    Test worker] o.t.utility.RegistryAuthLocator          : Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+2026-12-10T15:14:24.038+09:00  INFO 50712 --- [    Test worker] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 is starting: e692fc6dda485000715535978c116acb10acdbb75723de7133fd451abf2c3eb9
+2026-12-10T15:14:24.435+09:00  INFO 50712 --- [    Test worker] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 started in PT0.706906S
+2026-12-10T15:14:24.443+09:00  INFO 50712 --- [    Test worker] o.t.utility.RyukResourceReaper           : Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+2026-12-10T15:14:24.444+09:00  INFO 50712 --- [    Test worker] org.testcontainers.DockerClientFactory   : Checking the system...
+2026-12-10T15:14:24.445+09:00  INFO 50712 --- [    Test worker] org.testcontainers.DockerClientFactory   : ✔︎ Docker server version should be at least 1.6.0
+2026-12-10T15:14:24.446+09:00  INFO 50712 --- [    Test worker] tc.pgvector/pgvector:0.8.1-pg17          : Creating container for image: pgvector/pgvector:0.8.1-pg17
+2026-12-10T15:14:24.593+09:00  INFO 50712 --- [    Test worker] tc.pgvector/pgvector:0.8.1-pg17          : Container pgvector/pgvector:0.8.1-pg17 is starting: 5b0fb277cee8beea0f5729159c4ade00c31b5a09098a06115f9be71495a155f9
+2026-12-10T15:14:25.870+09:00  INFO 50712 --- [    Test worker] tc.pgvector/pgvector:0.8.1-pg17          : Container pgvector/pgvector:0.8.1-pg17 started in PT1.4231496S
+2026-12-10T15:14:25.871+09:00  INFO 50712 --- [    Test worker] tc.pgvector/pgvector:0.8.1-pg17          : Container is started (JDBC URL: jdbc:postgresql://localhost:56538/test?loggerLevel=OFF)
+2026-12-10T15:14:25.890+09:00  INFO 50712 --- [    Test worker] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Pulling docker image: ghcr.io/shopify/toxiproxy:2.9.0. Please be patient; this may take some time but only needs to be done once.
+2026-12-10T15:14:25.962+09:00  INFO 50712 --- [    Test worker] o.t.utility.RegistryAuthLocator          : Credential helper/store (docker-credential-desktop) does not have credentials for ghcr.io
+2026-12-10T15:14:26.872+09:00  INFO 50712 --- [tream-763684208] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Starting to pull image
+2026-12-10T15:14:26.893+09:00  INFO 50712 --- [tream-763684208] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+2026-12-10T15:14:28.282+09:00  INFO 50712 --- [tream-763684208] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Pulling image layers:  1 pending,  1 downloaded,  0 extracted, (4 MB/? MB)
+2026-12-10T15:14:28.382+09:00  INFO 50712 --- [tream-763684208] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Pulling image layers:  0 pending,  2 downloaded,  0 extracted, (4 MB/6 MB)
+2026-12-10T15:14:28.383+09:00  INFO 50712 --- [tream-763684208] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Pulling image layers:  0 pending,  2 downloaded,  1 extracted, (4 MB/6 MB)
+2026-12-10T15:14:28.439+09:00  INFO 50712 --- [tream-763684208] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Pulling image layers:  0 pending,  2 downloaded,  2 extracted, (4 MB/6 MB)
+2026-12-10T15:14:28.441+09:00  INFO 50712 --- [    Test worker] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Image ghcr.io/shopify/toxiproxy:2.9.0 pull took PT2.5499339S
+2026-12-10T15:14:28.441+09:00  INFO 50712 --- [tream-763684208] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Pull complete. 2 layers, pulled in 1s (downloaded 4 MB at 4 MB/s)
+2026-12-10T15:14:28.482+09:00  INFO 50712 --- [    Test worker] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Creating container for image: ghcr.io/shopify/toxiproxy:2.9.0
+2026-12-10T15:14:28.567+09:00  INFO 50712 --- [    Test worker] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Container ghcr.io/shopify/toxiproxy:2.9.0 is starting: 57de7656ab54e292a984df92f16430b16b544cfb60a40500c4c30628032a0846
+2026-12-10T15:14:28.833+09:00  INFO 50712 --- [    Test worker] o.t.c.wait.strategy.HttpWaitStrategy     : /exciting_bardeen: Waiting for 60 seconds for URL: http://localhost:56550/version (where port 56550 maps to container port 8474)
+2026-12-10T15:14:28.853+09:00  INFO 50712 --- [    Test worker] tc.ghcr.io/shopify/toxiproxy:2.9.0       : Container ghcr.io/shopify/toxiproxy:2.9.0 started in PT0.3700368S
+2026-12-10T15:14:31.515+09:00  INFO 50712 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-10T15:14:31.938+09:00  INFO 50712 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 408 ms. Found 29 JPA repository interfaces.
+2026-12-10T15:14:36.184+09:00  INFO 50712 --- [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-10T15:14:36.533+09:00  INFO 50712 --- [    Test worker] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-10T15:14:37.456+09:00  INFO 50712 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-10T15:14:37.533+09:00  INFO 50712 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T15:14:37.752+09:00  INFO 50712 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1df1bd44
+2026-12-10T15:14:37.756+09:00  INFO 50712 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T15:14:37.887+09:00  INFO 50712 --- [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:56549/test]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.8
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-10T15:14:39.969+09:00  INFO 50712 --- [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-10T15:14:40.190+09:00  INFO 50712 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T15:14:40.356+09:00  INFO 50712 --- [    Test worker] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-10T15:14:44.491+09:00  INFO 50712 --- [    Test worker] com.trova.backend.push.VapidKeys         : 웹 푸시 꺼짐: VAPID 키가 설정되지 않았어요
+2026-12-10T15:14:46.450+09:00  INFO 50712 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-10T15:14:46.451+09:00  INFO 50712 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T15:14:46.470+09:00  INFO 50712 --- [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-10T15:14:46.484+09:00  INFO 50712 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 33 ms
+2026-12-10T15:14:46.732+09:00  INFO 50712 --- [    Test worker] c.trova.backend.config.HostProcMetrics   : 서버 지표 건너뜀: \proc/meminfo 없음
+T78 breakdown {scenario=none, description=빈 시간 없음(19:00-20:00, 20:20-20:45), dbLatencyMs=0, n=30, meanMs=3.31, p50Ms=3.176, p95Ms=5.12, sqlPerRequestMetric=1.0, jdbcExecCount=1.0, jdbcExecMs=0.849, jdbcConnOpCount=0.0, jdbcConnOpMs=0.0, externalCount=0.0, externalWallMs=0.0, externalOverlapMs=0.0, otherMs=2.46, recommendationsPerGap=[], exampleExternalCalls=[]}
+T78 breakdown {scenario=none, description=빈 시간 없음(19:00-20:00, 20:20-20:45), dbLatencyMs=30, n=30, meanMs=34.623, p50Ms=34.594, p95Ms=35.622, sqlPerRequestMetric=1.0, jdbcExecCount=1.0, jdbcExecMs=31.471, jdbcConnOpCount=0.0, jdbcConnOpMs=0.0, externalCount=0.0, externalWallMs=0.0, externalOverlapMs=0.0, otherMs=3.152, recommendationsPerGap=[], exampleExternalCalls=[]}
+T78 breakdown {scenario=g1c5, description=빈 시간 1개(10:00~21:00, 식당 검색), 후보 5개(카탈로그·임베딩 있음), dbLatencyMs=0, n=30, meanMs=359.173, p50Ms=358.908, p95Ms=368.352, sqlPerRequestMetric=6.0, jdbcExecCount=6.0, jdbcExecMs=69.437, jdbcConnOpCount=6.0, jdbcConnOpMs=1.259, externalCount=1.0, externalWallMs=280.713, externalOverlapMs=0.0, otherMs=7.763, recommendationsPerGap=[5], exampleExternalCalls=[{name=google-nearby(restaurant), startMs=3.529, durMs=284.736, thread=Test worker}]}
+T78 breakdown {scenario=g1c5, description=빈 시간 1개(10:00~21:00, 식당 검색), 후보 5개(카탈로그·임베딩 있음), dbLatencyMs=30, n=30, meanMs=696.164, p50Ms=697.587, p95Ms=706.077, sqlPerRequestMetric=6.0, jdbcExecCount=6.0, jdbcExecMs=345.71, jdbcConnOpCount=6.0, jdbcConnOpMs=62.717, externalCount=1.0, externalWallMs=279.179, externalOverlapMs=0.0, otherMs=8.558, recommendationsPerGap=[5], exampleExternalCalls=[{name=google-nearby(restaurant), startMs=33.083, durMs=273.763, thread=Test worker}]}
+T78 breakdown {scenario=g1c20, description=빈 시간 1개, 후보 20개(카탈로그·임베딩 있음), dbLatencyMs=0, n=30, meanMs=550.253, p50Ms=546.804, p95Ms=568.795, sqlPerRequestMetric=6.0, jdbcExecCount=6.0, jdbcExecMs=263.768, jdbcConnOpCount=6.0, jdbcConnOpMs=1.312, externalCount=1.0, externalWallMs=276.738, externalOverlapMs=0.0, otherMs=8.435, recommendationsPerGap=[20], exampleExternalCalls=[{name=google-nearby(restaurant), startMs=3.063, durMs=275.26, thread=Test worker}]}
+T78 breakdown {scenario=g1c20, description=빈 시간 1개, 후보 20개(카탈로그·임베딩 있음), dbLatencyMs=30, n=30, meanMs=891.123, p50Ms=889.923, p95Ms=918.792, sqlPerRequestMetric=6.0, jdbcExecCount=6.0, jdbcExecMs=540.657, jdbcConnOpCount=6.0, jdbcConnOpMs=62.744, externalCount=1.0, externalWallMs=278.254, externalOverlapMs=0.0, otherMs=9.469, recommendationsPerGap=[20], exampleExternalCalls=[{name=google-nearby(restaurant), startMs=36.562, durMs=275.569, thread=Test worker}]}
+T78 breakdown {scenario=g2c20, description=빈 시간 2개(10~11 any, 12~21 식당), 빈 시간마다 후보 20개, dbLatencyMs=0, n=30, meanMs=1078.569, p50Ms=1075.301, p95Ms=1107.826, sqlPerRequestMetric=11.0, jdbcExecCount=11.0, jdbcExecMs=508.526, jdbcConnOpCount=12.0, jdbcConnOpMs=2.431, externalCount=2.0, externalWallMs=554.887, externalOverlapMs=0.0, otherMs=12.726, recommendationsPerGap=[20, 20], exampleExternalCalls=[{name=google-nearby(any), startMs=2.233, durMs=277.942, thread=Test worker}, {name=google-nearby(restaurant), startMs=539.227, durMs=284.751, thread=Test worker}]}
+T78 breakdown {scenario=g2c20, description=빈 시간 2개(10~11 any, 12~21 식당), 빈 시간마다 후보 20개, dbLatencyMs=30, n=30, meanMs=1697.975, p50Ms=1691.125, p95Ms=1727.913, sqlPerRequestMetric=11.0, jdbcExecCount=11.0, jdbcExecMs=1004.048, jdbcConnOpCount=12.0, jdbcConnOpMs=125.401, externalCount=2.0, externalWallMs=553.853, externalOverlapMs=0.0, otherMs=14.674, recommendationsPerGap=[20, 20], exampleExternalCalls=[{name=google-nearby(any), startMs=33.564, durMs=276.318, thread=Test worker}, {name=google-nearby(restaurant), startMs=876.149, durMs=278.016, thread=Test worker}]}
+T78 breakdown {scenario=g3c20, description=빈 시간 3개(10~11, 12~13, 14~21), 빈 시간마다 후보 20개, dbLatencyMs=0, n=30, meanMs=1613.8, p50Ms=1608.207, p95Ms=1648.248, sqlPerRequestMetric=16.0, jdbcExecCount=16.0, jdbcExecMs=761.417, jdbcConnOpCount=18.0, jdbcConnOpMs=3.744, externalCount=3.0, externalWallMs=831.53, externalOverlapMs=0.0, otherMs=17.109, recommendationsPerGap=[20, 20, 20], exampleExternalCalls=[{name=google-nearby(any), startMs=2.412, durMs=280.808, thread=Test worker}, {name=google-nearby(restaurant), startMs=547.267, durMs=279.142, thread=Test worker}, {name=google-nearby(restaurant), startMs=1090.762, durMs=281.672, thread=Test worker}]}
+T78 breakdown {scenario=g3c20, description=빈 시간 3개(10~11, 12~13, 14~21), 빈 시간마다 후보 20개, dbLatencyMs=30, n=30, meanMs=2516.946, p50Ms=2516.53, p95Ms=2545.229, sqlPerRequestMetric=16.0, jdbcExecCount=16.0, jdbcExecMs=1477.655, jdbcConnOpCount=18.0, jdbcConnOpMs=187.936, externalCount=3.0, externalWallMs=832.584, externalOverlapMs=0.0, otherMs=18.771, recommendationsPerGap=[20, 20, 20], exampleExternalCalls=[{name=google-nearby(any), startMs=33.149, durMs=273.857, thread=Test worker}, {name=google-nearby(restaurant), startMs=908.447, durMs=284.534, thread=Test worker}, {name=google-nearby(restaurant), startMs=1730.19, durMs=271.811, thread=Test worker}]}
+T78 breakdown {scenario=g1c20cold, description=빈 시간 1개, 처음 보는 후보 20개(카탈로그 INSERT + 임베딩 생성), dbLatencyMs=0, n=16, meanMs=1572.707, p50Ms=1567.817, p95Ms=1604.1, sqlPerRequestMetric=48.0, jdbcExecCount=10.0, jdbcExecMs=280.343, jdbcConnOpCount=8.0, jdbcConnOpMs=2.832, externalCount=2.0, externalWallMs=1276.342, externalOverlapMs=0.0, otherMs=13.19, recommendationsPerGap=[20], exampleExternalCalls=[{name=google-nearby(restaurant), startMs=2.512, durMs=275.361, thread=Test worker}, {name=gemini-embed-batch(20), startMs=289.439, durMs=1001.303, thread=Test worker}]}
+T78 breakdown {scenario=g1c20cold, description=빈 시간 1개, 처음 보는 후보 20개(카탈로그 INSERT + 임베딩 생성), dbLatencyMs=30, n=16, meanMs=2133.949, p50Ms=2133.347, p95Ms=2164.359, sqlPerRequestMetric=48.0, jdbcExecCount=10.0, jdbcExecMs=687.961, jdbcConnOpCount=8.0, jdbcConnOpMs=125.388, externalCount=2.0, externalWallMs=1276.258, externalOverlapMs=0.0, otherMs=44.343, recommendationsPerGap=[20], exampleExternalCalls=[{name=google-nearby(restaurant), startMs=33.182, durMs=273.529, thread=Test worker}, {name=gemini-embed-batch(20), startMs=720.452, durMs=995.732, thread=Test worker}]}
+T78 explain {userIdIndex=false, signals=10, candidates=5, batch={executionMsMedian=8.122, executionMsMin=7.656, executionMsMax=9.685, planningMsMedian=0.181, sharedHitBlocks=953, sharedReadBlocks=0, rows=25}, batchCastOnce={executionMsMedian=1.488, executionMsMin=1.296, executionMsMax=2.218, planningMsMedian=0.147, sharedHitBlocks=668, sharedReadBlocks=0, rows=25}, legacyPerCandidate={embeddingTextMsPerCall=0.037, topSignalsMsPerCall=0.252, sumMsForAllCandidates=1.446, statements=10}}
+T78 explain {userIdIndex=false, signals=10, candidates=20, batch={executionMsMedian=30.423, executionMsMin=28.202, executionMsMax=35.009, planningMsMedian=0.187, sharedHitBlocks=3804, sharedReadBlocks=0, rows=100}, batchCastOnce={executionMsMedian=5.331, executionMsMin=4.818, executionMsMax=6.955, planningMsMedian=0.152, sharedHitBlocks=2664, sharedReadBlocks=0, rows=100}, legacyPerCandidate={embeddingTextMsPerCall=0.035, topSignalsMsPerCall=0.254, sumMsForAllCandidates=5.778, statements=40}}
+T78 explain {userIdIndex=false, signals=100, candidates=5, batch={executionMsMedian=70.38, executionMsMin=68.672, executionMsMax=71.324, planningMsMedian=0.182, sharedHitBlocks=7073, sharedReadBlocks=0, rows=25}, batchCastOnce={executionMsMedian=6.007, executionMsMin=5.8, executionMsMax=7.33, planningMsMedian=0.166, sharedHitBlocks=4088, sharedReadBlocks=0, rows=25}, legacyPerCandidate={embeddingTextMsPerCall=0.039, topSignalsMsPerCall=1.473, sumMsForAllCandidates=7.56, statements=10}}
+T78 explain {userIdIndex=false, signals=100, candidates=20, batch={executionMsMedian=279.018, executionMsMin=268.858, executionMsMax=280.876, planningMsMedian=0.193, sharedHitBlocks=28164, sharedReadBlocks=0, rows=100}, batchCastOnce={executionMsMedian=22.477, executionMsMin=21.241, executionMsMax=23.704, planningMsMedian=0.188, sharedHitBlocks=16224, sharedReadBlocks=0, rows=100}, legacyPerCandidate={embeddingTextMsPerCall=0.034, topSignalsMsPerCall=1.377, sumMsForAllCandidates=28.216, statements=40}}
+T78 explain {userIdIndex=false, signals=1000, candidates=5, batch={executionMsMedian=643.185, executionMsMin=635.492, executionMsMax=651.944, planningMsMedian=0.184, sharedHitBlocks=61073, sharedReadBlocks=0, rows=25}, batchCastOnce={executionMsMedian=20.557, executionMsMin=19.772, executionMsMax=25.068, planningMsMedian=0.171, sharedHitBlocks=31088, sharedReadBlocks=0, rows=25}, legacyPerCandidate={embeddingTextMsPerCall=0.035, topSignalsMsPerCall=4.578, sumMsForAllCandidates=23.065, statements=10}}
+T78 explain {userIdIndex=false, signals=1000, candidates=20, batch={executionMsMedian=2507.279, executionMsMin=2445.556, executionMsMax=2573.892, planningMsMedian=0.195, sharedHitBlocks=244164, sharedReadBlocks=0, rows=100}, batchCastOnce={executionMsMedian=77.499, executionMsMin=74.595, executionMsMax=84.049, planningMsMedian=0.179, sharedHitBlocks=124224, sharedReadBlocks=0, rows=100}, legacyPerCandidate={embeddingTextMsPerCall=0.033, topSignalsMsPerCall=4.369, sumMsForAllCandidates=88.029, statements=40}}
+T78 explain {userIdIndex=true, signals=10, candidates=5, batch={executionMsMedian=6.313, executionMsMin=6.128, executionMsMax=6.904, planningMsMedian=0.124, sharedHitBlocks=773, sharedReadBlocks=0, rows=25}, batchCastOnce={executionMsMedian=0.567, executionMsMin=0.545, executionMsMax=0.685, planningMsMedian=0.115, sharedHitBlocks=488, sharedReadBlocks=0, rows=25}}
+T78 explain {userIdIndex=true, signals=10, candidates=20, batch={executionMsMedian=26.116, executionMsMin=24.425, executionMsMax=28.24, planningMsMedian=0.171, sharedHitBlocks=3084, sharedReadBlocks=0, rows=100}, batchCastOnce={executionMsMedian=2.224, executionMsMin=2.128, executionMsMax=2.377, planningMsMedian=0.127, sharedHitBlocks=1944, sharedReadBlocks=0, rows=100}}
+T78 explain {userIdIndex=true, signals=100, candidates=5, batch={executionMsMedian=67.546, executionMsMin=63.417, executionMsMax=74.569, planningMsMedian=0.181, sharedHitBlocks=7036, sharedReadBlocks=0, rows=25}, batchCastOnce={executionMsMedian=4.869, executionMsMin=4.738, executionMsMax=5.459, planningMsMedian=0.13, sharedHitBlocks=4051, sharedReadBlocks=0, rows=25}}
+T78 explain {userIdIndex=true, signals=100, candidates=20, batch={executionMsMedian=267.664, executionMsMin=259.302, executionMsMax=282.238, planningMsMedian=0.182, sharedHitBlocks=28127, sharedReadBlocks=0, rows=100}, batchCastOnce={executionMsMedian=20.358, executionMsMin=19.551, executionMsMax=22.5, planningMsMedian=0.17, sharedHitBlocks=16187, sharedReadBlocks=0, rows=100}}
+T78 explain {userIdIndex=true, signals=1000, candidates=5, batch={executionMsMedian=634.158, executionMsMin=619.349, executionMsMax=650.303, planningMsMedian=0.181, sharedHitBlocks=61046, sharedReadBlocks=0, rows=25}, batchCastOnce={executionMsMedian=21.098, executionMsMin=20.212, executionMsMax=25.963, planningMsMedian=0.177, sharedHitBlocks=31061, sharedReadBlocks=0, rows=25}}
+T78 explain {userIdIndex=true, signals=1000, candidates=20, batch={executionMsMedian=2664.113, executionMsMin=2609.764, executionMsMax=2738.958, planningMsMedian=0.195, sharedHitBlocks=244137, sharedReadBlocks=0, rows=100}, batchCastOnce={executionMsMedian=94.307, executionMsMin=91.027, executionMsMax=99.149, planningMsMedian=0.214, sharedHitBlocks=124197, sharedReadBlocks=0, rows=100}}
+2026-12-10T15:26:30.369+09:00  INFO 50712 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T15:26:30.373+09:00  INFO 50712 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T15:26:30.379+09:00  INFO 50712 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\user\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.18.10\9426d28828bdcdf42666bb7a68c468279ea78f59\byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

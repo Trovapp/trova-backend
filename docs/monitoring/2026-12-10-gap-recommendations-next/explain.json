@@ -1,0 +1,306 @@
+{
+  "image" : "pgvector/pgvector:0.8.1-pg17",
+  "backgroundSignals" : 3000,
+  "method" : "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON), 예열 3회 뒤 10회 중앙값",
+  "results" : [ {
+    "userIdIndex" : false,
+    "signals" : 10,
+    "candidates" : 5,
+    "batch" : {
+      "executionMsMedian" : 8.122,
+      "executionMsMin" : 7.656,
+      "executionMsMax" : 9.685,
+      "planningMsMedian" : 0.181,
+      "sharedHitBlocks" : 953,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 1.488,
+      "executionMsMin" : 1.296,
+      "executionMsMax" : 2.218,
+      "planningMsMedian" : 0.147,
+      "sharedHitBlocks" : 668,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    },
+    "legacyPerCandidate" : {
+      "embeddingTextMsPerCall" : 0.037,
+      "topSignalsMsPerCall" : 0.252,
+      "sumMsForAllCandidates" : 1.446,
+      "statements" : 10
+    }
+  }, {
+    "userIdIndex" : false,
+    "signals" : 10,
+    "candidates" : 20,
+    "batch" : {
+      "executionMsMedian" : 30.423,
+      "executionMsMin" : 28.202,
+      "executionMsMax" : 35.009,
+      "planningMsMedian" : 0.187,
+      "sharedHitBlocks" : 3804,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 5.331,
+      "executionMsMin" : 4.818,
+      "executionMsMax" : 6.955,
+      "planningMsMedian" : 0.152,
+      "sharedHitBlocks" : 2664,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    },
+    "legacyPerCandidate" : {
+      "embeddingTextMsPerCall" : 0.035,
+      "topSignalsMsPerCall" : 0.254,
+      "sumMsForAllCandidates" : 5.778,
+      "statements" : 40
+    }
+  }, {
+    "userIdIndex" : false,
+    "signals" : 100,
+    "candidates" : 5,
+    "batch" : {
+      "executionMsMedian" : 70.38,
+      "executionMsMin" : 68.672,
+      "executionMsMax" : 71.324,
+      "planningMsMedian" : 0.182,
+      "sharedHitBlocks" : 7073,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 6.007,
+      "executionMsMin" : 5.8,
+      "executionMsMax" : 7.33,
+      "planningMsMedian" : 0.166,
+      "sharedHitBlocks" : 4088,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    },
+    "legacyPerCandidate" : {
+      "embeddingTextMsPerCall" : 0.039,
+      "topSignalsMsPerCall" : 1.473,
+      "sumMsForAllCandidates" : 7.56,
+      "statements" : 10
+    }
+  }, {
+    "userIdIndex" : false,
+    "signals" : 100,
+    "candidates" : 20,
+    "batch" : {
+      "executionMsMedian" : 279.018,
+      "executionMsMin" : 268.858,
+      "executionMsMax" : 280.876,
+      "planningMsMedian" : 0.193,
+      "sharedHitBlocks" : 28164,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 22.477,
+      "executionMsMin" : 21.241,
+      "executionMsMax" : 23.704,
+      "planningMsMedian" : 0.188,
+      "sharedHitBlocks" : 16224,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    },
+    "legacyPerCandidate" : {
+      "embeddingTextMsPerCall" : 0.034,
+      "topSignalsMsPerCall" : 1.377,
+      "sumMsForAllCandidates" : 28.216,
+      "statements" : 40
+    }
+  }, {
+    "userIdIndex" : false,
+    "signals" : 1000,
+    "candidates" : 5,
+    "batch" : {
+      "executionMsMedian" : 643.185,
+      "executionMsMin" : 635.492,
+      "executionMsMax" : 651.944,
+      "planningMsMedian" : 0.184,
+      "sharedHitBlocks" : 61073,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 20.557,
+      "executionMsMin" : 19.772,
+      "executionMsMax" : 25.068,
+      "planningMsMedian" : 0.171,
+      "sharedHitBlocks" : 31088,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    },
+    "legacyPerCandidate" : {
+      "embeddingTextMsPerCall" : 0.035,
+      "topSignalsMsPerCall" : 4.578,
+      "sumMsForAllCandidates" : 23.065,
+      "statements" : 10
+    }
+  }, {
+    "userIdIndex" : false,
+    "signals" : 1000,
+    "candidates" : 20,
+    "batch" : {
+      "executionMsMedian" : 2507.279,
+      "executionMsMin" : 2445.556,
+      "executionMsMax" : 2573.892,
+      "planningMsMedian" : 0.195,
+      "sharedHitBlocks" : 244164,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 77.499,
+      "executionMsMin" : 74.595,
+      "executionMsMax" : 84.049,
+      "planningMsMedian" : 0.179,
+      "sharedHitBlocks" : 124224,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    },
+    "legacyPerCandidate" : {
+      "embeddingTextMsPerCall" : 0.033,
+      "topSignalsMsPerCall" : 4.369,
+      "sumMsForAllCandidates" : 88.029,
+      "statements" : 40
+    }
+  }, {
+    "userIdIndex" : true,
+    "signals" : 10,
+    "candidates" : 5,
+    "batch" : {
+      "executionMsMedian" : 6.313,
+      "executionMsMin" : 6.128,
+      "executionMsMax" : 6.904,
+      "planningMsMedian" : 0.124,
+      "sharedHitBlocks" : 773,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 0.567,
+      "executionMsMin" : 0.545,
+      "executionMsMax" : 0.685,
+      "planningMsMedian" : 0.115,
+      "sharedHitBlocks" : 488,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    }
+  }, {
+    "userIdIndex" : true,
+    "signals" : 10,
+    "candidates" : 20,
+    "batch" : {
+      "executionMsMedian" : 26.116,
+      "executionMsMin" : 24.425,
+      "executionMsMax" : 28.24,
+      "planningMsMedian" : 0.171,
+      "sharedHitBlocks" : 3084,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 2.224,
+      "executionMsMin" : 2.128,
+      "executionMsMax" : 2.377,
+      "planningMsMedian" : 0.127,
+      "sharedHitBlocks" : 1944,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    }
+  }, {
+    "userIdIndex" : true,
+    "signals" : 100,
+    "candidates" : 5,
+    "batch" : {
+      "executionMsMedian" : 67.546,
+      "executionMsMin" : 63.417,
+      "executionMsMax" : 74.569,
+      "planningMsMedian" : 0.181,
+      "sharedHitBlocks" : 7036,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 4.869,
+      "executionMsMin" : 4.738,
+      "executionMsMax" : 5.459,
+      "planningMsMedian" : 0.13,
+      "sharedHitBlocks" : 4051,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    }
+  }, {
+    "userIdIndex" : true,
+    "signals" : 100,
+    "candidates" : 20,
+    "batch" : {
+      "executionMsMedian" : 267.664,
+      "executionMsMin" : 259.302,
+      "executionMsMax" : 282.238,
+      "planningMsMedian" : 0.182,
+      "sharedHitBlocks" : 28127,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 20.358,
+      "executionMsMin" : 19.551,
+      "executionMsMax" : 22.5,
+      "planningMsMedian" : 0.17,
+      "sharedHitBlocks" : 16187,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    }
+  }, {
+    "userIdIndex" : true,
+    "signals" : 1000,
+    "candidates" : 5,
+    "batch" : {
+      "executionMsMedian" : 634.158,
+      "executionMsMin" : 619.349,
+      "executionMsMax" : 650.303,
+      "planningMsMedian" : 0.181,
+      "sharedHitBlocks" : 61046,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 21.098,
+      "executionMsMin" : 20.212,
+      "executionMsMax" : 25.963,
+      "planningMsMedian" : 0.177,
+      "sharedHitBlocks" : 31061,
+      "sharedReadBlocks" : 0,
+      "rows" : 25
+    }
+  }, {
+    "userIdIndex" : true,
+    "signals" : 1000,
+    "candidates" : 20,
+    "batch" : {
+      "executionMsMedian" : 2664.113,
+      "executionMsMin" : 2609.764,
+      "executionMsMax" : 2738.958,
+      "planningMsMedian" : 0.195,
+      "sharedHitBlocks" : 244137,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    },
+    "batchCastOnce" : {
+      "executionMsMedian" : 94.307,
+      "executionMsMin" : 91.027,
+      "executionMsMax" : 99.149,
+      "planningMsMedian" : 0.214,
+      "sharedHitBlocks" : 124197,
+      "sharedReadBlocks" : 0,
+      "rows" : 100
+    }
+  } ]
+}
