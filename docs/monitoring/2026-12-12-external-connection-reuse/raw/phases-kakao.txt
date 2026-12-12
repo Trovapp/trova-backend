@@ -1,0 +1,12 @@
+ConnectionProbe.java:129: warning: [deprecation] URL(String) in URL has been deprecated
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(url).openConnection();
+                                                       ^
+1 warning
+phases target=kakao status=401 dns=14ms tcp=12ms tls=246ms request=36ms 새연결합계=309ms | 재사용요청=7ms
+phases target=kakao status=401 dns=0ms tcp=11ms tls=13ms request=60ms 새연결합계=85ms | 재사용요청=7ms
+phases target=kakao status=401 dns=0ms tcp=7ms tls=17ms request=58ms 새연결합계=83ms | 재사용요청=5ms
+phases target=kakao status=401 dns=0ms tcp=5ms tls=18ms request=51ms 새연결합계=75ms | 재사용요청=7ms
+phases target=kakao status=401 dns=0ms tcp=6ms tls=12ms request=57ms 새연결합계=76ms | 재사용요청=6ms
+phases target=kakao status=401 dns=0ms tcp=5ms tls=15ms request=54ms 새연결합계=75ms | 재사용요청=6ms
+phases target=kakao status=401 dns=0ms tcp=5ms tls=8ms request=53ms 새연결합계=67ms | 재사용요청=5ms
+phases target=kakao status=401 dns=0ms tcp=6ms tls=14ms request=53ms 새연결합계=74ms | 재사용요청=8ms

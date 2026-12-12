@@ -3810,3 +3810,23 @@ Linux ARM64·JDK 21에서 외부 네트워크를 끄고 최종 소스의 `./grad
 결과(윈도우 도커, ABBA ×4, 16개 시나리오): 빈 시간 1개 평균 238.9 → 176.5ms · p95 430.5 → 368.5ms, 대안 장소 434.1 → 181.5ms · p95 605.1 → 352.9ms, 응답 SHA-256 16개 모두 같음. 전체 빌드 테스트 2,057개 실패 0. p95 400ms를 넘는 남은 5개(빈 시간 3개, Google 느림, 카탈로그 4만·신호 1,000)는 Google 직렬 대기(ADR 0057)와 개인화 SQL 계산 몫이다. 숫자·비교는 `docs/monitoring/2026-12-11-gap-latency-2/README.md`.
 
 남은 것: 빈 시간 여러 개의 Google 대기(ADR 0057 결정 필요), 신호 많은 사용자의 개인화 SQL, 운영 배포 뒤 지표 확인.
+
+## 2026-12-12 Google·카카오 외부 호출 연결 재사용 (T85)
+
+먼저 가설을 쟀다(키 없는 요청, Google 403·카카오 401 — 과금 없음). HttpURLConnection은 서버가 Keep-Alive 헤더를 주지 않아 쉬는 연결을 5초만 두고, 6초 간격부터 매번 새 연결(Google 재사용 72~83ms → 새 연결 152~321ms)이었다. 서버는 Google 120초+, 카카오 60초 전후까지 연결을 살려 둔다. 운영 Google 응답의 두 무리(65~110 / 240~276ms)와 같은 모양이라 가설이 맞았다.
+
+고른 것: JDK HttpClient(`JdkClientHttpRequestFactory`, 새 의존성 없음, HTTP/1.1 고정 — #253 HTTP/2 운영 시간 초과 기록). Apache HC5는 의존성 추가, OkHttp는 Spring 7에 팩토리가 없고 전이 의존성뿐이라 뺐다. 운영 호출은 드물어 30초 기본 유지로는 부족해 `main()`에서 유지 90초, `ExternalConnectionWarmup`이 시작 직후와 45초마다 키 없는 `GET /`(404)로 연결을 유지한다(ADR 0072).
+
+확인: 로컬 HTTPS 시험 서버(SSLEngine 수 = 핸드셰이크 수)로 연속 재사용·예열 뒤 6초 첫 요청 재사용을 고정. main과 같은 HttpURLConnection으로 바꾸면 예열 테스트 2개 실패, 요청마다 새 HttpClient(재사용 끔)면 4개 모두 실패. 측정 후: 45초 유지 요청과 함께 240초 간격까지 모두 재사용(67~95ms), 유지 요청 없으면 120초에서 NEW 306ms.
+
+배운 것: 시험 하네스에서 `SSLContext.getSocketFactory()`는 부를 때마다 새 객체라 HttpURLConnection 연결 캐시가 맞지 않아 재사용이 0이 된다 — 같은 팩토리 인스턴스를 써야 한다. 윈도우에서 java 출력을 파일로 돌리면 CP949로 저장된다(`-Dstdout.encoding=UTF-8`).
+
+남은 것: 운영 배포 뒤 `api_call_logs` Google 응답 분포가 한 무리로 모이는지(매니저), 다른 외부 클라이언트(`RestClientConfig` 사용처)는 그대로.
+
+### 수정 1 — PR #644 검증 지적 반영 (T85)
+
+`main()`의 `jdk.httpclient.keepalive.timeout=90`은 JVM 전체 static이라 웹 푸시(POST)·이미지 등 다른 JDK HttpClient 사용처에도 걸린다는 지적으로 지웠다. 대신 유지 주기를 JDK 21 기본 유지 시간 30초(측정: 25초 재사용·35초 NEW, `net.properties`에 덮어쓰는 값 없음)의 80%인 24초로 줄였다. 예열은 `app.external-warmup.enabled`가 비면 `app.instance-name=prod`에서만 켜지고(이 레포는 Spring 프로필을 쓰지 않음), 어떤 예외·Error든 경고 한 줄 뒤 다음 주기를 계속한다.
+
+확인: 시험 서버를 SSLServerSocket 기반으로 다시 써서 쉬는 연결 닫기 시간·헤더·본문 캡처·상태 지정·gzip 응답을 넣었다. 유지 시간·주기·간격을 1/10로 줄여 "24초 주기면 2분 간격에도 연결 하나", "예열 없으면 유지 시간 뒤 새 연결"을 고정. 두 클라이언트의 요청 내용·응답 해석·오류 처리 회귀 테스트 16+2개는 main의 HttpURLConnection으로 바꿔도 그대로 통과했다(요청 차이는 전송 라이브러리 헤더뿐 — 지금은 `Accept-Encoding: gzip, deflate`를 보내 압축 응답 풀기도 테스트로 고정). 변형 3개(주기 40초·유지 끔·Exception만 잡기) 모두 테스트 실패 확인 후 되돌림. 재측정(키 없음, 24초 유지): Google 1~240초 모두 재사용 75~85ms, 카카오는 대부분 재사용이고 9번 중 3번 간격과 무관한 NEW(약 40ms).
+
+배운 것: Spring 7 `JdkClientHttpRequestFactory`는 `Accept-Encoding: gzip, deflate`를 붙이고, RestClient는 `body(Class)`여도 Accept를 넣지 않는다(HttpURLConnection이 `Accept: */*`를 넣어 줬던 것).

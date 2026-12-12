@@ -40,6 +40,9 @@ app:
   # 시작 예열(#356)은 테스트에서 끈다 — RANDOM_PORT 테스트에 요청이 섞이지 않게. StartupWarmupTest가 직접 부른다.
   warmup:
     enabled: false
+  # 외부 연결 예열·유지(T85)는 테스트에서 끈다 — 테스트가 실제 Google·카카오에 요청을 보내지 않게.
+  external-warmup:
+    enabled: false
   # 멈춘 작업 다시 보내기(ADR 0043)는 테스트에서 끈다 — 다른 테스트가 남긴 PENDING 행을 실제 처리로 보내지 않게.
   # StuckJobRequeueServiceIntegrationTest가 켜서 직접 부른다.
   queue:
