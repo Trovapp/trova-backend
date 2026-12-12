@@ -1,0 +1,18 @@
+{
+  "name": "abba-t86-ahead3",
+  "description": "T86 사진 새 검색 이미지 받기 앞서 받기 3장 전/후. abba-t86(4장)과 같은 단계(사용자 10, 분석 0, 사진 4곳 동시)·같은 JAR이고, after만 APP_PHOTOS_KAKAO_FETCH_AHEAD=3(app_env_by_jar). 4장 맥 결과(raw/abba-mac)에서 받기 −36%(기준 절반 이하 미달)·GC 뒤 힙 최고 +7MiB·원본 받기 성공 수 감소가 보여 3장으로 다시 잰다. 볼 것: 로그 '장소 사진 새 검색 시간'의 이미지 받기(횟수)·줄이기(횟수 = 원본 받기 성공 수)·Gemini·합계, 사진 장수, 사진 준비 시간, 컨테이너 최대 메모리, GC 뒤 힙 최고, OOM. Gemini 남은 몫 32 = 4회차 × 사진 4 × 2(사진 1곳 1회 + 503 재시도 여유).",
+  "uses_gemini": true,
+  "gemini_per_analysis": 5,
+  "gemini_per_photo": 2,
+  "order": "before after after before",
+  "cooldown_s": 60,
+  "stop_after_failed_stage": false,
+  "fail_rule": {"no_response_ratio": 0.2, "any_5xx": true},
+  "app_env": {"APP_HEAVY_PHOTO_MEMORY_AWARE": "true"},
+  "app_env_by_jar": {"after": {"APP_PHOTOS_KAKAO_FETCH_AHEAD": "3"}},
+  "jar_note": "before = 4bbffd8e(T83 병합본, 앞서 받기 없음), after = d77fb261(T86, 앞서 받기). after의 앞서 받는 장 수는 app_env_by_jar로 3을 넘긴다(run_t83.py boot()가 회차 JAR 이름으로 넣고, before 회차에서는 키를 지워 compose 기본 4가 들어가지만 before JAR는 이 키를 모른다).",
+  "stages": [
+    {"name": "u10-a0-p4", "users": 10, "analyses": 0, "photos": 4, "photo_start_s": 60, "photo_ready_cap_s": 150,
+     "min_s": 240, "max_s": 600}
+  ]
+}

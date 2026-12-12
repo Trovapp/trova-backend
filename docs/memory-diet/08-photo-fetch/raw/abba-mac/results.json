@@ -1,0 +1,1021 @@
+{
+ "meta": {
+  "mode": "run",
+  "plan": "abba-t86",
+  "order": [
+   "before",
+   "after",
+   "after",
+   "before"
+  ],
+  "db_latency_ms": 31,
+  "started": 1797082745.755734,
+  "started_kst": "2026-12-12 22:39",
+  "jars": {
+   "before": "t86-before.jar",
+   "after": "t86-after.jar"
+  },
+  "app_env": {
+   "APP_HEAVY_PHOTO_MEMORY_AWARE": "true"
+  },
+  "head": "c3f69871f5483806a55e0196b8b430d8f2c0301d",
+  "window_override": "사용자 2026-12-12 22시 T86 Gemini 추가 승인(무료 한도 안, 17시 초기화 뒤)",
+  "gate_total_start": {
+   "gemini_forwarded": 0,
+   "gemini_blocked": 0,
+   "google_attempts": 0,
+   "kakao_forwarded": 0
+  },
+  "app_env_by_jar": {},
+  "toxiproxy": "lat\ttype=latency\tstream=downstream\ttoxicity=1.00\tattributes=[\tjitter=0\tlatency=31\t]",
+  "seed": [
+   " trips       |   300",
+   " itineraries |   600",
+   " trip_places |  2700",
+   " places      |    40",
+   "(5 rows)"
+  ],
+  "versions": {
+   "yt_dlp": "2026.08.19",
+   "python": "Python 3.14.4",
+   "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers"
+  },
+  "gate_total_end": {
+   "gemini_forwarded": 13,
+   "gemini_blocked": 0,
+   "google_attempts": 0,
+   "kakao_forwarded": 35
+  },
+  "finished": 1797084546.95621
+ },
+ "rows": [
+  {
+   "run": "r1-before",
+   "jar": "before",
+   "rep": 1,
+   "stage": "u10-a0-p4",
+   "users": 10,
+   "analyses": 0,
+   "photos": 4,
+   "gemini_allowance": 8,
+   "window": "시간 창 예외: 사용자 2026-12-12 22시 T86 Gemini 추가 승인(무료 한도 안, 17시 초기화 뒤)",
+   "budget": "단계 몫 8 ≤ 남은 전체 몫 120",
+   "t0": 1797082890.852273,
+   "t1": 1797083136.4177558,
+   "seconds": 246,
+   "k6": {
+    "browse": {
+     "ok": 1162,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 411,
+     "max_ms": 2358,
+     "total": 1162,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 4,
+     "c503": 13,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 13,
+     "p95_ms": 4461,
+     "max_ms": 4461,
+     "total": 17,
+     "no_response_ratio": 0.0
+    },
+    "photo_ready": {
+     "first_ok": 0,
+     "ready": 4,
+     "not_ready": 0,
+     "med_s": 44.4,
+     "max_s": 44.6
+    }
+   },
+   "jobs": [],
+   "analysis_done": 0,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": null,
+   "gate": {
+    "gemini_forwarded": 3,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 9,
+    "google_attempts": 0,
+    "by_caller": {
+     "java": 3
+    },
+    "experiment_total_after": 3
+   },
+   "api_call_logs": [
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 3
+    },
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 4
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-12T13:39:15.20213296Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 45,
+    "mem_current_max_mib": 498.8,
+    "mem_peak_mib": 500.8,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 341.5,
+    "vm_mem_available_min_mib": 6028.6,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 79.7,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.056,
+    "cpu_throttled_pct": 29.9,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 438.7,
+    "python_count_max": 0,
+    "python_rss_sum_max_mib": 0.0,
+    "ffmpeg_count_max": 0
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "200"
+      },
+      "value": "1158.6904621424796"
+     },
+     {
+      "metric": {
+       "status": "503"
+      },
+      "value": "10.13261005384928"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "13.766398378717104"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "4"
+     }
+    ],
+    "heavy_extra": [
+     {
+      "metric": {
+       "outcome": "allow"
+      },
+      "value": "2.1179074428795546"
+     },
+     {
+      "metric": {
+       "outcome": "cpu_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "hard_max"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_heap"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_memory"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "memory_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "unreadable"
+      },
+      "value": "0"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r2-after",
+   "jar": "after",
+   "rep": 2,
+   "stage": "u10-a0-p4",
+   "users": 10,
+   "analyses": 0,
+   "photos": 4,
+   "gemini_allowance": 8,
+   "window": "시간 창 예외: 사용자 2026-12-12 22시 T86 Gemini 추가 승인(무료 한도 안, 17시 초기화 뒤)",
+   "budget": "단계 몫 8 ≤ 남은 전체 몫 117",
+   "t0": 1797083340.523741,
+   "t1": 1797083586.084658,
+   "seconds": 246,
+   "k6": {
+    "browse": {
+     "ok": 1161,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 464,
+     "max_ms": 2724,
+     "total": 1161,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 4,
+     "c503": 13,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 13,
+     "p95_ms": 4098,
+     "max_ms": 4176,
+     "total": 17,
+     "no_response_ratio": 0.0
+    },
+    "photo_ready": {
+     "first_ok": 0,
+     "ready": 4,
+     "not_ready": 0,
+     "med_s": 44.2,
+     "max_s": 44.3
+    }
+   },
+   "jobs": [],
+   "analysis_done": 0,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": null,
+   "gate": {
+    "gemini_forwarded": 3,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 8,
+    "google_attempts": 0,
+    "by_caller": {
+     "java": 3
+    },
+    "experiment_total_after": 6
+   },
+   "api_call_logs": [
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 3
+    },
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 4
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-12T13:46:44.779760877Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 45,
+    "mem_current_max_mib": 506.0,
+    "mem_peak_mib": 508.3,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 334.9,
+    "vm_mem_available_min_mib": 6048.7,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 86.1,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.057,
+    "cpu_throttled_pct": 31.5,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 445.7,
+    "python_count_max": 0,
+    "python_rss_sum_max_mib": 0.0,
+    "ffmpeg_count_max": 0
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "200"
+      },
+      "value": "1156.5503471316729"
+     },
+     {
+      "metric": {
+       "status": "503"
+      },
+      "value": "10.179296066822962"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "13.815811344737625"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "4"
+     }
+    ],
+    "heavy_extra": [
+     {
+      "metric": {
+       "outcome": "allow"
+      },
+      "value": "2.1255094376519423"
+     },
+     {
+      "metric": {
+       "outcome": "cpu_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "hard_max"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_heap"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_memory"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "memory_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "unreadable"
+      },
+      "value": "0"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r3-after",
+   "jar": "after",
+   "rep": 3,
+   "stage": "u10-a0-p4",
+   "users": 10,
+   "analyses": 0,
+   "photos": 4,
+   "gemini_allowance": 8,
+   "window": "시간 창 예외: 사용자 2026-12-12 22시 T86 Gemini 추가 승인(무료 한도 안, 17시 초기화 뒤)",
+   "budget": "단계 몫 8 ≤ 남은 전체 몫 114",
+   "t0": 1797083789.593073,
+   "t1": 1797084035.24592,
+   "seconds": 246,
+   "k6": {
+    "browse": {
+     "ok": 1140,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 491,
+     "max_ms": 2697,
+     "total": 1140,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 4,
+     "c503": 13,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 13,
+     "p95_ms": 2912,
+     "max_ms": 2990,
+     "total": 17,
+     "no_response_ratio": 0.0
+    },
+    "photo_ready": {
+     "first_ok": 0,
+     "ready": 4,
+     "not_ready": 0,
+     "med_s": 42.9,
+     "max_s": 43.1
+    }
+   },
+   "jobs": [],
+   "analysis_done": 0,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": null,
+   "gate": {
+    "gemini_forwarded": 3,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 9,
+    "google_attempts": 0,
+    "by_caller": {
+     "java": 3
+    },
+    "experiment_total_after": 9
+   },
+   "api_call_logs": [
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 3
+    },
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 4
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-12T13:54:14.34165996Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 46,
+    "mem_current_max_mib": 512.1,
+    "mem_peak_mib": 512.9,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 328.7,
+    "vm_mem_available_min_mib": 6057.6,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 88.96,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.056,
+    "cpu_throttled_pct": 30.9,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 450.4,
+    "python_count_max": 0,
+    "python_rss_sum_max_mib": 0.0,
+    "ffmpeg_count_max": 0
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "200"
+      },
+      "value": "1143.4259044965224"
+     },
+     {
+      "metric": {
+       "status": "503"
+      },
+      "value": "9.910642443048896"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "13.531278472854952"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "4"
+     }
+    ],
+    "heavy_extra": [
+     {
+      "metric": {
+       "outcome": "allow"
+      },
+      "value": "2.0817351496699925"
+     },
+     {
+      "metric": {
+       "outcome": "cpu_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "hard_max"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_heap"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_memory"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "memory_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "unreadable"
+      },
+      "value": "0"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r4-before",
+   "jar": "before",
+   "rep": 4,
+   "stage": "u10-a0-p4",
+   "users": 10,
+   "analyses": 0,
+   "photos": 4,
+   "gemini_allowance": 8,
+   "window": "시간 창 예외: 사용자 2026-12-12 22시 T86 Gemini 추가 승인(무료 한도 안, 17시 초기화 뒤)",
+   "budget": "단계 몫 8 ≤ 남은 전체 몫 111",
+   "t0": 1797084239.6082098,
+   "t1": 1797084480.211173,
+   "seconds": 241,
+   "k6": {
+    "browse": {
+     "ok": 1115,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 478,
+     "max_ms": 2827,
+     "total": 1115,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 4,
+     "c503": 20,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 20,
+     "p95_ms": 3587,
+     "max_ms": 3587,
+     "total": 24,
+     "no_response_ratio": 0.0
+    },
+    "photo_ready": {
+     "first_ok": 0,
+     "ready": 4,
+     "not_ready": 0,
+     "med_s": 54.8,
+     "max_s": 55.0
+    }
+   },
+   "jobs": [],
+   "analysis_done": 0,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": null,
+   "gate": {
+    "gemini_forwarded": 4,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 9,
+    "google_attempts": 0,
+    "by_caller": {
+     "java": 4
+    },
+    "experiment_total_after": 13
+   },
+   "api_call_logs": [
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 4
+    },
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 4
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-12T14:01:43.339481626Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 43,
+    "mem_current_max_mib": 498.2,
+    "mem_peak_mib": 500.0,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 342.1,
+    "vm_mem_available_min_mib": 6032.6,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 88.39,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.062,
+    "cpu_throttled_pct": 40.7,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 438.4,
+    "python_count_max": 0,
+    "python_rss_sum_max_mib": 0.0,
+    "ffmpeg_count_max": 0
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "200"
+      },
+      "value": "1108.2568154949736"
+     },
+     {
+      "metric": {
+       "status": "503"
+      },
+      "value": "13.77677646447071"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "21.30754393294282"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "4"
+     }
+    ],
+    "heavy_extra": [
+     {
+      "metric": {
+       "outcome": "allow"
+      },
+      "value": "2.130754393294282"
+     },
+     {
+      "metric": {
+       "outcome": "cpu_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "hard_max"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_heap"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_memory"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "memory_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "unreadable"
+      },
+      "value": "0"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  }
+ ]
+}

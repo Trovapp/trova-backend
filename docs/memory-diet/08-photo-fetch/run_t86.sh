@@ -6,6 +6,7 @@
 #   bash docs/memory-diet/07-memory-aware-limits/reproduce/run_all.sh build-jar 4bbffd8e t86-before
 #   bash docs/memory-diet/07-memory-aware-limits/reproduce/run_all.sh build-jar <T86 커밋> t86-after
 #   bash docs/memory-diet/08-photo-fetch/run_t86.sh abba <전 JAR> <후 JAR> [결과 이름]     # 한국 시간 01~07시만(run_t83.py가 확인)
+#   bash docs/memory-diet/08-photo-fetch/run_t86.sh abba3 <전 JAR> <후 JAR> [결과 이름]    # after만 앞서 받기 3장(기본 이름 abba-mac-ahead3)
 #   bash docs/memory-diet/08-photo-fetch/run_t86.sh report <결과 이름>
 # 결과: docs/memory-diet/08-photo-fetch/raw/<결과 이름>/. 이미 있으면 멈춘다(덮지 않음).
 set -uo pipefail
@@ -30,6 +31,12 @@ case "$MODE" in
     "${RUN[@]}" run --plan "$HERE/plans/abba-t86.json" --jar "before=$BEFORE" --jar "after=$AFTER" \
       --order "before after after before" --out "$HERE/raw/$NAME"
     ;;
+  abba3)
+    # 같은 JAR, after만 앞서 받기 3장(plans/abba-t86-ahead3.json의 app_env_by_jar). 07 compose.yml이 APP_PHOTOS_KAKAO_FETCH_AHEAD를 넘긴다.
+    BEFORE="${2:?전 JAR}"; AFTER="${3:?후 JAR}"; NAME="${4:-abba-mac-ahead3}"; name_ok "$NAME"
+    "${RUN[@]}" run --plan "$HERE/plans/abba-t86-ahead3.json" --jar "before=$BEFORE" --jar "after=$AFTER" \
+      --order "before after after before" --out "$HERE/raw/$NAME"
+    ;;
   report) NAME="${2:?결과 이름}"; name_ok "$NAME"; "${RUN[@]}" report "$HERE/raw/$NAME" ;;
-  *) echo "사용: run_t86.sh abba <전 JAR> <후 JAR> [이름] | report <이름>"; exit 2 ;;
+  *) echo "사용: run_t86.sh abba|abba3 <전 JAR> <후 JAR> [이름] | report <이름>"; exit 2 ;;
 esac
