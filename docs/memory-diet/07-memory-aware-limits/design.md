@@ -92,3 +92,15 @@
 - `HeavyWorkLimitsYamlTest`: 키·환경 변수·기본값이 코드 `@Value` 기본값과 같음. `PhotoSearchExecutorTest`: 스레드 수 = 하드 상한.
 - 변경 전 코드(2df8148e)에서: 새 시험은 컴파일 오류 17개로 실패(`HostResources`·`MemoryHeadroomGate`·하드 상한 생성자 없음).
 - 변형 검사(모두 되돌림): 안전선 비교 뒤집기(`<` → `>`) → 6개 실패 / 안전선 조건 제거 → 3개 실패 / 하드 상한 제거(더 줄 자리 = hard-max)와 못 읽으면 ALLOW를 한 번에 → 3개 실패(하드 상한 시험 2개, 못 읽음 시험 1개 — 각 변형을 서로 다른 시험이 잡음).
+
+## 5. 결정 — 유지(운영 반영 후보) (2026-12-12, ABBA 2차)
+
+근거: [README "ABBA 2차 결과와 판정"](README.md#abba-2차-결과와-판정-2026-12-12-14391509-맥-docker), 원자료 `raw/abba2-mac/`(맥 Docker, 사진 4곳 동시·분석 0, 같은 JAR a5e10bcc로 before=`APP_HEAVY_PHOTO_MEMORY_AWARE=false`·after=`true`).
+
+- after 두 회차 모두 `trova.heavy.extra{outcome="allow"}` 2, 다른 outcome 0, heavy active 최대 4. 사진 준비 중앙값 before 57.6·52.9 → after 43.0·45.7(평균 −10.9초, −20%)로 before 두 회차 차이(4.7초)보다 커 미리 정한 기준을 충족했다.
+- 대가는 cgroup 남은 메모리 최저 약 6MiB(341·342 → 336·336), OOM·조회 503 0, PSI cpu 최대는 오르지 않음(before 88.47·86.81, after 82.98·86.64).
+- 1절의 "`busy`만 줄인다"가 원자료로 확인됐다: before `busy` 3·4 → after 0, `wait_timeout`은 6·8 → 14·13(모두 자리를 받아 첫 응답이 2초 대기 503).
+- 그래서 남은 메모리 기준 제한(기본 2 + 하드 상한 4, 안전선 200MiB, PSI memory 1.0%, PSI cpu 50%)을 **유지**한다. 기본 `true`는 이 브랜치 그대로 두고, **운영 반영은 별도 승인 뒤**에 한다.
+- CPU 조건(50%)에 대해 알게 된 것: 판단은 기본 자리가 찬 순간 한 번이고 avg10은 늦게 오른다. 2차에서 4곳이 함께 시작한 순간의 cgroup `cpu.pressure` some avg10은 6.72·5.69였고 83~88%는 자리를 준 뒤의 값이다 — 코드는 맞게 읽었다.
+  CPU 조건은 "이미 바쁠 때 더 주지 않기"이고 몰림이 만들 부하는 하드 상한이 막는다. 막는 가지(`cpu_pressure`)는 실험에서 한 번도 실행되지 않아 50은 여전히 잠정값이다. 위 2절 "알려진 한계"(quota 대기가 PSI에 안 잡힘)는 맥 Docker에서는 해당하지 않았다(포화 때 80대).
+- 남은 일: 운영 반영 때 `/proc/pressure/cpu`(steal)·MemAvailable 기준으로 같은 지표를 다시 보기, 분석이 겹칠 때의 안전선 확인, 사진 검색에서 가장 큰 단계인 이미지 받기(12건 합 190.7초, 줄이기 91.7초·Gemini 93.3초) 줄이기.
