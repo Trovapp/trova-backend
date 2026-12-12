@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import frames
@@ -40,6 +41,111 @@ class PickTest(unittest.TestCase):
         self.assertFalse(frames._seek_is_cheaper(times, [0.0, 10.0], picks))  # 10초마다 키프레임
         self.assertTrue(frames._seek_is_cheaper(times, [i / 30 for i in range(0, 600, 15)], picks))  # 0.5초마다
         self.assertFalse(frames._seek_is_cheaper(times, [], picks))
+
+
+class KeyframeSlotTest(unittest.TestCase):
+    """T87: 구간 안에 키프레임이 있으면 그 키프레임을, 없으면 예전 장면을 쓴다."""
+
+    def test_구간_안_키프레임_중_가운데에_가장_가까운_것을_고르고_없으면_비운다(self):
+        # 40초, 구간 5초(가운데 2.5·7.5·…), 키프레임 0·6·9·20·33초
+        slots = frames._keyframe_slots([0.0, 6.0, 9.0, 20.0, 33.0], 0.0, 5.0, 8)
+        self.assertEqual(slots, [0.0, 6.0, None, None, 20.0, None, 33.0, None])
+
+    def test_구간_경계의_키프레임은_뒤_구간에_속한다(self):
+        self.assertEqual(frames._keyframe_slots([5.0], 0.0, 5.0, 2), [None, 5.0])
+
+    def test_시작_시각이_0이_아니어도_구간을_시작_기준으로_나눈다(self):
+        self.assertEqual(frames._keyframe_slots([1.0, 3.9], 1.0, 2.0, 2), [1.0, 3.9])
+
+    def test_가운데에서_같은_거리면_앞의_것을_고른다(self):
+        self.assertEqual(frames._keyframe_slots([1.0, 4.0], 0.0, 5.0, 1), [1.0])
+
+    def test_키프레임_구간이_있으면_섞은_방식의_비용이_더_작다(self):
+        times = [i / 30 for i in range(32 * 30)]  # 32초 30fps, 5초마다 키프레임(운영 인스타)
+        keys = [float(k) for k in range(0, 32, 5)]
+        picks = frames._pick_like_fps_filter(times, 4.0, 8)
+        slots = frames._keyframe_slots(keys, 0.0, 4.0, len(picks))
+        self.assertEqual(sum(s is not None for s in slots), 7)
+        mixed = frames._mixed_cost(times, keys, picks, slots)
+        self.assertLess(mixed, frames._seek_cost(times, keys, picks) / 3)
+
+    def test_키프레임_구간이_없거나_드물어_비싸면_섞지_않는다(self):
+        times = [i / 30 for i in range(600)]  # 20초
+        picks = frames._pick_like_fps_filter(times, 2.5, 8)
+        # 키프레임 0초 하나: 첫 구간만 키프레임이고 나머지는 0초부터 풀어야 해 전체 디코딩보다 비싸다
+        self.assertIsNone(frames._mixed_plan(times, [0.0], picks, 0.0, 2.5, codec="h264"))
+        self.assertIsNone(frames._mixed_plan(times, [], picks, 0.0, 2.5, codec="h264"))
+
+    def test_32초_5초_키프레임_영상은_섞은_방식을_고른다(self):
+        times = [i / 30 for i in range(32 * 30)]
+        keys = [float(k) for k in range(0, 32, 5)]
+        picks = frames._pick_like_fps_filter(times, 4.0, 8)
+        self.assertEqual(frames._mixed_plan(times, keys, picks, 0.0, 4.0, codec="h264"),
+                         [0.0, 5.0, 10.0, 15.0, None, 20.0, 25.0, 30.0])
+
+    def test_끄면_섞지_않는다(self):
+        times = [i / 30 for i in range(32 * 30)]
+        keys = [float(k) for k in range(0, 32, 5)]
+        picks = frames._pick_like_fps_filter(times, 4.0, 8)
+        original = frames.KEYFRAME_PICKS
+        frames.KEYFRAME_PICKS = False
+        try:
+            self.assertIsNone(frames._mixed_plan(times, keys, picks, 0.0, 4.0, codec="h264"))
+        finally:
+            frames.KEYFRAME_PICKS = original
+
+
+class KeyframeCommandTest(unittest.TestCase):
+    def test_코덱마다_키프레임만_푸는_방법이_다르고_모르는_코덱은_쓰지_않는다(self):
+        # 로컬 측정(T87): h264는 디코더 단계(-skip_frame)만 맞게 동작(-discard는 장면이 빠짐), vp9 디코더는 -skip_frame을
+        # 무시해 모든 장면을 풀어서 읽기 단계(-discard)로 버려야 한다. 재 보지 않은 코덱(av1 등)은 예전 방식.
+        self.assertEqual(frames.KEYFRAME_ONLY_INPUT["h264"], ["-skip_frame", "nokey"])
+        self.assertEqual(frames.KEYFRAME_ONLY_INPUT["vp9"], ["-discard", "nokey"])
+        self.assertNotIn("av1", frames.KEYFRAME_ONLY_INPUT)
+        times = [i / 30 for i in range(32 * 30)]
+        keys = [float(k) for k in range(0, 32, 5)]
+        picks = frames._pick_like_fps_filter(times, 4.0, 8)
+        self.assertIsNone(frames._mixed_plan(times, keys, picks, 0.0, 4.0, codec="av1"))
+        self.assertIsNone(frames._mixed_plan(times, keys, picks, 0.0, 4.0, codec=None))
+        self.assertIsNotNone(frames._mixed_plan(times, keys, picks, 0.0, 4.0, codec="vp9"))
+
+    def test_패킷_시각과_함께_코덱_이름을_한_번에_읽는다(self):
+        out = "0.000000,K__\n0.033333,___\nh264\n5.000000,K__\n"
+        with unittest.mock.patch.object(frames.subprocess, "run",
+                                        return_value=subprocess.CompletedProcess([], 0, out, "")) as run:
+            self.assertEqual(frames._probe_packets(Path("v.mp4")), ([0.0, 0.033333, 5.0], [0.0, 5.0], "h264"))
+        self.assertEqual(run.call_count, 1)
+
+    def test_키프레임만_풀어_고른_시각만_줄여_저장한다(self):
+        cmd = frames._keyframe_command(Path("v.mp4"), Path("out"), [0.0, 6.0, 20.5], 512, "h264")
+        i = cmd.index("-i")
+        self.assertEqual(cmd[i - 5:i], ["-threads", "1", "-skip_frame", "nokey", "-copyts"])
+        vp9 = frames._keyframe_command(Path("v.mp4"), Path("out"), [0.0], 512, "vp9")
+        j = vp9.index("-i")
+        self.assertEqual(vp9[j - 5:j], ["-threads", "1", "-discard", "nokey", "-copyts"])
+        vf = cmd[cmd.index("-vf") + 1]
+        self.assertEqual(vf, "select='lt(abs(t-0.000000),0.001)+lt(abs(t-6.000000),0.001)+lt(abs(t-20.500000),0.001)',"
+                             "scale=512:-1")
+        self.assertEqual(cmd[cmd.index("-frames:v") + 1], "3")
+        self.assertEqual(cmd[cmd.index("-fps_mode") + 1], "passthrough")
+        self.assertTrue(cmd[-1].endswith("kf_%03d.jpg"))
+
+    def test_키프레임이_없는_구간은_예전과_같은_명령으로_번호만_구간대로_뽑는다(self):
+        # Gemini 입력이 바이트 단위로 같으려면 같은 명령이어야 한다 — 출력 이름만 구간 번호를 따른다.
+        picks = [0.4 + i for i in range(8)]
+        old = frames._seek_commands(Path("v.mp4"), Path("out"), picks, 0.0, 512)
+        new = frames._seek_commands(Path("v.mp4"), Path("out"), [picks[2], picks[5]], 0.0, 512, slots=[3, 6])
+        old_args = {a: cmd for cmd in old for a in cmd if a.endswith(".jpg")}
+
+        def inputs_and_filters(cmd, out_name):
+            k = [a for a in cmd if a.endswith(".jpg")].index(out_name)
+            ins = [cmd[j - 2] for j, a in enumerate(cmd) if a == "-i"]
+            return ins[k], cmd[cmd.index(out_name) - 6:cmd.index(out_name) - 2]
+
+        for name in ("out/frame_003.jpg", "out/frame_006.jpg"):
+            name = str(Path(name))
+            self.assertEqual(inputs_and_filters(new[0], name), inputs_and_filters(old_args[name], name))
+        self.assertEqual([Path(a).name for a in new[0] if a.endswith(".jpg")], ["frame_003.jpg", "frame_006.jpg"])
 
 
 class SeekCommandTest(unittest.TestCase):
@@ -80,11 +186,79 @@ class VideoTest(unittest.TestCase):
             picks = frames._pick_like_fps_filter(times, 40 / 8, 8)
             self.assertTrue(frames._seek_is_cheaper(times, keys, picks))
             old = frames.extract_frames_full_decode(video, Path(tmp) / "old")
-            new = frames.extract_frames(video, Path(tmp) / "new")
+            original = frames.KEYFRAME_PICKS
+            frames.KEYFRAME_PICKS = False  # T87 키프레임 구간을 끈 지점 이동 경로(#323)를 본다
+            try:
+                new = frames.extract_frames(video, Path(tmp) / "new")
+            finally:
+                frames.KEYFRAME_PICKS = original
             self.assertEqual(len(old), 8)
             self.assertEqual(len(new), 8)
             for a, b in zip(old, new):
                 self.assertGreater(psnr(a, b), 35, a.name)
+
+    def test_키프레임_구간은_그_키프레임을_구간_번호_자리에_8장_순서대로_뽑는다(self):
+        # T87: 40초·5초 키프레임 → 구간 5초, 모든 구간에 키프레임(0,5,…,35). 키프레임 장면 = 같은 시각을 정확히 뽑은 장면.
+        with tempfile.TemporaryDirectory() as tmp:
+            video = Path(tmp) / "v.mp4"
+            make_video(video, 40, 150)
+            new = frames.extract_frames(video, Path(tmp) / "new")
+            self.assertEqual([p.name for p in new], [f"frame_{i:03d}.jpg" for i in range(1, 9)])
+            times, _ = frames._frame_times(video)
+            exact = Path(tmp) / "exact"
+            exact.mkdir()
+            for cmd in frames._seek_commands(video, exact, [float(k) for k in range(0, 40, 5)], times[0], 512):
+                subprocess.run(cmd, check=True, capture_output=True)
+            for a, b in zip(new, sorted(exact.glob("frame_*.jpg"))):
+                self.assertGreater(psnr(a, b), 35, a.name)
+
+    def test_vp9도_키프레임_구간은_그_키프레임을_뽑는다(self):
+        # vp9 디코더는 -skip_frame을 무시한다 — 읽기 단계에서 버리는(-discard) 경로가 맞는 장면을 내는지.
+        with tempfile.TemporaryDirectory() as tmp:
+            video = Path(tmp) / "v.webm"
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi",
+                            "-i", "testsrc2=size=360x640:rate=30:duration=40", "-c:v", "libvpx-vp9", "-deadline", "realtime",
+                            "-cpu-used", "8", "-g", "150", "-keyint_min", "150", "-pix_fmt", "yuv420p", str(video)], check=True)
+            times, keys, codec = frames._probe_packets(video)
+            self.assertEqual(codec, "vp9")
+            new = frames.extract_frames(video, Path(tmp) / "new")
+            exact = Path(tmp) / "exact"
+            exact.mkdir()
+            slots = frames._keyframe_slots(keys, times[0], 5.0, 8)
+            self.assertNotIn(None, slots)
+            for cmd in frames._seek_commands(video, exact, slots, times[0], 512):
+                subprocess.run(cmd, check=True, capture_output=True)
+            self.assertEqual(len(new), 8)
+            for a, b in zip(new, sorted(exact.glob("frame_*.jpg"))):
+                self.assertGreater(psnr(a, b), 35, a.name)
+
+    def test_섞은_방식의_키프레임_없는_구간은_예전과_바이트가_같다(self):
+        # 키프레임 6초마다(180) 40초 → 구간 5초 중 일부만 키프레임. 키프레임 없는 구간 사진은 예전 지점 이동과 같은 파일이어야 한다.
+        with tempfile.TemporaryDirectory() as tmp:
+            video = Path(tmp) / "v.mp4"
+            make_video(video, 40, 180)
+            times, keys = frames._frame_times(video)
+            picks = frames._pick_like_fps_filter(times, 5.0, 8)
+            slots = frames._mixed_plan(times, keys, picks, times[0], 5.0, codec="h264")
+            self.assertIsNotNone(slots)
+            self.assertIn(None, slots)
+            new = frames.extract_frames(video, Path(tmp) / "new")
+            old = Path(tmp) / "old"
+            old.mkdir()
+            for cmd in frames._seek_commands(video, old, picks, times[0], 512):
+                subprocess.run(cmd, check=True, capture_output=True)
+            keyed = Path(tmp) / "keyed"
+            keyed.mkdir()
+            for cmd in frames._seek_commands(video, keyed, [s if s is not None else p for s, p in zip(slots, picks)],
+                                             times[0], 512):
+                subprocess.run(cmd, check=True, capture_output=True)
+            self.assertEqual(len(new), 8)
+            for k, slot in enumerate(slots):
+                name = f"frame_{k + 1:03d}.jpg"
+                if slot is None:
+                    self.assertEqual((Path(tmp) / "new" / name).read_bytes(), (old / name).read_bytes(), name)
+                else:  # 예전 방식으로 되돌아가지 않고 그 구간의 키프레임 장면을 뽑았다
+                    self.assertGreater(psnr(Path(tmp) / "new" / name, keyed / name), 35, name)
 
     def test_다시_뽑으면_이전_프레임을_지운다(self):
         with tempfile.TemporaryDirectory() as tmp:

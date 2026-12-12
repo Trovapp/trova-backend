@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import bisect
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -35,34 +36,154 @@ def extract_frames(video_path: Path, out_dir: Path, max_frames: int = 8, width: 
     #323: 예전(extract_frames_full_decode)은 fps 필터로 영상 전체를 디코딩해 운영(1/8 OCPU)에서 인스타 1건에
     19.6초가 걸렸다. 같은 장면을 고르되 장면 시각 목록은 압축 데이터(패킷)만 읽어 구하고, 고른 지점으로 바로
     이동(-ss)해 그 장면만 디코딩한다. 시각을 읽지 못하면 예전 방식으로 뽑는다.
+    T87: 구간 안에 키프레임이 있으면 그 키프레임을 쓴다(키프레임만 푸는 실행 한 번). 없는 구간은 위 지점 이동 그대로.
     """
     duration = probe_duration(video_path) or float(max_frames)
     interval = max(duration / max_frames, 0.5)
     if duration < SEEK_MIN_DURATION:
         # 짧은 영상은 전체 디코딩도 몇 초라 지점 이동 이득이 작고, 장면 시각을 읽는 비용(운영 약 0.5초)이 더 컸다.
         return extract_frames_full_decode(video_path, out_dir, max_frames, width, interval)
-    times, keyframes = _frame_times(video_path)
+    times, keyframes, codec = _probe_packets(video_path)
     if not times:
         return extract_frames_full_decode(video_path, out_dir, max_frames, width, interval)
     picks = _pick_like_fps_filter(times, interval, max_frames)
-    if not picks or not _seek_is_cheaper(times, keyframes, picks):
+    if not picks:
+        return extract_frames_full_decode(video_path, out_dir, max_frames, width, interval)
+    slots = _mixed_plan(times, keyframes, picks, times[0], interval, codec=codec)
+    if slots is not None:
+        frames_out = _extract_mixed(video_path, out_dir, picks, slots, times[0], width, codec)
+        if frames_out is not None:
+            return frames_out
+    if not _seek_is_cheaper(times, keyframes, picks):
         # 키프레임이 드물면(운영 인스타 영상은 5초마다) 지점마다 앞 키프레임부터 디코딩해야 해서 짧은 영상은 오히려 느렸다.
         return extract_frames_full_decode(video_path, out_dir, max_frames, width, interval)
     _clear(out_dir)
-    for cmd in _seek_commands(video_path, out_dir, picks, times[0], width):
-        result = subprocess.run(cmd, capture_output=True, text=True)
-        if result.returncode != 0:
-            print(f"[frames] 지점 이동 추출 실패 — 전체 디코딩으로 다시: {result.stderr[:200]}", file=sys.stderr)
-            return extract_frames_full_decode(video_path, out_dir, max_frames, width, interval)
+    if not _run_all(_seek_commands(video_path, out_dir, picks, times[0], width)):
+        return extract_frames_full_decode(video_path, out_dir, max_frames, width, interval)
     return sorted(out_dir.glob("frame_*.jpg"))
 
 
-def _seek_commands(video_path: Path, out_dir: Path, picks: list[float], start: float, width: int) -> list[list[str]]:
+def _run_all(commands: list[list[str]]) -> bool:
+    for cmd in commands:
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if result.returncode != 0:
+            print(f"[frames] 지점 이동 추출 실패 — 다른 방식으로 다시: {result.stderr[:200]}", file=sys.stderr)
+            return False
+    return True
+
+
+# T87: 구간마다 그 구간 안의 키프레임을 쓸지. 끄면(0) #323 방식(구간 가운데 직전 장면)만 쓴다 — 정확도 비교(eval)·되돌리기용.
+KEYFRAME_PICKS = os.environ.get("PIPELINE_FRAME_KEYFRAMES", "1").strip() != "0"
+# 키프레임 한 장을 푸는 비용을 보통 장면 몇 장으로 칠지. 키프레임은 혼자 풀리는 대신 크다(보통 장면의 몇 배) — 넉넉히 3.
+KEYFRAME_DECODE_WEIGHT = 3
+# 코덱별로 키프레임만 푸는 입력 옵션. 로컬 측정(T87, docs/memory-diet/09-analysis-cpu):
+# - h264: 디코더가 -skip_frame nokey를 따른다. -discard nokey(읽기 단계에서 버림)는 B 장면 순서가 깨져 장면이 빠졌다.
+# - vp9: 디코더가 -skip_frame을 무시해 모든 장면을 풀었다(CPU가 오히려 늘었다). -discard nokey는 맞게 동작한다.
+# 재 보지 않은 코덱(av1·hevc 등)은 넣지 않는다 — 그 영상은 #323 방식 그대로.
+KEYFRAME_ONLY_INPUT = {
+    "h264": ["-skip_frame", "nokey"],
+    "vp9": ["-discard", "nokey"],
+}
+
+
+def _keyframe_slots(keyframes: list[float], start: float, interval: float, count: int) -> list[float | None]:
+    """구간 k = [start + k×interval, start + (k+1)×interval)마다 그 안의 키프레임 중 가운데에 가장 가까운 것(같으면 앞), 없으면 None.
+
+    #323 방식은 구간 가운데 직전 장면을 뽑는다. 같은 구간 안의 키프레임으로 바꾸면 장면 수·구간(시간 범위)은 그대로이고
+    시각만 최대 구간 절반 달라진다. 키프레임은 그 한 장만 풀면 돼서, 앞 키프레임부터 수십~수백 장 푸는 지점 이동보다 싸다.
+    """
+    slots: list[float | None] = []
+    for k in range(count):
+        lo = start + k * interval
+        hi = lo + interval
+        center = lo + interval / 2
+        inside = [t for t in keyframes if lo <= t < hi]
+        slots.append(min(inside, key=lambda t: (abs(t - center), t)) if inside else None)
+    return slots
+
+
+def _seek_cost(times: list[float], keyframes: list[float], picks: list[float]) -> int:
+    """지점 이동으로 풀 장면 수: 고른 장면마다 바로 앞 키프레임부터 그 장면까지."""
+    cost = 0
+    for pick in picks:
+        key = max((k for k in keyframes if k <= pick), default=times[0])
+        cost += bisect.bisect_right(times, pick) - bisect.bisect_left(times, key)
+    return cost
+
+
+def _mixed_cost(times: list[float], keyframes: list[float], picks: list[float], slots: list[float | None]) -> float:
+    """키프레임 구간은 키프레임만 푸는 한 번의 실행(마지막으로 고른 키프레임까지 모든 키프레임을 푼다), 나머지는 지점 이동."""
+    chosen = [s for s in slots if s is not None]
+    keyframe_pass = KEYFRAME_DECODE_WEIGHT * bisect.bisect_right(sorted(keyframes), chosen[-1]) if chosen else 0
+    return keyframe_pass + _seek_cost(times, keyframes, [p for p, s in zip(picks, slots) if s is None])
+
+
+def _mixed_plan(
+    times: list[float], keyframes: list[float], picks: list[float], start: float, interval: float, *, codec: str | None
+) -> list[float | None] | None:
+    """키프레임 구간을 섞어 쓸 때의 구간별 키프레임 시각(없는 구간은 None). 이득이 없으면 None — 그때는 #323 방식 그대로."""
+    if not KEYFRAME_PICKS or codec not in KEYFRAME_ONLY_INPUT or not keyframes or not picks:
+        return None
+    slots = _keyframe_slots(keyframes, start, interval, len(picks))
+    if all(s is None for s in slots):
+        return None
+    cost = _mixed_cost(times, keyframes, picks, slots)
+    full_cost = bisect.bisect_right(times, picks[-1])
+    if cost >= _seek_cost(times, keyframes, picks) or cost >= full_cost * SEEK_MAX_COST_RATIO:
+        return None
+    return slots
+
+
+def _extract_mixed(
+    video_path: Path, out_dir: Path, picks: list[float], slots: list[float | None], start: float, width: int, codec: str
+) -> list[Path] | None:
+    """키프레임 구간은 키프레임만 푸는 실행 한 번으로, 나머지 구간은 #323과 같은 지점 이동 명령으로 뽑는다. 실패하면 None."""
+    _clear(out_dir)
+    for stale in out_dir.glob("kf_*.jpg"):
+        stale.unlink()
+    chosen = [(k, s) for k, s in enumerate(slots) if s is not None]
+    result = subprocess.run(_keyframe_command(video_path, out_dir, [s for _, s in chosen], width, codec),
+                            capture_output=True, text=True)
+    produced = sorted(out_dir.glob("kf_*.jpg"))
+    if result.returncode != 0 or len(produced) != len(chosen):
+        # 디코더가 키프레임으로 보지 않는 장면(예: IDR이 아닌 I 장면)이 섞이면 수가 모자란다 — 예전 방식으로.
+        print(f"[frames] 키프레임 추출 {len(produced)}/{len(chosen)}장 — 예전 방식으로 다시: {result.stderr[:200]}",
+              file=sys.stderr)
+        for stale in produced:
+            stale.unlink()
+        return None
+    for (k, _), path in zip(chosen, produced):
+        path.replace(out_dir / f"frame_{k + 1:03d}.jpg")
+    exact = [k for k, s in enumerate(slots) if s is None]
+    if exact and not _run_all(_seek_commands(video_path, out_dir, [picks[k] for k in exact], start, width,
+                                             slots=[k + 1 for k in exact])):
+        return None
+    return sorted(out_dir.glob("frame_*.jpg"))
+
+
+def _keyframe_command(video_path: Path, out_dir: Path, keyframe_times: list[float], width: int, codec: str) -> list[str]:
+    """키프레임만 풀고(KEYFRAME_ONLY_INPUT) 고른 시각의 것만 줄여 저장한다. -copyts로 ffprobe가 준 시각 그대로 고른다
+    (안 주면 ffmpeg가 파일 시작 시각을 빼서, 소리가 먼저 시작하는 영상 등에서 시각이 어긋난다). 마지막 것을 뽑으면 멈춘다."""
+    select = "+".join(f"lt(abs(t-{t:.6f}),0.001)" for t in keyframe_times)
+    return [
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-threads", "1", *KEYFRAME_ONLY_INPUT[codec], "-copyts", "-i", str(video_path),
+        "-vf", f"select='{select}',scale={width}:-1",
+        "-fps_mode", "passthrough", "-frames:v", str(len(keyframe_times)),
+        str(out_dir / "kf_%03d.jpg"),
+    ]
+
+
+def _seek_commands(
+    video_path: Path, out_dir: Path, picks: list[float], start: float, width: int, slots: list[int] | None = None
+) -> list[list[str]]:
     """고른 지점마다 한 장씩 뽑는 ffmpeg 명령들. SEEK_INPUTS_PER_CALL개씩 한 명령에 묶는다.
+    slots: 출력 번호(1부터). 없으면 1, 2, 3, … — T87 섞은 방식에서 키프레임이 없는 구간만 그 구간 번호로 뽑을 때 준다.
 
     #327: 8곳을 한 명령에 열면 디코더 8개가 각자 스레드를 띄워 운영(2코어)에서 ffmpeg 메모리가 72.6→217.5MiB,
     CPU도 서로 빼앗았다. 입력마다 -threads 1, 2곳씩 나누니 9.5초·80MiB로 시간·메모리 모두 줄고 결과 JPEG는 같았다.
     """
+    numbers = slots if slots is not None else list(range(1, len(picks) + 1))
     commands = []
     for base in range(0, len(picks), SEEK_INPUTS_PER_CALL):
         part = picks[base:base + SEEK_INPUTS_PER_CALL]
@@ -72,44 +193,49 @@ def _seek_commands(video_path: Path, out_dir: Path, picks: list[float], start: f
             cmd += ["-threads", "1", "-ss", f"{max(t - start - 0.0005, 0):.6f}", "-i", str(video_path)]
         for i in range(len(part)):
             cmd += ["-map", f"{i}:v:0", "-frames:v", "1", "-vf", f"scale={width}:-1",
-                    str(out_dir / f"frame_{base + i + 1:03d}.jpg")]
+                    str(out_dir / f"frame_{numbers[base + i]:03d}.jpg")]
         commands.append(cmd)
     return commands
 
 
 def _frame_times(video_path: Path) -> tuple[list[float], list[float]]:
     """첫 영상 스트림의 (모든 장면 시각, 키프레임 시각)(초). 패킷 머리만 읽고 디코딩하지 않는다."""
+    times, keyframes, _ = _probe_packets(video_path)
+    return times, keyframes
+
+
+def _probe_packets(video_path: Path) -> tuple[list[float], list[float], str | None]:
+    """(모든 장면 시각, 키프레임 시각, 코덱 이름). 같은 ffprobe 한 번에 코덱 이름(T87 키프레임 방법 고르기)도 읽는다."""
     result = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time,flags",
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name:packet=pts_time,flags",
          "-of", "csv=p=0", str(video_path)],
         capture_output=True, text=True,
     )
     if result.returncode != 0:
-        return [], []
+        return [], [], None
     times: list[float] = []
     keyframes: list[float] = []
+    codec: str | None = None
     for line in result.stdout.split():
         fields = line.split(",")
         try:
             t = float(fields[0])
         except (ValueError, IndexError):
+            if len(fields) == 1 and fields[0].isalnum() and codec is None:
+                codec = fields[0]  # 스트림 줄(필드 하나): "h264", "vp9" …
             continue
         times.append(t)
         if len(fields) > 1 and "K" in fields[1]:
             keyframes.append(t)
-    return sorted(times), sorted(keyframes)
+    return sorted(times), sorted(keyframes), codec
 
 
 def _seek_is_cheaper(times: list[float], keyframes: list[float], picks: list[float]) -> bool:
     """디코딩할 장면 수로 비교한다. 지점 이동은 고른 장면마다 바로 앞 키프레임부터, 전체 디코딩은 마지막 고른 장면까지 다 읽는다."""
     if not keyframes:
         return False
-    seek_cost = 0
-    for pick in picks:
-        key = max((k for k in keyframes if k <= pick), default=times[0])
-        seek_cost += bisect.bisect_right(times, pick) - bisect.bisect_left(times, key)
     full_cost = bisect.bisect_right(times, picks[-1])
-    return seek_cost < full_cost * SEEK_MAX_COST_RATIO
+    return _seek_cost(times, keyframes, picks) < full_cost * SEEK_MAX_COST_RATIO
 
 
 # 지점 이동은 입력을 고른 장면 수만큼 따로 열어 장면당 비용이 조금 더 든다. 운영 측정(docs/bench/frame-seek-20261104.md)에서

@@ -163,6 +163,14 @@ _DESCRIPTION_FENCE_OPEN = re.compile(r"[<＜]{3,}")
 _DESCRIPTION_FENCE_CLOSE = re.compile(r"[>＞]{3,}")
 
 
+def audio_mime(audio_path: Path) -> str:
+    """T87: 그대로 옮긴 AAC(ADTS)는 Gemini 문서의 audio/aac로 정해 보낸다 — 확장자 표는 운영체제마다 다르다
+    (윈도 레지스트리는 audio/vnd.dlna.adts). mp3 등은 예전과 같은 방식."""
+    if audio_path.suffix.lower() == ".aac":
+        return "audio/aac"
+    return mimetypes.guess_type(audio_path.name)[0] or "audio/mp3"
+
+
 def _build_parts(
     transcript: str | None,
     audio_path: Path | None,
@@ -189,7 +197,7 @@ def _build_parts(
     if transcript:
         parts.append({"text": f"자막/전사 텍스트:\n{transcript}"})
     if audio_path:
-        mime = mimetypes.guess_type(audio_path.name)[0] or "audio/mp3"
+        mime = audio_mime(audio_path)
         data = base64.b64encode(audio_path.read_bytes()).decode("ascii")
         parts.append({"inline_data": {"mime_type": mime, "data": data}})
         parts.append({"text": "위 오디오를 듣고 화자가 언급한 장소를 찾으세요."})
