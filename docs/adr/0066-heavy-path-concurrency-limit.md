@@ -1,6 +1,6 @@
 # 0066 무거운 요청은 경로별 동시 처리 상한을 두고, 넘치면 503 + Retry-After로 바로 거절한다
 
-- 날짜 2026-12-03
+- 날짜 2026-12-03(갱신 2026-12-12: 남은 메모리 기준 더 준 자리, T83·PR #646)
 - 상태 확정(이슈 #593, T56 — 사용자 목표 "사람이 많아져도 오류가 나면 안 된다", 2026-12-02. 거절 방식은 사용자 결정 2026-12-03, 아래 "사용자 결정")
 - 대체: [0065](0065-place-photos.md)의 "한도 초과는 모두 200 + 빈 배열" 중 국내 새 검색의 동시 처리 상한 거절(→ 503 + `Retry-After`)
 - 관련: [0040](0040-prod-heap-cap-144m.md)(힙 144MiB), [0065](0065-place-photos.md)(장소 사진), [0027](0027-place-details-single-flight.md)(진행 중 작업 공유), 메모리 시리즈 [1단계](../memory-diet/01-jvm-flags/README.md)·[3단계](../memory-diet/03-heavy-limits/README.md)
@@ -63,6 +63,27 @@
 - 30초 뒤에도 아직 처리 중이면, 다시 온 요청은 기다리지 않고 다시 503을 받는다(다음 `Retry-After` 뒤 다시).
 - 둘 다 설정으로 바꿀 수 있다(`APP_HEAVY_RETRY_AFTER_SECONDS`, `APP_HEAVY_PHOTO_BACKFILL_CAPACITY`).
 
+## 갱신: 남은 메모리 기준 더 준 자리 (2026-12-12, T83, PR #646)
+
+위 2항의 "기본 2"는 그대로 늘 준다. 기본 자리가 찼을 때만 서버 상태를 보고 **하드 상한(`hard-max`, 기본 4)까지** 더 준다. 설계·원자료는 [7단계](../memory-diet/07-memory-aware-limits/README.md)·[design.md](../memory-diet/07-memory-aware-limits/design.md).
+
+- **조건 4개 — 모두 맞아야 더 준다**(`MemoryHeadroomGate`). 하나라도 못 읽으면 더 주지 않는다(= 고정 2, 지표 `unreadable`).
+  1. 남은 메모리 ≥ `APP_HEAVY_PHOTO_MIN_FREE_MIB`(기본 **200**). cgroup 상한이 있으면 상한 − 사용 + inactive_file, 없으면(운영 VM) `/proc/meminfo` MemAvailable.
+  2. JVM 힙 여유 ≥ `APP_HEAVY_PHOTO_MIN_HEAP_FREE_MIB`(기본 **16**). 힙 영역 중 상한이 가장 큰 곳(Serial은 Tenured)의 상한 − 사용(`JvmHeapHeadroom`). 서버 메모리가 남아도 힙(-Xmx144m, [0040](0040-prod-heap-cap-144m.md))이 차면 `ExitOnOutOfMemoryError`로 앱 전체가 내려가므로 따로 본다(PR #646 검증 지적 2로 추가).
+  3. PSI memory some avg10 ≤ `APP_HEAVY_PHOTO_MAX_MEMORY_PRESSURE`(기본 **1.0**%).
+  4. PSI cpu some avg10 ≤ `APP_HEAVY_PHOTO_MAX_CPU_PRESSURE`(기본 **50.0**%, 잠정값).
+- 뒤 대기열 작업도 같은 판단으로 더 준 자리를 쓰고, 기다리는 요청에는 지금처럼 양보한다. 실행기 스레드 수 = 하드 상한.
+- 지표: `trova.heavy.extra{outcome=allow|low_memory|low_heap|memory_pressure|cpu_pressure|unreadable|hard_max}`(뒤 작업이 0.1초마다 다시 봐도 한 번 기다림에 처음 한 번만 센다), `trova.heavy.max.hard`.
+- **측정 근거**(PR #646, 2차 ABBA, 맥 Docker 0.125 CPU·컨테이너 764MiB·-Xmx144m Serial, 사진 4곳 동시·분석 0, 같은 JAR로 before=끔·after=켬, `raw/abba2-mac/`):
+  - 사진 준비 중앙값 before 57.6·52.9초 → after 43.0·45.7초(평균 −10.9초, −20%, before 두 회차 차이 4.7초보다 큼). 최대 61.9 → 44.8초(평균).
+  - after 두 회차 모두 `allow` 2, 다른 outcome 0, heavy active 최대 4. 거절 이유는 `busy` 3·4 → 0, `wait_timeout` 6·8 → 14·13.
+  - 대가: cgroup 남은 메모리 최저 341·342 → 336·336MiB(약 −6MiB), OOM·조회 503·5xx 0, PSI cpu 최대 오르지 않음(88.5·86.8 → 83.0·86.6).
+  - 힙(GC 로그 `r*-gc.log`): Tenured 상한 96MiB. 사진 시작 전 사용 59.5~64.3MiB, 사진 창 안 최고 72.1MiB(r2, 4곳 동시) → **여유 최저 23.9MiB**. 사진 창 동안 Tenured 증가는 회차별 +4.1(r1, 2곳)·+7.8(r2, 4곳)·+4.3(r3, 4곳)·+3.7MiB(r4, 2곳, 검색 끝난 직후까지 보면 +8.8)로 검색 1건당 약 2MiB, 한 번의 young GC가 Tenured로 옮긴 양 최대 4.1MiB.
+- **힙 기준 16MiB의 근거**: 회차 전체 증가 최대 8.8MiB(검색 1건 증가의 상한으로 넉넉히 잡은 값) + young GC 한 번 승격 최대 4.1MiB = 12.9MiB보다 크게 잡아 16. 2차 ABBA의 여유 최저(23.9MiB)보다 작아 **측정한 동작(더 준 자리 2)은 바뀌지 않고**, Tenured 사용이 80MiB를 넘으면(다른 일로 힙이 찬 때) 더 주지 않는다. Tenured 사용에는 Full GC 전의 죽은 객체도 들어 있어 실제보다 덜 주는 쪽으로 틀린다.
+- **기본값 `true` 유지와 그 근거**: 사용자가 PR #646의 병합·운영 배포를 미리 승인했다(2026-12-12). 2차 ABBA에서 미리 정한 판정 기준을 충족했고 OOM·조회 오류가 없었다. 실험에서 다루지 못한 위험(분석 파이썬이 겹쳐 서버 메모리가 줄 때, 다른 일로 힙이 찼을 때)은 조건 1·2가 기본 2로 되돌린다. 그래서 힙 조건을 넣은 상태로 `true`를 기본으로 둔다. 운영 VM은 cgroup 상한이 없어 MemAvailable·`/proc/pressure/*`를 읽으므로, 배포 뒤 `trova.heavy.extra{outcome}`과 `trova.heavy.active`로 다시 본다.
+- **끄는 법**: `APP_HEAVY_PHOTO_MEMORY_AWARE=false`(또는 `APP_HEAVY_PHOTO_HARD_MAX`를 `APP_HEAVY_PHOTO_MAX_CONCURRENT` 이하로)면 T83 전과 같은 고정 2개이고 서버 값도 읽지 않는다. 재배포 없이 환경 변수와 재시작만으로 된다.
+- 한계: 단일 JVM 범위. 판단은 1초 묶음 값이라 1초 안에 몰린 요청은 같은 값으로 받는다(하드 상한이 폭을 막음). avg10은 늦게 올라 CPU 조건은 "이미 바쁠 때 더 주지 않기"다. cgroup 경로는 `/sys/fs/cgroup` 루트로 고정이다(cgroup 네임스페이스가 있는 컨테이너·운영 VM의 상한 없는 경우를 가정).
+
 ## 다른 경로를 지금 묶지 않은 이유
 
 - 영상 분석·일정 초안·재구성은 이미 대기열(`ShareJobQueue`·`DraftJobQueue`·`ReplanJobQueue`)과 실행기 거절 503(`TaskRejectionHandler`)이 있다.
@@ -80,3 +101,4 @@
 ## 되돌리기
 
 `APP_HEAVY_PHOTO_MAX_CONCURRENT`를 크게(예: 1000) 주면 사실상 제한이 꺼진다. 축소 디코딩은 설정으로 끄지 않는다(화질은 긴 변 192px 이상 유지).
+남은 메모리 기준 더 준 자리(위 "갱신")만 끄려면 `APP_HEAVY_PHOTO_MEMORY_AWARE=false`.

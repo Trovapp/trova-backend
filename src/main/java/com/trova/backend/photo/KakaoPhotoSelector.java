@@ -58,14 +58,20 @@ public class KakaoPhotoSelector {
     }
 
     public Selection select(Place place) {
+        return select(place, new PhotoSearchTimings());
+    }
+
+    /** 단계별 시간(이름 보정·이미지 검색·받기·줄이기·Gemini)을 timings에 더한다(T83 원인 분석). */
+    public Selection select(Place place, PhotoSearchTimings timings) {
         List<Judged> trace = new ArrayList<>();
-        PlaceQuery placeQuery = buildQuery(place);
+        PlaceQuery placeQuery = timings.time(PhotoSearchTimings.Stage.NAME, () -> buildQuery(place));
         String query = placeQuery.query();
 
         List<KakaoImage> images;
         long start = System.currentTimeMillis();
         try {
-            images = kakaoImageSearchClient.search(query, SEARCH_SIZE);
+            images = timings.time(PhotoSearchTimings.Stage.IMAGE_SEARCH,
+                    () -> kakaoImageSearchClient.search(query, SEARCH_SIZE));
             apiCallLogService.record("kakao", "image-search", null, System.currentTimeMillis() - start,
                     true, null, null, null, null);
         } catch (Exception e) {
@@ -91,7 +97,8 @@ public class KakaoPhotoSelector {
                 continue;
             }
             tries++;
-            ImageFetcher.Result original = imageFetcher.fetch(image.imageUrl());
+            ImageFetcher.Result original = timings.time(PhotoSearchTimings.Stage.FETCH,
+                    () -> imageFetcher.fetch(image.imageUrl()));
             if (original.status() == ImageFetcher.Status.FAILED) {
                 transientFailures++;
                 trace.add(new Judged(image, "받기 일시 실패(시간 초과·연결 오류)"));
@@ -101,8 +108,9 @@ public class KakaoPhotoSelector {
                 trace.add(new Judged(image, "앱에서 안 뜸(핫링크 차단·이미지 아님)"));
                 continue;
             }
-            Optional<byte[]> small = ImageDownscaler.toSmallJpeg(original.bytes())
-                    .or(() -> thumbnail(image));
+            Optional<byte[]> small = timings.time(PhotoSearchTimings.Stage.DOWNSCALE,
+                            () -> ImageDownscaler.toSmallJpeg(original.bytes()))
+                    .or(() -> thumbnail(image, timings));
             if (small.isEmpty()) {
                 trace.add(new Judged(image, "이미지를 읽지 못함"));
                 continue;
@@ -119,9 +127,10 @@ public class KakaoPhotoSelector {
             return new Selection(Outcome.NONE, query, List.of(), trace, "규칙 뒤 후보 " + candidates.size() + "장");
         }
 
-        Optional<GeminiPhotoPicker.Picks> picks = geminiPhotoPicker.pick(
-                new GeminiPhotoPicker.PlaceInfo(placeQuery.displayName(), place.getCategory(), placeQuery.address()),
-                smallImages);
+        Optional<GeminiPhotoPicker.Picks> picks = timings.time(PhotoSearchTimings.Stage.GEMINI,
+                () -> geminiPhotoPicker.pick(
+                        new GeminiPhotoPicker.PlaceInfo(placeQuery.displayName(), place.getCategory(), placeQuery.address()),
+                        smallImages));
         if (picks.isEmpty()) {
             candidates.forEach(c -> trace.add(new Judged(c, "Gemini 실패로 보류")));
             return new Selection(Outcome.FAILED, query, List.of(), trace, "Gemini 실패");
@@ -145,8 +154,9 @@ public class KakaoPhotoSelector {
         return new Selection(Outcome.FOUND, query, picked, trace, null);
     }
 
-    private Optional<byte[]> thumbnail(KakaoImage image) {
-        ImageFetcher.Result result = imageFetcher.fetch(image.thumbnailUrl());
+    private Optional<byte[]> thumbnail(KakaoImage image, PhotoSearchTimings timings) {
+        ImageFetcher.Result result = timings.time(PhotoSearchTimings.Stage.FETCH,
+                () -> imageFetcher.fetch(image.thumbnailUrl()));
         return result.isOk() ? Optional.of(result.bytes()) : Optional.empty();
     }
 
