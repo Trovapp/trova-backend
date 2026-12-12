@@ -1,6 +1,7 @@
 """T83 안전장치의 판단 부분(도커 없이 시험할 수 있게 따로 뺐다). 표준 라이브러리만.
 
 - kst_window_ok: 한국 시간 01:00~07:00 안에서 시작하고 그 안에 끝나는지(분석·사진 = Gemini 부하 시작 조건).
+  환경 변수 T83_WINDOW_OVERRIDE에 사유가 있으면 시간 창만 통과(사용자 승인 예외). 다른 안전장치는 그대로.
 - check_secrets_file / write_kakao_only: 비밀값 파일의 이름만 확인하고, 연기 시험용으로 카카오 줄만 옮긴다. 값은 돌려주지도 출력하지도 않는다.
 - stage_allowance / budget_check: 단계 Gemini 몫 계산과 남은 전체 몫 비교.
 - bypass_suspected: 복제 DB의 api_call_logs(gemini 줄 수)가 관문이 본 요청 수보다 많으면 관문을 거치지 않은 호출이 있다는 뜻.
@@ -17,8 +18,23 @@ WINDOW_END_HOUR = 7
 ALLOWED_SECRET_NAMES = ("GEMINI_API_KEY", "KAKAO_REST_API_KEY")
 
 
-def kst_window_ok(now_epoch: float, needed_s: float) -> tuple[bool, str]:
-    """now가 한국 시간 01:00 이상 07:00 미만이고, now + needed_s가 07:00을 넘지 않으면 True. 호스트 시간대와 무관(UTC epoch 기준)."""
+WINDOW_OVERRIDE_ENV = "T83_WINDOW_OVERRIDE"
+
+
+def window_override(override: str | None = None) -> str:
+    """시간 창 예외 사유. override를 안 주면 환경 변수 T83_WINDOW_OVERRIDE를 읽는다. 공백뿐이면 빈 문자열(예외 없음).
+    시간 창만 푼다 — Gemini 상한·Google 차단 등 다른 안전장치는 그대로다."""
+    if override is None:
+        override = os.environ.get(WINDOW_OVERRIDE_ENV, "")
+    return override.strip()
+
+
+def kst_window_ok(now_epoch: float, needed_s: float, override: str | None = None) -> tuple[bool, str]:
+    """now가 한국 시간 01:00 이상 07:00 미만이고, now + needed_s가 07:00을 넘지 않으면 True. 호스트 시간대와 무관(UTC epoch 기준).
+    예외 사유(window_override)가 있으면 시간과 상관없이 True, 메시지는 "시간 창 예외: <사유>"."""
+    reason = window_override(override)
+    if reason:
+        return True, f"시간 창 예외: {reason}"
     t = datetime.fromtimestamp(now_epoch, KST)
     start = t.replace(hour=WINDOW_START_HOUR, minute=0, second=0, microsecond=0)
     end = t.replace(hour=WINDOW_END_HOUR, minute=0, second=0, microsecond=0)
@@ -30,8 +46,10 @@ def kst_window_ok(now_epoch: float, needed_s: float) -> tuple[bool, str]:
     return True, f"한국 시간 {t:%H:%M}, 최대 {finish:%H:%M}에 끝남(07:00 전)"
 
 
-def past_window_end(now_epoch: float) -> bool:
-    """감시용: 07:00(KST) 이후거나 01:00 전이면 True."""
+def past_window_end(now_epoch: float, override: str | None = None) -> bool:
+    """감시용: 07:00(KST) 이후거나 01:00 전이면 True. 시간 창 예외 사유가 있으면 False."""
+    if window_override(override):
+        return False
     t = datetime.fromtimestamp(now_epoch, KST)
     return not (WINDOW_START_HOUR <= t.hour < WINDOW_END_HOUR)
 

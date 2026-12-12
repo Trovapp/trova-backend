@@ -1,10 +1,12 @@
 """T83 안전장치 단위 시험(도커·네트워크 없이). 사용: python -m unittest test_t83_safety  (이 폴더에서)"""
 import json
+import os
 import sys
 import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import egress_gate as gate  # noqa: E402
@@ -74,6 +76,7 @@ class GateLedgerTest(unittest.TestCase):
 
 
 class SafetyTest(unittest.TestCase):
+    @mock.patch.dict(os.environ, {"T83_WINDOW_OVERRIDE": ""})  # 실행 셸에 예외가 켜져 있어도 기본 창을 시험한다
     def test_한국_시간_창(self):
         self.assertFalse(safety.kst_window_ok(kst_epoch(2026, 12, 12, 0, 59), 60)[0])
         self.assertTrue(safety.kst_window_ok(kst_epoch(2026, 12, 12, 1, 0), 60)[0])
@@ -83,6 +86,27 @@ class SafetyTest(unittest.TestCase):
         self.assertFalse(safety.kst_window_ok(kst_epoch(2026, 12, 11, 23, 0), 60)[0])
         self.assertTrue(safety.past_window_end(kst_epoch(2026, 12, 12, 7, 1)))
         self.assertFalse(safety.past_window_end(kst_epoch(2026, 12, 12, 3, 0)))
+
+    def test_시간_창_예외가_없으면_창_밖은_거절한다(self):
+        noon = kst_epoch(2026, 12, 12, 12, 0)
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(safety.WINDOW_OVERRIDE_ENV, None)
+            self.assertFalse(safety.kst_window_ok(noon, 60)[0])
+            self.assertTrue(safety.past_window_end(noon))
+        with mock.patch.dict(os.environ, {safety.WINDOW_OVERRIDE_ENV: "   "}):
+            self.assertFalse(safety.kst_window_ok(noon, 60)[0])  # 공백뿐이면 예외 아님
+            self.assertTrue(safety.past_window_end(noon))
+        self.assertFalse(safety.kst_window_ok(noon, 60, override="")[0])
+
+    def test_시간_창_예외가_있으면_창_밖도_통과하고_사유를_돌려준다(self):
+        noon = kst_epoch(2026, 12, 12, 12, 0)
+        with mock.patch.dict(os.environ, {safety.WINDOW_OVERRIDE_ENV: " 사용자 승인: 이용자 적음 "}):
+            ok, msg = safety.kst_window_ok(noon, 3600)
+            self.assertTrue(ok)
+            self.assertEqual(msg, "시간 창 예외: 사용자 승인: 이용자 적음")
+            self.assertFalse(safety.past_window_end(noon))
+            self.assertEqual(safety.window_override(), "사용자 승인: 이용자 적음")
+        self.assertEqual(safety.kst_window_ok(noon, 60, override="낮 승인"), (True, "시간 창 예외: 낮 승인"))
 
     def test_비밀값_파일은_두_이름만_허용하고_값은_돌려주지_않는다(self):
         d = Path(tempfile.mkdtemp())

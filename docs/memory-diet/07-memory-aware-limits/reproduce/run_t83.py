@@ -668,7 +668,8 @@ def write_summary(out: Path):
     lines = [f"# T83 결과 — {res['meta'].get('plan')} ({res['meta'].get('mode')})", "",
              f"- 시작 {res['meta'].get('started_kst')}, 회차 순서 {res['meta'].get('order')}, DB 지연 {res['meta'].get('db_latency_ms')}ms",
              f"- 관문 누적(실험 전체) 시작 {res['meta'].get('gate_total_start')} → 끝 {res['meta'].get('gate_total_end')}",
-             f"- 멈춤·오류: {res['meta'].get('stops') or '없음'} / {res['meta'].get('errors') or '없음'}", "",
+             f"- 멈춤·오류: {res['meta'].get('stops') or '없음'} / {res['meta'].get('errors') or '없음'}",
+             f"- 한국 시간 창(01~07시): {'시간 창 예외: ' + res['meta']['window_override'] if res['meta'].get('window_override') else '적용'}", "",
              "| 회차 | 단계 | 사용자 | 분석 완료/접수 | 분석 끝(중앙·최대 초) | 조회 성공/503/5xx/응답없음 | 사진 성공/503/응답없음 | 컨테이너 최대 MiB | 남은(cgroup) 최저 MiB | VM MemAvailable 최저 MiB | PSI mem some/full avg10 최대 | CPU 코어·제한% | OOM | Gemini 보냄/거절 | 카카오 | Google | 판정 |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in res["rows"]:
@@ -762,6 +763,7 @@ def main():
         sys.exit("비밀값 파일 문제: " + "; ".join(problems))
     if plan.get("uses_gemini"):
         # 시작 조건: 이미지 빌드·기동(약 15분) + 첫 단계 최대 시간이 07:00 전에 끝나야 한다. 단계마다 다시 확인한다.
+        # T83_WINDOW_OVERRIDE에 사유가 있으면 시간 창만 통과하고 "시간 창 예외: <사유>"를 남긴다(results.json meta·summary.md에도).
         ok, msg = safety.kst_window_ok(time.time(), 900 + plan["stages"][0]["max_s"])
         if not ok:
             sys.exit(msg)
@@ -786,7 +788,8 @@ def main():
         meta = {"mode": a.mode, "plan": plan["name"], "order": order, "db_latency_ms": DB_LATENCY_MS,
                 "started": time.time(), "started_kst": time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 9 * 3600)),
                 "jars": {k: Path(v).name for k, v in jars.items()}, "app_env": plan.get("app_env", {}),
-                "head": sh(["git", "-C", str(REPO), "rev-parse", "HEAD"], check=False).stdout.strip()}
+                "head": sh(["git", "-C", str(REPO), "rev-parse", "HEAD"], check=False).stdout.strip(),
+                "window_override": safety.window_override() or None}
         for k, v in plan.get("app_env", {}).items():
             env[k] = str(v)
         log("이미지 빌드")
