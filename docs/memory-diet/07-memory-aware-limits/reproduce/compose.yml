@@ -158,6 +158,9 @@ services:
       # 남은 메모리 기준(T83) 켜기·끄기. 기본 true(이 브랜치 JAR 기본과 같음, main JAR는 이 키를 모름 — 빈 값은 boolean으로
       # 못 읽어 기동이 실패하므로 비우지 않는다). ABBA 2차는 같은 JAR로 before만 false(계획 app_env_by_jar).
       APP_HEAVY_PHOTO_MEMORY_AWARE: ${APP_HEAVY_PHOTO_MEMORY_AWARE:-true}
+      # 사진 새 검색에서 앞서 받는 이미지 장 수(T86). 기본 4(T86 JAR 기본과 같음, T86 이전 JAR(예: 4bbffd8e)는 이 키를 모르고 무시한다).
+      # 08-photo-fetch abba-t86-ahead3 계획은 after만 3(계획 app_env_by_jar).
+      APP_PHOTOS_KAKAO_FETCH_AHEAD: ${APP_PHOTOS_KAKAO_FETCH_AHEAD:-4}
       APP_ADMISSION_MAX_CONCURRENT: ${APP_ADMISSION_MAX_CONCURRENT:-8}
       APP_ADMISSION_MAX_QUEUE: ${APP_ADMISSION_MAX_QUEUE:-100}
   prometheus:

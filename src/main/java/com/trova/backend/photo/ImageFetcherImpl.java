@@ -92,6 +92,10 @@ public class ImageFetcherImpl implements ImageFetcher {
                 } catch (TimeoutException e) {
                     future.cancel(true);
                     return Result.failed();
+                } catch (InterruptedException e) {
+                    // 미리 받던 장을 선택기가 끊을 때(T86) — 요청도 함께 끊어 받던 본문을 더 붙잡지 않는다.
+                    future.cancel(true);
+                    throw e;
                 }
                 int status = response.statusCode();
                 if (isRedirect(status)) {
