@@ -31,9 +31,10 @@
 요청이 자리를 원함
  ├─ 기본 자리(max-concurrent=2) 남음 → 준다 (서버 값을 읽지도 않음)
  ├─ 기본이 참 → 더 준 자리 < 하드 상한(hard-max=4 − 2)?
- │     └─ 남은 메모리 ≥ 200MiB  그리고  PSI memory some avg10 ≤ 1.0%  그리고  PSI cpu some avg10 ≤ 50%
+ │     └─ 남은 메모리 ≥ 200MiB  그리고  힙(Tenured) 여유 ≥ 16MiB(수정 1)
+ │        그리고  PSI memory some avg10 ≤ 1.0%  그리고  PSI cpu some avg10 ≤ 50%
  │          → 더 준다 (지표 trova.heavy.extra outcome=allow)
- │        아니면 / 값을 못 읽으면 → 더 주지 않음 (outcome=low_memory|memory_pressure|cpu_pressure|unreadable|hard_max)
+ │        아니면 / 값을 못 읽으면 → 더 주지 않음 (outcome=low_memory|low_heap|memory_pressure|cpu_pressure|unreadable|hard_max)
  └─ 그래도 없으면 → 지금처럼 기본 자리를 50ms 기다린 뒤 503 + Retry-After(reason=busy)
 ```
 
@@ -47,9 +48,10 @@
 
 | 설정(환경 변수) | 기본 | 근거 |
 |---|---|---|
-| `APP_HEAVY_PHOTO_MEMORY_AWARE` | `true` | 실험 브랜치의 "후" JAR가 환경 변수 없이 새 동작이 되게. **운영 반영은 ABBA 뒤 별도 승인**(사용자 사전 승인 범위: 실험 브랜치만) |
+| `APP_HEAVY_PHOTO_MEMORY_AWARE` | `true` | 실험 브랜치의 "후" JAR가 환경 변수 없이 새 동작이 되게. 2차 ABBA 뒤 사용자가 병합·운영 배포를 미리 승인해, 힙 조건을 넣고 `true` 유지(ADR 0066 갱신 절, 6절) |
 | `APP_HEAVY_PHOTO_HARD_MAX` | `4` | 지금 값의 2배. 3단계(ADR 0066) 이전의 Humongous·Full GC는 사진 요청이 겹쳐 힙 144MiB가 찼던 것 — 지금은 줄여 읽기로 배열이 512KiB 밑이지만 힙 상한은 그대로라 한꺼번에 많이 풀지 않는다. 늘려 볼 근거가 생기면 ABBA 뒤에 |
 | `APP_HEAVY_PHOTO_MIN_FREE_MIB` | `200` | 아래 계산 |
+| `APP_HEAVY_PHOTO_MIN_HEAP_FREE_MIB` | `16` | 6절(수정 1) — 2차 ABBA GC 로그 Tenured 증가 최대 8.8 + 승격 최대 4.1MiB보다 크게, 여유 최저 23.9MiB보다 작게 |
 | `APP_HEAVY_PHOTO_MAX_MEMORY_PRESSURE` | `1.0` | 측정 전 단계에서 PSI memory 0. 0이 아니면 이미 회수(reclaim)로 멈추기 시작한 것 — 그때는 더 주지 않는다 |
 | `APP_HEAVY_PHOTO_MAX_CPU_PRESSURE` | `50.0` | 아래 "CPU" — 잠정값 |
 
@@ -100,7 +102,11 @@
 - after 두 회차 모두 `trova.heavy.extra{outcome="allow"}` 2, 다른 outcome 0, heavy active 최대 4. 사진 준비 중앙값 before 57.6·52.9 → after 43.0·45.7(평균 −10.9초, −20%)로 before 두 회차 차이(4.7초)보다 커 미리 정한 기준을 충족했다.
 - 대가는 cgroup 남은 메모리 최저 약 6MiB(341·342 → 336·336), OOM·조회 503 0, PSI cpu 최대는 오르지 않음(before 88.47·86.81, after 82.98·86.64).
 - 1절의 "`busy`만 줄인다"가 원자료로 확인됐다: before `busy` 3·4 → after 0, `wait_timeout`은 6·8 → 14·13(모두 자리를 받아 첫 응답이 2초 대기 503).
-- 그래서 남은 메모리 기준 제한(기본 2 + 하드 상한 4, 안전선 200MiB, PSI memory 1.0%, PSI cpu 50%)을 **유지**한다. 기본 `true`는 이 브랜치 그대로 두고, **운영 반영은 별도 승인 뒤**에 한다.
+- 그래서 남은 메모리 기준 제한(기본 2 + 하드 상한 4, 안전선 200MiB, PSI memory 1.0%, PSI cpu 50%)을 **유지**한다. 기본 `true`는 이 브랜치 그대로 두고, **운영 반영은 별도 승인 뒤**에 한다(→ 이후 사용자가 병합·운영 배포를 미리 승인, 힙 조건을 더해 반영 — 6절).
 - CPU 조건(50%)에 대해 알게 된 것: 판단은 기본 자리가 찬 순간 한 번이고 avg10은 늦게 오른다. 2차에서 4곳이 함께 시작한 순간의 cgroup `cpu.pressure` some avg10은 6.72·5.69였고 83~88%는 자리를 준 뒤의 값이다 — 코드는 맞게 읽었다.
   CPU 조건은 "이미 바쁠 때 더 주지 않기"이고 몰림이 만들 부하는 하드 상한이 막는다. 막는 가지(`cpu_pressure`)는 실험에서 한 번도 실행되지 않아 50은 여전히 잠정값이다. 위 2절 "알려진 한계"(quota 대기가 PSI에 안 잡힘)는 맥 Docker에서는 해당하지 않았다(포화 때 80대).
 - 남은 일: 운영 반영 때 `/proc/pressure/cpu`(steal)·MemAvailable 기준으로 같은 지표를 다시 보기, 분석이 겹칠 때의 안전선 확인, 사진 검색에서 가장 큰 단계인 이미지 받기(12건 합 190.7초, 줄이기 91.7초·Gemini 93.3초) 줄이기.
+
+## 6. 수정 1 — 힙 여유 조건, extra 지표 한 번만 세기 (2026-12-12, 검증 지적)
+
+안전선 200MiB는 서버 메모리만 봐서, 서버가 넉넉해도 JVM 힙(-Xmx144m, `ExitOnOutOfMemoryError`)이 차면 앱이 내려가는 경우를 막지 못했다(검증 중간 2). 그래서 더 줄 때 남은 메모리 다음에 **힙 여유 ≥ 16MiB**를 본다(`MemoryHeadroomGate` → `HostResources.heapFreeBytes()` → `JvmHeapHeadroom`). 힙 여유는 힙 영역 중 상한이 가장 큰 곳의 상한 − 사용이다. Serial(-Xmx144m)은 Tenured 96MiB, G1은 Old Gen이다. 2차 ABBA GC 로그에서 Tenured는 사진 전 59.5~64.3MiB, 사진 창 최고 72.1MiB(여유 최저 23.9)였고 4곳 동시 증가 최대 7.8MiB(검색 끝 직후까지 8.8), young GC 한 번 승격 최대 4.1MiB였다. 16은 둘의 합(12.9)보다 크고 측정 최저 여유보다 작아, 측정한 동작은 그대로 두면서 다른 일로 Tenured가 80MiB를 넘었을 때만 기본 2로 되돌린다. Tenured 사용에는 Full GC 전 죽은 객체도 들어 있어 덜 주는 쪽으로 틀린다. 또 뒤 작업이 0.1초마다 다시 볼 때 `trova.heavy.extra`를 매번 세던 것을 한 번 기다림에 처음 한 번만 세게 했다. 기본 `true` 유지 근거와 끄는 법은 ADR 0066 갱신 절, 숫자·시험·남긴 낮음 지적은 [README "수정 1"](README.md#수정-1--검증-중간-지적-반영-2026-12-12).

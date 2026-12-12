@@ -207,6 +207,22 @@ before는 `APP_HEAVY_PHOTO_MEMORY_AWARE=false`, after는 `true`. 단계 `u10-a0-
 - 분석 0인 단계라 "사진 더 준 자리 + 분석 파이썬"이 겹치는 경우는 재지 않았다(남은 메모리 최저 335MiB라 안전선 200과 멀었다). 그 경우의 안전선은 여전히 설계 계산(추정)에 기댄다.
 - 맥 Docker(cgroup 상한, CPU quota) 결과다. 운영 VM은 상한 없는 `/proc/meminfo`·`/proc/pressure/*`를 읽는다 — 운영 반영 때 같은 지표(`trova.heavy.extra{outcome}`)로 다시 본다.
 
+## 수정 1 — 검증 중간 지적 반영 (2026-12-12)
+
+사용자가 이 PR의 병합·운영 배포를 미리 승인해서, 운영에 들어가도 원래 되던 것이 나빠지지 않게 고쳤다. 검증(높음 0·중간 2·낮음 4)의 중간 두 개와 낮음 하나를 반영했다.
+- **힙 여유 조건 추가(중간 2)**: 안전선 200MiB는 서버(cgroup) 메모리만 보고 JVM 힙(-Xmx144m, `ExitOnOutOfMemoryError`)은 보지 않았다. 더 준 자리로 사진 검색이 겹쳐 힙이 차면 앱 전체가 내려간다.
+  그래서 더 줄 때 **힙 여유(힙 영역 중 상한이 가장 큰 곳 = Serial의 Tenured, 상한 − 사용) ≥ `APP_HEAVY_PHOTO_MIN_HEAP_FREE_MIB`(기본 16)**을 함께 본다(`JvmHeapHeadroom`, 지표 outcome `low_heap`, 못 읽으면 `unreadable`).
+  전체 힙(144MiB)이 아니라 Tenured(96MiB)를 보는 까닭은 GC 로그에서 찬 쪽이 Tenured라서다(young 44MiB는 GC마다 비워짐).
+  - 근거(`raw/abba2-mac/r*-gc.log`, Tenured 사용 MiB): 사진 시작 전 64.3·64.3·64.3·59.5 → 사진 창 안 최고 68.4·72.1·68.6·63.1(r1~r4). 증가 +4.1·+7.8·+4.3·+3.7(r4는 검색 끝 직후까지 +8.8), 검색 1건당 약 2MiB. young GC 한 번의 승격 최대 4.1MiB(r2 GC 214). 여유 최저 23.9MiB(r2).
+  - 16 = 회차 증가 최대 8.8 + 승격 최대 4.1 = 12.9보다 크게. 2차 ABBA 여유 최저 23.9보다 작아서 측정한 동작(after `allow` 2)은 그대로이고, Tenured가 80MiB를 넘으면 더 주지 않는다.
+- **ADR 0066 갱신(중간 1)**: "갱신: 남은 메모리 기준 더 준 자리" 절에 조건 4개·기본값·끄는 법(`APP_HEAVY_PHOTO_MEMORY_AWARE=false`)·측정 근거(PR #646, 2차 ABBA 숫자)와 기본 `true` 유지 근거(사용자 사전 승인 + 판정 기준 충족 + 힙 조건으로 남은 위험을 기본 2로 되돌림)를 적었다.
+- **extra 지표 부풀림(낮음)**: 뒤 작업(`acquire`)이 0.1초마다 다시 볼 때마다 `trova.heavy.extra`를 셌다. 이제 한 번 기다림에서 처음 판단만 센다(판단 자체는 매번 다시 해서 자리를 받는 동작은 같다).
+  2차 ABBA after의 `allow` 2는 요청 쪽 판단이라 이 변경과 무관하다.
+- 시험: `MemoryAwareHeavyWorkLimiterTest` +5(힙 여유 기준 아래·같음·못 읽음·음수 설정·뒤 작업 한 번만 셈), `JvmHeapHeadroomTest` 4(가장 큰 영역·상한 없는 영역 건너뜀·없으면 빈 값·지금 JVM), `CgroupHostResourcesTest` +1, `HeavyWorkLimitsYamlTest` 키 1개.
+  수정 전 코드에서 새 시험은 컴파일 오류(`heapFreeBytes`·`JvmHeapHeadroom`·5인자 생성자 없음)로, 구현 뒤 남은 '한 번만 셈' 시험은 6 ≠ 1로 실패했다.
+  변형 검사(모두 되돌림): 힙 조건 제거 → 1개 실패 / `<` → `<=` → 1개 실패 / 힙 못 읽으면 ALLOW → 1개 실패 / 다시 볼 때도 세기 → 1개 실패.
+- 남긴 낮음 지적(이번에 고치지 않음): cgroup 경로가 `/sys/fs/cgroup` 루트로 고정(cgroup 네임스페이스 없는 컨테이너에서는 호스트 루트를 읽을 수 있다 — 운영 VM은 상한 없는 `/proc` 경로라 해당 없음), CPU PSI avg10이 늦게 오름(하드 상한 4가 폭을 막음), 여러 스레드가 동시에 더 준 자리를 다투는 경합 시험과 스프링 조립(빈 생성) 시험이 없음.
+
 ## 준비
 
 ### 무엇을 하려는가
