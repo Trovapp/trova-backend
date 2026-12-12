@@ -110,6 +110,25 @@ def stage_allowance(plan: dict, stage: dict) -> int:
     return int(stage.get("analyses", 0)) * int(plan["gemini_per_analysis"]) + int(stage.get("photos", 0)) * int(plan["gemini_per_photo"])
 
 
+PUBLIC_VIDEO_PREFIXES = ("https://www.instagram.com/reel/", "https://www.youtube.com/shorts/")
+
+
+def plan_urls(plan: dict, file_urls: list[str]) -> list[str]:
+    """분석 영상 목록. 계획에 "urls"가 있으면 그것(T87 조용한 단계 — 길이를 보고 고른 영상), 없으면 urls.txt 차례.
+    계획 목록은 비어 있으면 안 되고, 공개 릴스·쇼츠 링크만, 중복 없이."""
+    urls = plan.get("urls")
+    if urls is None:
+        return list(file_urls)
+    if not isinstance(urls, list) or not urls:
+        raise ValueError("계획 urls는 비어 있지 않은 목록이어야 한다")
+    if len(set(urls)) != len(urls):
+        raise ValueError("계획 urls에 같은 영상이 두 번 있다")
+    for url in urls:
+        if not isinstance(url, str) or not url.startswith(PUBLIC_VIDEO_PREFIXES):
+            raise ValueError(f"계획 urls에 공개 릴스·쇼츠가 아닌 값: {url!r}")
+    return list(urls)
+
+
 def plan_allowance(plan: dict) -> int:
     return sum(stage_allowance(plan, s) for s in plan["stages"])
 

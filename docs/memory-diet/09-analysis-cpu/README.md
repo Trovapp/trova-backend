@@ -1,7 +1,6 @@
 # 9단계 — 영상 분석 CPU 줄이기 (T87)
 
-상태: **구현·로컬 측정 끝(2026-12-12)**. 정확도 평가(Gemini)와 맥 Docker 측정은 아직 — 사용자 승인 뒤 매니저가 돌린다(아래 계획).
-**정확도 평가를 통과하기 전에는 머지하지 않는다**(Gemini 입력이 바뀌는 변경이라서).
+상태: **구현·로컬 측정 끝(2026-12-12), 정확도 평가 통과(2026-12-12 맥, 6절)**. 맥 Docker 측정(7절)은 준비만 끝 — 매니저가 돌린다.
 
 ## 한 줄 요약
 
@@ -115,17 +114,69 @@
   - 최대 사용: 32 + 12 + 16 = **약 60회**(Gemini 무료 하루 한도와 운영 공유 — QA·다른 측정과 겹치지 않게).
 - 실패하면: 소리(B)와 프레임(A)을 각각 끄고(`PIPELINE_AUDIO_COPY=0` 또는 `PIPELINE_FRAME_KEYFRAMES=0`) 어느 쪽 때문인지 같은 방식으로 나눠 본다.
 
+### 6-1. 결과 — **통과** (2026-12-12 23시대, 맥, 매니저 실행)
+
+`python3 eval_ab.py --only 19,20,21,22,23,24,25,26 --max-runs 16` — 파이프라인 16회(영상 8 × 전·후 1회, ABBA 순서), 오류 0.
+원본 `raw/eval-ab.json`(영상별 장소·단계 시간·단계 CPU·`frameMode`·소리 파일), 실행 로그 `raw/eval-ab.log`(키·토큰 없음 확인).
+
+| 영상 | 정답 | 전 맞힘 | 후 맞힘 | 후 섞은 방식(`mixed`) | 키프레임 구간 | 소리 전 → 후 | 참고: 프레임+소리 자식 CPU 전 → 후(ms) |
+|---|---|---|---|---|---|---|---|
+| 19 DEUGXhcSmfA | 1 | 1 | 1 | 아니오 | – | mp3 → aac | 447 → 412 |
+| 20 DHyL4IITv4q | 1 | 1 | 1 | **예** | 8/8 | mp3 → aac | 391 → 92 |
+| 21 C8rEkjCyMG9 | 1 | 1 | 1 | **예** | 5/8 | 소리 없음 | 771 → 399 |
+| 22 DWksnFLCR_J | 4 | 4 | 4 | 아니오 | – | mp3 → aac | 272 → 211 |
+| 23 DGnDPoIycOI | 3 | 3 | 3 | 아니오 | – | mp3 → aac | 286 → 248 |
+| 24 DUX2qkMEQAQ | 1 | 1 | 1 | **예** | 8/8 | mp3 → aac | 1292 → 198 |
+| 25 DUSQvwkATzB | 1 | 0 | 0 | **예** | 7/8 | mp3 → aac | 1073 → 272 |
+| 26 DX-rrm8BHCr | 1 | 1 | 1 | **예** | 8/8 | mp3 → aac | 1278 → 179 |
+| **합** | **13** | **12** | **12** | 5개 | | 7개 aac | |
+
+판정(위 기준):
+1. 맞힌 정답 수 후 12 ≥ 전 12 — **통과**.
+2. `afterLost` 없음(후가 전보다 적게 맞힌 영상 0) — 재실행 불필요.
+3. 섞은 방식이 쓰인 영상 5개(20·21·24·25·26, 2개 이상) — 추가 영상 불필요. 이 5개에서도 전·후 맞힘이 같다(4/5 = 4/5).
+- 25번은 전·후 모두 0/1(#350과 같음 — 전 "해운대 바다김밥", 후 "해운대"). 입력이 바뀌기 전부터 못 맞히던 영상이라 변경 탓으로 보지 않는다.
+- 21번은 전 "솔내음한정식해운대점", 후 "솔내음한정식"으로 둘 다 맞힘(지점 이름 차이).
+- 쓴 Gemini: 파이프라인 16회분(영상당 수집·거르기 약 2회 = 약 32회, 추정 — 평가 도구는 호출 수를 세지 않는다). 재실행·추가가 없어 계획 최대 60회 중 나머지는 쓰지 않았다.
+- 참고 열(CPU)은 **맥 로컬(컨테이너·CPU 제한 없음), 1회씩**이라 판정에 쓰지 않는다. 실제 릴스에서도 방향은 같다:
+  섞은 방식 5개 합 4805 → 1140ms(**−76%**), 안 섞인 3개(19·22·23, 소리만 바뀜) 1005 → 871ms(−13%). 0.125 CPU 조건의 숫자는 7절에서 잰다.
+
 ## 7. 맥 Docker 측정 계획 (T83 복제 재사용, Gemini 회수)
 
 - 조건: T83 `reproduce/`(0.125 CPU, 운영 JVM 옵션, 실제 yt-dlp·ffmpeg·Gemini, 관문이 Gemini를 셈). 회차마다 JVM·DB 새로(같은 영상 7일 재사용 [ADR 0067](../../adr/0067-shared-video-analysis-reuse.md)이 두 번째 분석을 건너뛰지 않게).
-- 전/후는 **같은 JAR·같은 이미지**에서 환경 값만: 전 `PIPELINE_FRAME_KEYFRAMES=0`·`PIPELINE_AUDIO_COPY=0`, 후 기본. 앱이 띄우는 파이썬이 이 값을 물려받도록 compose 앱 환경에 두 이름을 더해야 한다(07의 `compose.yml`은 이 작업 범위 밖 — 측정 전에 추가).
-- 단계: (1) **조용한 단계** 사용자 0·분석 3(20초 미만 1 + 20초 이상 2, `urls.txt`에서 길이를 보고 고름)·사진 0, ABBA 4회 → 분석 12건.
-  새 로그 `단계 CPU`로 download·audio·frames를 나눠 전/후 비교. (2) 여유가 있으면 T83 한계 단계 `u100-a3-p2`를 전·후 1회씩(분석 끝 중앙값 201초가 줄었는지).
-- Gemini: 분석 1건 약 2~3회(자동 초안 끔) → (1) 12건 × 3 = **약 36회**, (2) 6건 × 3 = **약 18회**, 합 약 54회. 관문 단계 몫 = 분석 수 × 5(T83 규칙) → (1) 회차당 15.
-- 판정(미리 정함): (1)에서 20초 이상 영상의 자식 CPU 중앙값이 **−30% 이상**이고 20초 미만 영상이 나빠지지 않으면 유지. 오류·폴백 로그(`키프레임 추출 … 예전 방식으로`, `소리 그대로 옮기기 실패`)가 나오면 원인부터 본다.
+- 전/후는 **같은 JAR·같은 이미지**에서 환경 값만: 전 `PIPELINE_FRAME_KEYFRAMES=0`·`PIPELINE_AUDIO_COPY=0`, 후 둘 다 `1`(기본).
+  - 07 `compose.yml` 앱 환경에 두 이름을 더했다(기본 1). 앱이 띄우는 파이썬이 이 값을 물려받는 것은 코드로 확인했다:
+    compose 환경 → `app_entry.sh`(`exec python3 thp_off_exec.py java …`, `os.execvp`라 환경 그대로) → JVM → `PipelineRunner.runProcess`의
+    `ProcessBuilder`(환경은 부모 복사본에 `GEMINI_API_KEY`만 `put`, 지우지 않음) → `run_pipeline.py`·`frames.py`가 `os.environ`에서 읽음.
+  - **JAR는 이 브랜치 커밋으로 빌드**한다(main JAR에는 `단계 CPU` 로그가 없다 — `PipelineStageMetrics` 변경이 T87). 파이썬은 JAR와 상관없이 컨테이너에 마운트한 작업 폴더의 `pipeline-test`를 쓴다.
+    같은 JAR를 `--jar before=<JAR> --jar after=<JAR>`로 두 이름에 넘기면 `run_t83.py`가 이름별로 복사하고, `boot()`가 회차 이름의 `app_env_by_jar` 값을 넣는다(T83 ABBA 2차와 같은 방식).
+- 단계(이번에는 (1)만): **조용한 단계** `u0-a3-p0` — 사용자 0·분석 3·사진 0, ABBA 4회 → 분석 12건. 계획 `plans/abba-t87-quiet.json`.
+  - 영상은 계획의 `urls`(새 키, 없으면 예전처럼 `urls.txt` 차례 — `t83_safety.plan_urls`): 20초 미만 `DQRNtv2kvpJ`(17초 vp9 540, #350), 20초 이상 `DX-rrm8BHCr`(46초 h264)·`DUX2qkMEQAQ` — 20초 이상 둘은 6-1에서 **실제로 섞은 방식(키프레임 구간 8/8)이 쓰인 영상**만 골랐다.
+  - 사용자 0: `t83.js`의 `constant-vus`는 0 VU를 받지 않아, 사용자·사진이 모두 0이면 요청 없이 기다리는 1 VU(`idle`)만 둔다(조회 수 0).
+  - 새 로그 `단계 CPU`로 download·audio·frames를 나눠 전/후 비교. (2) 한계 단계(`u100-a3-p2`)는 이번에 넣지 않는다.
+- Gemini: 분석 1건 약 2~3회(자동 초안 끔) → 12건 × 2~3 = **약 24~36회**. 관문 단계 몫 = 분석 수 × 5 → 회차당 15.
+  관문 장부는 이 단계 전용(`09-analysis-cpu/state/`, gitignore)이고 **전체 상한 42**(`run_t87.sh`가 `GEMINI_GLOBAL_CAP=42`, 앞 3회차가 27회 이하면 4회차 몫 15가 남는다).
+  T83 장부(`07…/state/ledger.json`, 누적 100/120)와 섞지 않는다.
+- 판정(미리 정함): 20초 이상 영상의 자식 CPU 중앙값이 **−30% 이상**이고 20초 미만 영상이 나빠지지 않으면 유지. 오류·폴백 로그(`키프레임 추출 … 예전 방식으로`, `소리 그대로 옮기기 실패`)가 나오면 원인부터 본다.
+
+### 7-1. 실행 (매니저, 한국 시간 01~07시 — `run_t83.py`가 확인)
+
+```bash
+# 0) 비밀값 파일: 07/reproduce/secrets.env(gitignore)가 이 작업 폴더에 없으면 경로를 준다
+export T83_SECRETS_FILE=<GEMINI_API_KEY·KAKAO_REST_API_KEY가 든 secrets.env 경로>
+# 1) JAR(이 브랜치 커밋) → docs/memory-diet/09-analysis-cpu/state/jars/t87.jar
+bash docs/memory-diet/09-analysis-cpu/run_t87.sh build-jar <T87 커밋>
+bash docs/memory-diet/09-analysis-cpu/run_t87.sh preflight
+# 2) ABBA 4회(회차마다 기동 약 4분 + 분석 3건, 최대 20분 + 쉬기 60초)
+bash docs/memory-diet/09-analysis-cpu/run_t87.sh abba docs/memory-diet/09-analysis-cpu/state/jars/t87.jar abba-mac
+# 3) 표: run_t83 요약(summary.md) + 회차·영상별 단계 CPU와 전/후 중앙값(raw/abba-mac/t87-cpu.md)
+bash docs/memory-diet/09-analysis-cpu/run_t87.sh report abba-mac
+```
+
+`report_t87.py`는 `results.json`(회차·작업 id·영상)과 `app-<회차>.log`의 `ProcessingJob <id> Python 자원: … 자식 CPU … 단계 CPU …`를 묶고, 폴백 로그 줄 수를 회차마다 센다(시험 `test_report_t87.py`).
 
 ## 8. 남은 것
 
-- 정확도 평가(6절) → 통과하면 맥 Docker 측정(7절) → 운영 반영은 별도 승인.
+- 정확도 평가(6절) 통과 → 맥 Docker 측정(7절, 준비 끝·실행 전) → 운영 반영은 별도 승인.
 - 20초 미만 릴스는 소리만 줄었다. 그쪽 CPU를 더 줄이려면 yt-dlp(켜기·병합)나 짧은 영상 전체 디코딩을 다시 봐야 한다.
 - av1·hevc 영상은 재 보지 않아 예전 방식이다. 운영에서 그런 형식이 보이면 같은 시험(키프레임 구간 PSNR·장 수)으로 표에 더한다.
