@@ -1,16 +1,20 @@
 package com.trova.backend.recommendation;
 
+import com.trova.backend.config.PooledHttpClient;
+import com.trova.backend.config.WarmableConnection;
 import com.trova.backend.shipandping.RequestIoTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
+import java.io.IOException;
+import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
@@ -18,7 +22,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 @Component
-public class GooglePlacesApiClientImpl implements GooglePlacesApiClient {
+public class GooglePlacesApiClientImpl implements GooglePlacesApiClient, WarmableConnection {
 
     private static final Logger log = LoggerFactory.getLogger(GooglePlacesApiClientImpl.class);
 
@@ -40,18 +44,38 @@ public class GooglePlacesApiClientImpl implements GooglePlacesApiClient {
     // 리뷰 요약이 이미 저장된 장소에 전화번호만 채울 때(Enterprise 티어, Atmosphere보다 낮음). 장소당 한 번만 부른다.
     private static final String PHONE_FIELD_MASK = "id,nationalPhoneNumber";
 
+    static final String BASE_URL = "https://places.googleapis.com";
+
     private final RestClient restClient;
+    private final HttpClient httpClient;
+    private final String baseUrl;
 
+    // 연결을 다시 쓰는 JDK HttpClient(T85) — 예전 HttpURLConnection은 쉬는 연결을 5초만 둬 요청마다 TCP+TLS를 새로 맺었다.
+    @Autowired
     public GooglePlacesApiClientImpl(@Value("${app.google.places-api-key}") String apiKey) {
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(CONNECT_TIMEOUT);
-        requestFactory.setReadTimeout(READ_TIMEOUT);
+        this(apiKey, BASE_URL, PooledHttpClient.create(CONNECT_TIMEOUT));
+    }
 
+    /** 테스트에서 로컬 HTTPS 시험 서버를 가리킬 때 쓴다. */
+    GooglePlacesApiClientImpl(String apiKey, String baseUrl, HttpClient httpClient) {
+        this.httpClient = httpClient;
+        this.baseUrl = baseUrl;
         this.restClient = RestClient.builder()
-                .baseUrl("https://places.googleapis.com")
+                .baseUrl(baseUrl)
                 .defaultHeader("X-Goog-Api-Key", apiKey)
-                .requestFactory(requestFactory)
+                .requestFactory(PooledHttpClient.requestFactory(httpClient, READ_TIMEOUT))
                 .build();
+    }
+
+    @Override
+    public String connectionName() {
+        return "Google Places";
+    }
+
+    // 키 헤더가 붙는 restClient를 쓰지 않고 같은 연결 풀의 httpClient로 키 없이 보낸다 — 과금되지 않는다.
+    @Override
+    public int warmUpConnection() throws IOException, InterruptedException {
+        return PooledHttpClient.warmUp(httpClient, baseUrl, READ_TIMEOUT);
     }
 
     @Override

@@ -2,8 +2,11 @@ package com.trova.backend.recommendation;
 
 import com.trova.backend.congestion.SeoulCongestionApiClient;
 import com.trova.backend.pipeline.PlaceTaggingRunner;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
+import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.service.ApiCallLogService;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.env.YamlPropertySourceLoader;
@@ -35,8 +38,8 @@ class AlternativeExplanationBindingTest {
             context.registerBean(AlternativeFinderService.class, () -> new AlternativeFinderService(
                     mock(GooglePlacesApiClient.class), mock(PlaceCatalogService.class), mock(TripPlaceRepository.class),
                     mock(PlaceTaggingRunner.class), mock(SeoulCongestionApiClient.class), mock(ApiCallLogService.class),
-                    mock(PlaceEmbeddingService.class), mock(PersonalizationService.class), mock(com.trova.backend.repository.PlaceRepository.class),
-                    new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
+                    mock(PlaceEmbeddingService.class), mock(PersonalizationService.class), mock(PlaceRepository.class),
+                    new SimpleMeterRegistry(), mock(CandidateFactsJdbcRepository.class)));
             context.refresh();
             assertThat(ReflectionTestUtils.getField(context.getBean(AlternativeFinderService.class), "geminiExplanationEnabled"))
                     .isEqualTo(expected);

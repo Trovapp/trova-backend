@@ -33,26 +33,91 @@ from stage_timer import StageTimer
 MAX_FRAMES = 8
 
 
-def extract_audio(video_path: Path, out_path: Path) -> Path:
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [
+# T87: 소리가 AAC면 다시 인코딩(AAC 풀기 → 16kHz 모노 mp3 만들기)하지 않고 패킷 그대로 ADTS(.aac)로 옮긴다.
+# Gemini는 audio/aac를 받고, 소리는 길이로 토큰을 센다(초당 32) — 형식·비트레이트가 바뀌어도 토큰 수는 같다.
+# 끄면(0) 예전처럼 늘 mp3 — 정확도 비교(eval)·되돌리기용.
+AUDIO_COPY = frames_mod.env_on("PIPELINE_AUDIO_COPY")
+# 그대로 옮기면 원본 비트레이트(릴스 보통 128kbps)라 mp3(64kbps)보다 크다. 요청은 inline이라(상한 20MB, base64로 4/3배)
+# 긴 영상(유튜브 폴백)은 예전처럼 mp3로 줄인다. 4MiB ≈ 128kbps 4분 22초.
+AUDIO_COPY_MAX_BYTES = 4 * 1024 * 1024
+
+
+def mp3_command(video_path: Path, out_path: Path) -> list[str]:
+    return [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-i", str(video_path),
         "-vn", "-acodec", "libmp3lame", "-ar", "16000", "-ac", "1", "-b:a", "64k",
         str(out_path),
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True)
+
+
+def extract_audio(video_path: Path, out_path: Path) -> Path:
+    """늘 mp3로 뽑는다(T87 전 방식). 평가·측정 스크립트가 쓴다."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    result = subprocess.run(mp3_command(video_path, out_path), capture_output=True, text=True)
     if result.returncode != 0:
         raise SystemExit(f"ffmpeg 오디오 추출 실패: {result.stderr}")
     return out_path
 
 
-def has_audio_stream(video_path: Path) -> bool:
+def _copy_fits(info: dict) -> bool:
+    bit_rate, duration = info.get("bit_rate"), info.get("duration")
+    return (AUDIO_COPY and info.get("codec") == "aac" and bool(bit_rate) and bool(duration)
+            and bit_rate / 8 * duration <= AUDIO_COPY_MAX_BYTES)
+
+
+def audio_command(video_path: Path, work_dir: Path, info: dict) -> tuple[list[str], Path]:
+    """(ffmpeg 명령, 만들 파일). 작은 AAC는 그대로 옮기고, 나머지는 예전 mp3."""
+    if _copy_fits(info):
+        out = work_dir / "audio.aac"
+        return ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(video_path),
+                "-map", "0:a:0", "-vn", "-c:a", "copy", "-f", "adts", str(out)], out
+    out = work_dir / "audio.mp3"
+    return mp3_command(video_path, out), out
+
+
+def extract_audio_for_gemini(video_path: Path, work_dir: Path, info: dict) -> Path:
+    """Gemini에 보낼 소리 파일. 그대로 옮기기가 실패하면 예전 mp3로 다시 뽑는다."""
+    work_dir.mkdir(parents=True, exist_ok=True)
+    cmd, out = audio_command(video_path, work_dir, info)
+    if out.suffix == ".aac":
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if result.returncode == 0 and out.exists() and out.stat().st_size > 0:
+            return out
+        log_line(f"[pipeline] 소리 그대로 옮기기 실패 — mp3로 다시: {result.stderr[:200]}")
+        out.unlink(missing_ok=True)  # 일부만 쓰인 audio.aac가 같은 작업 폴더를 다시 쓰는 평가·측정에서 헷갈리지 않게
+    return extract_audio(video_path, work_dir / "audio.mp3")
+
+
+def audio_stream(video_path: Path) -> dict | None:
+    """첫 소리 스트림의 코덱·비트레이트(bps)·파일 길이(초). 소리가 없거나 읽지 못하면 None. ffprobe 한 번."""
     result = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(video_path)],
+        ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name,bit_rate:format=duration",
+         "-of", "json", str(video_path)],
         capture_output=True, text=True,
     )
-    return result.returncode == 0 and bool(result.stdout.strip())
+    if result.returncode != 0:
+        return None
+    try:
+        data = json.loads(result.stdout or "{}")
+    except json.JSONDecodeError:
+        return None
+    streams = data.get("streams") or []
+    if not streams:
+        return None
+
+    def number(value, kind):
+        try:
+            return kind(value) if value not in (None, "", "N/A") else None
+        except (TypeError, ValueError):
+            return None
+
+    return {"codec": streams[0].get("codec_name"), "bit_rate": number(streams[0].get("bit_rate"), int),
+            "duration": number((data.get("format") or {}).get("duration"), float)}
+
+
+def has_audio_stream(video_path: Path) -> bool:
+    return audio_stream(video_path) is not None
 
 
 def emit_progress(**fields) -> None:
@@ -381,10 +446,11 @@ def run_download(
 
     # 음악 없이 화면만 있는 릴스도 있다 — 오디오 추출 실패로 분석 전체가 멈추지 않게, 없으면 건너뛴다(#59).
     audio_path = None
-    if has_audio_stream(video_path):
+    audio_info = audio_stream(video_path)
+    if audio_info is not None:
         print("[pipeline] 오디오 추출", file=sys.stderr)
         with timer.stage("audio"):
-            audio_path = extract_audio(video_path, work_dir / "audio.mp3")
+            audio_path = extract_audio_for_gemini(video_path, work_dir, audio_info)
     else:
         print("[pipeline] 오디오 트랙 없음 — 화면·자막·게시물 설명으로만 찾는다", file=sys.stderr)
 

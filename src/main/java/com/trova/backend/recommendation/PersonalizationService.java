@@ -4,6 +4,7 @@ import com.trova.backend.embedding.GeminiEmbeddingClient;
 import com.trova.backend.embedding.GeminiTextClient;
 import com.trova.backend.entity.Place;
 import com.trova.backend.entity.User;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.UserPreferenceSignalRepository;
 import com.trova.backend.service.AiTextSanitizer;
@@ -18,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -61,7 +63,12 @@ public class PersonalizationService {
     }
 
     public PersonalizationResult retrieveAndScore(User user, Place candidate) {
-        List<UserPreferenceSignalRepository.SimilarSignal> similar = findSimilarSignals(user, candidate);
+        return retrieveAndScoreForUserId(user.getId(), candidate);
+    }
+
+    /** 사용자 ID만으로(ADR 0036) — retrieveAndScore(User, Place)와 같다. */
+    public PersonalizationResult retrieveAndScoreForUserId(Long userId, Place candidate) {
+        List<UserPreferenceSignalRepository.SimilarSignal> similar = findSimilarSignals(userId, candidate);
         double score = similar.isEmpty() ? 0.0 : similar.stream()
                 .mapToDouble(UserPreferenceSignalRepository.SimilarSignal::getSimilarity)
                 .average()
@@ -94,6 +101,26 @@ public class PersonalizationService {
         for (UserPreferenceSignalRepository.CandidateSimilarity row : rows) {
             similaritiesById.computeIfAbsent(row.getCandidateId(), id -> new ArrayList<>()).add(row.getSimilarity());
         }
+        return average(similaritiesById);
+    }
+
+    /**
+     * CandidateFactsJdbcRepository가 이미 읽은 개인화 줄(같은 SQL 조각)로 personalizationScores와 같은 점수를 만든다(T82).
+     * 줄은 후보 id·거리 순이고, candidates에 없는 후보의 줄은 버린다 — 후보별 top-5는 다른 후보와 무관하게 정해지므로
+     * 더 넓은 후보 묶음으로 계산한 줄에서 골라도 값·순서가 같다.
+     */
+    public Map<Long, Double> scoresFrom(List<CandidateFactsJdbcRepository.Similarity> rows, List<Place> candidates) {
+        Set<Long> ids = candidates.stream().map(Place::getId).collect(Collectors.toSet());
+        Map<Long, List<Double>> similaritiesById = new LinkedHashMap<>();
+        for (CandidateFactsJdbcRepository.Similarity row : rows) {
+            if (ids.contains(row.candidateId())) {
+                similaritiesById.computeIfAbsent(row.candidateId(), id -> new ArrayList<>()).add(row.similarity());
+            }
+        }
+        return average(similaritiesById);
+    }
+
+    private static Map<Long, Double> average(Map<Long, List<Double>> similaritiesById) {
         Map<Long, Double> scores = new HashMap<>();
         // retrieveAndScore와 같은 계산(같은 순서의 DoubleStream 평균)이라 점수가 비트 단위로 같다.
         similaritiesById.forEach((id, similarities) -> scores.put(id,
@@ -135,7 +162,7 @@ public class PersonalizationService {
     }
 
     public Optional<String> explainRecommendation(User user, Place candidate) {
-        List<UserPreferenceSignalRepository.SimilarSignal> similar = findSimilarSignals(user, candidate);
+        List<UserPreferenceSignalRepository.SimilarSignal> similar = findSimilarSignals(user.getId(), candidate);
         return explainFromSignals(candidate, similar);
     }
 
@@ -181,7 +208,7 @@ public class PersonalizationService {
                 .collect(Collectors.joining(",")) + "]";
     }
 
-    private List<UserPreferenceSignalRepository.SimilarSignal> findSimilarSignals(User user, Place candidate) {
+    private List<UserPreferenceSignalRepository.SimilarSignal> findSimilarSignals(Long userId, Place candidate) {
         // findEmbeddingText/findTopSimilarSignals 둘 다 네이티브 쿼리라(embedding은 pgvector
         // 타입이라 JPA 필드로 매핑되지 않음 — PlaceRepository 참고), 운영 Postgres가 아닌
         // 환경(H2 테스트 DB 등 vector 타입/embedding 컬럼이 없는 곳)에서 호출되면 SQL 문법
@@ -193,7 +220,7 @@ public class PersonalizationService {
                 return List.of();
             }
             // 0 벡터 cosine의 NaN은 선호 근거가 아니다. 평균과 이유 생성 모두에서 제외한다(#487).
-            return userPreferenceSignalRepository.findTopSimilarSignals(user.getId(), embeddingText.get()).stream()
+            return userPreferenceSignalRepository.findTopSimilarSignals(userId, embeddingText.get()).stream()
                     .filter(signal -> Double.isFinite(signal.getSimilarity()))
                     .toList();
         } catch (Exception e) {

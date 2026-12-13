@@ -1,0 +1,1307 @@
+{
+  "label" : "explore-after2",
+  "fakeDelaysMs" : {
+    "geminiEmbedBatch" : 990
+  },
+  "googleDelay" : {
+    "seed" : "scenario name hashCode",
+    "medianMs" : 83.0,
+    "sigma" : 0.665443576125226,
+    "distribution" : "lognormal"
+  },
+  "warmupPerScenario" : 3,
+  "nPerScenario" : 40,
+  "placesRowsSmall" : 4210,
+  "placesRowsLarge" : 41100,
+  "scenarios" : [ {
+    "scenario" : "기준: 빈 시간 1·신호 100·카탈로그 4천·DB 30·Google 운영 분포",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 100.0,
+    "googleWaitP50Ms" : 80.3,
+    "googleWaitP95Ms" : 292.9,
+    "n" : 40,
+    "meanMs" : 176.6,
+    "p50Ms" : 156.5,
+    "p95Ms" : 369.2,
+    "minMs" : 96.2,
+    "maxMs" : 396.8,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "f1de44ddfd54a1cec47a0c9c4959b135cabc1ebb0e51103ab516c2a1b51424bf",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.5,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 39.0,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 100.0,
+      "JDBC 합" : 70.6,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 6.1,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.5,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 3.1,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.5,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.6,
+      "toMs" : 153.6,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 2.1,
+      "toMs" : 2.1,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 2.3,
+      "toMs" : 33.6,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.8,
+      "toMs" : 33.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 34.4,
+      "toMs" : 112.5,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 113.5,
+      "toMs" : 113.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 113.7,
+      "toMs" : 152.7,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 153.3,
+      "toMs" : 153.3,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "빈 시간 0개",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 0.0,
+    "googleWaitP50Ms" : 0.0,
+    "googleWaitP95Ms" : 0.0,
+    "n" : 40,
+    "meanMs" : 34.8,
+    "p50Ms" : 34.8,
+    "p95Ms" : 35.8,
+    "minMs" : 33.4,
+    "maxMs" : 37.6,
+    "sqlPerRequest" : 1.0,
+    "jdbcCallsPerRequest" : 3.0,
+    "dbStatementsPerRequest" : 1.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 0.0,
+      "JDBC 합" : 31.4,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 3.3,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.4,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 1.0,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.0,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.4,
+      "toMs" : 33.8,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.9,
+      "toMs" : 1.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 2.0,
+      "toMs" : 33.5,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.6,
+      "toMs" : 33.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "빈 시간 3개",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 322.4,
+    "googleWaitP50Ms" : 283.3,
+    "googleWaitP95Ms" : 499.3,
+    "n" : 40,
+    "meanMs" : 479.7,
+    "p50Ms" : 440.5,
+    "p95Ms" : 656.6,
+    "minMs" : 287.8,
+    "maxMs" : 931.0,
+    "sqlPerRequest" : 4.0,
+    "jdbcCallsPerRequest" : 12.0,
+    "dbStatementsPerRequest" : 4.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "fee400b97e947276d5a9ca03cb2ee8ed0012f4f3eb16a705e6d9f64e7ba96050",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 116.8,
+      "호출기록 INSERT (커밋 등)" : 0.1,
+      "Google 근처 검색 대기" : 322.4,
+      "JDBC 합" : 148.3,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 8.9,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.2,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 5.9,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.8,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.1,
+      "toMs" : 442.4,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.5,
+      "toMs" : 1.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.5,
+      "toMs" : 32.9,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.0,
+      "toMs" : 33.0,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.5,
+      "toMs" : 89.0,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 89.8,
+      "toMs" : 89.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 89.9,
+      "toMs" : 129.2,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 129.7,
+      "toMs" : 129.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 130.1,
+      "toMs" : 298.2,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 298.9,
+      "toMs" : 298.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 299.0,
+      "toMs" : 338.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 339.0,
+      "toMs" : 339.0,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 339.4,
+      "toMs" : 402.3,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 403.0,
+      "toMs" : 403.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 403.1,
+      "toMs" : 441.7,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 442.2,
+      "toMs" : 442.2,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "신호 10",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 100.4,
+    "googleWaitP50Ms" : 92.2,
+    "googleWaitP95Ms" : 223.4,
+    "n" : 40,
+    "meanMs" : 171.1,
+    "p50Ms" : 162.2,
+    "p95Ms" : 293.7,
+    "minMs" : 92.0,
+    "maxMs" : 345.3,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "6e95200297ea43ba44e3615d4fb9dfb3702454dfb27171858d3ba4f0ca945146",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 34.3,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 100.4,
+      "JDBC 합" : 65.7,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.9,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.2,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.3,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.3,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.4,
+      "toMs" : 162.3,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.7,
+      "toMs" : 1.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.8,
+      "toMs" : 33.3,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.4,
+      "toMs" : 33.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.8,
+      "toMs" : 126.9,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 127.5,
+      "toMs" : 127.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 127.6,
+      "toMs" : 161.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 161.9,
+      "toMs" : 162.0,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "신호 1,000",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 93.2,
+    "googleWaitP50Ms" : 73.3,
+    "googleWaitP95Ms" : 248.3,
+    "n" : 40,
+    "meanMs" : 216.1,
+    "p50Ms" : 195.8,
+    "p95Ms" : 370.5,
+    "minMs" : 142.0,
+    "maxMs" : 542.2,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "22eaf83d6fc90bf43f5c9b5cd728446b1a877e75bf2eb5f9b34fcaf96c8e59e9",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.3,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 86.9,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 93.2,
+      "JDBC 합" : 118.3,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.6,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.2,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.2,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.3,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 193.1,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 1.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.4,
+      "toMs" : 32.6,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.7,
+      "toMs" : 32.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.0,
+      "toMs" : 104.3,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 104.8,
+      "toMs" : 104.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 104.8,
+      "toMs" : 192.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 192.9,
+      "toMs" : 192.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "신호 없음(폴백)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 105.7,
+    "googleWaitP50Ms" : 83.2,
+    "googleWaitP95Ms" : 197.3,
+    "n" : 40,
+    "meanMs" : 175.7,
+    "p50Ms" : 152.7,
+    "p95Ms" : 267.9,
+    "minMs" : 85.5,
+    "maxMs" : 654.6,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "572bf42cb2be6b7d728a7e84321040dcd301c40e170866c88331e09e439a4740",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.3,
+      "빈 시간 일정 조회 (커밋 등)" : 0.8,
+      "호출기록 INSERT (문장)" : 33.7,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 105.7,
+      "JDBC 합" : 65.9,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.2,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.1,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 1.8,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.2,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.1,
+      "toMs" : 151.2,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.4,
+      "toMs" : 1.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.4,
+      "toMs" : 32.6,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.7,
+      "toMs" : 32.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.9,
+      "toMs" : 115.6,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 116.3,
+      "toMs" : 116.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 116.4,
+      "toMs" : 150.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 150.9,
+      "toMs" : 150.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "DB 지연 60ms",
+    "dbLatencyMs" : 60,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 98.6,
+    "googleWaitP50Ms" : 71.9,
+    "googleWaitP95Ms" : 259.0,
+    "n" : 40,
+    "meanMs" : 233.0,
+    "p50Ms" : 206.5,
+    "p95Ms" : 393.6,
+    "minMs" : 154.4,
+    "maxMs" : 524.5,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "f1de44ddfd54a1cec47a0c9c4959b135cabc1ebb0e51103ab516c2a1b51424bf",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 61.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 68.9,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 98.6,
+      "JDBC 합" : 130.4,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.0,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.1,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 1.8,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.2,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 206.0,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 62.5,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 62.6,
+      "toMs" : 62.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 62.8,
+      "toMs" : 135.4,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 135.9,
+      "toMs" : 135.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 136.0,
+      "toMs" : 205.3,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 205.7,
+      "toMs" : 205.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "Google 느림(분포 ×3)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 3.0,
+    "googleWaitMeanMs" : 358.4,
+    "googleWaitP50Ms" : 338.5,
+    "googleWaitP95Ms" : 611.6,
+    "n" : 40,
+    "meanMs" : 439.6,
+    "p50Ms" : 412.3,
+    "p95Ms" : 717.5,
+    "minMs" : 113.0,
+    "maxMs" : 1291.8,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "f1de44ddfd54a1cec47a0c9c4959b135cabc1ebb0e51103ab516c2a1b51424bf",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.3,
+      "빈 시간 일정 조회 (커밋 등)" : 7.1,
+      "호출기록 INSERT (문장)" : 38.8,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 358.4,
+      "JDBC 합" : 77.2,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 3.9,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.0,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 1.8,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.1,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 420.1,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 1.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 32.6,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.7,
+      "toMs" : 32.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.8,
+      "toMs" : 380.2,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 380.7,
+      "toMs" : 380.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 380.7,
+      "toMs" : 419.6,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 419.9,
+      "toMs" : 420.0,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "대안 장소(신호 100)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 106.3,
+    "googleWaitP50Ms" : 78.1,
+    "googleWaitP95Ms" : 277.8,
+    "n" : 40,
+    "meanMs" : 181.1,
+    "p50Ms" : 152.6,
+    "p95Ms" : 354.0,
+    "minMs" : 110.1,
+    "maxMs" : 469.0,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "bed7877071f7c6cbfb6f32b78c37533953a4d6d7934b4b404fd68e3dcdd1ac34",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 39.1,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 106.3,
+      "JDBC 합" : 70.5,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.3,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.0,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.2,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.1,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 0.9,
+      "toMs" : 150.4,
+      "what" : "service:findAlternativesForUserId",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 1.1,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 32.6,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.8,
+      "toMs" : 32.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.0,
+      "toMs" : 110.0,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 110.5,
+      "toMs" : 110.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 110.5,
+      "toMs" : 149.3,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 149.7,
+      "toMs" : 149.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "대안 장소(신호 1,000)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 85.5,
+    "googleWaitP50Ms" : 76.3,
+    "googleWaitP95Ms" : 170.4,
+    "n" : 40,
+    "meanMs" : 209.3,
+    "p50Ms" : 200.4,
+    "p95Ms" : 294.5,
+    "minMs" : 142.9,
+    "maxMs" : 352.2,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "a1d2aac9a8b2657d46bd1e199adfcdd7fa4f29d3ff454c86dcc47fe451ac83bc",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 88.2,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 85.5,
+      "JDBC 합" : 119.6,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.2,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.0,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.1,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.1,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.1,
+      "toMs" : 200.4,
+      "what" : "service:findAlternativesForUserId",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 1.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.4,
+      "toMs" : 32.8,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.0,
+      "toMs" : 33.0,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.1,
+      "toMs" : 111.1,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 111.5,
+      "toMs" : 111.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 111.6,
+      "toMs" : 199.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 199.8,
+      "toMs" : 199.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "대안 장소 DB 지연 60ms",
+    "dbLatencyMs" : 60,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 102.7,
+    "googleWaitP50Ms" : 80.5,
+    "googleWaitP95Ms" : 234.5,
+    "n" : 40,
+    "meanMs" : 237.4,
+    "p50Ms" : 217.8,
+    "p95Ms" : 369.0,
+    "minMs" : 148.9,
+    "maxMs" : 479.3,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "bed7877071f7c6cbfb6f32b78c37533953a4d6d7934b4b404fd68e3dcdd1ac34",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 61.5,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 69.1,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 102.7,
+      "JDBC 합" : 130.6,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.1,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.1,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.0,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.0,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 209.1,
+      "what" : "service:findAlternativesForUserId",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 62.6,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 62.8,
+      "toMs" : 62.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 63.0,
+      "toMs" : 137.7,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 138.3,
+      "toMs" : 138.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 138.4,
+      "toMs" : 208.4,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 208.7,
+      "toMs" : 208.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "대안 장소 Google 느림(분포 ×3)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 3.0,
+    "googleWaitMeanMs" : 340.3,
+    "googleWaitP50Ms" : 237.5,
+    "googleWaitP95Ms" : 882.5,
+    "n" : 40,
+    "meanMs" : 421.5,
+    "p50Ms" : 311.8,
+    "p95Ms" : 988.2,
+    "minMs" : 156.8,
+    "maxMs" : 1567.0,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "bed7877071f7c6cbfb6f32b78c37533953a4d6d7934b4b404fd68e3dcdd1ac34",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.5,
+      "빈 시간 일정 조회 (커밋 등)" : 7.1,
+      "호출기록 INSERT (문장)" : 38.7,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 340.3,
+      "JDBC 합" : 77.4,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 3.8,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.0,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 1.8,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.0,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.1,
+      "toMs" : 312.8,
+      "what" : "service:findAlternativesForUserId",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 1.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 32.5,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.7,
+      "toMs" : 32.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.9,
+      "toMs" : 272.3,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 272.9,
+      "toMs" : 272.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 272.9,
+      "toMs" : 312.1,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 312.4,
+      "toMs" : 312.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "카탈로그 4만: 기준",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 106.7,
+    "googleWaitP50Ms" : 77.9,
+    "googleWaitP95Ms" : 224.5,
+    "n" : 40,
+    "meanMs" : 180.3,
+    "p50Ms" : 151.4,
+    "p95Ms" : 297.3,
+    "minMs" : 96.1,
+    "maxMs" : 410.0,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "f1de44ddfd54a1cec47a0c9c4959b135cabc1ebb0e51103ab516c2a1b51424bf",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 38.8,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 106.7,
+      "JDBC 합" : 70.2,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 3.4,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.0,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 1.6,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 0.8,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 150.2,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 32.5,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.6,
+      "toMs" : 32.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.8,
+      "toMs" : 110.3,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 110.7,
+      "toMs" : 110.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 110.8,
+      "toMs" : 149.7,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 150.0,
+      "toMs" : 150.0,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "카탈로그 4만: 빈 시간 3개",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 325.5,
+    "googleWaitP50Ms" : 286.1,
+    "googleWaitP95Ms" : 633.2,
+    "n" : 40,
+    "meanMs" : 479.0,
+    "p50Ms" : 438.9,
+    "p95Ms" : 787.8,
+    "minMs" : 282.2,
+    "maxMs" : 1027.6,
+    "sqlPerRequest" : 4.0,
+    "jdbcCallsPerRequest" : 12.0,
+    "dbStatementsPerRequest" : 4.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "fee400b97e947276d5a9ca03cb2ee8ed0012f4f3eb16a705e6d9f64e7ba96050",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 116.1,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 325.5,
+      "JDBC 합" : 147.5,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 6.0,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 0.9,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 3.7,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.4,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 0.9,
+      "toMs" : 435.7,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 1.1,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 32.4,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.5,
+      "toMs" : 32.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.7,
+      "toMs" : 162.0,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 162.3,
+      "toMs" : 162.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 162.4,
+      "toMs" : 200.7,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 201.0,
+      "toMs" : 201.1,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 201.3,
+      "toMs" : 307.2,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 307.6,
+      "toMs" : 307.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 307.6,
+      "toMs" : 346.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 346.8,
+      "toMs" : 346.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 347.1,
+      "toMs" : 396.1,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 396.6,
+      "toMs" : 396.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 396.6,
+      "toMs" : 435.3,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 435.6,
+      "toMs" : 435.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "카탈로그 4만: 신호 1,000(최근 장소)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 112.0,
+    "googleWaitP50Ms" : 84.3,
+    "googleWaitP95Ms" : 286.6,
+    "n" : 40,
+    "meanMs" : 238.7,
+    "p50Ms" : 210.8,
+    "p95Ms" : 412.6,
+    "minMs" : 150.3,
+    "maxMs" : 481.1,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "187d6aacd814adc5c5c059562c92993f7036630c2d24ac13a1334458ecc53f54",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.3,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 92.0,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 112.0,
+      "JDBC 합" : 123.4,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 3.3,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 0.9,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 1.5,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 0.8,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.1,
+      "toMs" : 208.7,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.4,
+      "toMs" : 1.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.5,
+      "toMs" : 32.7,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.8,
+      "toMs" : 32.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.0,
+      "toMs" : 117.4,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 117.8,
+      "toMs" : 117.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 117.9,
+      "toMs" : 208.3,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 208.6,
+      "toMs" : 208.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "카탈로그 4만: 대안 장소(신호 100, 최근 장소)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 90.4,
+    "googleWaitP50Ms" : 78.2,
+    "googleWaitP95Ms" : 179.9,
+    "n" : 40,
+    "meanMs" : 164.2,
+    "p50Ms" : 151.8,
+    "p95Ms" : 254.0,
+    "minMs" : 88.0,
+    "maxMs" : 291.6,
+    "sqlPerRequest" : 2.0,
+    "jdbcCallsPerRequest" : 6.0,
+    "dbStatementsPerRequest" : 2.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "98273ce96705a445b2c79ba8b1c9c66846606d23b452c14b205cbe66fb8a54cb",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.5,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 38.6,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 90.4,
+      "JDBC 합" : 70.1,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 3.6,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 0.9,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 1.8,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 0.9,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 0.9,
+      "toMs" : 149.8,
+      "what" : "service:findAlternativesForUserId",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 32.5,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.7,
+      "toMs" : 32.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.8,
+      "toMs" : 109.9,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 110.5,
+      "toMs" : 110.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 110.5,
+      "toMs" : 148.9,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 149.4,
+      "toMs" : 149.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  } ],
+  "personalizationExplain" : {
+    "small-s100" : {
+      "medianMs" : 7.0,
+      "p95Ms" : 8.7,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Hash Join (actual rows=100 loops=1)\n          Hash Cond: (p.id = s.place_id)\n          ->  Seq Scan on places p (actual rows=4210 loops=1)\n                Filter: (embedding IS NOT NULL)\n          ->  Hash (actual rows=100 loops=1)\n                Buckets: 1024  Batches: 1  Memory Usage: 12kB\n                ->  Seq Scan on user_preference_signals s (actual rows=100 loops=1)\n                      Filter: (user_id = 3)\n                      Rows Removed by Filter: 4010\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=100 loops=20)\nPlanning Time: 0.124 ms\nExecution Time: 6.667 ms"
+    },
+    "small-s1000" : {
+      "medianMs" : 55.9,
+      "p95Ms" : 56.9,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Hash Join (actual rows=1000 loops=1)\n          Hash Cond: (p.id = s.place_id)\n          ->  Seq Scan on places p (actual rows=4210 loops=1)\n                Filter: (embedding IS NOT NULL)\n          ->  Hash (actual rows=1000 loops=1)\n                Buckets: 1024  Batches: 1  Memory Usage: 48kB\n                ->  Seq Scan on user_preference_signals s (actual rows=1000 loops=1)\n                      Filter: (user_id = 4)\n                      Rows Removed by Filter: 3110\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=1000 loops=20)\nPlanning Time: 0.217 ms\nExecution Time: 53.716 ms"
+    },
+    "large-s100" : {
+      "medianMs" : 6.5,
+      "p95Ms" : 7.4,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Nested Loop (actual rows=100 loops=1)\n          ->  Seq Scan on user_preference_signals s (actual rows=100 loops=1)\n                Filter: (user_id = 3)\n                Rows Removed by Filter: 5110\n          ->  Index Scan using places_pkey on places p (actual rows=1 loops=100)\n                Index Cond: (id = s.place_id)\n                Filter: (embedding IS NOT NULL)\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=100 loops=20)\nPlanning Time: 0.300 ms\nExecution Time: 6.354 ms"
+    },
+    "large-s1000" : {
+      "medianMs" : 60.2,
+      "p95Ms" : 62.4,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Hash Join (actual rows=1000 loops=1)\n          Hash Cond: (p.id = s.place_id)\n          ->  Seq Scan on places p (actual rows=41100 loops=1)\n                Filter: (embedding IS NOT NULL)\n          ->  Hash (actual rows=1000 loops=1)\n                Buckets: 1024  Batches: 1  Memory Usage: 48kB\n                ->  Seq Scan on user_preference_signals s (actual rows=1000 loops=1)\n                      Filter: (user_id = 4)\n                      Rows Removed by Filter: 4210\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=1000 loops=20)\nPlanning Time: 0.196 ms\nExecution Time: 58.465 ms"
+    },
+    "large-late100" : {
+      "medianMs" : 6.4,
+      "p95Ms" : 7.9,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Nested Loop (actual rows=100 loops=1)\n          ->  Seq Scan on user_preference_signals s (actual rows=100 loops=1)\n                Filter: (user_id = 6)\n                Rows Removed by Filter: 5110\n          ->  Index Scan using places_pkey on places p (actual rows=1 loops=100)\n                Index Cond: (id = s.place_id)\n                Filter: (embedding IS NOT NULL)\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=100 loops=20)\nPlanning Time: 0.112 ms\nExecution Time: 7.339 ms"
+    },
+    "large-late1000" : {
+      "medianMs" : 60.8,
+      "p95Ms" : 64.4,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Hash Join (actual rows=1000 loops=1)\n          Hash Cond: (p.id = s.place_id)\n          ->  Seq Scan on places p (actual rows=41100 loops=1)\n                Filter: (embedding IS NOT NULL)\n          ->  Hash (actual rows=1000 loops=1)\n                Buckets: 1024  Batches: 1  Memory Usage: 48kB\n                ->  Seq Scan on user_preference_signals s (actual rows=1000 loops=1)\n                      Filter: (user_id = 7)\n                      Rows Removed by Filter: 4210\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=1000 loops=20)\nPlanning Time: 0.172 ms\nExecution Time: 57.051 ms"
+    }
+  }
+}

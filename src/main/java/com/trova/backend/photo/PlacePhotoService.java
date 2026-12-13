@@ -205,8 +205,9 @@ public class PlacePhotoService {
             // 0.125 CPU에서 검색이 10초를 넘어도 앱 시간 초과까지 묶이지 않는다. 결과는 저장돼 다시 물으면 바로 받는다.
             // 실행기 스레드 로그도 이 요청의 추적 정보(MDC)를 남기게 넘긴다.
             Map<String, String> mdc = MDC.getCopyOfContextMap();
+            PhotoSearchTimings timings = new PhotoSearchTimings();
             try {
-                searchExecutor.execute(() -> runSearch(permit, own, userId, place, search, now, mdc));
+                searchExecutor.execute(() -> runSearch(permit, own, userId, place, search, now, mdc, timings));
                 handedOff = true;
             } catch (RejectedExecutionException e) {
                 permit.close();
@@ -257,13 +258,15 @@ public class PlacePhotoService {
      * Error(OOM 등)는 ERROR로 남기고 결과를 실패로 알린 뒤 다시 던진다(삼키지 않음).
      */
     private void runSearch(HeavyWorkLimiter.Permit permit, CompletableFuture<List<PhotoView>> own, Long userId,
-                           Place place, Optional<PlacePhotoSearch> search, LocalDateTime now, Map<String, String> mdc) {
+                           Place place, Optional<PlacePhotoSearch> search, LocalDateTime now, Map<String, String> mdc,
+                           PhotoSearchTimings timings) {
         Map<String, String> previousMdc = MDC.getCopyOfContextMap();
         setMdc(mdc);
+        timings.markQueued();
         List<PhotoView> result = null;
         Throwable failure = null;
         try {
-            result = newKakaoSearch(userId, place, search, now);
+            result = newKakaoSearch(userId, place, search, now, timings);
         } catch (RuntimeException e) {
             log.warn("장소 사진 새 검색 실패(placeId={}) — 일시 실패로 저장하고 사진 없이 반환합니다", place.getId(), e);
             try {
@@ -278,6 +281,7 @@ public class PlacePhotoService {
         } finally {
             permit.close();
             inFlight.remove(place.getId(), own);
+            logTimings("새 검색", place.getId(), result, timings);
             setMdc(previousMdc);
         }
         if (failure == null) {
@@ -311,16 +315,19 @@ public class PlacePhotoService {
         if (hasFreshResult(place.getId())) {
             return;
         }
+        PhotoSearchTimings timings = new PhotoSearchTimings();
         HeavyWorkLimiter.Permit permit = photoWorkLimiter.acquire(backfillWait);
         if (permit == null) {
             log.info("사진 뒤에서 찾기: {}ms 안에 자리가 나지 않아 버립니다(placeId={})", backfillWait.toMillis(), place.getId());
             return;
         }
+        timings.markQueued();
         try (permit) {
             CompletableFuture<List<PhotoView>> own = new BackfillFuture();
             if (inFlight.putIfAbsent(place.getId(), own) != null) {
                 return;
             }
+            List<PhotoView> result = null;
             try {
                 LocalDateTime now = LocalDateTime.now(clock);
                 Optional<PlacePhotoSearch> search = store.findSearch(place.getId());
@@ -328,12 +335,16 @@ public class PlacePhotoService {
                     own.complete(storedViews(place.getId(), search.get()));
                     return;
                 }
-                own.complete(newKakaoSearch(userId, place, search, now));
+                result = newKakaoSearch(userId, place, search, now, timings);
+                own.complete(result);
             } catch (RuntimeException | Error error) {
                 own.completeExceptionally(error);
                 throw error;
             } finally {
                 inFlight.remove(place.getId(), own);
+                if (timings.count(PhotoSearchTimings.Stage.LIMITS) > 0) {
+                    logTimings("뒤에서 찾기", place.getId(), result, timings);
+                }
             }
         }
     }
@@ -348,24 +359,39 @@ public class PlacePhotoService {
     }
 
     private List<PhotoView> newKakaoSearch(Long userId, Place place, Optional<PlacePhotoSearch> search,
-                                           LocalDateTime now) {
-        // 새 검색(저장 결과 없음·만료)일 때만 한도를 쓴다. 공유 한도(Gemini)를 먼저 보고, 사용자 한도는 마지막에 깎는다.
+                                           LocalDateTime now, PhotoSearchTimings timings) {
+        Optional<List<PhotoView>> stopped = timings.time(PhotoSearchTimings.Stage.LIMITS,
+                () -> stopByLimits(userId, place, search, now));
+        if (stopped.isPresent()) {
+            return stopped.get();
+        }
+        KakaoPhotoSelector.Selection selection = kakaoPhotoSelector.select(place, timings);
+        return timings.time(PhotoSearchTimings.Stage.SAVE, () -> saveSelection(place, search, now, selection));
+    }
+
+    /** 새 검색(저장 결과 없음·만료)일 때만 한도를 쓴다. 공유 한도(Gemini)를 먼저 보고, 사용자 한도는 마지막에 깎는다. 통과면 빈 값. */
+    private Optional<List<PhotoView>> stopByLimits(Long userId, Place place, Optional<PlacePhotoSearch> search,
+                                                   LocalDateTime now) {
         if (geminiLimitReached()) {
-            return keepOldOrHide(place.getId(), search.orElse(null), now, "Gemini 하루 한도");
+            return Optional.of(keepOldOrHide(place.getId(), search.orElse(null), now, "Gemini 하루 한도"));
         }
         if (!photoLimits.geminiHasRoom()) {
-            return keepOldOrHide(place.getId(), search.orElse(null), now, "사진용 Gemini 하루 몫");
+            return Optional.of(keepOldOrHide(place.getId(), search.orElse(null), now, "사진용 Gemini 하루 몫"));
         }
         if (!photoLimits.tryConsumeUser(userId)) {
             // 이 사용자만의 사정이라 장소 상태는 바꾸지 않는다. 전에 고른 사진이 있으면 그대로 보여 준다.
-            return search.filter(s -> s.getStatus() == PlacePhotoSearch.Status.FOUND)
+            return Optional.of(search.filter(s -> s.getStatus() == PlacePhotoSearch.Status.FOUND)
                     .map(s -> toViews(store.findPhotos(place.getId())))
-                    .orElse(List.of());
+                    .orElse(List.of()));
         }
         if (!photoLimits.tryReserveGemini()) {
-            return keepOldOrHide(place.getId(), search.orElse(null), now, "사진용 Gemini 하루 몫");
+            return Optional.of(keepOldOrHide(place.getId(), search.orElse(null), now, "사진용 Gemini 하루 몫"));
         }
-        KakaoPhotoSelector.Selection selection = kakaoPhotoSelector.select(place);
+        return Optional.empty();
+    }
+
+    private List<PhotoView> saveSelection(Place place, Optional<PlacePhotoSearch> search, LocalDateTime now,
+                                          KakaoPhotoSelector.Selection selection) {
         switch (selection.outcome()) {
             case FOUND -> {
                 List<PlacePhoto> rows = new ArrayList<>();
@@ -386,6 +412,15 @@ public class PlacePhotoService {
                 return keepOldOrHide(place.getId(), search.orElse(null), now, selection.note());
             }
         }
+    }
+
+    /**
+     * 새 검색 한 번의 단계별 시간을 한 줄로 남긴다(T83 원인 분석). traceId는 시작한 요청의 MDC에 있을 때만 찍힌다(지금 일반 요청은
+     * 비어 있어 ApiErrors는 임의 값을 만든다) — 503 로그와는 placeId·시각으로 이어 본다.
+     */
+    private static void logTimings(String kind, Long placeId, List<PhotoView> result, PhotoSearchTimings timings) {
+        log.info("장소 사진 {} 시간(placeId={}, 사진 {}장, traceId={}): {}", kind, placeId,
+                result == null ? "-" : String.valueOf(result.size()), MDC.get("traceId"), timings.summary());
     }
 
     /**

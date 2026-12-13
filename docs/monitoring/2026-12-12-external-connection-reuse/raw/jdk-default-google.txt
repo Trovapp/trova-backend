@@ -1,0 +1,21 @@
+ConnectionProbe.java:123: warning: [deprecation] URL(String) in URL has been deprecated
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(url).openConnection();
+                                                       ^
+1 warning
+client=jdk target=google http.keepAlive.time=null jdk.httpclient.keepalive.timeout=null
+cold(Ã¹ È£Ãâ)     status=403  781ms NEW
+back-to-back   status=403   79ms reused
+back-to-back   status=403   76ms reused
+back-to-back   status=403   80ms reused
+before-gap     status=403   76ms reused
+gap=1s         status=403   79ms reused
+before-gap     status=403   76ms reused
+gap=5s         status=403   79ms reused
+before-gap     status=403   78ms reused
+gap=10s        status=403   75ms reused
+before-gap     status=403   80ms reused
+gap=25s        status=403   76ms reused
+before-gap     status=403   80ms reused
+gap=35s        status=403  174ms NEW
+before-gap     status=403   72ms reused
+gap=60s        status=403  160ms NEW

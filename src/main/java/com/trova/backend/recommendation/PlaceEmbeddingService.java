@@ -82,7 +82,22 @@ public class PlaceEmbeddingService {
             runIndependentWork(independentWork);
             return new EmbeddingStats(0, 0);
         }
+        return embedMissing(candidates, alreadyEmbedded, independentWork);
+    }
 
+    /**
+     * 임베딩이 이미 있는 후보 id를 호출자가 이미 읽은 경우(CandidateFactsJdbcRepository, T82) — 존재 조회 왕복 없이
+     * ensureEmbeddingsWithWork와 같게 처리한다. alreadyEmbedded는 candidates보다 넓어도 된다.
+     */
+    public EmbeddingStats ensureEmbeddingsWithWork(List<Place> candidates, Set<Long> alreadyEmbedded, Runnable independentWork) {
+        if (candidates.isEmpty()) {
+            runIndependentWork(independentWork);
+            return new EmbeddingStats(0, 0);
+        }
+        return embedMissing(candidates, alreadyEmbedded, independentWork);
+    }
+
+    private EmbeddingStats embedMissing(List<Place> candidates, Set<Long> alreadyEmbedded, Runnable independentWork) {
         List<Place> missing = candidates.stream()
                 .filter(place -> !alreadyEmbedded.contains(place.getId()))
                 .toList();

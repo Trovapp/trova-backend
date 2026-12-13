@@ -192,7 +192,30 @@ public class PipelineStageMetrics {
         if (requestBytes != null) {
             parts.add("요청 " + String.format(Locale.ROOT, "%.1f", requestBytes / 1024.0) + "KiB");
         }
+        String stageCpu = stageCpuLine(resources);
+        if (stageCpu != null) {
+            parts.add(stageCpu);
+        }
         return parts.isEmpty() ? null : String.join(" · ", parts);
+    }
+
+    /** 분석 단계 순서. 유튜브 링크 직접 분석은 context·gemini만 있다. */
+    private static final List<String> CPU_STAGES = List.of("download", "context", "audio", "frames", "gemini");
+
+    /**
+     * 단계별 CPU(Python + 그 단계에서 끝난 자식 yt-dlp·ffmpeg, stage_timer.py)를 로그에만 붙인다(T87).
+     * 지표로는 남기지 않는다 — 분석 CPU를 단계로 나누는 측정용이고, 합계는 이미 trova.pipeline.worker.cpu로 남는다.
+     */
+    private static String stageCpuLine(Map<String, Long> resources) {
+        List<String> stages = new ArrayList<>();
+        for (String stage : CPU_STAGES) {
+            Long own = valid(resources.get(stage + "CpuMs"));
+            Long children = valid(resources.get(stage + "ChildCpuMs"));
+            if (own != null || children != null) {
+                stages.add(stage + " " + ((own == null ? 0 : own) + (children == null ? 0 : children)) + "ms");
+            }
+        }
+        return stages.isEmpty() ? null : "단계 CPU " + String.join(" · ", stages);
     }
 
     private DistributionSummary cpuSummary(String process) {
