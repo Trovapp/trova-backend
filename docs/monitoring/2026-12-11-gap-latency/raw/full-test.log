@@ -1,0 +1,191 @@
+> Task :compileJava UP-TO-DATE
+> Task :bootBuildInfo
+> Task :processResources
+> Task :classes
+> Task :compileTestJava UP-TO-DATE
+> Task :processTestResources UP-TO-DATE
+> Task :testClasses UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :test
+
+2026-12-11T18:54:12.439+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.440+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Shutdown initiated...
+2026-12-11T18:54:12.442+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Shutdown completed.
+2026-12-11T18:54:12.444+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.446+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-27 - Shutdown initiated...
+2026-12-11T18:54:12.446+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-27 - Shutdown completed.
+2026-12-11T18:54:12.449+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.450+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-32 - Shutdown initiated...
+2026-12-11T18:54:12.450+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-32 - Shutdown completed.
+2026-12-11T18:54:12.450+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+Hibernate: drop table if exists admin_action_logs cascade 
+Hibernate: drop table if exists analytics_consents cascade 
+Hibernate: drop table if exists analytics_deletion_jobs cascade 
+Hibernate: drop table if exists api_call_logs cascade 
+Hibernate: drop table if exists bookmark_folders cascade 
+Hibernate: drop table if exists bookmarks cascade 
+Hibernate: drop table if exists deferred_draft_requests cascade 
+Hibernate: drop table if exists draft_replay_keys cascade 
+Hibernate: drop table if exists expo_push_tokens cascade 
+Hibernate: drop table if exists itineraries cascade 
+Hibernate: drop table if exists notifications cascade 
+Hibernate: drop table if exists photo_api_usage cascade 
+Hibernate: drop table if exists place_photo_searches cascade 
+Hibernate: drop table if exists place_photos cascade 
+Hibernate: drop table if exists place_review_snippets cascade 
+Hibernate: drop table if exists places cascade 
+Hibernate: drop table if exists processing_jobs cascade 
+Hibernate: drop table if exists push_subscriptions cascade 
+Hibernate: drop table if exists saved_places cascade 
+Hibernate: drop table if exists server_metric_snapshots cascade 
+Hibernate: drop table if exists share_keys cascade 
+Hibernate: drop table if exists trip_activity cascade 
+Hibernate: drop table if exists trip_drafts cascade 
+Hibernate: drop table if exists trip_members cascade 
+Hibernate: drop table if exists trip_places cascade 
+Hibernate: drop table if exists trip_replan_jobs cascade 
+Hibernate: drop table if exists trip_share_links cascade 
+Hibernate: drop table if exists trips cascade 
+Hibernate: drop table if exists user_consents cascade 
+Hibernate: drop table if exists user_preference_signals cascade 
+Hibernate: drop table if exists user_preferences cascade 
+Hibernate: drop table if exists users cascade 
+Hibernate: drop table if exists video_analysis_results cascade 
+2026-12-11T18:54:12.457+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.458+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-34 - Shutdown initiated...
+2026-12-11T18:54:12.459+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-34 - Shutdown completed.
+2026-12-11T18:54:12.462+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.463+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-35 - Shutdown initiated...
+2026-12-11T18:54:12.464+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-35 - Shutdown completed.
+2026-12-11T18:54:12.467+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.469+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-36 - Shutdown initiated...
+2026-12-11T18:54:12.469+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-36 - Shutdown completed.
+2026-12-11T18:54:12.473+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.475+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-37 - Shutdown initiated...
+2026-12-11T18:54:12.476+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-37 - Shutdown completed.
+2026-12-11T18:54:12.479+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.480+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-38 - Shutdown initiated...
+2026-12-11T18:54:12.480+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-38 - Shutdown completed.
+2026-12-11T18:54:12.484+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.486+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-39 - Shutdown initiated...
+2026-12-11T18:54:12.486+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-39 - Shutdown completed.
+2026-12-11T18:54:12.490+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.492+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-40 - Shutdown initiated...
+2026-12-11T18:54:12.493+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-40 - Shutdown completed.
+2026-12-11T18:54:12.495+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.497+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-42 - Shutdown initiated...
+2026-12-11T18:54:12.497+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-42 - Shutdown completed.
+2026-12-11T18:54:12.500+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.500+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-43 - Shutdown initiated...
+2026-12-11T18:54:12.501+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-43 - Shutdown completed.
+2026-12-11T18:54:12.503+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.505+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-44 - Shutdown initiated...
+2026-12-11T18:54:12.506+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-44 - Shutdown completed.
+2026-12-11T18:54:12.507+09:00  INFO 28216 --- [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-11T18:54:12.511+09:00  INFO 28216 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-11T18:54:12.514+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.515+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-45 - Shutdown initiated...
+2026-12-11T18:54:12.515+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-45 - Shutdown completed.
+2026-12-11T18:54:12.522+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.524+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-46 - Shutdown initiated...
+2026-12-11T18:54:12.524+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-46 - Shutdown completed.
+2026-12-11T18:54:12.526+09:00  INFO 28216 --- [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-11T18:54:12.529+09:00  INFO 28216 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-11T18:54:12.530+09:00  INFO 28216 --- [ad | producer-3] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-3] Rebootstrapping with [localhost/127.0.0.1:64665]
+2026-12-11T18:54:12.532+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.533+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-47 - Shutdown initiated...
+2026-12-11T18:54:12.534+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-47 - Shutdown completed.
+2026-12-11T18:54:12.539+09:00  INFO 28216 --- [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-11T18:54:12.544+09:00  INFO 28216 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-11T18:54:12.546+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.548+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-48 - Shutdown initiated...
+2026-12-11T18:54:12.548+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-48 - Shutdown completed.
+2026-12-11T18:54:12.559+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.561+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-49 - Shutdown initiated...
+2026-12-11T18:54:12.561+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-49 - Shutdown completed.
+2026-12-11T18:54:12.564+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.565+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-50 - Shutdown initiated...
+2026-12-11T18:54:12.565+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-50 - Shutdown completed.
+2026-12-11T18:54:12.566+09:00  INFO 28216 --- [ad | producer-8] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-8] Node -1 disconnected.
+2026-12-11T18:54:12.566+09:00  WARN 28216 --- [ad | producer-8] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-8] Connection to node -1 (localhost/127.0.0.1:64760) could not be established. Node may not be available.
+2026-12-11T18:54:12.566+09:00  WARN 28216 --- [ad | producer-8] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-8] Bootstrap broker localhost:64760 (id: -1 rack: null isFenced: false) disconnected
+2026-12-11T18:54:12.567+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.568+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-51 - Shutdown initiated...
+2026-12-11T18:54:12.569+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-51 - Shutdown completed.
+2026-12-11T18:54:12.571+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.572+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-55 - Shutdown initiated...
+2026-12-11T18:54:12.572+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-55 - Shutdown completed.
+2026-12-11T18:54:12.573+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+Hibernate: drop table if exists admin_action_logs cascade 
+Hibernate: drop table if exists analytics_consents cascade 
+Hibernate: drop table if exists analytics_deletion_jobs cascade 
+Hibernate: drop table if exists api_call_logs cascade 
+Hibernate: drop table if exists bookmark_folders cascade 
+Hibernate: drop table if exists bookmarks cascade 
+Hibernate: drop table if exists deferred_draft_requests cascade 
+Hibernate: drop table if exists draft_replay_keys cascade 
+Hibernate: drop table if exists expo_push_tokens cascade 
+Hibernate: drop table if exists itineraries cascade 
+Hibernate: drop table if exists notifications cascade 
+Hibernate: drop table if exists photo_api_usage cascade 
+Hibernate: drop table if exists place_photo_searches cascade 
+Hibernate: drop table if exists place_photos cascade 
+Hibernate: drop table if exists place_review_snippets cascade 
+Hibernate: drop table if exists places cascade 
+Hibernate: drop table if exists processing_jobs cascade 
+Hibernate: drop table if exists push_subscriptions cascade 
+Hibernate: drop table if exists saved_places cascade 
+Hibernate: drop table if exists server_metric_snapshots cascade 
+Hibernate: drop table if exists share_keys cascade 
+Hibernate: drop table if exists trip_activity cascade 
+Hibernate: drop table if exists trip_drafts cascade 
+Hibernate: drop table if exists trip_members cascade 
+Hibernate: drop table if exists trip_places cascade 
+Hibernate: drop table if exists trip_replan_jobs cascade 
+Hibernate: drop table if exists trip_share_links cascade 
+Hibernate: drop table if exists trips cascade 
+Hibernate: drop table if exists user_consents cascade 
+Hibernate: drop table if exists user_preference_signals cascade 
+Hibernate: drop table if exists user_preferences cascade 
+Hibernate: drop table if exists users cascade 
+Hibernate: drop table if exists video_analysis_results cascade 
+2026-12-11T18:54:12.576+09:00  INFO 28216 --- [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-11T18:54:12.580+09:00  INFO 28216 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-11T18:54:12.582+09:00  INFO 28216 --- [ad | producer-3] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-3] Node -1 disconnected.
+2026-12-11T18:54:12.582+09:00  WARN 28216 --- [ad | producer-3] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-3] Connection to node -1 (localhost/127.0.0.1:64665) could not be established. Node may not be available.
+2026-12-11T18:54:12.582+09:00  WARN 28216 --- [ad | producer-3] org.apache.kafka.clients.NetworkClient   : [Producer clientId=producer-3] Bootstrap broker localhost:64665 (id: -1 rack: null isFenced: false) disconnected
+2026-12-11T18:54:12.584+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.585+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-56 - Shutdown initiated...
+2026-12-11T18:54:12.586+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-56 - Shutdown completed.
+2026-12-11T18:54:12.592+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.592+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-58 - Shutdown initiated...
+2026-12-11T18:54:12.593+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-58 - Shutdown completed.
+2026-12-11T18:54:12.595+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.596+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-59 - Shutdown initiated...
+2026-12-11T18:54:12.597+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-59 - Shutdown completed.
+2026-12-11T18:54:12.600+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.600+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-60 - Shutdown initiated...
+2026-12-11T18:54:12.602+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-60 - Shutdown completed.
+2026-12-11T18:54:12.605+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.606+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-64 - Shutdown initiated...
+2026-12-11T18:54:12.606+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-64 - Shutdown completed.
+2026-12-11T18:54:12.608+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.610+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-65 - Shutdown initiated...
+2026-12-11T18:54:12.611+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-65 - Shutdown completed.
+2026-12-11T18:54:12.614+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.616+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-66 - Shutdown initiated...
+2026-12-11T18:54:12.616+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-66 - Shutdown completed.
+2026-12-11T18:54:12.617+09:00  INFO 28216 --- [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-11T18:54:12.620+09:00  INFO 28216 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-11T18:54:12.624+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.625+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-67 - Shutdown initiated...
+2026-12-11T18:54:12.625+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-67 - Shutdown completed.
+2026-12-11T18:54:12.630+09:00  INFO 28216 --- [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-11T18:54:12.633+09:00  INFO 28216 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-11T18:54:12.635+09:00  INFO 28216 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:54:12.636+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-68 - Shutdown initiated...
+2026-12-11T18:54:12.636+09:00  INFO 28216 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-68 - Shutdown completed.
+
+BUILD SUCCESSFUL in 7m 23s
+6 actionable tasks: 3 executed, 3 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html

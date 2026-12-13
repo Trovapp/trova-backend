@@ -11,6 +11,7 @@ import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.pipeline.PlaceTaggingRunner;
+import com.trova.backend.repository.CandidateFactsJdbcRepository;
 import com.trova.backend.repository.PlaceEmbeddingJdbcRepository;
 import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.TripPlaceRepository;
@@ -172,7 +173,7 @@ class EmbeddingSpeedTest {
         doAnswer(inv -> {
             PersonalizationService.PersonalizationResult result = (PersonalizationService.PersonalizationResult) inv.callRealMethod();
             scores.put(((Place) inv.getArgument(1)).getId(), result.score()); return result;
-        }).when(personal).retrieveAndScore(any(), any());
+        }).when(personal).retrieveAndScoreForUserId(any(), any());
         Class<?> embeddingClass = baseline ? Class.forName("com.trova.backend.recommendation.BeforePlaceEmbeddingService") : PlaceEmbeddingService.class;
         Object embeddingService = embeddingClass.getConstructors()[0].newInstance(fakeGemini, repository, jdbc, apiLog);
         Class<?> finderClass = baseline ? Class.forName("com.trova.backend.recommendation.BeforeAlternativeFinderService") : AlternativeFinderService.class;
@@ -180,7 +181,8 @@ class EmbeddingSpeedTest {
                 ? finderClass.getConstructors()[0].newInstance(google, catalog, trips, mock(PlaceTaggingRunner.class),
                         crowd, apiLog, embeddingService, personal)
                 : new AlternativeFinderService(google, catalog, trips, mock(PlaceTaggingRunner.class),
-                        crowd, apiLog, (PlaceEmbeddingService) embeddingService, personal, repository, new SimpleMeterRegistry());
+                        crowd, apiLog, (PlaceEmbeddingService) embeddingService, personal, repository, new SimpleMeterRegistry(),
+                        mock(CandidateFactsJdbcRepository.class));
         ReflectionTestUtils.setField(finder, "geminiExplanationEnabled", explanations);
         long start = System.nanoTime();
         Optional<List<AlternativeCandidate>> actual = (Optional<List<AlternativeCandidate>>) finderClass.getMethod("findAlternatives", User.class, Long.class, AlternativeFilter.class)

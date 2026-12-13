@@ -1,0 +1,8 @@
+# 표시용 — 보호 규칙은 켜지 않음 (작업 워커가 같은 계정이라 자기 승인을 할 수 없다)
+# 실제 차단은 고정 🔴 경로와 매니저 판정이다. 원본: taeng-agent-manager kit/service-review/CODEOWNERS
+/REVIEW.md                  @taehyeooo
+/.github/workflows/         @taehyeooo
+/.github/review/            @taehyeooo
+/.github/review-risk.json   @taehyeooo
+/.github/CODEOWNERS         @taehyeooo
+/CODEOWNERS                 @taehyeooo

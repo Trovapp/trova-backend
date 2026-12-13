@@ -1,0 +1,19 @@
+{
+  "name": "limit",
+  "description": "고정 제한(분석 Kafka 동시 2·사진 새 검색 2·API 입장 8)의 한계 찾기 — 운영 JAR 하나로, 사용자·동시 접수 분석을 단계로 올리다 처음 실패한 단계에서 멈춘다. 1회.",
+  "uses_gemini": true,
+  "gemini_per_analysis": 5,
+  "gemini_per_photo": 2,
+  "cooldown_s": 90,
+  "stop_after_failed_stage": true,
+  "fail_rule": {"no_response_ratio": 0.2, "any_5xx": true},
+  "app_env": {},
+  "stages": [
+    {"name": "u10-a1-p1",  "users": 10,  "analyses": 1, "photos": 1, "min_s": 240, "max_s": 900},
+    {"name": "u25-a2-p2",  "users": 25,  "analyses": 2, "photos": 2, "min_s": 240, "max_s": 1200},
+    {"name": "u50-a2-p2",  "users": 50,  "analyses": 2, "photos": 2, "min_s": 240, "max_s": 1200},
+    {"name": "u50-a3-p2",  "users": 50,  "analyses": 3, "photos": 2, "min_s": 240, "max_s": 1500},
+    {"name": "u100-a3-p2", "users": 100, "analyses": 3, "photos": 2, "min_s": 240, "max_s": 1500},
+    {"name": "u100-a5-p2", "users": 100, "analyses": 5, "photos": 2, "min_s": 240, "max_s": 1800}
+  ]
+}

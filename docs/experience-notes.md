@@ -3800,3 +3800,62 @@ Linux ARM64·JDK 21에서 외부 네트워크를 끄고 최종 소스의 `./grad
 추가(매니저 지시 2026-12-10): 사용자가 "분석을 못 하면 결국엔 성공한 것"으로 정해, '장소 없음' 영상의 처리 실패도 맞음(장소 없음 오탐 아님)으로 세고 '처리 실패' 칸에는 그대로 센다(`compare_summary.cjs`, 테스트 먼저). 장소 있는 영상의 처리 실패는 그대로 틀림. 매니저가 돌린 회귀 폴더 `t75-compare`(24개)는 처리 실패가 0개라 숫자가 바뀌지 않는다. 좌표 캐시가 없을 때(카카오 키 없음) 표 위 문구를 '위치 채점 대기 N개'로 바꾸고 캐시 파일이 아예 없는 경우 테스트를 더했다. 매니저가 돌린 node 테스트는 이 변경 전 기준이라 다시 실행이 필요하다.
 
 정정(매니저 지시 2026-12-10): 정답 빈칸 6개(71·75·77·84·85·86)를 '장소 없음'으로 넣은 것은 **실수**였다. 사용자 정답 문서에는 정답(또는 메모)이 있었고 `answers.csv`에 늦게 옮겨지지 않았을 뿐이다. 문서대로 71 김종구식맛치킨 전주점, 75 가평화로산장, 77 통영중앙시장(메모), 84 평창 알파인코스터(메모, 영상엔 안 나옴), 85 문발애직화불백(영상엔 안 나옴, 패러디), 86 두물머리 연핫도그로 바꿨다. '장소 없음' 정답은 원래대로 9개. `promptfooconfig.yaml`은 가드가 python 실행을 막아 6줄을 손으로 고쳤다(`test_build_config`가 생성 결과와 같은지 확인한다). `compare_summary.cjs`는 지금 설정의 정답으로 채점하므로 `t75-compare2`는 다시 돌리지 않고 다시 채점만 하면 된다. 테스트(python·node)는 이 환경에서 실행하지 못해 매니저에게 넘겼다.
+## 2026-12-10 묶음 개인화 SQL에서 후보 벡터 변환을 후보마다 한 번만 (T79)
+
+범위: T78(PR #634) 측정이 찾은 개선 후보 A만(사용자 선택 2026-12-10). B(Google 병렬)·C(빈 시간 사이 묶기)는 하지 않았다.
+
+원인은 `findCandidateSimilarities`의 `CAST(CAST(c.embedding AS text) AS vector)`가 LATERAL 안에서 바깥 후보 값에 기대 신호 줄마다 다시 계산된 것. `WITH … AS MATERIALIZED` CTE에서 후보마다 한 번 변환하도록 SQL 한 개만 바꿨다(결정 한 단락은 [ADR 0051](adr/0051-personalization-finite-scores.md) 추가 절). 방법 비교(LATERAL `OFFSET 0`, 변환 제거, 스키마 변경, 앱 계산, 후보별 쿼리 복귀)와 숫자는 `docs/monitoring/2026-12-10-personalization-cast-once/README.md`.
+
+확인(Windows 노트북, Docker Desktop, Testcontainers `pgvector/pgvector:0.8.1-pg17` — H2는 vector가 없어 0점 폴백이라 틀린 SQL도 통과하므로 이 층): 새 `PersonalizationCastOnceTest` 2건 — 저장소의 실제 `@Query`를 `EXPLAIN (ANALYZE, VERBOSE, FORMAT JSON)`해 변환 계산(줄 수 × 반복 수)이 후보 수 이하인지, 고치기 전 SQL과 줄·순서·유사도 비트가 같은지(NaN·NULL·동점·중복 신호·신호 없음 포함). 고치기 전 실패: 변환 2,356번(≤20 기대), 253ms. 고친 뒤 19번, 8.2ms. 기존 `PersonalizationPgvectorEquivalenceTest` 4건 그대로 통과(건너뜀 0). 변형: `MATERIALIZED` 제거 → 새 변환 횟수 테스트만 실패(값은 같아 동일성 테스트는 통과 — 이 회귀는 새 테스트만 잡는다), `LIMIT 6` → 4건 실패, 안쪽 거리 정렬 역순 → 5건 실패. 모두 되돌림.
+
+측정(같은 윈도우 도커, ABBA 전·후·후·전, opt-in `PersonalizationCastOnceMeasurementTest`): DB 안 시간 중앙값 신호 100 · 후보 20에서 283 → 19ms, 신호 1,000 · 후보 20에서 2,571 → 80ms, 결과 줄 해시 6설정 모두 같음. API 평균(DB 지연 30ms, Google 가짜 270ms) 빈 시간 1개 900 → 654ms, 3개 2,541 → 1,815ms, 대안 장소 API 1,027 → 778ms, SQL 수 그대로. T78 추정(630·1,750ms)보다 조금 덜 줄었다.
+
+남은 것: 안쪽 `places` 재훑기 없애기, text 왕복 제거(항등 증명 먼저), 운영 배포 뒤 지표 확인.
+
+## 2026-12-11 빈 시간 추천·대안 장소 응답 시간 2차 줄이기 (T84)
+
+먼저 단계를 잰 뒤 고쳤다(측정 코드에 운영 분포 Google 지연·서비스 경계 시각·p95 추가). 대안 장소의 "설명 안 되던 약 170ms"는 Google 앞의 읽기 전용 트랜잭션 조회 두 번(사용자 `findById`, 대상 장소 `findById`, 각각 BEGIN·COMMIT 왕복 포함)이었다. 사용자는 `KnownUsers`로 ID만(ADR 0036), 대상 장소·여행 장소·권한은 트랜잭션 없는 JPQL 한 번으로 바꿨다. Google 뒤에는 호출 기록 INSERT(데이터 바꾸는 CTE)·카탈로그 행·임베딩 유무·개인화·카카오 분류를 한 문장으로 읽고, 처음 보는 동네면 T82 경로로 넘긴다.
+
+배운 것: 한 문장이 DB 지연을 두 번 받았다(30ms → 70ms). pgjdbc 프로토콜 로그(`org.postgresql` FINEST)로 보니, 형 없는 매개변수(`LocalDateTime`·`Timestamp`는 UNSPECIFIED)가 있으면 pgjdbc가 준비된 문장을 설명(Describe)해 두고, 결과 줄 크기를 셀 수 없는(text 칸) 설명된 문장은 실행마다 교착 방지 `Sync`를 먼저 보내 응답을 기다린다(`flushIfDeadlockRisk`). toxiproxy 응답 크기·CTE·시각 매개변수 각각을 따로 재 봐서는 재현되지 않았고 프로토콜 로그에서야 보였다. 시각을 글자로 넘기고 SQL에서 CAST해 없앴고, 값이 이전 `setTimestamp`와 반올림까지 같은지·Sync 로그가 없는지를 테스트로 묶었다. 운영 드라이버에도 같은 동작이다.
+
+결과(윈도우 도커, ABBA ×4, 16개 시나리오): 빈 시간 1개 평균 238.9 → 176.5ms · p95 430.5 → 368.5ms, 대안 장소 434.1 → 181.5ms · p95 605.1 → 352.9ms, 응답 SHA-256 16개 모두 같음. 전체 빌드 테스트 2,057개 실패 0. p95 400ms를 넘는 남은 5개(빈 시간 3개, Google 느림, 카탈로그 4만·신호 1,000)는 Google 직렬 대기(ADR 0057)와 개인화 SQL 계산 몫이다. 숫자·비교는 `docs/monitoring/2026-12-11-gap-latency-2/README.md`.
+
+남은 것: 빈 시간 여러 개의 Google 대기(ADR 0057 결정 필요), 신호 많은 사용자의 개인화 SQL, 운영 배포 뒤 지표 확인.
+
+## 2026-12-12 Google·카카오 외부 호출 연결 재사용 (T85)
+
+먼저 가설을 쟀다(키 없는 요청, Google 403·카카오 401 — 과금 없음). HttpURLConnection은 서버가 Keep-Alive 헤더를 주지 않아 쉬는 연결을 5초만 두고, 6초 간격부터 매번 새 연결(Google 재사용 72~83ms → 새 연결 152~321ms)이었다. 서버는 Google 120초+, 카카오 60초 전후까지 연결을 살려 둔다. 운영 Google 응답의 두 무리(65~110 / 240~276ms)와 같은 모양이라 가설이 맞았다.
+
+고른 것: JDK HttpClient(`JdkClientHttpRequestFactory`, 새 의존성 없음, HTTP/1.1 고정 — #253 HTTP/2 운영 시간 초과 기록). Apache HC5는 의존성 추가, OkHttp는 Spring 7에 팩토리가 없고 전이 의존성뿐이라 뺐다. 운영 호출은 드물어 30초 기본 유지로는 부족해 `main()`에서 유지 90초, `ExternalConnectionWarmup`이 시작 직후와 45초마다 키 없는 `GET /`(404)로 연결을 유지한다(ADR 0072).
+
+확인: 로컬 HTTPS 시험 서버(SSLEngine 수 = 핸드셰이크 수)로 연속 재사용·예열 뒤 6초 첫 요청 재사용을 고정. main과 같은 HttpURLConnection으로 바꾸면 예열 테스트 2개 실패, 요청마다 새 HttpClient(재사용 끔)면 4개 모두 실패. 측정 후: 45초 유지 요청과 함께 240초 간격까지 모두 재사용(67~95ms), 유지 요청 없으면 120초에서 NEW 306ms.
+
+배운 것: 시험 하네스에서 `SSLContext.getSocketFactory()`는 부를 때마다 새 객체라 HttpURLConnection 연결 캐시가 맞지 않아 재사용이 0이 된다 — 같은 팩토리 인스턴스를 써야 한다. 윈도우에서 java 출력을 파일로 돌리면 CP949로 저장된다(`-Dstdout.encoding=UTF-8`).
+
+남은 것: 운영 배포 뒤 `api_call_logs` Google 응답 분포가 한 무리로 모이는지(매니저), 다른 외부 클라이언트(`RestClientConfig` 사용처)는 그대로.
+
+### 수정 1 — PR #644 검증 지적 반영 (T85)
+
+`main()`의 `jdk.httpclient.keepalive.timeout=90`은 JVM 전체 static이라 웹 푸시(POST)·이미지 등 다른 JDK HttpClient 사용처에도 걸린다는 지적으로 지웠다. 대신 유지 주기를 JDK 21 기본 유지 시간 30초(측정: 25초 재사용·35초 NEW, `net.properties`에 덮어쓰는 값 없음)의 80%인 24초로 줄였다. 예열은 `app.external-warmup.enabled`가 비면 `app.instance-name=prod`에서만 켜지고(이 레포는 Spring 프로필을 쓰지 않음), 어떤 예외·Error든 경고 한 줄 뒤 다음 주기를 계속한다.
+
+확인: 시험 서버를 SSLServerSocket 기반으로 다시 써서 쉬는 연결 닫기 시간·헤더·본문 캡처·상태 지정·gzip 응답을 넣었다. 유지 시간·주기·간격을 1/10로 줄여 "24초 주기면 2분 간격에도 연결 하나", "예열 없으면 유지 시간 뒤 새 연결"을 고정. 두 클라이언트의 요청 내용·응답 해석·오류 처리 회귀 테스트 16+2개는 main의 HttpURLConnection으로 바꿔도 그대로 통과했다(요청 차이는 전송 라이브러리 헤더뿐 — 지금은 `Accept-Encoding: gzip, deflate`를 보내 압축 응답 풀기도 테스트로 고정). 변형 3개(주기 40초·유지 끔·Exception만 잡기) 모두 테스트 실패 확인 후 되돌림. 재측정(키 없음, 24초 유지): Google 1~240초 모두 재사용 75~85ms, 카카오는 대부분 재사용이고 9번 중 3번 간격과 무관한 NEW(약 40ms).
+
+배운 것: Spring 7 `JdkClientHttpRequestFactory`는 `Accept-Encoding: gzip, deflate`를 붙이고, RestClient는 `body(Class)`여도 Accept를 넣지 않는다(HttpURLConnection이 `Accept: */*`를 넣어 줬던 것).
+
+## 2026-12-12 영상 분석 CPU 줄이기 (T87)
+
+먼저 몫을 나눴다. T83 한계 측정 로그로는 Python 자체 CPU 0.1~0.2초, 자식(yt-dlp·ffmpeg) 1.5~4.5초까지만 보였고(procs는 RSS만, cgroup은 JVM 포함), 단계별 벽시계(포화라 CPU 몫의 근사)와 #350 운영 측정이 같은 순서를 가리켰다: 프레임 53~64% > yt-dlp > 소리. 그래서 프레임은 8구간 중 그 안에 키프레임이 있는 구간만 키프레임 한 장을 풀고(나머지 구간은 #323 지점 이동 그대로), 소리는 AAC면 mp3로 다시 인코딩하지 않고 ADTS로 옮겼다. 앱 `Python 자원` 로그 끝에 `단계 CPU`를 붙여 다음 측정부터 단계로 나눌 수 있게 했다.
+
+배운 것: "키프레임만 풀기"가 코덱마다 다르다. h264는 디코더 옵션 `-skip_frame nokey`가 맞고 읽기 단계 `-discard nokey`는 B 장면 순서가 깨져 7장 중 1장만 나왔다. vp9 디코더는 `-skip_frame`을 무시해 모든 장면을 풀어 CPU가 오히려 늘었고, `-discard`가 맞았다. 그래서 잰 코덱(h264·vp9)만 쓰고 나머지는 예전 방식이다. ADTS로 옮긴 소리는 패킷마다 7바이트 머리가 붙는다(다시 인코딩 여부 확인을 "패킷 크기 = 원본 + 7"로 고정).
+
+결과(로컬 WSL, 합성 영상 5개, 자식 CPU 중앙값): 20초 이상 프레임+소리 −66~−84%, 17초 −7%(소리만). 키프레임 없는 구간 사진은 예전과 바이트가 같다(시험). Gemini 입력(키프레임 구간 사진의 시각, 소리 형식)이 바뀌어 정확도 평가 전에는 머지하지 않는다. 숫자·계획은 `docs/memory-diet/09-analysis-cpu/README.md`.
+
+정확도 평가(2026-12-12 맥, 매니저 실행, 인스타 릴스 8개·정답 13곳, 전·후 1회씩 16회): 전 12·후 12, 후가 덜 맞힌 영상 없음, 섞은 방식이 실제로 쓰인 영상 5개(20·21·24·25·26) → 미리 정한 기준 1~3 통과라 재실행·추가 영상 없이 끝났다(Gemini 약 32회 추정). 25번은 전·후 모두 0/1로 #350과 같다. 같은 실행의 맥 로컬 단계 CPU(1회씩, 참고)는 섞은 영상 5개 프레임+소리 합 −76%, 소리만 바뀐 3개 −13%로 합성 영상과 방향이 같았다.
+
+맥 Docker 측정 준비: 07 compose에 `PIPELINE_FRAME_KEYFRAMES`·`PIPELINE_AUDIO_COPY`를 넘기고(앱 → 파이썬은 `ProcessBuilder`가 부모 환경을 복사해 물려받음을 코드로 확인), 같은 JAR를 두 이름으로 넘겨 before만 두 값을 끄는 계획 `abba-t87-quiet`(사용자 0·분석 3·사진 0)와 `run_t87.sh`·`report_t87.py`를 더했다. 영상은 계획에 직접 적는 `urls` 키를 새로 두고, 20초 이상 둘은 평가에서 섞은 방식이 쓰인 것만 골랐다. 사용자 0은 k6 `constant-vus`가 받지 않아 요청 없는 1 VU로 대신했다. 관문 장부는 T83 것(누적 100/120)과 나눠 전용 폴더·상한 42로 둔다.
+
+맥 Docker 측정(2026-12-13 00:47~01:11, 0.125 CPU, 매니저 실행, ABBA 4회 × 분석 3건): 미리 정한 기준 통과. 영상별 자식 CPU 중앙값 전 → 후는 20초 이상 두 영상 5125 → 1510ms(−71%)·4800 → 1342ms(−72%, 프레임 단계 −87%, 소리 단계 −79~−80%), 17초 영상 1978 → 1868ms(−6%, 나빠지지 않음). 폴백 로그 0줄, 분석 12/12 끝, 5xx·실패 0, Gemini 27회(상한 42). 3건이 모두 끝난 시각은 전 267·160초 → 후 98·99초로, 0.125 CPU에서는 줄인 CPU가 끝 시간으로 그대로 나왔다. 한계는 영상 3개·조건당 2건, 운영이 아닌 복제 조건, 조용한 단계만. 원자료 `docs/memory-diet/09-analysis-cpu/raw/abba-mac/`, 표는 README 7-2절.
+
+ffmpeg 4.4 확인(2026-12-13 02시, 맥 Docker `ubuntu:22.04` arm64, 매니저 실행, `check_ffmpeg44.sh ffmpeg44 3`): 검증에서 "7-2절 이미지는 ffmpeg 6.x라 `-fps_mode`가 돌았지만 운영 4.4에서는 키프레임 명령이 매번 되돌아가 프레임 절감 0"이라는 지적을 받아 옵션을 `-vsync` → `-fps_mode` 차례로 고친 뒤 4.4.2에서 다시 봤다. 시험 46개 통과, `-vsync`가 그대로 받아들여져 다시 실행 0, 섞음 영상 4개 모두 키프레임 경로 3/3·되돌아가기 0. 합성 영상 프레임+소리 자식 CPU는 20초 이상 −63~−85%, 17초 −4%로 WSL ffmpeg 8.0.1(−66~−84%·−7%)과 같은 범위였다. 배운 것: Docker 측정 이미지의 ffmpeg 버전이 운영과 다르면 "측정 통과"가 운영 동작을 보증하지 않는다 — 측정 전 운영과 같은 버전인지부터 맞춰야 했다. 한계는 합성 영상·arm64·Docker Desktop(운영은 x86_64)이라 비율만 쓰고, 7-2절 비율을 수정 뒤 코드에 그대로 쓰는 것은 추정이다. 원자료 `docs/memory-diet/09-analysis-cpu/raw/ffmpeg44/`, 표는 README 9-1절.
+
+남은 것: 운영 반영(별도 승인, 반영 전 운영 `ffmpeg -version` 한 줄 확인), 20초 미만 릴스(소리만 줄음)와 yt-dlp 몫, 조회와 겹친 한계 단계 측정.

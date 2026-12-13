@@ -570,8 +570,9 @@ public class TripController {
             @RequestParam(required = false) Integer maxTravelMinutes,
             @RequestParam(required = false) String transportMode
     ) {
-        User user = currentUserService.resolve(authentication);
-        dailyQuotaService.consumePlaceCall(user);
+        // 사용자 ID만 쓰므로 예열 뒤에는 사용자 행을 읽지 않는다(ADR 0036, T84) — 예전에는 트랜잭션 조회라 COMMIT 왕복까지 들었다.
+        Long userId = currentUserService.resolveUserId(authentication);
+        dailyQuotaService.consumePlaceCall(userId);
         TransportMode mode = null;
         if (transportMode != null) {
             try {
@@ -582,7 +583,7 @@ public class TripController {
         }
         AlternativeFilter filter = new AlternativeFilter(
                 category, indoor, maxDistanceKm, maxTravelMinutes, mode);
-        return alternativeFinderService.findAlternatives(user, id, filter)
+        return alternativeFinderService.findAlternativesForUserId(userId, id, filter)
                 .map(candidates -> ResponseEntity.ok(candidates.stream().map(AlternativeCandidateResponse::from).toList()))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

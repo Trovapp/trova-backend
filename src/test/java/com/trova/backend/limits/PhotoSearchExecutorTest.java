@@ -1,8 +1,10 @@
 package com.trova.backend.limits;
 
 import com.trova.backend.limits.HeavyWorkLimitsConfig.PhotoSearchExecutor;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.RejectedExecutionException;
@@ -17,7 +19,8 @@ class PhotoSearchExecutorTest {
 
     @Test
     void 스레드는_사진_상한_개이고_쉬면_없애며_데몬이다() throws Exception {
-        PhotoSearchExecutor executor = new HeavyWorkLimitsConfig().photoSearchExecutor(3);
+        HeavyWorkLimiter limiter = new HeavyWorkLimiter("photo", 3, Duration.ofMillis(10), 30, new SimpleMeterRegistry());
+        PhotoSearchExecutor executor = new HeavyWorkLimitsConfig().photoSearchExecutor(limiter);
         try {
             assertThat(executor.getCorePoolSize()).isEqualTo(3);
             assertThat(executor.getMaximumPoolSize()).isEqualTo(3);
@@ -39,8 +42,22 @@ class PhotoSearchExecutorTest {
     }
 
     @Test
+    void 남은_메모리_기준을_켜면_스레드는_하드_상한_개다() {
+        MemoryHeadroomGate gate = new MemoryHeadroomGate(new CgroupHostResources(Path.of("none"), Path.of("none")), 200, 16,
+                1.0, 50.0);
+        HeavyWorkLimiter limiter = new HeavyWorkLimiter("photo", 2, 4, gate, Duration.ofMillis(10), 30, 8,
+                new SimpleMeterRegistry());
+        PhotoSearchExecutor executor = new HeavyWorkLimitsConfig().photoSearchExecutor(limiter);
+        try {
+            assertThat(executor.getMaximumPoolSize()).isEqualTo(4);
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
     void 상한이_0이하여도_스레드는_하나다() {
-        PhotoSearchExecutor executor = new HeavyWorkLimitsConfig().photoSearchExecutor(0);
+        PhotoSearchExecutor executor = new PhotoSearchExecutor(0, Duration.ofSeconds(1));
         try {
             assertThat(executor.getMaximumPoolSize()).isEqualTo(1);
         } finally {

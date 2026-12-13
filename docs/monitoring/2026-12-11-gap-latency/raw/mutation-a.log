@@ -1,0 +1,39 @@
+
+> Task :compileJava
+Note: C:\Users\user\orca\workspaces\trova-backend\trova-backend-T82\src\main\java\com\trova\backend\controller\BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :bootBuildInfo
+> Task :processResources
+> Task :classes
+
+> Task :compileTestJava
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :processTestResources UP-TO-DATE
+> Task :testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :test
+
+GapLatencyGuardTest > 개인화_SQL은_후보가_늘어도_places를_후보마다_다시_훑지_않는다() FAILED
+    java.lang.AssertionError at GapLatencyGuardTest.java:446
+
+7 tests completed, 1 failed
+
+> Task :test FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/user/orca/workspaces/trova-backend/trova-backend-T82/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///C:/Users/user/orca/workspaces/trova-backend/trova-backend-T82/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 3s
+6 actionable tasks: 5 executed, 1 up-to-date
