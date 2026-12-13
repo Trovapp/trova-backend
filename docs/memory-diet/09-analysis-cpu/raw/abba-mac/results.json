@@ -1,0 +1,1166 @@
+{
+ "meta": {
+  "mode": "run",
+  "plan": "abba-t87-quiet",
+  "order": [
+   "before",
+   "after",
+   "after",
+   "before"
+  ],
+  "db_latency_ms": 31,
+  "started": 1797090466.293082,
+  "started_kst": "2026-12-13 00:47",
+  "jars": {
+   "before": "t87.jar",
+   "after": "t87.jar"
+  },
+  "app_env": {},
+  "head": "0878b7eee5caff9a91aa997beda6e6ebbbc2c786",
+  "window_override": "사용자 2026-12-12 Gemini 추가 최대 150회 승인(T87 Docker 포함)",
+  "gate_total_start": {
+   "gemini_forwarded": 0,
+   "gemini_blocked": 0,
+   "google_attempts": 0,
+   "kakao_forwarded": 0
+  },
+  "app_env_by_jar": {
+   "before": {
+    "PIPELINE_FRAME_KEYFRAMES": "0",
+    "PIPELINE_AUDIO_COPY": "0"
+   },
+   "after": {
+    "PIPELINE_FRAME_KEYFRAMES": "1",
+    "PIPELINE_AUDIO_COPY": "1"
+   }
+  },
+  "toxiproxy": "lat\ttype=latency\tstream=downstream\ttoxicity=1.00\tattributes=[\tjitter=0\tlatency=31\t]",
+  "seed": [
+   " trips       |   300",
+   " itineraries |   600",
+   " trip_places |  2700",
+   " places      |    40",
+   "(5 rows)"
+  ],
+  "versions": {
+   "yt_dlp": "2026.08.19",
+   "python": "Python 3.14.4",
+   "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers"
+  },
+  "gate_total_end": {
+   "gemini_forwarded": 27,
+   "gemini_blocked": 0,
+   "google_attempts": 0,
+   "kakao_forwarded": 33
+  },
+  "finished": 1797091914.863209
+ },
+ "rows": [
+  {
+   "run": "r1-before",
+   "jar": "before",
+   "rep": 1,
+   "stage": "u0-a3-p0",
+   "users": 0,
+   "analyses": 3,
+   "photos": 0,
+   "gemini_allowance": 15,
+   "window": "시간 창 예외: 사용자 2026-12-12 Gemini 추가 최대 150회 승인(T87 Docker 포함)",
+   "budget": "단계 몫 15 ≤ 남은 전체 몫 42",
+   "t0": 1797090612.0756328,
+   "t1": 1797090878.827671,
+   "seconds": 267,
+   "k6": {
+    "browse": {
+     "ok": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 0,
+     "max_ms": 0,
+     "total": 0,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 0,
+     "max_ms": 0,
+     "total": 0,
+     "no_response_ratio": 0.0
+    },
+    "photo_ready": {
+     "first_ok": 0,
+     "ready": 0,
+     "not_ready": 0,
+     "med_s": 0.0,
+     "max_s": 0.0
+    }
+   },
+   "jobs": [
+    {
+     "user": 201,
+     "url": "https://www.instagram.com/reel/DQRNtv2kvpJ/",
+     "status": 202,
+     "jobId": 1,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797090626.2993789,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 144.9
+    },
+    {
+     "user": 202,
+     "url": "https://www.instagram.com/reel/DX-rrm8BHCr/",
+     "status": 202,
+     "jobId": 2,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797090627.3970802,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 190.8
+    },
+    {
+     "user": 203,
+     "url": "https://www.instagram.com/reel/DUX2qkMEQAQ/",
+     "status": 202,
+     "jobId": 3,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797090627.996272,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 249.4
+    }
+   ],
+   "analysis_done": 3,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": {
+    "min": 144.9,
+    "median": 190.8,
+    "max": 249.4
+   },
+   "gate": {
+    "gemini_forwarded": 7,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 9,
+    "google_attempts": 0,
+    "by_caller": {
+     "python": 7
+    },
+    "experiment_total_after": 7
+   },
+   "api_call_logs": [
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 9
+    },
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 7
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-12T15:47:55.669861548Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 47,
+    "mem_current_max_mib": 545.8,
+    "mem_peak_mib": 571.3,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 310.8,
+    "vm_mem_available_min_mib": 6030.9,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 87.89,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.074,
+    "cpu_throttled_pct": 78.4,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 413.2,
+    "python_count_max": 1,
+    "python_rss_sum_max_mib": 32.4,
+    "ffmpeg_count_max": 1
+   },
+   "prom": {
+    "status_count": [],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "0"
+     }
+    ],
+    "heavy_extra": [
+     {
+      "metric": {
+       "outcome": "allow"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "cpu_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "hard_max"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_heap"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_memory"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "memory_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "unreadable"
+      },
+      "value": "0"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r2-after",
+   "jar": "after",
+   "rep": 2,
+   "stage": "u0-a3-p0",
+   "users": 0,
+   "analyses": 3,
+   "photos": 0,
+   "gemini_allowance": 15,
+   "window": "시간 창 예외: 사용자 2026-12-12 Gemini 추가 최대 150회 승인(T87 Docker 포함)",
+   "budget": "단계 몫 15 ≤ 남은 전체 몫 35",
+   "t0": 1797091083.3742259,
+   "t1": 1797091181.737445,
+   "seconds": 98,
+   "k6": {
+    "browse": {
+     "ok": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 0,
+     "max_ms": 0,
+     "total": 0,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 0,
+     "max_ms": 0,
+     "total": 0,
+     "no_response_ratio": 0.0
+    },
+    "photo_ready": {
+     "first_ok": 0,
+     "ready": 0,
+     "not_ready": 0,
+     "med_s": 0.0,
+     "max_s": 0.0
+    }
+   },
+   "jobs": [
+    {
+     "user": 201,
+     "url": "https://www.instagram.com/reel/DQRNtv2kvpJ/",
+     "status": 202,
+     "jobId": 1,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797091096.0727081,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 45.3
+    },
+    {
+     "user": 202,
+     "url": "https://www.instagram.com/reel/DX-rrm8BHCr/",
+     "status": 202,
+     "jobId": 2,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797091096.76544,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 59.2
+    },
+    {
+     "user": 203,
+     "url": "https://www.instagram.com/reel/DUX2qkMEQAQ/",
+     "status": 202,
+     "jobId": 3,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797091097.767401,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 82.3
+    }
+   ],
+   "analysis_done": 3,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": {
+    "min": 45.3,
+    "median": 59.2,
+    "max": 82.3
+   },
+   "gate": {
+    "gemini_forwarded": 7,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 9,
+    "google_attempts": 0,
+    "by_caller": {
+     "python": 7
+    },
+    "experiment_total_after": 14
+   },
+   "api_call_logs": [
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 9
+    },
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 7
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-12T15:55:46.955702669Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 17,
+    "mem_current_max_mib": 541.3,
+    "mem_peak_mib": 574.2,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 310.9,
+    "vm_mem_available_min_mib": 6054.6,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 75.79,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.094,
+    "cpu_throttled_pct": 91.3,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 417.5,
+    "python_count_max": 1,
+    "python_rss_sum_max_mib": 33.6,
+    "ffmpeg_count_max": 1
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "202"
+      },
+      "value": "1.3066318231513827"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "0"
+     }
+    ],
+    "heavy_extra": [
+     {
+      "metric": {
+       "outcome": "allow"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "cpu_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "hard_max"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_heap"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_memory"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "memory_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "unreadable"
+      },
+      "value": "0"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r3-after",
+   "jar": "after",
+   "rep": 3,
+   "stage": "u0-a3-p0",
+   "users": 0,
+   "analyses": 3,
+   "photos": 0,
+   "gemini_allowance": 15,
+   "window": "시간 창 예외: 사용자 2026-12-12 Gemini 추가 최대 150회 승인(T87 Docker 포함)",
+   "budget": "단계 몫 15 ≤ 남은 전체 몫 28",
+   "t0": 1797091386.0212748,
+   "t1": 1797091484.805801,
+   "seconds": 99,
+   "k6": {
+    "browse": {
+     "ok": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 0,
+     "max_ms": 0,
+     "total": 0,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 0,
+     "max_ms": 0,
+     "total": 0,
+     "no_response_ratio": 0.0
+    },
+    "photo_ready": {
+     "first_ok": 0,
+     "ready": 0,
+     "not_ready": 0,
+     "med_s": 0.0,
+     "max_s": 0.0
+    }
+   },
+   "jobs": [
+    {
+     "user": 201,
+     "url": "https://www.instagram.com/reel/DQRNtv2kvpJ/",
+     "status": 202,
+     "jobId": 1,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797091398.9489439,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 44.0
+    },
+    {
+     "user": 202,
+     "url": "https://www.instagram.com/reel/DX-rrm8BHCr/",
+     "status": 202,
+     "jobId": 2,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797091399.462108,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 61.4
+    },
+    {
+     "user": 203,
+     "url": "https://www.instagram.com/reel/DUX2qkMEQAQ/",
+     "status": 202,
+     "jobId": 3,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797091400.850442,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 78.9
+    }
+   ],
+   "analysis_done": 3,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": {
+    "min": 44.0,
+    "median": 61.4,
+    "max": 78.9
+   },
+   "gate": {
+    "gemini_forwarded": 6,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 6,
+    "google_attempts": 0,
+    "by_caller": {
+     "python": 6
+    },
+    "experiment_total_after": 20
+   },
+   "api_call_logs": [
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 6
+    },
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 6
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-12T16:00:49.62825992Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 17,
+    "mem_current_max_mib": 542.7,
+    "mem_peak_mib": 574.2,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 308.3,
+    "vm_mem_available_min_mib": 6021.8,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 76.58,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.092,
+    "cpu_throttled_pct": 90.4,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 418.1,
+    "python_count_max": 1,
+    "python_rss_sum_max_mib": 33.6,
+    "ffmpeg_count_max": 1
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "202"
+      },
+      "value": "1.3066666666666666"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "0"
+     }
+    ],
+    "heavy_extra": [
+     {
+      "metric": {
+       "outcome": "allow"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "cpu_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "hard_max"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_heap"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_memory"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "memory_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "unreadable"
+      },
+      "value": "0"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r4-before",
+   "jar": "before",
+   "rep": 4,
+   "stage": "u0-a3-p0",
+   "users": 0,
+   "analyses": 3,
+   "photos": 0,
+   "gemini_allowance": 15,
+   "window": "시간 창 예외: 사용자 2026-12-12 Gemini 추가 최대 150회 승인(T87 Docker 포함)",
+   "budget": "단계 몫 15 ≤ 남은 전체 몫 22",
+   "t0": 1797091687.848091,
+   "t1": 1797091848.2981482,
+   "seconds": 160,
+   "k6": {
+    "browse": {
+     "ok": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 0,
+     "max_ms": 0,
+     "total": 0,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 0,
+     "max_ms": 0,
+     "total": 0,
+     "no_response_ratio": 0.0
+    },
+    "photo_ready": {
+     "first_ok": 0,
+     "ready": 0,
+     "not_ready": 0,
+     "med_s": 0.0,
+     "max_s": 0.0
+    }
+   },
+   "jobs": [
+    {
+     "user": 201,
+     "url": "https://www.instagram.com/reel/DQRNtv2kvpJ/",
+     "status": 202,
+     "jobId": 1,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797091701.102675,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 38.5
+    },
+    {
+     "user": 202,
+     "url": "https://www.instagram.com/reel/DX-rrm8BHCr/",
+     "status": 202,
+     "jobId": 2,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797091701.409132,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 88.4
+    },
+    {
+     "user": 203,
+     "url": "https://www.instagram.com/reel/DUX2qkMEQAQ/",
+     "status": 202,
+     "jobId": 3,
+     "jobIdFromDb": false,
+     "alreadyAnalyzed": false,
+     "submitted": 1797091702.106147,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 142.0
+    }
+   ],
+   "analysis_done": 3,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": {
+    "min": 38.5,
+    "median": 88.4,
+    "max": 142.0
+   },
+   "gate": {
+    "gemini_forwarded": 7,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 9,
+    "google_attempts": 0,
+    "by_caller": {
+     "python": 7
+    },
+    "experiment_total_after": 27
+   },
+   "api_call_logs": [
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 9
+    },
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 7
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-12T16:05:52.99192763Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 28,
+    "mem_current_max_mib": 548.1,
+    "mem_peak_mib": 574.0,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 304.9,
+    "vm_mem_available_min_mib": 6032.0,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 87.44,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.102,
+    "cpu_throttled_pct": 112.7,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 416.7,
+    "python_count_max": 1,
+    "python_rss_sum_max_mib": 32.7,
+    "ffmpeg_count_max": 1
+   },
+   "prom": {
+    "status_count": [],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "0"
+     }
+    ],
+    "heavy_extra": [
+     {
+      "metric": {
+       "outcome": "allow"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "cpu_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "hard_max"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_heap"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "low_memory"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "memory_pressure"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "outcome": "unreadable"
+      },
+      "value": "0"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  }
+ ]
+}

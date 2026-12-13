@@ -823,6 +823,10 @@ def main():
         sys.exit("연기 시험 계획은 Gemini를 쓰지 않아야 한다")
     if a.mode == "run" and not plan.get("uses_gemini"):
         sys.exit("run은 Gemini를 쓰는 계획만 — 분석 없는 시험은 smoke로")
+    try:
+        urls = safety.plan_urls(plan, read_urls())
+    except ValueError as e:
+        sys.exit(f"계획 영상 목록 문제: {e}")
     required = ("KAKAO_REST_API_KEY",) if a.mode == "smoke" else ("GEMINI_API_KEY", "KAKAO_REST_API_KEY")
     problems = safety.check_secrets_file(SECRETS, required)
     if problems:
@@ -867,7 +871,7 @@ def main():
             time.sleep(2)
         meta["gate_total_start"] = (gate_status() or {}).get("total")
         dc(env, "down", "-v", "--remove-orphans", check=False)
-        ctx = {"env": env, "out": out, "tokens": tokens, "urls": read_urls(), "meta": meta, "lock": threading.Lock(),
+        ctx = {"env": env, "out": out, "tokens": tokens, "urls": urls, "meta": meta, "lock": threading.Lock(),
                "uses_gemini": bool(plan.get("uses_gemini")), "app_env_by_jar": plan.get("app_env_by_jar", {})}
         meta["app_env_by_jar"] = ctx["app_env_by_jar"]
         rows = []

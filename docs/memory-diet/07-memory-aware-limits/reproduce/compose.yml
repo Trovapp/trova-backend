@@ -146,6 +146,11 @@ services:
       TAG_PLACES_SCRIPT_PATH: /workspace/pipeline-test/tag_places.py
       SUMMARIZE_REVIEWS_SCRIPT_PATH: /workspace/pipeline-test/summarize_reviews.py
       PIPELINE_WORK_DIR: /tmp/pipeline-work
+      # 영상 분석 CPU 줄이기(T87) 켜기·끄기. 앱(java)이 띄우는 파이썬(run_pipeline.py·frames.py)이 이 환경을 그대로 물려받는다
+      # (PipelineRunner의 ProcessBuilder는 부모 환경에 GEMINI_API_KEY만 더한다). 기본 1 = 파이썬 기본과 같음.
+      # 09-analysis-cpu abba-t87-quiet 계획은 before만 둘 다 0(계획 app_env_by_jar). 0이면 T87 전과 같은 ffmpeg 명령.
+      PIPELINE_FRAME_KEYFRAMES: ${PIPELINE_FRAME_KEYFRAMES:-1}
+      PIPELINE_AUDIO_COPY: ${PIPELINE_AUDIO_COPY:-1}
       # 부하 시험용 사용자 한도만 푼다(운영 기본값은 사용자 보호용 — 이 실험은 사용자 300명이 테스트 계정).
       IP_RATE_LIMIT_PER_MINUTE: '0'
       QUOTA_SHARES_PER_WEEK: '100000'

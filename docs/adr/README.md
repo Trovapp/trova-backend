@@ -77,7 +77,7 @@
 | [0035](0035-place-list-user-order-index.md) | 장소 목록 사용자·정렬 복합 인덱스 | 확정 | 2026-11-02 |
 | [0036](0036-known-users-id-cache.md) | 조회 API의 사용자 존재 확인을 메모리에 기억한다 | 확정 | 2026-11-05 |
 | [0037](0037-prod-jvm-memory-and-capacity-decisions.md) | 운영 java의 GC·스왑 설정과 동시 사용자 한계 판단 | 확정, 일부 대체(0040 힙, 0070 503 빠른 거절) | 2026-11-08 |
-| [0038](0038-analysis-cpu-priority-and-download-concurrency.md) | 내려받기 영상 분석은 동시에 1개만 (낮은 CPU 우선순위는 운영 측정 뒤 끔) | 확정 | 2026-11-08 |
+| [0038](0038-analysis-cpu-priority-and-download-concurrency.md) | 내려받기 영상 분석은 동시에 1개만 (낮은 CPU 우선순위는 운영 측정 뒤 끔), 후속 T87: 구간 안 키프레임·AAC 그대로 옮기기(4MiB 상한) | 확정, 후속 추가(2026-12-13) | 2026-11-08 |
 | [0039](0039-direct-otlp-metrics-and-external-health-check.md) | 운영 지표는 서버가 직접 보내고, 서버 다운은 외부 헬스 체크로 감지한다 (alloy는 평소 끔) | 확정 | 2026-11-10 |
 | [0040](0040-prod-heap-cap-144m.md) | 운영 java 힙 상한을 384MiB에서 144MiB로 낮춘다 (0037의 힙 결정을 바꿈) | 확정 | 2026-11-11 |
 | [0041](0041-grafana-cloud-alert-rules-and-routing.md) | Grafana Cloud 경보는 임계값·지속 조건·최소 요청 수로 울리고, 알림 정책은 심각도별로 반복한다 | 확정 | 2026-11-11 |

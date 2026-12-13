@@ -1,0 +1,26 @@
+{
+  "name": "abba-t87-quiet",
+  "description": "T87 영상 분석 CPU 전/후 — 조용한 단계(조회 사용자 0·사진 0, 분석 3건만). 같은 JAR(T87 브랜치, 앱 로그 '단계 CPU'가 있는 JAR)이고 before만 PIPELINE_FRAME_KEYFRAMES=0·PIPELINE_AUDIO_COPY=0(T87 전과 같은 ffmpeg 명령), after는 둘 다 1(기본). 07 compose.yml이 두 값을 앱에 넘기고, 앱이 띄우는 파이썬은 앱 환경을 그대로 물려받는다(PipelineRunner ProcessBuilder). 영상은 urls(20초 미만 1 + 20초 이상 2). 볼 것: 앱 로그 'Python 자원'의 자식 CPU와 '단계 CPU' download·audio·frames, 오류·폴백 로그('키프레임 추출 … 예전 방식으로', '소리 그대로 옮기기 실패'). Gemini 몫 회차당 15(분석 3 × 5), 실제 예상 분석 1건 2~3회 → 4회차 24~36회, 관문 전체 상한은 run_t87.sh가 42로 둔다(전용 상태 폴더).",
+  "uses_gemini": true,
+  "gemini_per_analysis": 5,
+  "gemini_per_photo": 2,
+  "order": "before after after before",
+  "cooldown_s": 60,
+  "stop_after_failed_stage": false,
+  "fail_rule": {"no_response_ratio": 0.2, "any_5xx": true},
+  "app_env": {},
+  "app_env_by_jar": {
+    "before": {"PIPELINE_FRAME_KEYFRAMES": "0", "PIPELINE_AUDIO_COPY": "0"},
+    "after": {"PIPELINE_FRAME_KEYFRAMES": "1", "PIPELINE_AUDIO_COPY": "1"}
+  },
+  "urls": [
+    "https://www.instagram.com/reel/DQRNtv2kvpJ/",
+    "https://www.instagram.com/reel/DX-rrm8BHCr/",
+    "https://www.instagram.com/reel/DUX2qkMEQAQ/"
+  ],
+  "urls_note": "DQRNtv2kvpJ = 17초 vp9 540(#350 운영 단계 CPU 측정 영상, 20초 미만 — 프레임은 전·후 같고 소리만 바뀜). DX-rrm8BHCr = 46초 h264(#350·#323 영상, 정확도 평가 26번에서 섞은 방식 키프레임 구간 8/8). DUX2qkMEQAQ = 정확도 평가 24번(섞은 방식 키프레임 구간 8/8, 전 프레임 자식 CPU 1139ms). 20초 이상 둘은 실제로 입력이 바뀌는 것을 평가(raw/eval-ab.json)로 확인한 영상만 골랐다. 회차마다 DB를 새로 만들어 같은 영상 재사용(ADR 0067)이 생기지 않는다.",
+  "jar_note": "before·after 모두 같은 JAR 하나(run_t87.sh build-jar로 T87 브랜치 커밋을 빌드). main JAR에는 '단계 CPU' 로그(PipelineStageMetrics, T87)가 없어 단계별 비교가 안 된다. 파이썬은 JAR와 상관없이 컨테이너에 마운트한 이 작업 폴더의 pipeline-test를 쓴다.",
+  "stages": [
+    {"name": "u0-a3-p0", "users": 0, "analyses": 3, "photos": 0, "analysis_start_s": 10, "min_s": 60, "max_s": 1200}
+  ]
+}
