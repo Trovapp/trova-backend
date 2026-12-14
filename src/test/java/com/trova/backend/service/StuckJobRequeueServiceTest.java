@@ -12,7 +12,11 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,6 +39,7 @@ class StuckJobRequeueServiceTest {
     private final ShareJobQueue shareJobQueue = mock(ShareJobQueue.class);
     private final DraftJobQueue draftJobQueue = mock(DraftJobQueue.class);
     private final ReplanJobQueue replanJobQueue = mock(ReplanJobQueue.class);
+    private final AutoDraftPacer autoDraftPacer = mock(AutoDraftPacer.class);
     private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     private StuckJobRequeueService service;
 
@@ -44,7 +49,56 @@ class StuckJobRequeueServiceTest {
         when(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(any(), any(), any())).thenReturn(List.of());
         when(tripReplanJobRepository.findIdsByStatusAndUpdatedAtBetween(any(), any(), any())).thenReturn(List.of());
         service = new StuckJobRequeueService(processingJobRepository, tripDraftRepository, tripReplanJobRepository,
-                shareJobQueue, draftJobQueue, replanJobQueue, meterRegistry);
+                shareJobQueue, draftJobQueue, replanJobQueue, autoDraftPacer, meterRegistry);
+    }
+
+    @Test
+    void 자동_초안_줄에서_잡아_둔_초안은_멈춘_작업으로_보내지_않는다() {
+        when(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(eq(TripDraftStatus.PENDING), any(), any())).thenReturn(List.of(3L, 4L));
+        when(autoDraftPacer.isHolding(3L)).thenReturn(true);
+
+        assertThat(service.requeueStuckJobs(NOW)).isEqualTo(1);
+
+        verify(draftJobQueue, never()).enqueue(3L);
+        verify(draftJobQueue).enqueue(4L);
+    }
+
+    @Test
+    void 오래_잡아_뒀다가_방금_내보낸_자동_초안은_다시_보내지_않는다() {
+        // 진짜 줄 세우기로 5분 잡아 둔 뒤 내보낸다. 행은 만든 시각 그대로라 DB 조회로는 3분 넘은 PENDING이다.
+        ProcessingJobRepository analyses = mock(ProcessingJobRepository.class);
+        when(analyses.countByAnalysisFinishedAtIsNullAndStatusIn(any())).thenReturn(1L);
+        Instant start = Instant.parse("2026-11-12T03:00:00Z");
+        Clock[] clock = {Clock.fixed(start, ZoneOffset.UTC)};
+        DraftJobQueue pacedQueue = mock(DraftJobQueue.class);
+        AutoDraftPacer realPacer = new AutoDraftPacer(true, analyses, tripDraftRepository, pacedQueue, meterRegistry,
+                new Clock() {
+                    @Override
+                    public ZoneOffset getZone() {
+                        return ZoneOffset.UTC;
+                    }
+
+                    @Override
+                    public Clock withZone(ZoneId zone) {
+                        return this;
+                    }
+
+                    @Override
+                    public Instant instant() {
+                        return clock[0].instant();
+                    }
+                });
+        realPacer.submit(7L);
+        clock[0] = Clock.fixed(start.plus(AutoDraftPacer.MAX_HOLD), ZoneOffset.UTC);
+        realPacer.tick();
+        verify(pacedQueue).enqueue(7L);
+
+        StuckJobRequeueService withRealPacer = new StuckJobRequeueService(processingJobRepository, tripDraftRepository,
+                tripReplanJobRepository, shareJobQueue, draftJobQueue, replanJobQueue, realPacer, meterRegistry);
+        when(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(eq(TripDraftStatus.PENDING), any(), any())).thenReturn(List.of(7L));
+
+        assertThat(withRealPacer.requeueStuckJobs(NOW)).isZero();
+        verify(draftJobQueue, never()).enqueue(7L);
     }
 
     private double requeued(String queue) {

@@ -22,6 +22,10 @@ public interface TripDraftRepository extends JpaRepository<TripDraft, Long> {
     @Query("select d from TripDraft d where d.id = :id")
     Optional<TripDraft> findByIdForUpdate(@Param("id") Long id);
 
+    /** 자동 초안 줄 세우기(T90)가 앞서 보낸 초안이 아직 만드는 중인지 볼 때 쓴다. 상태만 읽는다. */
+    @Query("select d.status from TripDraft d where d.id = :id")
+    Optional<TripDraftStatus> findStatusById(@Param("id") Long id);
+
     @Modifying
     @Query("update TripDraft d set d.status = FAILED, d.errorMessage = :message, d.updatedAt = :now "
             + "where d.status in :statuses and d.updatedAt < :threshold")
