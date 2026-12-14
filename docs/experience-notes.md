@@ -3885,7 +3885,7 @@ ffmpeg 4.4 확인(2026-12-13 02시, 맥 Docker `ubuntu:22.04` arm64, 매니저 �
 - 범위: PR #650 배포 뒤 매니저가 운영에서 정답지 100개를 돌린 결과를 기록하고, Cloud에 켠 대시보드·경보를 레포 저장본으로 옮긴다. PR #650 검증의 낮음 지적 2건(403 폴백 뒤 실패 분류, `trova.api_call.retries` 설명)도 고친다.
 - 방법 비교: 지표가 오답과 같이 움직이는지 보려면 영상별로 맞춰야 한다. 지표는 합계라 안 되고 DB는 0곳 두 가지를 못 나눈다. 그래서 서버 로그의 `품질:` 줄을 작업 ID로 채점 결과와 맞췄다(`reproduce/t89_join.py`). 채점은 자동 채점만 했다. 사람 확인 21건은 남겼다.
 - 한 것:
-  - 측정(운영, 2026-12-14 19:26~20:54 KST, 매니저 실행): 정답지 100개를 테스트 계정으로 `reanalyze=true` 접수. Gemini 398회, 429 0. 결과 places 94, zero_all_dropped 2, zero_not_travel 2, zero_no_candidate 1, download_failed 1. Grafana Cloud 값과 같았다(0곳 비율 5.05%).
+  - 측정(운영, 2026-12-14 19:26~20:54 KST, 매니저 실행): 정답지 100개를 테스트 계정으로 `reanalyze=true` 접수. Gemini 398회. 429는 19:32 KST 자동 일정 초안(`trip-plan.draft`)에서 1건 났고 재시도 3회 뒤 실패했다. 동시 1개·30초 간격으로 바꾼 뒤로는 0건이었고, 장소 분석(`extract_places.*`)에서는 한 번도 없었다. 결과 places 94, zero_all_dropped 2, zero_not_travel 2, zero_no_candidate 1, download_failed 1. Grafana Cloud 값과 같았다(0곳 비율 5.05%).
   - 0곳 6개 중 3개는 정답도 장소 없음이고 3개(38, 49, 101)는 진짜 놓침이다. 영상 통째 놓침 19개 중 결과 분류로 잡힌 것은 3개뿐이다. 나머지 16개는 비슷한 이름의 다른 가게처럼 장소를 냈지만 틀렸다.
   - 후보 탈락 수는 놓침과 관계가 없어(탈락 0 놓침 32%, 1 이상 22%) 대시보드에서 뺐다. 이름 불일치는 오탐 33% 대 21%로 약한 신호라 대시보드에만 두었다.
   - 경보 2개를 Cloud에 켰다(매니저 21:35 KST). 0곳 비율은 6시간 5건 이상이고 30% 초과가 30분 이어질 때, Gemini 실패는 1시간 2건 초과. 저장본을 `monitoring/grafana-cloud/alerting`·`dashboards`로 옮기고 `proposals/` 초안을 지웠다.

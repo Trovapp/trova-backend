@@ -7,7 +7,8 @@
 - 환경: **운영 서버**(PR #650 병합 `aa4fd8d8` 배포본). 2026-12-14 19:26~20:54 KST.
 - 입력: 정답지 100개(`eval/extraction/videos.csv`의 `selected=Y`). 유튜브 쇼츠와 인스타 릴스.
 - 테스트 계정으로 운영 `POST /api/shares`에 `reanalyze=true`로 넣었다. 같은 영상 결과 재사용을 피하려는 것이다.
-- 동시 1~2개. Gemini 호출은 재시도 포함 398회였고 429 한도 오류는 0건이었다.
+- 동시 1~2개. Gemini 호출은 재시도 포함 398회였다.
+- Gemini 429 한도 오류는 1건이었다. 19:32 KST에 분석 뒤 자동 일정 초안(`trip-plan.draft`)에서 났고, 재시도 3회 뒤 실패했다(`results/progress.log`의 "한도 오류 1건"). 동시 1개, 30초 간격으로 바꾼 뒤로는 0건이었다. 장소 분석 자체(`extract_places.*`)에서는 429가 없었다.
 - 영상별 결과는 DB에서, 품질 지표는 서버 로그의 `품질:` 줄에서 작업 ID로 맞췄다(`reproduce/t89_join.py`).
 - 채점은 `eval/extraction/score.py` 자동 채점이다. 사람 확인은 하지 않았다.
 

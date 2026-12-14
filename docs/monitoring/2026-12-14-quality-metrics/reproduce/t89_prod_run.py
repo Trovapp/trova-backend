@@ -43,8 +43,9 @@ for uid in %s:
 lock = threading.Lock()
 tokens, minted_at = {}, [0.0]
 stop = threading.Event()
-started_utc = [None]
-resume_utc = [None]
+# 두 값 모두 한국 시각이다. DB api_call_logs.created_at이 시간대 없는 한국 시각이라 그에 맞춘다.
+started_kst = [None]  # 측정 첫 시작 시각. Gemini 호출 수는 이 뒤부터 센다
+resume_kst = [None]  # 이번 실행 시작 시각. 한도 오류는 이 뒤부터 센다
 
 
 def log(msg):
@@ -95,9 +96,9 @@ def sql(q):
 
 def gemini_guard():
     total = sql("select coalesce(sum(greatest(attempts, 1)), 0) from api_call_logs where provider ilike 'gemini%%' and created_at >= '%s'"
-                % started_utc[0])[0][0]
+                % started_kst[0])[0][0]
     limited = sql("select count(*) from api_call_logs where provider ilike 'gemini%%' and created_at >= '%s' and (error_message ilike '%%429%%' "
-                  "or error_message ilike '%%RESOURCE_EXHAUSTED%%' or error_message ilike '%%quota%%')" % resume_utc[0])[0][0]
+                  "or error_message ilike '%%RESOURCE_EXHAUSTED%%' or error_message ilike '%%quota%%')" % resume_kst[0])[0][0]
     return total, limited
 
 
@@ -182,12 +183,14 @@ def main():
         rows = [r for r in rows if int(r['video_no']) in keep]
     meta_f = OUT / 'meta.json'
     meta = json.loads(meta_f.read_text()) if meta_f.exists() else {}
-    resume_utc[0] = time.strftime('%Y-%m-%d %H:%M:%S')  # api_call_logs.created_at은 시간대 없는 한국 시각
-    started_utc[0] = meta.get('started_utc') or time.strftime('%Y-%m-%d %H:%M:%S+00', time.gmtime())
-    if started_utc[0].endswith('+00'):
+    resume_kst[0] = time.strftime('%Y-%m-%d %H:%M:%S')  # 이 Mac의 지역 시각(한국 시각)
+    # meta.json의 'started_utc' 키는 이름과 달리 한국 시각을 담는다. 이미 남은 기록과 맞추려고 키 이름은 그대로 둔다.
+    # 처음 실행이면 UTC로 읽은 뒤(+00 표시) 9시간을 더해 한국 시각으로 바꾼다.
+    started_kst[0] = meta.get('started_utc') or time.strftime('%Y-%m-%d %H:%M:%S+00', time.gmtime())
+    if started_kst[0].endswith('+00'):
         import datetime as _dt
-        started_utc[0] = (_dt.datetime.strptime(started_utc[0][:19], '%Y-%m-%d %H:%M:%S') + _dt.timedelta(hours=9)).strftime('%Y-%m-%d %H:%M:%S')
-    meta.update({'started_utc': started_utc[0], 'time_note': 'started_utc 값은 한국 시각(DB 칸과 같음)', 'commit': 'aa4fd8d8',
+        started_kst[0] = (_dt.datetime.strptime(started_kst[0][:19], '%Y-%m-%d %H:%M:%S') + _dt.timedelta(hours=9)).strftime('%Y-%m-%d %H:%M:%S')
+    meta.update({'started_utc': started_kst[0], 'time_note': 'started_utc 값은 한국 시각(DB 칸과 같음)', 'commit': 'aa4fd8d8',
                  'users': f'테스트 계정 {len(USERS)}개', 'gemini_cap': GEMINI_CAP,
                  'target': 'prod /api/shares reanalyze=true', 'videos': len(rows)})
     meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=2))
@@ -196,7 +199,7 @@ def main():
         if (OUT / 'raw' / f"{int(r['video_no']):02d}_r1.json").exists():
             continue
         q.put((i, r))
-    log(f'시작: 영상 {q.qsize()}개, 동시 1, 30초 간격, Gemini 상한(재시도 포함) {GEMINI_CAP}(시작 {started_utc[0]} 이후)')
+    log(f'시작: 영상 {q.qsize()}개, 동시 1, 30초 간격, Gemini 상한(재시도 포함) {GEMINI_CAP}(시작 {started_kst[0]} 한국 시각 이후)')
     ts = [threading.Thread(target=worker, args=(w, q)) for w in (1,)]
     for t in ts:
         t.start()
