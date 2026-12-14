@@ -19,6 +19,7 @@ run 순서(README "시나리오", 측정 전에 고정):
 즉시 중단(단계 중에도 5초마다 확인, 걸리면 k6를 끄고 다음 단계로 가지 않는다):
   health가 UP이 아님(연속 2번), MemAvailable < 80MiB, SwapFree가 단계 시작보다 200MiB 넘게 줄어듦,
   java PID·재시작 수 변화, Gemini 429·RESOURCE_EXHAUSTED 1건, 시작 뒤 Gemini 시도 합계(재시도 포함) 150 이상,
+  시작 뒤 google-places 호출 80 이상(GCP 예산 1달러 보호),
   공개 주소 단계에서 429가 요청의 절반 이상.
 - 토큰은 서버 안에서 JWT_SECRET으로 만들고(서버 밖으로 비밀 값이 나오지 않음) --private 폴더에 600으로 둔 뒤 끝나면 지운다.
 - 결과 파일에는 서버 주소·사용자 이름을 남기지 않는다(<운영 서버>로 바꿈).
@@ -58,6 +59,8 @@ TIMEOUT_LIMIT = 0.01
 MEM_AVAIL_MIN_KIB = 80 * 1024
 SWAP_DROP_MAX_KIB = 200 * 1024
 GEMINI_MAX_ATTEMPTS = 150
+# GCP는 예산 1달러를 넘으면 결제가 끊겨 운영 장소 검색이 멈춘다(매니저 지시 2026-12-15). 대안 찾기는 캐시 없이 Google 근처 검색을 부른다.
+GOOGLE_MAX_CALLS = 80
 TUNNEL_PORT = 18080
 FLOW_USERS = prod_db.FLOW_USERS
 SHARE_USERS = prod_db.SHARE_USERS
@@ -137,6 +140,14 @@ def gemini_since(env_file, t0):
         from api_call_logs where provider = 'gemini' and created_at >= '{t0}'""")
     c = rows[0]
     return {'calls': int(c[0]), 'attempts': int(c[1]), 'c429': int(c[2]), 'retried': int(c[3]), 'failed': int(c[4])}
+
+
+def google_since(env_file, t0):
+    """시작 뒤 google-places 호출(대안 근처 검색·장소 상세 등 모든 operation). 시도는 attempts 합(없으면 1)."""
+    rows = query(env_file, f"""select count(*), coalesce(sum(coalesce(attempts,1)),0), count(*) filter (where not success)
+        from api_call_logs where provider = 'google-places' and created_at >= '{t0}'""")
+    c = rows[0]
+    return {'calls': int(c[0]), 'attempts': int(c[1]), 'failed': int(c[2])}
 
 
 def calls_by_provider(env_file, t0, t1):
@@ -418,6 +429,14 @@ class Run:
                     return f'Gemini 429·RESOURCE_EXHAUSTED {g["c429"]}건'
                 if g['attempts'] >= GEMINI_MAX_ATTEMPTS:
                     return f'Gemini 시도 합계 {g["attempts"]} ≥ {GEMINI_MAX_ATTEMPTS}'
+                try:
+                    gp = google_since(self.a.env_file, self.t0_kst)
+                except Exception as e:
+                    log(f'  Google 확인 실패: {e}')
+                    continue
+                self.meta['google_live'] = gp
+                if max(gp['calls'], gp['attempts']) >= GOOGLE_MAX_CALLS:
+                    return f'Google 장소 호출 {max(gp["calls"], gp["attempts"])} ≥ {GOOGLE_MAX_CALLS}(GCP 예산 1달러 보호)'
             if public:
                 partial = self.out / f'k6-{n_label}.json'
                 if partial.exists():
@@ -530,6 +549,12 @@ class Run:
         return row
 
     def run(self, parts):
+        sql = (HERE / 'sql' / 'precheck.sql').read_text(encoding='utf-8')
+        self.meta['precheck_at_start'] = {r[0]: r[1] for r in query(self.a.env_file, sql) if len(r) >= 2}
+        pre = self.meta['precheck_at_start']
+        if pre.get('jobs_in_progress') != '0' or int(pre.get('cached_place_pool') or 0) < 12:
+            raise RuntimeError(f'시작 조건 아님: 진행 중 작업 {pre.get("jobs_in_progress")}, 캐시 장소 {pre.get("cached_place_pool")}')
+        self.save()
         flow_tokens, self.share_tokens, users = mint_tokens(self.ssh, self.a.env_file, self.private)
         self.share_user_ids = users
         self.pick_videos()
@@ -589,6 +614,7 @@ class Run:
         self.meta['ended_kst'] = t1
         try:
             self.meta['gemini_total'] = gemini_since(self.a.env_file, self.t0_kst)
+            self.meta['google_total'] = google_since(self.a.env_file, self.t0_kst)
             self.meta['external_calls'] = calls_by_provider(self.a.env_file, self.t0_kst, '2999-01-01')
         except Exception as e:
             self.meta['gemini_total_error'] = str(e)
@@ -654,7 +680,8 @@ def report(out):
     meta = json.loads((out / 'meta.json').read_text(encoding='utf-8'))
     lines = ['# T91 결과 요약(자동 생성)', '', f'- 시작 {meta.get("started_kst")} / 끝 {meta.get("ended_kst")} (KST)',
              f'- 버틴 최대 사용자: {meta.get("max_users_passed")}명', f'- 멈춘 이유: {meta.get("stopped") or "없음(마지막 단계까지 통과)"}',
-             f'- Gemini(시작 뒤): {meta.get("gemini_total")}', '',
+             f'- Gemini(시작 뒤): {meta.get("gemini_total")}', f'- Google 장소(시작 뒤): {meta.get("google_total")}',
+             f'- 시작 때 확인값: {meta.get("precheck_at_start")}', '',
              '| 구간 | 경로 | 사용자 | 분석 | 판정 | 요청 | 성공 | p50 초 | p95 초 | p99 초 | 5xx | 응답 없음 | 503 | 429 | 4xx | SSE 유지 | 분석 결과 | 서버 CPU % | steal % | java 코어 | sshd 코어 | caddy 코어 | 남은 메모리 최저 MiB | 서비스 메모리 최대 MiB | swap 최대 MiB | 파이썬 최대 |',
              '|' + '---|' * 26]
     rows = ([meta['check']] if meta.get('check') else []) + (meta.get('compare') or []) + meta.get('stages', [])
