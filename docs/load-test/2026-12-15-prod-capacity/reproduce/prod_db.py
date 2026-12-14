@@ -25,6 +25,9 @@ PROVIDER = 'loadtest-t91'
 LT = f"provider = '{PROVIDER}'"
 FLOW_USERS = 100
 SHARE_USERS = 15
+# 사진·요약이 저장된 장소 하한. 2026-12-15 precheck에서 25일 안 캐시 장소가 4곳뿐이라 12에서 4로 낮췄다(매니저 지시).
+# 창을 넓히면 사진 재검색으로 Google을 부를 수 있어 넓히지 않는다. 여행마다 이 장소들을 돌려 쓴다(하루 4곳 = 장소 순서만 다름).
+MIN_PLACE_POOL = 4
 
 SEED = f"""
 do $check$ begin
@@ -43,7 +46,7 @@ where p.review_summary is not null and p.phone_checked_at is not null
   and exists (select 1 from place_photos ph where ph.place_id = p.id)
 order by p.id limit 60;
 do $pool$ begin
-  if (select count(*) from lt_pool) < 12 then raise exception 'cached place pool too small'; end if;
+  if (select count(*) from lt_pool) < {MIN_PLACE_POOL} then raise exception 'cached place pool too small'; end if;
 end $pool$;
 insert into trips (user_id,title,start_date,end_date,created_at,updated_at)
 select u.id, 'lt91-trip', current_date+30, current_date+32, now(), now() from lt_users u where u.n <= {FLOW_USERS};

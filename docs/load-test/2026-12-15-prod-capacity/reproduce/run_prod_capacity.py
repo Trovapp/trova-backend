@@ -554,7 +554,7 @@ class Run:
         sql = (HERE / 'sql' / 'precheck.sql').read_text(encoding='utf-8')
         self.meta['precheck_at_start'] = {r[0]: r[1] for r in query(self.a.env_file, sql) if len(r) >= 2}
         pre = self.meta['precheck_at_start']
-        if pre.get('jobs_in_progress') != '0' or int(pre.get('cached_place_pool') or 0) < 12:
+        if pre.get('jobs_in_progress') != '0' or int(pre.get('cached_place_pool') or 0) < prod_db.MIN_PLACE_POOL:
             raise RuntimeError(f'시작 조건 아님: 진행 중 작업 {pre.get("jobs_in_progress")}, 캐시 장소 {pre.get("cached_place_pool")}')
         self.save()
         flow_tokens, self.share_tokens, users = mint_tokens(self.ssh, self.a.env_file, self.private)
