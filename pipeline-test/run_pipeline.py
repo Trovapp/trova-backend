@@ -26,7 +26,7 @@ from pathlib import Path
 
 import download
 import frames as frames_mod
-from extract_places import REQUEST_PREP_STATS, extract_places, log_line
+from extract_places import EXTRACTION_STATS, REQUEST_PREP_STATS, extract_places, log_line
 from post_images import download_images, post_image_urls
 from stage_timer import StageTimer
 
@@ -485,6 +485,13 @@ def resource_report(timer: StageTimer) -> dict[str, int]:
     return {**worker_resources.snapshot(), **timer.cpu_dict(), **REQUEST_PREP_STATS}
 
 
+def quality_fields() -> dict[str, int]:
+    """분석 품질 지표(T89): 1차 후보 수. 모르면(1차 전에 끝남) 싣지 않는다."""
+    if "candidates" not in EXTRACTION_STATS:
+        return {}
+    return {"candidateCount": EXTRACTION_STATS["candidates"]}
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("usage: run_pipeline.py <url> [work_dir]", file=sys.stderr)
@@ -494,5 +501,6 @@ if __name__ == "__main__":
     stage_timer = StageTimer()
     result = run(url, work_dir, stage_timer)
     result["resources"] = resource_report(stage_timer)
+    result.update(quality_fields())
 
     print(json.dumps(result, ensure_ascii=False, indent=2))

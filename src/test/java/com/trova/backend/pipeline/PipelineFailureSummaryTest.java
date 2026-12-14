@@ -64,4 +64,59 @@ class PipelineFailureSummaryTest {
         assertThat(PipelineRunner.failureSummary("")).isEmpty();
         assertThat(PipelineRunner.failureSummary(null)).isEmpty();
     }
+
+    // 분석 품질 지표(T89): 실패 문구 한 줄로는 Gemini 오류(여러 줄 JSON의 마지막 줄 "}")와 받기 실패를 나눌 수 없어 stderr 전체로 본다.
+    @Test
+    void 마지막_Gemini_호출이_실패했으면_Gemini_실패다() {
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","success":false,"attempts":5}
+                Gemini API 요청이 5번 시도 후 실패: {
+                  "error": {"code": 429}
+                }
+                """;
+
+        assertThat(PipelineRunner.failureSource(stderr)).isEqualTo(PipelineException.Source.GEMINI);
+    }
+
+    @Test
+    void Gemini가_한_번_실패했어도_나중_호출이_성공했으면_Gemini_실패가_아니다() {
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","success":false}
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","success":true}
+                Traceback (most recent call last):
+                KeyError: 'x'
+                """;
+
+        assertThat(PipelineRunner.failureSource(stderr)).isEqualTo(PipelineException.Source.OTHER);
+    }
+
+    @Test
+    void 응답_형식_복구까지_실패해도_Gemini_실패다() {
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.filter","success":true}
+                self-repair 재질의 이후에도 실패: 장소 이름은 비어 있지 않은 문자열이어야 합니다
+                """;
+
+        assertThat(PipelineRunner.failureSource(stderr)).isEqualTo(PipelineException.Source.GEMINI);
+    }
+
+    @Test
+    void 영상_받기_실패는_앞선_Gemini_실패보다_먼저_본다() {
+        // 유튜브 링크를 Gemini가 못 봐서(403) 내려받기로 바꿨는데 내려받기도 실패한 경우.
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","success":false}
+                [pipeline] Gemini가 영상에 접근하지 못함 — 다운로드 방식으로 다시 시도: Gemini API error 403
+                yt-dlp 다운로드 실패:
+                ERROR: [youtube] x: Sign in to confirm you're not a bot
+                """;
+
+        assertThat(PipelineRunner.failureSource(stderr)).isEqualTo(PipelineException.Source.DOWNLOAD);
+    }
+
+    @Test
+    void 근거가_없으면_그_밖의_실패다() {
+        assertThat(PipelineRunner.failureSource("TROVA_API_LOG:{깨진 줄\nffmpeg 오디오 추출 실패: x")).isEqualTo(PipelineException.Source.OTHER);
+        assertThat(PipelineRunner.failureSource(null)).isEqualTo(PipelineException.Source.OTHER);
+        assertThat(new PipelineException("x").source()).isEqualTo(PipelineException.Source.OTHER);
+    }
 }

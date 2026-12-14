@@ -7,6 +7,7 @@ import com.trova.backend.shipandping.RequestIoTime;
 import com.trova.backend.repository.ApiCallLogJdbcRepository;
 import com.trova.backend.repository.ApiCallLogRepository;
 import com.trova.backend.repository.CandidateFactsJdbcRepository;
+import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
@@ -154,6 +155,15 @@ public class ApiCallLogService {
                 .tag("success", String.valueOf(success))
                 .register(meterRegistry)
                 .record(latencyMs, TimeUnit.MILLISECONDS);
+        // trova.api_call은 성공·실패만 보여 429·일시 오류 재시도가 안 보였다(분석 품질 지표 T89). 시도 횟수를 아는 호출만 센다.
+        if (attempts != null && attempts > 1) {
+            Counter.builder("trova.api_call.retries")
+                    .description("외부 호출 재시도 횟수(시도 횟수 - 1). 429와 5xx·네트워크 오류는 나누지 않는다")
+                    .tag("provider", provider)
+                    .tag("operation", operation)
+                    .register(meterRegistry)
+                    .increment(attempts - 1);
+        }
     }
 
     /**

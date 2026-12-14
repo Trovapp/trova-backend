@@ -1,5 +1,7 @@
 package com.trova.backend.pipeline;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.trova.backend.service.ApiCallLogService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -177,7 +179,7 @@ public class PipelineRunner {
             }
             if (!finished) {
                 log.error("ProcessingJob {} 파이프라인 실행 시간 초과({}ms): {}", jobId, processTimeout.toMillis(), url);
-                throw new PipelineException("파이프라인 실행 시간 초과: " + url);
+                throw new PipelineException("파이프라인 실행 시간 초과: " + url, PipelineException.Source.TIMEOUT);
             }
             // 프로세스 시작~끝난 것을 확인한 때까지(#311). waitFor는 끝나면 바로 돌아오고, 그 뒤 진행 표식 읽기만 조금 더해진다.
             // Python이 잰 workerWallMs와의 차이가 인터프리터 시작·모듈 읽기·종료 비용이다.
@@ -197,7 +199,8 @@ public class PipelineRunner {
             int exitCode = process.exitValue();
             if (exitCode != 0) {
                 log.error("ProcessingJob {} 파이프라인 실행 실패(exit={}): {}", jobId, exitCode, stderrContent);
-                throw new PipelineException("파이프라인 실행 실패(exit=" + exitCode + "): " + failureSummary(stderrContent));
+                throw new PipelineException("파이프라인 실행 실패(exit=" + exitCode + "): " + failureSummary(stderrContent),
+                        failureSource(stderrContent));
             }
 
             return PipelineOutputParser.parse(Files.readString(stdoutFile.toPath(), StandardCharsets.UTF_8))
@@ -253,6 +256,49 @@ public class PipelineRunner {
             }
         }
         return lastLine;
+    }
+
+    // run_pipeline.py·download.py가 영상을 받지 못하고 끝낼 때의 문구 — 오류 줄이 여러 줄이라 실패 문구에는 마지막 줄만 남는다.
+    private static final List<String> DOWNLOAD_FAILURE_LINES =
+            List.of("yt-dlp 다운로드 실패", "yt-dlp가 영상 파일을 만들지 못했습니다");
+    // extract_places.py가 Gemini 응답을 끝내 쓰지 못하고 끝낼 때의 문구(호출 자체는 성공으로 기록된다).
+    private static final List<String> GEMINI_FAILURE_LINES =
+            List.of("self-repair 재질의 이후에도 실패", "Unexpected Gemini response shape");
+    private static final ObjectMapper API_LOG_READER = new ObjectMapper();
+
+    /**
+     * 실패한 실행의 stderr 전체로 실패가 어디서 났는지 정한다(분석 품질 지표 T89). 받기 실패 문구가 있으면 받기 —
+     * 유튜브 링크를 Gemini가 못 봐서(403) 받기로 바꾼 뒤 받기도 실패하면 Gemini 실패 기록이 앞에 남아 있어서 먼저 본다.
+     * 그다음 마지막 Gemini 호출 기록(TROVA_API_LOG)이 실패거나 응답 형식 복구까지 실패했으면 Gemini.
+     */
+    static PipelineException.Source failureSource(String stderr) {
+        if (stderr == null) {
+            return PipelineException.Source.OTHER;
+        }
+        Boolean lastGeminiSucceeded = null;
+        boolean geminiUnusable = false;
+        for (String line : stderr.split("\\R")) {
+            if (DOWNLOAD_FAILURE_LINES.stream().anyMatch(line::contains)) {
+                return PipelineException.Source.DOWNLOAD;
+            }
+            if (GEMINI_FAILURE_LINES.stream().anyMatch(line::contains)) {
+                geminiUnusable = true;
+            }
+            if (line.startsWith("TROVA_API_LOG:")) {
+                try {
+                    JsonNode entry = API_LOG_READER.readTree(line.substring("TROVA_API_LOG:".length()));
+                    if ("gemini".equals(entry.path("provider").asText())) {
+                        lastGeminiSucceeded = entry.path("success").asBoolean(false);
+                    }
+                } catch (Exception e) {
+                    // 깨진 기록 줄은 근거로 쓰지 않는다.
+                }
+            }
+        }
+        if (geminiUnusable || Boolean.FALSE.equals(lastGeminiSucceeded)) {
+            return PipelineException.Source.GEMINI;
+        }
+        return PipelineException.Source.OTHER;
     }
 
     private void captureDescendants(Process process, Map<Long, ProcessHandle> descendants) {
