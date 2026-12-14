@@ -378,16 +378,12 @@ class Run:
         (self.out / 'meta.json').write_text(json.dumps(self.meta, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
 
     def pick_videos(self):
-        recent = recent_urls(self.a.env_file)
+        """정답지(국내·선정 Y)에서 릴스·쇼츠를 번갈아 앞에서부터 고른다. 정답지 100개는 12-14 T89에서 모두 분석돼
+        재사용 결과(ADR 0067)가 남아 있으므로, 공유에 reanalyze=true를 붙여 새로 분석하게 한다(T89 측정과 같은 방식)."""
         rows = list(csv.DictReader(open(REPO / 'eval' / 'extraction' / 'videos.csv', encoding='utf-8')))
         rows = [r for r in rows if r['selected'] == 'Y' and r['country'] == 'domestic']
-
-        def fresh(r):
-            vid = r['url'].rstrip('/').split('/')[-1]
-            return not any(vid in u for u in recent)
-
-        insta = [r for r in rows if r['platform'] == 'instagram_reel' and fresh(r)]
-        yt = [r for r in rows if r['platform'] == 'youtube_shorts' and fresh(r)]
+        insta = [r for r in rows if r['platform'] == 'instagram_reel']
+        yt = [r for r in rows if r['platform'] == 'youtube_shorts']
         picked = []
         for i in range(SHARE_USERS):
             src = insta if i % 2 == 0 else yt
@@ -396,7 +392,7 @@ class Run:
         self.videos = [{'video_no': r['video_no'], 'platform': r['platform'], 'url': r['url']} for r in picked]
         self.meta['videos'] = self.videos
         if len(self.videos) < SHARE_USERS:
-            raise RuntimeError('최근 8일 분석 기록이 없는 정답지 영상이 모자람')
+            raise RuntimeError('정답지 영상이 모자람')
 
     def watch(self, procs, public, n_label):
         """단계 중 즉시 중단 조건을 5초마다 본다. 걸리면 이유를 돌려준다(k6는 호출자가 끈다)."""
@@ -455,7 +451,7 @@ class Run:
 
     def post_shares(self, base, k, results):
         def one(i, tok, video):
-            body = json.dumps({'url': video['url']}).encode()
+            body = json.dumps({'url': video['url'], 'reanalyze': True}).encode()
             req = urllib.request.Request(f'{base}/api/shares', data=body, method='POST',
                                          headers={'Authorization': f'Bearer {tok["token"]}', 'Content-Type': 'application/json'})
             t = time.time()
@@ -557,13 +553,17 @@ class Run:
         if pre.get('jobs_in_progress') != '0' or int(pre.get('cached_place_pool') or 0) < prod_db.MIN_PLACE_POOL:
             raise RuntimeError(f'시작 조건 아님: 진행 중 작업 {pre.get("jobs_in_progress")}, 캐시 장소 {pre.get("cached_place_pool")}')
         self.save()
-        flow_tokens, self.share_tokens, users = mint_tokens(self.ssh, self.a.env_file, self.private)
+        self.pick_videos()  # 토큰을 만들기 전에 고른다(12-15 첫 실행은 여기서 멈춰 토큰 파일이 남았다)
+        try:
+            flow_tokens, self.share_tokens, users = mint_tokens(self.ssh, self.a.env_file, self.private)
+        except BaseException:
+            self.drop_tokens()
+            raise
         self.share_user_ids = users
-        self.pick_videos()
-        self.sampler.start()
-        time.sleep(6)
         tunnel_base = f'http://127.0.0.1:{TUNNEL_PORT}'
         try:
+            self.sampler.start()
+            time.sleep(6)
             self.tunnel.open()
             self.meta['idle_before'] = server_window(self.sampler.rows[-3:])
             if 'check' in parts:
@@ -603,13 +603,17 @@ class Run:
             self.sampler.label = 'after'
             time.sleep(20)
             self.sampler.stop()
-            self.finish()
-            for name in ('flow-tokens.json',):
-                try:
-                    (self.private / name).unlink()
-                except FileNotFoundError:
-                    pass
-            self.save()
+            self.drop_tokens()
+            try:
+                self.finish()
+            finally:
+                self.save()
+
+    def drop_tokens(self):
+        try:
+            (self.private / 'flow-tokens.json').unlink()
+        except FileNotFoundError:
+            pass
 
     def finish(self):
         t1 = now_kst()
