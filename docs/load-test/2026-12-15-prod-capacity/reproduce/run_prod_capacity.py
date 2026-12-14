@@ -471,7 +471,19 @@ class Run:
             self.post_shares(base, shares, share_res)
             share_users = [self.share_user_ids[self.share_tokens[i]['n']] for i in range(first, self.share_cursor)]
         holder = {}
-        wt = threading.Thread(target=lambda: holder.update(reason=self.watch([p], public, label)), daemon=True)
+
+        def guard():
+            reason = self.watch([p], public, label)
+            holder['reason'] = reason
+            if reason and p.poll() is None:
+                log(f'  즉시 중단: {reason} → k6 끔')
+                p.send_signal(signal.SIGINT)  # k6는 SIGINT를 받으면 멈추고 요약(handleSummary)을 쓴다
+                try:
+                    p.wait(30)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+
+        wt = threading.Thread(target=guard, daemon=True)
         wt.start()
         try:
             out, _ = p.communicate(timeout=seconds + 120)

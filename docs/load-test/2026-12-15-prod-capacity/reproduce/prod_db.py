@@ -91,6 +91,9 @@ delete from trips where id in (select id from lt_trips);
 delete from bookmarks where user_id in (select id from lt_users);
 delete from bookmark_folders where user_id in (select id from lt_users);
 delete from saved_places where user_id in (select id from lt_users);
+-- 테스트 공유가 만든 분석 재사용 결과(ADR 0067)도 지운다. 원본 작업이 사라진 결과가 남지 않게 한다.
+-- api_call_logs는 외부 호출 기록이라 남긴다(job_id는 FK가 아님).
+delete from video_analysis_results where source_job_id in (select id from lt_jobs);
 delete from processing_jobs where id in (select id from lt_jobs);
 delete from user_consents where user_id in (select id from lt_users);
 delete from share_keys where user_id in (select id from lt_users);
