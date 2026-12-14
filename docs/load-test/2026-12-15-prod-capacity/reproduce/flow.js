@@ -36,6 +36,8 @@ const OFFSET = Number(__ENV.OFFSET || 0);
 const DURATION = __ENV.DURATION || '120s';
 const RAMP_S = Number(__ENV.RAMP_S || 30);
 const SHARE_RATIO = Number(__ENV.SHARE_RATIO === undefined ? 0.05 : __ENV.SHARE_RATIO);
+// T91: 대안 찾기 비율(기본 0.15 = T88 그대로). 운영 측정은 ALT_RATIO=0으로 끈다(캐시 없는 Google 근처 검색, README 참고).
+const ALT_RATIO = Number(__ENV.ALT_RATIO === undefined ? 0.15 : __ENV.ALT_RATIO);
 const BASE = __ENV.BASE;
 const OUT = __ENV.OUT;
 
@@ -181,7 +183,7 @@ export function user() {
       one(req('gap', 'GET', `/api/trips/${trips[u - 1]}/days/${pick(days.slice(1)).day}/gap-recommendations`, null, u));
     }
     // 6. 대안 찾기(PostHog에서 가장 많이 쓴 기능)
-    if (HEAVY && day1.length && Math.random() < 0.15) {
+    if (HEAVY && day1.length && Math.random() < ALT_RATIO) {
       think(3, 15);
       one(req('alternatives', 'GET', `/api/trip-places/${pick(day1)}/alternatives`, null, u));
     }
