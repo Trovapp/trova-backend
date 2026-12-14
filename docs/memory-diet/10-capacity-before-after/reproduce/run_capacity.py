@@ -21,6 +21,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -49,6 +50,28 @@ SHARE_USER0 = 201
 TIMEOUT_LIMIT = 0.01
 APP_MEMORY_MIB = 764
 log = rb.log
+
+
+def host_avail_mb():
+    """호스트 남은 메모리(MB). 윈도우는 6단계 run_click(typeperf) 그대로, 맥은 vm_stat의 free+inactive+speculative 페이지 × 페이지 크기
+    (run_all.sh host_avail_mb와 같은 정의). 읽지 못하면 None."""
+    if sys.platform != "darwin":
+        return rc.host_avail_mb()
+    try:
+        r = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    size = re.search(r"page size of (\d+) bytes", r.stdout or "")
+    if not size:
+        return None
+    pages = 0
+    for key in ("Pages free", "Pages inactive", "Pages speculative"):
+        m = re.search(rf"^{key}:\s+(\d+)", r.stdout, re.M)
+        if not m:
+            return None
+        pages += int(m.group(1))
+    return round(pages * int(size.group(1)) / 1048576)
+
 
 # G1은 Young·Full 말고 Remark·Cleanup 멈춤도 있다. 모두 센다(SerialGC는 Young·Full뿐).
 GC_LINE = re.compile(r"^\[([^\]]+)\]\[[^\]]+\]\[info\]\[gc\s*\] GC\(\d+\) Pause (Young|Full|Remark|Cleanup)[^\n]* ([\d.]+)ms$", re.M)
@@ -130,7 +153,7 @@ def run_stage(env, out, a, meta, sampler, procs, n, cases):
            "flow": rh.k6_values(out / f"k6-{label}.json"),
            "share": {kk: share.get(kk) for kk in ["requests", "ok", "c4xx", "c429", "c503", "c5xx", "timeout", "p95_ms", "share_status"]},
            "prom": rh.prom_stage(t0, t1), "prom_extra": rc.prom_extra(t0, t1), "gc_log": gc_pauses(out, t0, t1),
-           "host_avail_mb": rc.host_avail_mb(), **rb.stage_samples(out, label)}
+           "host_avail_mb": host_avail_mb(), **rb.stage_samples(out, label)}
     row["cgroup_remaining_min_mib"] = round(APP_MEMORY_MIB - row["container_mem_max_mib"], 1) if row["container_mem_max_mib"] else None
     state = rh.app_state(env)
     row["app_running"] = bool(state.get("Running"))
@@ -154,7 +177,7 @@ def run_stage(env, out, a, meta, sampler, procs, n, cases):
 def run_stages(env, out, a, meta, sampler, procs):
     cases = []
     rb.go_idle(env, out, meta, sampler, procs)
-    meta["host_avail_mb_idle"] = rc.host_avail_mb()
+    meta["host_avail_mb_idle"] = host_avail_mb()
     for n in USERS:
         if time.time() + STAGE_SECONDS + JOB_WAIT_CAP + 120 > a.deadline:
             meta["stopped"] = f"시간 상한으로 {n}명 전에 멈춤(판정 아님)"
@@ -213,7 +236,7 @@ def main():
             "app_memory": os.environ.get("APP_MEMORY"), "thp_mode": os.environ.get("THP_MODE", "off"),
             "app_extra_env": Path(a.extra_env).read_text().strip(), "users": USERS, "stage_s": STAGE_SECONDS,
             "cooldown_s": COOLDOWN, "job_wait_cap_s": JOB_WAIT_CAP, "timeout_limit": TIMEOUT_LIMIT,
-            "host_avail_mb_start": rc.host_avail_mb()}
+            "host_avail_mb_start": host_avail_mb()}
     sampler = rh.StatsSampler(env, out / "docker-stats.jsonl")
     procs = rb.ProcSampler(env, out / "procs.jsonl")
     cases = []
@@ -235,7 +258,7 @@ def main():
             meta["fake_external_calls"] = rh.get_json(rh.MOCK + "/__stats")
         except Exception as e:
             meta["collect_error"] = type(e).__name__
-        meta["host_avail_mb_end"] = rc.host_avail_mb()
+        meta["host_avail_mb_end"] = host_avail_mb()
         meta["finished"] = time.time()
         (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
         rb.dc("--profile", "load", "down", "-v", "--remove-orphans", env=env, check=False)

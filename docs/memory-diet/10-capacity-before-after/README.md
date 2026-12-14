@@ -6,7 +6,7 @@
 >
 > 두 JAR가 같은 하네스로 뜨는지 확인(`check`)도 하지 못했다. 아래 시나리오·기준은 측정 전 고정값으로 그대로 둔다.
 >
-> **운영 숫자가 아니다.** 윈도우 PC의 Docker Desktop(WSL2)에서 전·후를 모두 쟀다. **맥에서 잰 0~4단계 숫자와 직접 비교하지 않는다**(호스트·도커 구현이 다르다).
+> **운영 숫자가 아니다.** 맥 Docker Desktop에서 전·후를 모두 잰다(2026-12-14 사용자 결정, 윈도우 호스트 사용 중). **다른 단계 숫자(맥 0~4단계, 윈도우 5·6단계)와 직접 비교하지 않는다**(호스트·시점·도커 구현이 다르다).
 
 ## 묻는 것
 
@@ -42,10 +42,22 @@
 
 ## 조건
 
-- 윈도우 Docker Desktop(WSL2)에서 전·후 모두. 4~6단계와 같은 복제 조건: 앱 0.125 CPU(기동·예열만 1 CPU), `ActiveProcessorCount=2`, 컨테이너 상한 764MiB, java에만 THP 끔, Kafka 대기열, DB 연결 10, 가짜 외부 API(`00-baseline/reproduce/fake_external.py`), 가짜 분석 파이썬(`fake_pipeline.py`, 110MiB·25초), 자동 초안 끔.
+- **실행 기기: 맥 Docker Desktop**(사용자 결정 2026-12-14, 윈도우 호스트 사용 중). 이 단계의 전·후는 같은 맥에서 재고, 윈도우에서 잰 5·6단계 숫자와 직접 비교하지 않는다. 하네스(`run_all.sh`)는 윈도우 Git Bash에서도 그대로 돈다(호스트 지표만 OS별로 읽음).
+- 4~6단계와 같은 복제 조건: 앱 0.125 CPU(기동·예열만 1 CPU), `ActiveProcessorCount=2`, 컨테이너 상한 764MiB, java에만 THP 끔, Kafka 대기열, DB 연결 10, 가짜 외부 API(`00-baseline/reproduce/fake_external.py`), 가짜 분석 파이썬(`fake_pipeline.py`, 110MiB·25초), 자동 초안 끔.
 - 회차마다: 깨끗이 띄움(DB·Kafka 새로) → 1 CPU 기동 → seed(3단계 `seed.sql` + 4단계 `seed_burst.sql`) → 예열 150초(5명)·사진 예열 90초(3명) → 0.125 CPU → 60초 쉼 → 단계들.
 - 순서 ABBA(1 전 · 2 후 · 3 후 · 4 전).
 - 시작 전·회차마다 에뮬레이터 프로세스 0개, 다른 컨테이너 없음, Gradle 데몬 수, 호스트 사용 가능 메모리를 `raw/<측정>/host.jsonl`에 남긴다. 에뮬레이터나 다른 컨테이너가 있으면 하네스가 끄지 않고 멈춘다.
+- 호스트 지표 정의(OS별, `run_all.sh`·`run_capacity.py`):
+
+  | 지표 | 맥 | 윈도우 |
+  |---|---|---|
+  | 호스트 CPU %(10초 평균) | `top -l 6 -s 2 -n 0`의 `CPU usage` user+sys, 첫 표본(누적값)을 뺀 5개 평균 | `typeperf \Processor(_Total)\% Processor Time` 2초 × 5 평균 |
+  | 남은 메모리 MB | `vm_stat`의 free+inactive+speculative 페이지 × 페이지 크기 | `typeperf \Memory\Available MBytes` |
+  | 에뮬레이터 프로세스 | `pgrep -f 'qemu-system\|emulator'` 개수 | `tasklist`의 `qemu-system-x86_64.exe`·`emulator.exe` |
+  | 포트 19196·19197 | `lsof -nP -iTCP:19196 -iTCP:19197 -sTCP:LISTEN` | `netstat -ano` |
+  | 메모리 상위 프로세스 | `ps -A -o rss=,comm=` 실행 파일 이름(basename)별 RSS 합 | `tasklist` 작업 집합 합 |
+
+  다른 컨테이너(`docker ps`)·Gradle 데몬(`jps`)은 두 OS 같다.
 - **Gemini·카카오·Google 실제 호출 0회.** 앱·가짜 서버는 바깥으로 나가지 못하는 내부 네트워크에만 있고, 키는 모두 가짜 값(`fake-isolated-t56`)이다.
 
 ## 결과

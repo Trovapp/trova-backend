@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 서버 메모리 아끼기 10단계(T88) — 메모리 개선 전·후가 같은 조건에서 동시 사용자 몇 명까지 버티나, 윈도우 Docker Desktop(WSL2)에서 사람 입력 없이.
+# 서버 메모리 아끼기 10단계(T88) — 메모리 개선 전·후가 같은 조건에서 동시 사용자 몇 명까지 버티나, Docker Desktop에서 사람 입력 없이.
+# 실행 기기: 맥 Docker Desktop(2026-12-14 사용자 결정) 또는 윈도우 Docker Desktop(WSL2). 호스트 지표만 OS별로 읽고(아래 host_*), 측정 절차는 같다.
 #   전·후 커밋의 src만 git archive로 꺼내 JAR 2개 → 이미지 → 가짜 서버 인증서·토큰
 #   → run_capacity.py 회차 4번(ABBA: 전·후·후·전) → 요약(report_capacity.py) → 내림.
 # 6단계 run_all.sh를 옮겼다. 조건(0.125 CPU·기동과 예열만 1 CPU, CPU 2개 노출, 상한 764m, java에만 THP 끔, Kafka 대기열, DB 연결 10,
@@ -23,9 +24,19 @@ case "$MODE" in
 esac
 
 export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' PYTHONUTF8=1 PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1
+# 실행 기기: 맥(Darwin, macOS 기본 /bin/bash 3.2에서도 돈다) 또는 윈도우 Git Bash. 윈도우 동작은 그대로 두고 맥에서만 바꾼다.
+IS_MAC=0
+[ "$(uname -s)" = Darwin ] && IS_MAC=1
+# 경로: 윈도우는 cygpath -m(C:/... 모양), cygpath가 없으면(맥) 그대로.
+to_path() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi
+}
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi
+}
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HERE="$(cygpath -m "$HERE")"
-REPO="$(cygpath -m "$(cd "$HERE/../../../.." && pwd)")"
+HERE="$(to_path "$HERE")"
+REPO="$(to_path "$(cd "$HERE/../../../.." && pwd)")"
 BASE="$REPO/docs/memory-diet/10-capacity-before-after"
 HEAVY="$REPO/docs/memory-diet/03-heavy-limits/reproduce"
 BURST4="$REPO/docs/memory-diet/04-burst/reproduce"
@@ -60,17 +71,41 @@ export APP_JAR=before APP_EXTRA_ENV="$BEFORE_ENV"
 
 say() { echo "$(date +%H:%M:%S) [run_all $MODE] $*"; }
 
+# 호스트 CPU %(10초 평균). 윈도우: typeperf 2초 간격 5번. 맥: top -l 6 -s 2의 "CPU usage" user+sys를 첫 표본(누적값)을 빼고 5번 평균.
 host_cpu() {
+  if [ "$IS_MAC" = 1 ]; then
+    top -l 6 -s 2 -n 0 2>/dev/null \
+      | awk '/^CPU usage:/ { n++; if (n > 1) { u = $3; s = $5; gsub(/%/, "", u); gsub(/%/, "", s); t += u + s; k++ } } END { if (k) printf "%.1f", t / k; else printf "null" }'
+    return
+  fi
   typeperf "\\Processor(_Total)\\% Processor Time" -si 2 -sc 5 2>/dev/null | tr -d '\r' \
     | awk -F'","' 'NF == 2 { gsub(/"/, "", $2) } NF == 2 && $2 ~ /^[0-9.]+$/ { s += $2; n++ } END { if (n) printf "%.1f", s / n; else printf "null" }'
 }
-# 머리줄(둘째 칸이 카운터 이름)은 숫자가 아니라 건너뛴다.
+# 남은 메모리 MB. 윈도우: Available MBytes(머리줄은 둘째 칸이 숫자가 아니라 건너뛴다). 맥: vm_stat free+inactive+speculative 페이지 × 페이지 크기.
 host_avail_mb() {
+  if [ "$IS_MAC" = 1 ]; then
+    vm_stat 2>/dev/null \
+      | awk '/page size of/ { for (i = 1; i <= NF; i++) if ($i == "of") ps = $(i + 1) } /^Pages (free|inactive|speculative):/ { v = $NF; gsub(/\./, "", v); p += v; k++ } END { if (ps && k == 3) printf "%.0f", p * ps / 1048576; else printf "null" }'
+    return
+  fi
   typeperf '\Memory\Available MBytes' -sc 1 2>/dev/null | tr -d '\r' \
     | awk -F'","' 'NF == 2 { gsub(/"/, "", $2) } NF == 2 && $2 ~ /^[0-9.]+$/ && !found { printf "%.0f", $2; found = 1 } END { if (!found) printf "null" }'
 }
 emulator_count() {
+  if [ "$IS_MAC" = 1 ]; then
+    # pgrep은 자기 자신을 세지 않는다.
+    pgrep -f 'qemu-system|emulator' 2>/dev/null | wc -l | tr -d ' '
+    return
+  fi
   tasklist /FO CSV /NH 2>/dev/null | grep -ciE '^"(qemu-system-x86_64|emulator)\.exe"'
+}
+# 19196·19197을 듣는 프로세스(이름·주소만, 사용자 이름 칸은 남기지 않는다). 없으면 빈 출력.
+port_listeners() {
+  if [ "$IS_MAC" = 1 ]; then
+    lsof -nP -iTCP:19196 -iTCP:19197 -sTCP:LISTEN 2>/dev/null | awk 'NR > 1 { print $1, $(NF - 1), $NF }'
+    return
+  fi
+  netstat -ano | grep -E '127\.0\.0\.1:1919[67] .*LISTENING'
 }
 other_containers() {
   docker ps --format '{{.Names}}' | grep -v "^$PROJECT-" | wc -l | tr -d ' '
@@ -85,6 +120,13 @@ host_sample() {
 }
 top_procs() {
   # 메모리 상위 프로세스(이름·개수·작업 집합 합 MB). 사용자 경로·PC 이름은 남기지 않는다.
+  if [ "$IS_MAC" = 1 ]; then
+    # 맥: RSS(KB) 합, 이름은 실행 파일 basename만(경로·사용자 이름 버림).
+    ps -A -o rss=,comm= 2>/dev/null \
+      | awk '{ r = $1; $1 = ""; sub(/^ +/, ""); n = $0; sub(/.*\//, "", n); s[n] += r; c[n]++ } END { for (k in s) printf "%d\t%s\t%d\n", s[k] / 1024, k, c[k] }' \
+      | sort -rn | head -12
+    return
+  fi
   tasklist /FO CSV /NH 2>/dev/null | tr -d '\r' \
     | awk -F'","' '{ n = $1; gsub(/"/, "", n); m = $5; gsub(/[^0-9]/, "", m); s[n] += m; c[n]++ } END { for (k in s) printf "%d\t%s\t%d\n", s[k] / 1024, k, c[k] }' \
     | sort -rn | head -12
@@ -117,9 +159,14 @@ if [ "$MODE" = preflight ]; then
   say "이 프로젝트($PROJECT)의 남은 컨테이너"
   docker ps -a --filter "label=com.docker.compose.project=$PROJECT" --format '{{.Names}} {{.State}}' 2>&1 | head -20
   say "포트 19196·19197"
-  netstat -ano | grep -E '127\.0\.0\.1:1919[67] .*LISTENING' || echo "사용 없음"
+  PORTS="$(port_listeners)"
+  [ -n "$PORTS" ] && echo "$PORTS" || echo "사용 없음"
   say "무거운 프로세스(에뮬레이터·안드로이드 스튜디오·다른 JVM·gradle) — 이름만"
-  tasklist /FO CSV /NH | grep -iE 'qemu|emulator|studio64|java|gradle|node|vmmem' | cut -d, -f1 | sort | uniq -c | head -30
+  if [ "$IS_MAC" = 1 ]; then
+    ps -A -o comm= | sed 's#.*/##' | grep -iE 'qemu|emulator|studio|java|gradle|node|com\.docker|Virtualization' | sort | uniq -c | head -30
+  else
+    tasklist /FO CSV /NH | grep -iE 'qemu|emulator|studio64|java|gradle|node|vmmem' | cut -d, -f1 | sort | uniq -c | head -30
+  fi
   say "JVM(메인 클래스 이름만): $(jps -l 2>/dev/null | awk '{ print $2 }' | grep -v '^$' | sed 's#.*[\\/]##' | tr '\n' ' ')"
   say "호스트 CPU 평균(10초): $(host_cpu)%, 남은 메모리 $(host_avail_mb) MB, 에뮬레이터 프로세스 $(emulator_count)개, 다른 컨테이너 $(other_containers)개, Gradle 데몬 $(gradle_daemons)개"
   say "메모리 상위 프로세스(MB·이름·개수)"
@@ -139,7 +186,7 @@ git -C "$REPO" rev-parse --verify -q "$AFTER_REF^{commit}" >/dev/null || { echo 
 
 START=$(date +%s)
 DEADLINE=$((START + LIMIT_MIN * 60 - 300))
-WORK="$(cygpath -m "$(mktemp -d)")"
+WORK="$(to_path "$(mktemp -d)")"
 export CERT_DIR="$WORK/certs" PRIVATE_DIR="$WORK/private" EVIDENCE_DIR="$WORK/evidence-unused" JAR_DIR="$WORK/jars"
 mkdir -p "$CERT_DIR" "$PRIVATE_DIR" "$EVIDENCE_DIR" "$JAR_DIR" "$WORK/src"
 
@@ -188,7 +235,7 @@ if [ -n "$("${COMPOSE[@]}" ps -a -q 2>/dev/null)" ]; then
   say "같은 프로젝트($PROJECT) 컨테이너가 남아 있어 먼저 내림"
   "${COMPOSE[@]}" --profile load down -v --remove-orphans
 fi
-if netstat -ano | grep -qE '127\.0\.0\.1:1919[67] .*LISTENING'; then say "포트 19196·19197 사용 중(다른 단계 측정?) — 멈춤"; exit 2; fi
+if [ -n "$(port_listeners)" ]; then say "포트 19196·19197 사용 중(다른 단계 측정?) — 멈춤"; exit 2; fi
 
 # 1. JAR 2개(전·후 커밋의 소스만 꺼내 빌드 — 그 밖의 변경이 섞이지 않게). 빌드는 --no-daemon이라 Gradle 데몬을 남기지 않는다.
 for side in before after; do
@@ -201,14 +248,14 @@ for side in before after; do
   (cd "$dir" && bash ./gradlew --no-daemon --max-workers=2 -q bootJar 2>&1 | sed -e "s#$WORK#<work>#g" -e 's#[A-Za-z]:\\[^ ]*#<path>#g'; exit "${PIPESTATUS[0]}") \
     || { say "$side JAR 빌드 실패"; exit 3; }
   cp "$dir/build/libs/trova-backend-0.0.1-SNAPSHOT.jar" "$JAR_DIR/$side.jar"
-  echo "$side $sha sha256:$(sha256sum "$JAR_DIR/$side.jar" | cut -c1-16)" | tee "$JAR_DIR/$side.txt" | tee -a "$RAW/jars.txt"
+  echo "$side $sha sha256:$(sha256_of "$JAR_DIR/$side.jar" | cut -c1-16)" | tee "$JAR_DIR/$side.txt" | tee -a "$RAW/jars.txt"
   rm -rf "$dir"
 done
 say "Gradle 데몬(빌드 뒤): $(gradle_daemons)개"
 
 say "이미지 빌드"
 "${COMPOSE[@]}" build app || { say "이미지 빌드 실패"; exit 3; }
-say "WSL2 커널 THP(시스템 값): $(docker run --rm trova-memdiet-t88-app cat /sys/kernel/mm/transparent_hugepage/enabled 2>&1)"
+say "도커 VM 커널 THP(시스템 값): $(docker run --rm trova-memdiet-t88-app cat /sys/kernel/mm/transparent_hugepage/enabled 2>&1)"
 
 # 2. 가짜 서버 인증서(복제 전용, 3일짜리, 끝나면 임시 폴더와 함께 삭제)·격리 토큰
 cat > "$WORK/san.cnf" <<'EOF'
