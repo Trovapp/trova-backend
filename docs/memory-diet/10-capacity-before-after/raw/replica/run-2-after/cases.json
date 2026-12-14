@@ -1,0 +1,5348 @@
+[
+ {
+  "users": 10,
+  "analyses": 1,
+  "t0": 1797220139.1671429,
+  "t_flow_end": 1797220334.545968,
+  "t1": 1797220334.652983,
+  "job_wait_s": 0.1,
+  "job_status": {
+   "DONE": 1
+  },
+  "job_wait_capped": false,
+  "jobs": [
+   {
+    "id": "1",
+    "status": "DONE",
+    "secs": "31.8",
+    "error": ""
+   }
+  ],
+  "flow": {
+   "requests": 647,
+   "p50_ms": 393.390667,
+   "p95_ms": 2483.651693,
+   "p99_ms": 4205.32995218,
+   "max_ms": 5869.386878,
+   "over_30s": 0,
+   "retry_after": 49,
+   "sessions": 39,
+   "sse_held": 16,
+   "sse_bad": {
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "ok": 598,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 49,
+   "c5xx": 0,
+   "timeout": 0,
+   "by_step": {
+    "home": {
+     "p95_ms": 1341.8533047999972,
+     "count": 312,
+     "ok": 312,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "trip": {
+     "p95_ms": 4116.214583249999,
+     "count": 180,
+     "ok": 180,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "place_detail": {
+     "p95_ms": 2102.7230132,
+     "count": 63,
+     "ok": 63,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "photo": {
+     "p95_ms": 2675.2860966,
+     "count": 63,
+     "ok": 14,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 49,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "memo": {
+     "p95_ms": 1080.057251,
+     "count": 16,
+     "ok": 16,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "order": {
+     "p95_ms": 858.6118253,
+     "count": 3,
+     "ok": 3,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "gap": {
+     "p95_ms": 3644.8358455,
+     "count": 6,
+     "ok": 6,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "alternatives": {
+     "p95_ms": 1767.0324153,
+     "count": 4,
+     "ok": 4,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "pending": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    }
+   }
+  },
+  "share": {
+   "requests": 1,
+   "ok": 1,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "p95_ms": 462.494334,
+   "share_status": {
+    "s200": 0,
+    "s202": 1,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   }
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 120.90763092041016
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 34.0625
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.5
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 103.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 0.151
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 2.371403492202821
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 34.66647407514402
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 51.999711112716035
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 51.999711112716035
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9854304635761589
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.8351148659569767
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 50.43606979961222
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 3.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 51.999711112716035
+    }
+   ]
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 76.91623935422581
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 38.99978333453703
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 38.99978333453703
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 38.99978333453703
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 45.49974722362653
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 84.49953055816357
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 3.249981944544752
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 15.16658240787551
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 66.93429782116188
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 2.2069658031019848
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 8.870813851950823
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 15.663346043744202
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 10.562876913767145
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 11.073545356886905
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 9.181240704690529
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 7.900990258526341
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 11.02195564074644
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 18.765232538041452
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 9.570820372139009
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 10.658295902323042
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 16.34052599147933
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 127.47612474814028
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 59.043104547629305
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 1.416291668620752
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 1494.0218667924344
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 59.75196550695272
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 2.874773885120981
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 624.8881761414165
+    },
+    {
+     "labels": {
+      "status": "503"
+     },
+     "value": 51.999711112716035
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 40.083110649385276
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 40.083110649385276
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 41.16643796423353
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 36.833128704840526
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 42.24976527908178
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 75.83291203937755
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 38.99978333453703
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 77.99956666907406
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 116.99935000361108
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 240.49866389631165
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 441.9975444580863
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 18.416564352420263
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 279.4984472308487
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 6.620897409305954
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 76.91623935422581
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 37.91645601968877
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 38.99978333453703
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 38.99978333453703
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 38.99978333453703
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 45.49974722362653
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 84.49953055816357
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 3.249981944544752
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 67.16629352059155
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 2.2069658031019848
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 2.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 30.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 66.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 14.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 2.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 34,
+   "full_count": 0,
+   "max_s": 0.194,
+   "total_s": 2.59,
+   "full_max_s": 0
+  },
+  "host_avail_mb": 5913,
+  "container_mem_max_mib": 539.4,
+  "cpu_pct_avg": 10.7325,
+  "pids_max": 111,
+  "java_rss_max_mib": 446.09375,
+  "python_count_max": 1,
+  "python_rss_sum_max_mib": 125.328125,
+  "python_rss_one_max_mib": 125.328125,
+  "cgroup_remaining_min_mib": 224.6,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 646721536
+  },
+  "oom_kill_delta": 0,
+  "fails": [],
+  "passed": true
+ },
+ {
+  "users": 20,
+  "analyses": 2,
+  "t0": 1797220355.227724,
+  "t_flow_end": 1797220548.655576,
+  "t1": 1797220548.7636611,
+  "job_wait_s": 0.1,
+  "job_status": {
+   "DONE": 2
+  },
+  "job_wait_capped": false,
+  "jobs": [
+   {
+    "id": "2",
+    "status": "DONE",
+    "secs": "30.2",
+    "error": ""
+   },
+   {
+    "id": "3",
+    "status": "DONE",
+    "secs": "29.5",
+    "error": ""
+   }
+  ],
+  "flow": {
+   "requests": 1275,
+   "p50_ms": 229.452708,
+   "p95_ms": 2297.1554885999994,
+   "p99_ms": 4378.892487339999,
+   "max_ms": 8169.525962,
+   "over_30s": 0,
+   "retry_after": 76,
+   "sessions": 80,
+   "sse_held": 19,
+   "sse_bad": {
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 11
+   },
+   "ok": 1199,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 76,
+   "c5xx": 0,
+   "timeout": 0,
+   "by_step": {
+    "home": {
+     "p95_ms": 793.6832752999999,
+     "count": 640,
+     "ok": 640,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "trip": {
+     "p95_ms": 3660.2443689999996,
+     "count": 335,
+     "ok": 335,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "place_detail": {
+     "p95_ms": 1853.2658721499997,
+     "count": 122,
+     "ok": 122,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "photo": {
+     "p95_ms": 2380.3161030499996,
+     "count": 122,
+     "ok": 46,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 76,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "memo": {
+     "p95_ms": 877.9053545,
+     "count": 36,
+     "ok": 36,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "order": {
+     "p95_ms": 1563.5142801499999,
+     "count": 8,
+     "ok": 8,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "gap": {
+     "p95_ms": 3125.0241988999996,
+     "count": 4,
+     "ok": 4,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "alternatives": {
+     "p95_ms": 1548.3796943999998,
+     "count": 8,
+     "ok": 8,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "pending": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    }
+   }
+  },
+  "share": {
+   "requests": 2,
+   "ok": 2,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "p95_ms": 92.5445399,
+   "share_status": {
+    "s200": 0,
+    "s202": 2,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   }
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 128.0854721069336
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 37.5625
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.5
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 116.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 2.866
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 1.7900185943565283
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 37.947093157164446
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 81.31519962249524
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 81.31519962249524
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9866666666666667
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.8485572880293714
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 81.31519962249524
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 2.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 81.31519962249524
+    }
+   ]
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 155.0409806135576
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 69.38897034452927
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 69.38897034452927
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 69.38897034452927
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 73.72578099106235
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 158.2935885984574
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 8.673621293066159
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 28.189269202465017
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 121.43069810292623
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 7.589418631432888
+    },
+    {
+     "labels": {
+      "uri": "/error"
+     },
+     "value": 1.0842026616332698
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 10.050160093336928
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 19.941635762531533
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 12.021719440764898
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 14.75115450606985
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 12.723620273224688
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 11.212945815927103
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 11.143141859424418
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 25.28441548620591
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 12.037702530888541
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 17.708308866356575
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 25.986112298829845
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 174.25235720386382
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 88.42817614956381
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 5.5758092156102705
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 2322.7030473188906
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 70.35234665671784
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 7.248097045603924
+    },
+    {
+     "labels": {
+      "uri": "/error"
+     },
+     "value": 92.53146006063109
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 1280.4433433888917
+    },
+    {
+     "labels": {
+      "status": "503"
+     },
+     "value": 81.31519962249524
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 92.15722623882793
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 93.2414289004612
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 93.2414289004612
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 83.48360494576178
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 89.98882091556139
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 171.30402053805665
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 69.38897034452927
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 138.77794068905854
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 208.1669110335878
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 365.37629697041194
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 789.2995376690205
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 55.29433574329676
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 523.6698855688693
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 22.768255894298665
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 155.0409806135576
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 85.65201026902832
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 69.38897034452927
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 69.38897034452927
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 69.38897034452927
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 73.72578099106235
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 158.2935885984574
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 8.673621293066159
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 121.43069810292621
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 7.589418631432888
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 4.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 33.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 77.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 18.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 3.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 38,
+   "full_count": 1,
+   "max_s": 2.869,
+   "total_s": 5.013,
+   "full_max_s": 2.869
+  },
+  "host_avail_mb": 5516,
+  "container_mem_max_mib": 660.9,
+  "cpu_pct_avg": 10.539354838709677,
+  "pids_max": 123,
+  "java_rss_max_mib": 460.09375,
+  "python_count_max": 2,
+  "python_rss_sum_max_mib": 250.16015625,
+  "python_rss_one_max_mib": 125.08203125,
+  "cgroup_remaining_min_mib": 103.1,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 775393280
+  },
+  "oom_kill_delta": 0,
+  "fails": [],
+  "passed": true
+ },
+ {
+  "users": 30,
+  "analyses": 3,
+  "t0": 1797220569.2585752,
+  "t_flow_end": 1797220764.689116,
+  "t1": 1797220764.7902322,
+  "job_wait_s": 0.1,
+  "job_status": {
+   "DONE": 3
+  },
+  "job_wait_capped": false,
+  "jobs": [
+   {
+    "id": "4",
+    "status": "DONE",
+    "secs": "31.8",
+    "error": ""
+   },
+   {
+    "id": "5",
+    "status": "DONE",
+    "secs": "31.6",
+    "error": ""
+   },
+   {
+    "id": "6",
+    "status": "DONE",
+    "secs": "60.3",
+    "error": ""
+   }
+  ],
+  "flow": {
+   "requests": 1923,
+   "p50_ms": 321.826709,
+   "p95_ms": 2224.2909519,
+   "p99_ms": 4047.2817290199987,
+   "max_ms": 7200.825753,
+   "over_30s": 0,
+   "retry_after": 99,
+   "sessions": 118,
+   "sse_held": 44,
+   "sse_bad": {
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "ok": 1824,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 99,
+   "c5xx": 0,
+   "timeout": 0,
+   "by_step": {
+    "home": {
+     "p95_ms": 1295.6198741499993,
+     "count": 944,
+     "ok": 944,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "trip": {
+     "p95_ms": 3356.3683135999995,
+     "count": 515,
+     "ok": 515,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "place_detail": {
+     "p95_ms": 2435.9280758999994,
+     "count": 188,
+     "ok": 188,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "photo": {
+     "p95_ms": 2329.84249015,
+     "count": 188,
+     "ok": 89,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 99,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "memo": {
+     "p95_ms": 1328.75177995,
+     "count": 48,
+     "ok": 48,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "order": {
+     "p95_ms": 1493.8618527499998,
+     "count": 14,
+     "ok": 14,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "gap": {
+     "p95_ms": 5167.4489027,
+     "count": 15,
+     "ok": 15,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "alternatives": {
+     "p95_ms": 2764.258626,
+     "count": 11,
+     "ok": 11,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "pending": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    }
+   }
+  },
+  "share": {
+   "requests": 3,
+   "ok": 3,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "p95_ms": 817.3052086,
+   "share_status": {
+    "s200": 0,
+    "s202": 3,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   }
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 123.17765808105469
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 38.75
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.5
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 135.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 2.866
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 6.009283384907692
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 40.08355601975566
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 106.16725648475823
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 106.16725648475823
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9932885906040269
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9138814490131247
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 106.16725648475823
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 2.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 106.16725648475823
+    }
+   ]
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 223.16790648836934
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 109.4172745404141
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 109.4172745404141
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 109.4172745404141
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 126.7507041705787
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 251.33472963738683
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 13.000072222623457
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 41.16689537164095
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 201.50111945066357
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 11.91673287073817
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 31.345495506141692
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 44.96033434188522
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 33.28403676039866
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 41.64626077469873
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 28.423530122750677
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 31.092787110872834
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 34.75713304993361
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 58.232450552197506
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 24.532016370563166
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 22.795366880343774
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 40.14388805710031
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 278.17872727945706
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 147.92103238509654
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 5.483103521436228
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 3204.5030934758793
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 123.45581949324718
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 15.797282557014203
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 1887.1771509841717
+    },
+    {
+     "labels": {
+      "status": "503"
+     },
+     "value": 106.16725648475823
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 115.91731065172583
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 118.0839893554964
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 118.0839893554964
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 108.33393518852881
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 115.91731065172583
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 222.08456713648405
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 109.4172745404141
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 218.8345490808282
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 328.2518236212423
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 542.7530152945293
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 1155.9230884616024
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 88.83382685459362
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 900.2550014166744
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 35.750198612214504
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 223.16790648836934
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 113.75063194795524
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 109.4172745404141
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 109.4172745404141
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 109.4172745404141
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 126.7507041705787
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 252.41806898927214
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 13.000072222623457
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 201.5011194506636
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 11.91673287073817
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 7.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 37.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 95.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 16.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 7.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 11.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 39,
+   "full_count": 1,
+   "max_s": 2.508,
+   "total_s": 5.866,
+   "full_max_s": 2.508
+  },
+  "host_avail_mb": 5823,
+  "container_mem_max_mib": 676.1,
+  "cpu_pct_avg": 11.713125,
+  "pids_max": 142,
+  "java_rss_max_mib": 464.7109375,
+  "python_count_max": 2,
+  "python_rss_sum_max_mib": 250.37890625,
+  "python_rss_one_max_mib": 125.203125,
+  "cgroup_remaining_min_mib": 87.9,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 790523904
+  },
+  "oom_kill_delta": 0,
+  "fails": [],
+  "passed": true
+ },
+ {
+  "users": 50,
+  "analyses": 5,
+  "t0": 1797220785.256775,
+  "t_flow_end": 1797220980.757372,
+  "t1": 1797220980.880091,
+  "job_wait_s": 0.1,
+  "job_status": {
+   "DONE": 5
+  },
+  "job_wait_capped": false,
+  "jobs": [
+   {
+    "id": "7",
+    "status": "DONE",
+    "secs": "42.4",
+    "error": ""
+   },
+   {
+    "id": "8",
+    "status": "DONE",
+    "secs": "104.7",
+    "error": ""
+   },
+   {
+    "id": "9",
+    "status": "DONE",
+    "secs": "142.4",
+    "error": ""
+   },
+   {
+    "id": "10",
+    "status": "DONE",
+    "secs": "42.0",
+    "error": ""
+   },
+   {
+    "id": "11",
+    "status": "DONE",
+    "secs": "81.9",
+    "error": ""
+   }
+  ],
+  "flow": {
+   "requests": 2167,
+   "p50_ms": 3678.128752,
+   "p95_ms": 10772.3766007,
+   "p99_ms": 16700.349097,
+   "max_ms": 30005.883125,
+   "over_30s": 1,
+   "retry_after": 251,
+   "sessions": 140,
+   "sse_held": 66,
+   "sse_bad": {
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 1,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "ok": 1915,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 251,
+   "c5xx": 0,
+   "timeout": 1,
+   "by_step": {
+    "home": {
+     "p95_ms": 10391.7020223,
+     "count": 1120,
+     "ok": 1039,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 81,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "trip": {
+     "p95_ms": 14187.285681649997,
+     "count": 550,
+     "ok": 529,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 20,
+     "c5xx": 0,
+     "timeout": 1
+    },
+    "place_detail": {
+     "p95_ms": 8155.088681799999,
+     "count": 195,
+     "ok": 195,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "photo": {
+     "p95_ms": 4070.891389499999,
+     "count": 195,
+     "ok": 45,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 150,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "memo": {
+     "p95_ms": 10704.8182584,
+     "count": 60,
+     "ok": 60,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "order": {
+     "p95_ms": 10539.369325099999,
+     "count": 22,
+     "ok": 22,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "gap": {
+     "p95_ms": 23640.283367549997,
+     "count": 12,
+     "ok": 12,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "alternatives": {
+     "p95_ms": 8089.920348199999,
+     "count": 13,
+     "ok": 13,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "pending": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    }
+   }
+  },
+  "share": {
+   "requests": 5,
+   "ok": 5,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "p95_ms": 658.6639835999999,
+   "share_status": {
+    "s200": 0,
+    "s202": 5,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   }
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 132.34056854248047
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 38.75
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.5
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 228.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 3.404
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 41.73797103381611
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 40.082665288911855
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 2.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 192.65310697195287
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 160.33066115564742
+    },
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "UNKNOWN"
+     },
+     "value": 32.322445816305446
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 1.0
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9335570221361323
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 159.2473458775687
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 2.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 160.33066115564742
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 32.322445816305446
+    }
+   ]
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 129.99783336944384
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 250.24582923617942
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 129.99783336944384
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 131.08114864752255
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 131.08114864752255
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 129.99783336944384
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 131.08114864752255
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 132.16446392560124
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 119.16468058865686
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 118.08136531057816
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 118.08136531057816
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 124.58125697905035
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 270.8288195196747
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 20.582990283495278
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 56.412742334981964
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 207.99653339111018
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 14.083098615023085
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 32.322445816305446
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 461.1415709964834
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 945.3270576769554
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 456.5839092903452
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 475.3120910408993
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 548.5714869100516
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 532.373336892552
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 486.8677706182397
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 527.5038765573908
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 475.6329606349061
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 457.7651488304362
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 498.9660429036183
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 1233.0066290037666
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 896.6627147280878
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 101.18529016724722
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 5439.252319074966
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 245.7594405462409
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 63.64087249829171
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 328.3460071585819
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 2055.129430390181
+    },
+    {
+     "labels": {
+      "status": "503"
+     },
+     "value": 192.65310697195287
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 129.99783336944384
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 184.1635972733788
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 140.83098615023084
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 142.99761670638824
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 131.08114864752255
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 131.08114864752255
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 144.08093198446693
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 275.1620806319895
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 120.24799586673556
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 236.16273062115633
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 354.2440959317345
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 565.4905751570808
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 1388.8101864968917
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 132.16446392560124
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 877.485375243746
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 42.24929584506925
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 129.99783336944384
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 250.24582923617942
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 129.99783336944384
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 131.08114864752255
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 131.08114864752255
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 129.99783336944384
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 131.08114864752255
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 132.16446392560124
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 119.16468058865686
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 118.08136531057816
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 118.08136531057816
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 124.58125697905035
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 270.8288195196747
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 20.582990283495278
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 207.99653339111018
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 14.083098615023085
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 10.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 41.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 177.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 33.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 16.86087454097987
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 89.57339599895556
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 8.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 65.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 16.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 85.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 40,
+   "full_count": 17,
+   "max_s": 3.405,
+   "total_s": 42.037,
+   "full_max_s": 3.405
+  },
+  "host_avail_mb": 5387,
+  "container_mem_max_mib": 685.6,
+  "cpu_pct_avg": 12.461290322580645,
+  "pids_max": 237,
+  "java_rss_max_mib": 480.171875,
+  "python_count_max": 2,
+  "python_rss_sum_max_mib": 250.640625,
+  "python_rss_one_max_mib": 125.32421875,
+  "cgroup_remaining_min_mib": 78.4,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 23,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 801153024
+  },
+  "oom_kill_delta": 0,
+  "fails": [],
+  "passed": true
+ },
+ {
+  "users": 75,
+  "analyses": 5,
+  "t0": 1797221001.783987,
+  "t_flow_end": 1797221197.323199,
+  "t1": 1797221197.436992,
+  "job_wait_s": 0.1,
+  "job_status": {
+   "DONE": 5
+  },
+  "job_wait_capped": false,
+  "jobs": [
+   {
+    "id": "12",
+    "status": "DONE",
+    "secs": "41.6",
+    "error": ""
+   },
+   {
+    "id": "13",
+    "status": "DONE",
+    "secs": "38.4",
+    "error": ""
+   },
+   {
+    "id": "14",
+    "status": "DONE",
+    "secs": "77.6",
+    "error": ""
+   },
+   {
+    "id": "15",
+    "status": "DONE",
+    "secs": "78.0",
+    "error": ""
+   },
+   {
+    "id": "16",
+    "status": "DONE",
+    "secs": "111.5",
+    "error": ""
+   }
+  ],
+  "flow": {
+   "requests": 3259,
+   "p50_ms": 5561.821086,
+   "p95_ms": 13099.2637467,
+   "p99_ms": 17997.36990766,
+   "max_ms": 30003.676625,
+   "over_30s": 3,
+   "retry_after": 1416,
+   "sessions": 241,
+   "sse_held": 102,
+   "sse_bad": {
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "ok": 1840,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 1416,
+   "c5xx": 0,
+   "timeout": 3,
+   "by_step": {
+    "home": {
+     "p95_ms": 12358.5704691,
+     "count": 1912,
+     "ok": 1064,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 848,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "trip": {
+     "p95_ms": 14486.543346199998,
+     "count": 905,
+     "ok": 493,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 409,
+     "c5xx": 0,
+     "timeout": 3
+    },
+    "place_detail": {
+     "p95_ms": 6319.8649614999995,
+     "count": 178,
+     "ok": 178,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "photo": {
+     "p95_ms": 4301.901472599999,
+     "count": 178,
+     "ok": 46,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 132,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "memo": {
+     "p95_ms": 14126.7703238,
+     "count": 48,
+     "ok": 29,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 19,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "order": {
+     "p95_ms": 13959.927637399998,
+     "count": 14,
+     "ok": 10,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 4,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "gap": {
+     "p95_ms": 27347.212140199998,
+     "count": 9,
+     "ok": 5,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 4,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "alternatives": {
+     "p95_ms": 16083.048588799998,
+     "count": 15,
+     "ok": 15,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "pending": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    }
+   }
+  },
+  "share": {
+   "requests": 5,
+   "ok": 5,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "p95_ms": 6584.1229447999995,
+   "share_status": {
+    "s200": 0,
+    "s202": 5,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   }
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 131.19110107421875
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 38.75
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.5
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 257.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 3.51
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 53.19417340395874
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 33.09050799384249
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 1604.2723389285923
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 142.9982666876765
+    },
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "UNKNOWN"
+     },
+     "value": 1461.2740722409158
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 1.0
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9684872304549724
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 141.81646283075355
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 2.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 142.9982666876765
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 1461.2740722409158
+    }
+   ]
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 140.63465897383062
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 238.72437909843515
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 126.45301269075526
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 128.81662040460114
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 113.45317026460285
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 106.36234712306516
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 129.9984242615241
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 132.36203197536997
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 109.90775869383401
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 122.90760111998642
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 114.63497412152579
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 102.81693555229633
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 223.36092895843683
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 9.45443085538357
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 102.81693555229633
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 190.27042096459436
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 14.181646283075356
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 1461.2740722409158
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 1027.8878494317946
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 1794.5735961222288
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 907.5047322228214
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 943.629551461043
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 812.130320224664
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 740.5220054895091
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 969.3847681476892
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 1046.1744490264966
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 820.0928952648754
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 954.0806180617203
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 912.7082728547837
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 1486.046725522418
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 657.0779955970534
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 85.91804392752815
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 12469.085899642852
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 250.61089824350609
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 100.4438375055757
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 5273.237822366067
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 1964.1580102059368
+    },
+    {
+     "labels": {
+      "status": "503"
+     },
+     "value": 1604.2723389285923
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 140.63465897383062
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 207.99747881843854
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 128.81662040460114
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 129.9984242615241
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 116.99858183537168
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 107.54415097998812
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 132.36203197536997
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 267.08767166458586
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 109.90775869383401
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 245.81520223997285
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 343.9049223645774
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 424.26758463533776
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 1019.8967285245026
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 60.271996703070265
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 813.0810535629871
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 41.363134992303124
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 140.63465897383062
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 238.72437909843515
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 126.45301269075526
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 128.81662040460114
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 116.99858183537168
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 107.54415097998812
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 129.9984242615241
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 132.36203197536997
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 109.90775869383401
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 122.90760111998642
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 114.63497412152579
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 102.81693555229633
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 224.54273281535978
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 11.818038569229463
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 191.4522248215173
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 14.181646283075356
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 7.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 44.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 209.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 22.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 968.8046629737822
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 480.99416976763916
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 8.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 100.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 16.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 85.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 887.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 492.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 33,
+   "full_count": 22,
+   "max_s": 3.512,
+   "total_s": 51.04,
+   "full_max_s": 3.512
+  },
+  "host_avail_mb": 6001,
+  "container_mem_max_mib": 722.5,
+  "cpu_pct_avg": 12.461290322580645,
+  "pids_max": 265,
+  "java_rss_max_mib": 485.34375,
+  "python_count_max": 2,
+  "python_rss_sum_max_mib": 250.64453125,
+  "python_rss_one_max_mib": 125.32421875,
+  "cgroup_remaining_min_mib": 41.5,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 96,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 801153024
+  },
+  "oom_kill_delta": 0,
+  "fails": [],
+  "passed": true
+ },
+ {
+  "users": 100,
+  "analyses": 5,
+  "t0": 1797221218.172826,
+  "t_flow_end": 1797221415.823871,
+  "t1": 1797221415.92941,
+  "job_wait_s": 0.1,
+  "job_status": {
+   "DONE": 5
+  },
+  "job_wait_capped": false,
+  "jobs": [
+   {
+    "id": "17",
+    "status": "DONE",
+    "secs": "41.4",
+    "error": ""
+   },
+   {
+    "id": "18",
+    "status": "DONE",
+    "secs": "87.8",
+    "error": ""
+   },
+   {
+    "id": "19",
+    "status": "DONE",
+    "secs": "41.1",
+    "error": ""
+   },
+   {
+    "id": "20",
+    "status": "DONE",
+    "secs": "164.1",
+    "error": ""
+   },
+   {
+    "id": "21",
+    "status": "DONE",
+    "secs": "123.7",
+    "error": ""
+   }
+  ],
+  "flow": {
+   "requests": 4909,
+   "p50_ms": 2259.475417,
+   "p95_ms": 13619.445964599998,
+   "p99_ms": 17134.43778972,
+   "max_ms": 30325.024957,
+   "over_30s": 15,
+   "retry_after": 3700,
+   "sessions": 395,
+   "sse_held": 147,
+   "sse_bad": {
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "ok": 1194,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 3700,
+   "c5xx": 0,
+   "timeout": 15,
+   "by_step": {
+    "home": {
+     "p95_ms": 13211.2081775,
+     "count": 3152,
+     "ok": 759,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 2393,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "trip": {
+     "p95_ms": 14754.405338249995,
+     "count": 1490,
+     "ok": 282,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 1193,
+     "c5xx": 0,
+     "timeout": 15
+    },
+    "place_detail": {
+     "p95_ms": 14326.19136125,
+     "count": 106,
+     "ok": 106,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "photo": {
+     "p95_ms": 7078.578149,
+     "count": 106,
+     "ok": 31,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 75,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "memo": {
+     "p95_ms": 13945.6093032,
+     "count": 37,
+     "ok": 6,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 31,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "order": {
+     "p95_ms": 15651.1157619,
+     "count": 4,
+     "ok": 1,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 3,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "gap": {
+     "p95_ms": 20268.3107221,
+     "count": 7,
+     "ok": 2,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 5,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "alternatives": {
+     "p95_ms": 19573.3369063,
+     "count": 7,
+     "ok": 7,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "pending": {
+     "p95_ms": null,
+     "count": 0,
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    }
+   }
+  },
+  "share": {
+   "requests": 5,
+   "ok": 5,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "p95_ms": 1952.2003676,
+   "share_status": {
+    "s200": 0,
+    "s202": 5,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   }
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 129.17669677734375
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 38.75
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.5
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 297.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 3.3
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 62.02603218699109
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 27.127837915509147
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 4084.508813104703
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 74.3066864642207
+    },
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "UNKNOWN"
+     },
+     "value": 4010.2021266404827
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 1.0
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9610140853066694
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 73.12721525050291
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 2.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 74.3066864642207
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 4010.2021266404827
+    }
+   ]
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 108.51135166203659
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 163.94649870677267
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 91.99875466998753
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 80.20404253280965
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 61.332503113325025
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 56.61461825845387
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 91.99875466998753
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 82.56298496024523
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 47.17884854871156
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 66.05038796819618
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 63.691445540760604
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 53.076204617300505
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 109.69082287575438
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 1.179471213717789
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 117.94712137177889
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 106.15240923460101
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 8.256298496024522
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 4010.2021266404827
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 885.330705661396
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 1421.7780421090802
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 742.7436105864607
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 644.7178014660948
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 514.8263190438679
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 482.5630175069151
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 728.4423243169124
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 694.4926648080634
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 406.6286570005328
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 598.5548082594058
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 601.5319298423699
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 1345.9098928021303
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 481.2146211875237
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 15.680263477446339
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/events"
+     },
+     "value": 9451.924830979493
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 232.1915006626113
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 96.83440101751245
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 10182.304167051718
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 1236.0858319762428
+    },
+    {
+     "labels": {
+      "status": "503"
+     },
+     "value": 4084.508813104703
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 104.97293802088322
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 159.2286138519015
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 95.5371683111409
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 82.56298496024523
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 62.511974327042815
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 58.973560685889446
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 96.71663952485869
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 166.30544113420825
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 47.17884854871156
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 132.10077593639235
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 191.0743366222818
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 222.92005939266213
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 521.3262764632627
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 8.256298496024522
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 456.45535970878433
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 23.58942427435578
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 104.97293802088322
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 162.76702749305488
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 90.81928345626974
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 79.02457131909186
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 61.332503113325025
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 56.61461825845387
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 90.81928345626974
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 81.38351374652744
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 47.17884854871156
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 66.05038796819618
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 63.691445540760604
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 53.076204617300505
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/details"
+     },
+     "value": 109.69082287575438
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/order"
+     },
+     "value": 1.179471213717789
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 106.15240923460101
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/alternatives"
+     },
+     "value": 8.256298496024522
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 10.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 2.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 49.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 247.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 25.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 3102.009292077785
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 909.3723057764153
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 8.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 100.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 887.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 519.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "interrupted"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 3517.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 1290.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 27,
+   "full_count": 24,
+   "max_s": 3.301,
+   "total_s": 61.397,
+   "full_max_s": 3.301
+  },
+  "host_avail_mb": 5989,
+  "container_mem_max_mib": 725.8,
+  "cpu_pct_avg": 12.55483870967742,
+  "pids_max": 307,
+  "java_rss_max_mib": 494.7890625,
+  "python_count_max": 2,
+  "python_rss_sum_max_mib": 250.3671875,
+  "python_rss_one_max_mib": 125.32421875,
+  "cgroup_remaining_min_mib": 38.2,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 119,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 801153024
+  },
+  "oom_kill_delta": 0,
+  "fails": [],
+  "passed": true
+ }
+]

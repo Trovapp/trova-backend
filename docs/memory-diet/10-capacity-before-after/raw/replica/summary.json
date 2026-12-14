@@ -1,0 +1,1370 @@
+[
+ {
+  "run": "run-1-before",
+  "rep": 1,
+  "jar": "before",
+  "jar_info": "before 3563c703 sha256:6ad40848ce516fd5",
+  "app_extra_env": "JDK_JAVA_OPTIONS=-XX:+UseG1GC",
+  "max_users_passed": 0,
+  "first_fail": {
+   "users": 10,
+   "fails": [
+    "응답 없음 36/379건(9.5%)"
+   ]
+  },
+  "stopped": "10명에서 기준 실패: 응답 없음 36/379건(9.5%)",
+  "error": null,
+  "startup_s_1cpu": 12.462131977081299,
+  "host_avail_mb_start": 7142,
+  "host_avail_mb_end": 6791,
+  "fake_external_calls": {
+   "png_bytes_full": 501395,
+   "png_bytes_thumb": 34593,
+   "google_places": 208,
+   "kakao_keyword": 35,
+   "kakao_image_search": 31,
+   "image_full": 217,
+   "gemini_generate": 19
+  },
+  "minutes": 9.7,
+  "stages": [
+   {
+    "users": 10,
+    "analyses": 1,
+    "passed": false,
+    "fails": [
+     "응답 없음 36/379건(9.5%)"
+    ],
+    "requests": 379,
+    "ok": 343,
+    "c503": 0,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 36,
+    "timeout_ratio": 0.09498680738786279,
+    "p95_ms": 11917.201128499999,
+    "photo_503": 0,
+    "photo_timeout": 30,
+    "sse_held": 15,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 1,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 1
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 602.0,
+    "cgroup_remaining_min_mib": 162.0,
+    "java_rss_max_mib": 519.30859375,
+    "python_count_max": 1,
+    "gc_max_s": 3.099,
+    "gc_total_s": 54.532,
+    "full_gc": 20,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 0.0
+     }
+    ],
+    "admission_rejected": [],
+    "heavy_rejected": [],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 712155136
+    },
+    "host_avail_mb": 6330
+   }
+  ]
+ },
+ {
+  "run": "run-2-after",
+  "rep": 2,
+  "jar": "after",
+  "jar_info": "after ffcd1fa5 sha256:e9148ab44c9237bb",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1",
+  "max_users_passed": 100,
+  "first_fail": null,
+  "stopped": null,
+  "error": null,
+  "startup_s_1cpu": 9.444062948226929,
+  "host_avail_mb_start": 6495,
+  "host_avail_mb_end": 6090,
+  "fake_external_calls": {
+   "png_bytes_full": 501395,
+   "png_bytes_thumb": 34593,
+   "google_places": 2416,
+   "kakao_keyword": 198,
+   "kakao_image_search": 113,
+   "image_full": 932,
+   "gemini_generate": 112
+  },
+  "minutes": 27.7,
+  "stages": [
+   {
+    "users": 10,
+    "analyses": 1,
+    "passed": true,
+    "fails": [],
+    "requests": 648,
+    "ok": 599,
+    "c503": 49,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "timeout_ratio": 0.0,
+    "p95_ms": 2483.651693,
+    "photo_503": 49,
+    "photo_timeout": 0,
+    "sse_held": 16,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 1,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 1
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 539.4,
+    "cgroup_remaining_min_mib": 224.6,
+    "java_rss_max_mib": 446.09375,
+    "python_count_max": 1,
+    "gc_max_s": 0.194,
+    "gc_total_s": 2.59,
+    "full_gc": 0,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 0.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 0.0
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 50.43606979961222
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 646721536
+    },
+    "host_avail_mb": 5913
+   },
+   {
+    "users": 20,
+    "analyses": 2,
+    "passed": true,
+    "fails": [],
+    "requests": 1277,
+    "ok": 1201,
+    "c503": 76,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "timeout_ratio": 0.0,
+    "p95_ms": 2297.1554885999994,
+    "photo_503": 76,
+    "photo_timeout": 0,
+    "sse_held": 19,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 11
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 2,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 2
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 660.9,
+    "cgroup_remaining_min_mib": 103.1,
+    "java_rss_max_mib": 460.09375,
+    "python_count_max": 2,
+    "gc_max_s": 2.869,
+    "gc_total_s": 5.013,
+    "full_gc": 1,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 0.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 0.0
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 81.31519962249524
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 775393280
+    },
+    "host_avail_mb": 5516
+   },
+   {
+    "users": 30,
+    "analyses": 3,
+    "passed": true,
+    "fails": [],
+    "requests": 1926,
+    "ok": 1827,
+    "c503": 99,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "timeout_ratio": 0.0,
+    "p95_ms": 2224.2909519,
+    "photo_503": 99,
+    "photo_timeout": 0,
+    "sse_held": 44,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 3,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 3
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 676.1,
+    "cgroup_remaining_min_mib": 87.9,
+    "java_rss_max_mib": 464.7109375,
+    "python_count_max": 2,
+    "gc_max_s": 2.508,
+    "gc_total_s": 5.866,
+    "full_gc": 1,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 0.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 0.0
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 106.16725648475823
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 790523904
+    },
+    "host_avail_mb": 5823
+   },
+   {
+    "users": 50,
+    "analyses": 5,
+    "passed": true,
+    "fails": [],
+    "requests": 2172,
+    "ok": 1920,
+    "c503": 251,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 1,
+    "timeout_ratio": 0.00046040515653775324,
+    "p95_ms": 10772.3766007,
+    "photo_503": 150,
+    "photo_timeout": 0,
+    "sse_held": 66,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 1,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 5,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 5
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 685.6,
+    "cgroup_remaining_min_mib": 78.4,
+    "java_rss_max_mib": 480.171875,
+    "python_count_max": 2,
+    "gc_max_s": 3.405,
+    "gc_total_s": 42.037,
+    "full_gc": 17,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 2.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 16.86087454097987
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 89.57339599895556
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 159.2473458775687
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 23,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 801153024
+    },
+    "host_avail_mb": 5387
+   },
+   {
+    "users": 75,
+    "analyses": 5,
+    "passed": true,
+    "fails": [],
+    "requests": 3264,
+    "ok": 1845,
+    "c503": 1416,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 3,
+    "timeout_ratio": 0.0009191176470588235,
+    "p95_ms": 13099.2637467,
+    "photo_503": 132,
+    "photo_timeout": 0,
+    "sse_held": 102,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 5,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 5
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 722.5,
+    "cgroup_remaining_min_mib": 41.5,
+    "java_rss_max_mib": 485.34375,
+    "python_count_max": 2,
+    "gc_max_s": 3.512,
+    "gc_total_s": 51.04,
+    "full_gc": 22,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 0.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 968.8046629737822
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 480.99416976763916
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 141.81646283075355
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 96,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 801153024
+    },
+    "host_avail_mb": 6001
+   },
+   {
+    "users": 100,
+    "analyses": 5,
+    "passed": true,
+    "fails": [],
+    "requests": 4914,
+    "ok": 1199,
+    "c503": 3700,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 15,
+    "timeout_ratio": 0.0030525030525030525,
+    "p95_ms": 13619.445964599998,
+    "photo_503": 75,
+    "photo_timeout": 0,
+    "sse_held": 147,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 5,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 5
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 725.8,
+    "cgroup_remaining_min_mib": 38.2,
+    "java_rss_max_mib": 494.7890625,
+    "python_count_max": 2,
+    "gc_max_s": 3.301,
+    "gc_total_s": 61.397,
+    "full_gc": 24,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 0.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 3102.009292077785
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 909.3723057764153
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 73.12721525050291
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 119,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 801153024
+    },
+    "host_avail_mb": 5989
+   }
+  ]
+ },
+ {
+  "run": "run-3-after",
+  "rep": 3,
+  "jar": "after",
+  "jar_info": "after ffcd1fa5 sha256:e9148ab44c9237bb",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1",
+  "max_users_passed": 100,
+  "first_fail": null,
+  "stopped": null,
+  "error": null,
+  "startup_s_1cpu": 9.489233016967773,
+  "host_avail_mb_start": 5986,
+  "host_avail_mb_end": 6356,
+  "fake_external_calls": {
+   "png_bytes_full": 501395,
+   "png_bytes_thumb": 34593,
+   "google_places": 2141,
+   "kakao_keyword": 197,
+   "kakao_image_search": 106,
+   "image_full": 882,
+   "gemini_generate": 105
+  },
+  "minutes": 27.7,
+  "stages": [
+   {
+    "users": 10,
+    "analyses": 1,
+    "passed": true,
+    "fails": [],
+    "requests": 603,
+    "ok": 562,
+    "c503": 41,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "timeout_ratio": 0.0,
+    "p95_ms": 2700.4008596999997,
+    "photo_503": 41,
+    "photo_timeout": 0,
+    "sse_held": 12,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 1,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 1
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 536.6,
+    "cgroup_remaining_min_mib": 227.4,
+    "java_rss_max_mib": 448.171875,
+    "python_count_max": 1,
+    "gc_max_s": 3.298,
+    "gc_total_s": 5.371,
+    "full_gc": 1,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 0.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 0.0
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 42.36513642197196
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 644976640
+    },
+    "host_avail_mb": 6438
+   },
+   {
+    "users": 20,
+    "analyses": 2,
+    "passed": true,
+    "fails": [],
+    "requests": 1258,
+    "ok": 1197,
+    "c503": 61,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "timeout_ratio": 0.0,
+    "p95_ms": 2258.260969999999,
+    "photo_503": 61,
+    "photo_timeout": 0,
+    "sse_held": 28,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 2,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 2
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 551.8,
+    "cgroup_remaining_min_mib": 212.2,
+    "java_rss_max_mib": 456.3515625,
+    "python_count_max": 1,
+    "gc_max_s": 0.201,
+    "gc_total_s": 3.033,
+    "full_gc": 0,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 0.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 0.0
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 63.91524632785938
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 660393984
+    },
+    "host_avail_mb": 6469
+   },
+   {
+    "users": 30,
+    "analyses": 3,
+    "passed": true,
+    "fails": [],
+    "requests": 1879,
+    "ok": 1788,
+    "c503": 91,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "timeout_ratio": 0.0,
+    "p95_ms": 2815.1972302499958,
+    "photo_503": 91,
+    "photo_timeout": 0,
+    "sse_held": 45,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 3,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 3
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 681.1,
+    "cgroup_remaining_min_mib": 82.9,
+    "java_rss_max_mib": 466.38671875,
+    "python_count_max": 2,
+    "gc_max_s": 2.191,
+    "gc_total_s": 4.938,
+    "full_gc": 1,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 0.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 0.0
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 90.9944392287138
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 795742208
+    },
+    "host_avail_mb": 6312
+   },
+   {
+    "users": 50,
+    "analyses": 5,
+    "passed": true,
+    "fails": [],
+    "requests": 1963,
+    "ok": 1654,
+    "c503": 305,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 4,
+    "timeout_ratio": 0.0020376974019358125,
+    "p95_ms": 13026.246583899996,
+    "photo_503": 103,
+    "photo_timeout": 0,
+    "sse_held": 75,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 5,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 5
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 723.4,
+    "cgroup_remaining_min_mib": 40.6,
+    "java_rss_max_mib": 484.4140625,
+    "python_count_max": 2,
+    "gc_max_s": 3.206,
+    "gc_total_s": 46.165,
+    "full_gc": 19,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 2.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 45.21412182994917
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 178.8012999638899
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 113.7468403655454
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 85,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 801128448
+    },
+    "host_avail_mb": 6490
+   },
+   {
+    "users": 75,
+    "analyses": 5,
+    "passed": true,
+    "fails": [],
+    "requests": 3290,
+    "ok": 1453,
+    "c503": 1834,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 3,
+    "timeout_ratio": 0.000911854103343465,
+    "p95_ms": 14101.5020988,
+    "photo_503": 97,
+    "photo_timeout": 0,
+    "sse_held": 108,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 5,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 5
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 736.5,
+    "cgroup_remaining_min_mib": 27.5,
+    "java_rss_max_mib": 493.3984375,
+    "python_count_max": 2,
+    "gc_max_s": 4.307,
+    "gc_total_s": 54.782,
+    "full_gc": 22,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 2.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 1237.139174685007
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 643.4857003177708
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 92.08128708250928
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 129,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 801292288
+    },
+    "host_avail_mb": 6359
+   },
+   {
+    "users": 100,
+    "analyses": 5,
+    "passed": true,
+    "fails": [],
+    "requests": 4687,
+    "ok": 1136,
+    "c503": 3521,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 30,
+    "timeout_ratio": 0.006400682739492213,
+    "p95_ms": 15189.645100049998,
+    "photo_503": 72,
+    "photo_timeout": 14,
+    "sse_held": 144,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 5,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 5
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 742.6,
+    "cgroup_remaining_min_mib": 21.4,
+    "java_rss_max_mib": 494.3671875,
+    "python_count_max": 2,
+    "gc_max_s": 3.6,
+    "gc_total_s": 62.358,
+    "full_gc": 26,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 8.0
+     }
+    ],
+    "admission_rejected": [
+     {
+      "labels": {
+       "reason": "interrupted"
+      },
+      "value": 0.0
+     },
+     {
+      "labels": {
+       "reason": "queue_full"
+      },
+      "value": 3009.9814552198104
+     },
+     {
+      "labels": {
+       "reason": "wait_timeout"
+      },
+      "value": 874.5136540489437
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "labels": {
+       "lane": "photo"
+      },
+      "value": 87.45136540489437
+     }
+    ],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 156,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 801292288
+    },
+    "host_avail_mb": 6240
+   }
+  ]
+ },
+ {
+  "run": "run-4-before",
+  "rep": 4,
+  "jar": "before",
+  "jar_info": "before 3563c703 sha256:6ad40848ce516fd5",
+  "app_extra_env": "JDK_JAVA_OPTIONS=-XX:+UseG1GC",
+  "max_users_passed": 0,
+  "first_fail": {
+   "users": 10,
+   "fails": [
+    "응답 없음 34/374건(9.1%)"
+   ]
+  },
+  "stopped": "10명에서 기준 실패: 응답 없음 34/374건(9.1%)",
+  "error": null,
+  "startup_s_1cpu": 12.498193979263306,
+  "host_avail_mb_start": 6307,
+  "host_avail_mb_end": 6553,
+  "fake_external_calls": {
+   "png_bytes_full": 501395,
+   "png_bytes_thumb": 34593,
+   "google_places": 247,
+   "kakao_keyword": 36,
+   "kakao_image_search": 32,
+   "image_full": 220,
+   "gemini_generate": 23
+  },
+  "minutes": 9.7,
+  "stages": [
+   {
+    "users": 10,
+    "analyses": 1,
+    "passed": false,
+    "fails": [
+     "응답 없음 34/374건(9.1%)"
+    ],
+    "requests": 374,
+    "ok": 340,
+    "c503": 0,
+    "c429": 0,
+    "c4xx": 0,
+    "c5xx": 0,
+    "timeout": 34,
+    "timeout_ratio": 0.09090909090909091,
+    "p95_ms": 16085.933291399986,
+    "photo_503": 0,
+    "photo_timeout": 27,
+    "sse_held": 16,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "share_status": {
+     "s200": 0,
+     "s202": 1,
+     "s4xx": 0,
+     "s429": 0,
+     "s503": 0,
+     "s5xx": 0,
+     "timeout": 0
+    },
+    "job_status": {
+     "DONE": 1
+    },
+    "job_wait_s": 0.1,
+    "container_mem_max_mib": 609.8,
+    "cgroup_remaining_min_mib": 154.2,
+    "java_rss_max_mib": 525.43359375,
+    "python_count_max": 1,
+    "gc_max_s": 3.596,
+    "gc_total_s": 54.805,
+    "full_gc": 17,
+    "hikari_pending_max": [
+     {
+      "labels": {},
+      "value": 0.0
+     }
+    ],
+    "admission_rejected": [],
+    "heavy_rejected": [],
+    "app_running": true,
+    "oom_killed": false,
+    "oom_kill_delta": 0,
+    "cgroup_events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0,
+     "peak": 720506880
+    },
+    "host_avail_mb": 6554
+   }
+  ]
+ }
+]

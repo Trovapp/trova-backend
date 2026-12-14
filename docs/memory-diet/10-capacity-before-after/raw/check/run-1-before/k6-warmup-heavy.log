@@ -1,0 +1,6 @@
+time="2026-12-14T12:25:02+09:00" level=warning msg="No services to build"
+time="2026-12-14T12:25:02+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-t88-k6-run-bb297c1ff61d Creating 
+ Container trova-memdiet-t88-k6-run-bb297c1ff61d Created 
+time="2026-12-14T03:25:47Z" level=warning msg="No script iterations fully finished, consider making the test duration longer"
+cap-warmup-heavy: users=3 sse=2 sessions=3 reqs=47 p95=3928ms ok=47 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=0

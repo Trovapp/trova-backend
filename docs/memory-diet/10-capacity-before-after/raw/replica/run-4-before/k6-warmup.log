@@ -1,0 +1,10 @@
+time="2026-12-14T13:39:46+09:00" level=warning msg="No services to build"
+time="2026-12-14T13:39:46+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-t88-k6-run-91579a9906bb Creating 
+ Container trova-memdiet-t88-k6-run-91579a9906bb Created 
+time="2026-12-14T04:40:23Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T04:40:56Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T04:41:15Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T04:41:48Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T04:42:10Z" level=warning msg="Request Failed" error="request timeout"
+cap-warmup: users=5 sse=3 sessions=21 reqs=249 p95=833ms ok=249 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=5

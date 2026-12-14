@@ -1,0 +1,92 @@
+12:23:15 [run_all check] 시작: 하네스 HEAD 98d78644, 전 3563c703(c1), 후 ffcd1fa5(c5), 순서 'before after', 상한 300분, 앱 메모리 764m, THP off
+12:23:28 [run_all check] 호스트 start: {"t": 1797218595, "label": "start", "host_cpu_pct_avg10s": 22.6, "host_avail_mb": 6754, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+12:23:28 [run_all check] 메모리 상위 프로세스(MB·이름·개수)
+10059	Google Chrome Helper (Renderer)	116
+3114	claude	11
+782	Google Chrome	2
+531	Google Chrome Helper	8
+478	com.apple.Virtualization.VirtualMachine	1
+405	Orca Helper (Renderer)	1
+369	mds_stores	1
+326	Orca	1
+285	Orca Helper	4
+210	corespotlightd	1
+186	com.docker.backend	3
+175	mediaanalysisd	1
+12:23:29 [run_all check] JAR 빌드 before(3563c703)
+Note: /private<work>/src/before/src/main/java/com/trova/backend/controller/BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+before 3563c703 sha256:aa7a1690f921daa2
+12:23:38 [run_all check] JAR 빌드 after(ffcd1fa5)
+Note: /private<work>/src/after/src/main/java/com/trova/backend/controller/BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+after ffcd1fa5 sha256:44665d75ea009d6e
+12:23:44 [run_all check] Gradle 데몬(빌드 뒤): 0개
+12:23:44 [run_all check] 이미지 빌드
+ Image trova-memdiet-t88-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 666B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 452B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a
+#5 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a done
+#5 DONE 0.0s
+
+#6 [2/3] RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/3] WORKDIR /workspace
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:afab97e9f1f46c40faba5fc68dd3bceca6db8650fd80251bf8c4f68150a50006 done
+#8 exporting config sha256:6fda39d82f2349792b067e18999441dd9ef2ea2bfc472d1517d52ddc4511ed58 done
+#8 exporting attestation manifest sha256:c05e14950680074dc53945f2bed08153553d9027daf1936cd9b419f3704ae731 done
+#8 exporting manifest list sha256:4219243d40add8cfbd737f8e33ee14ea54e7e584c058ea7df11b7c68cc754b16 done
+#8 naming to docker.io/library/trova-memdiet-t88-app:latest done
+#8 unpacking to docker.io/library/trova-memdiet-t88-app:latest done
+#8 DONE 0.0s
+
+#9 resolving provenance for metadata file
+#9 DONE 0.0s
+ Image trova-memdiet-t88-app Built 
+12:23:45 [run_all check] 도커 VM 커널 THP(시스템 값): [always] madvise never
+Certificate was added to keystore
+토큰 300개 저장
+12:23:58 [run_all check] 호스트 run-1-before-start: {"t": 1797218626, "label": "run-1-before-start", "host_cpu_pct_avg10s": 19.3, "host_avail_mb": 6858, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+12:23:58 [run_all check] 회차 1(before) 시작
+12:23:59 회차 1(before): 깨끗이 내림 (상한 764m, THP off, 설정 'JDK_JAVA_OPTIONS=-XX:+UseG1GC')
+12:24:15 기동 완료 13초(1 CPU)
+12:24:16 스냅숏 00-startup: NMT 440MiB, RSS 460564 kB, THP 0, AnonHuge 0kB, 스레드 67, cgroup 512MiB(상한 닿음 0회)
+12:24:17 warmup 30초(1 CPU, 5명)
+12:25:02 warmup-heavy 30초(1 CPU, 3명)
+12:26:33 확인: {"flow": {"requests": 158, "ok": 158, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0, "p95_ms": 4845.11487525, "sse_held": 2}, "flow_by_step": {"home": {"p95_ms": 32.37854579999999, "count": 80, "ok": 80, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}, "trip": {"p95_ms": 1325.9483109, "count": 50, "ok": 50, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}, "place_detail": {"p95_ms": 333.0985586, "count": 13, "ok": 13, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}, "photo": {"p95_ms": 4906.612894, "count": 13, "ok": 13, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}, "order": {"p95_ms": 7.727834, "count": 1, "ok": 1, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}, "gap": {"p95_ms": 1581.174625, "count": 1, "ok": 1, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}}, "share": {"s200": 0, "s202": 1, "s4xx": 0, "s429": 0, "s503": 0, "s5xx": 0, "timeout": 0}, "jobs": [{"id": "1", "status": "DONE", "secs": "25.4", "error": ""}], "job_wait_s": 0.1, "job_wait_capped": false}
+12:26:34 스냅숏 99-after: NMT 470MiB, RSS 517860 kB, THP 0, AnonHuge 0kB, 스레드 100, cgroup 572MiB(상한 닿음 0회)
+12:26:37 회차 1(before) 끝: 단계 0개, 버틴 최대 None명, 모두 완료 
+12:26:50 [run_all check] 호스트 run-1-before-end: {"t": 1797218797, "label": "run-1-before-end", "host_cpu_pct_avg10s": 27.7, "host_avail_mb": 6348, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+12:27:03 [run_all check] 호스트 run-2-after-start: {"t": 1797218810, "label": "run-2-after-start", "host_cpu_pct_avg10s": 19.8, "host_avail_mb": 6483, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+12:27:03 [run_all check] 회차 2(after) 시작
+12:27:03 회차 2(after): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+12:27:16 기동 완료 9초(1 CPU)
+12:27:17 스냅숏 00-startup: NMT 369MiB, RSS 402788 kB, THP 0, AnonHuge 0kB, 스레드 63, cgroup 451MiB(상한 닿음 0회)
+12:27:18 warmup 30초(1 CPU, 5명)
+12:28:04 warmup-heavy 30초(1 CPU, 3명)
+12:29:35 확인: {"flow": {"requests": 161, "ok": 147, "c4xx": 0, "c429": 0, "c503": 14, "c5xx": 0, "timeout": 0, "p95_ms": 1584.965293, "sse_held": 1}, "flow_by_step": {"home": {"p95_ms": 26.9262101, "count": 80, "ok": 80, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}, "trip": {"p95_ms": 1331.9406589999999, "count": 45, "ok": 45, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}, "place_detail": {"p95_ms": 285.0773004, "count": 17, "ok": 17, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}, "photo": {"p95_ms": 2020.5968596, "count": 17, "ok": 3, "c4xx": 0, "c429": 0, "c503": 14, "c5xx": 0, "timeout": 0}, "order": {"p95_ms": 19.096834, "count": 1, "ok": 1, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}, "alternatives": {"p95_ms": 651.868709, "count": 1, "ok": 1, "c4xx": 0, "c429": 0, "c503": 0, "c5xx": 0, "timeout": 0}}, "share": {"s200": 0, "s202": 1, "s4xx": 0, "s429": 0, "s503": 0, "s5xx": 0, "timeout": 0}, "jobs": [{"id": "1", "status": "DONE", "secs": "25.3", "error": ""}], "job_wait_s": 0.1, "job_wait_capped": false}
+12:29:35 스냅숏 99-after: NMT 411MiB, RSS 448772 kB, THP 0, AnonHuge 0kB, 스레드 109, cgroup 498MiB(상한 닿음 0회)
+12:29:39 회차 2(after) 끝: 단계 0개, 버틴 최대 None명, 모두 완료 
+12:29:51 [run_all check] 호스트 run-2-after-end: {"t": 1797218979, "label": "run-2-after-end", "host_cpu_pct_avg10s": 15.9, "host_avail_mb": 6901, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+12:29:51 [run_all check] 끝: 6분, 실패 표시 1. 결과 <repo>/docs/memory-diet/10-capacity-before-after/raw/check/
+12:29:51 [run_all check] 정리: 프로젝트 trova-memdiet-t88 내림, 임시 폴더 삭제
