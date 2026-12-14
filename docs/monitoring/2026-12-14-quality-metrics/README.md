@@ -12,7 +12,7 @@ Micrometer로 남겨 기존 OTLP 직접 전송([ADR 0039](../../adr/0039-direct-
 | `trova.analysis.places` (`trova_analysis_places_sum`·`_count`) | 분포 — 저장한 장소 수. 장소 0곳 판정은 0, 실패는 기록 안 함 | `platform` | 같음 |
 | `trova.analysis.candidates.dropped` (`trova_analysis_candidates_dropped_sum`·`_count`) | 분포 — 1차 후보 수 − 저장 장소 수. 1차 후보 수를 알고 결과가 0 이상일 때만 | `platform` | 같음 |
 | `trova.geocode.name_mismatch` (`trova_geocode_name_mismatch_total`) | 카운터 — 카카오 이름이 모델이 낸 어느 이름과도 맞지 않은 장소 수 | `platform` | 지오코딩 직후(재검토·검증 전) `AnalysisQualityMetrics.countNameMismatches`, 분석 끝에 함께 기록 |
-| `trova.api_call.retries` (`trova_api_call_retries_total`) | 카운터 — 외부 호출 재시도 횟수(시도 횟수 − 1) | `provider`, `operation` | `ApiCallLogService.record`(시도 횟수를 아는 호출만 — Python Gemini 호출) |
+| `trova.api_call.retries` (`trova_api_call_retries_total`) | 카운터 — 외부 호출 재시도 횟수(시도 횟수 − 1) | `provider`, `operation` | `ApiCallLogService.record`(시도 횟수를 아는 호출만. Python 파이프라인과 Java Gemini 호출 모두, `operation`으로 구분) |
 
 Prometheus 이름은 기존 대시보드의 `trova_analysis_execution_seconds_count`·`trova_queue_dead_letter_total`처럼 바뀐다고 보고 적었다. 배포 뒤 Explore에서 한 번 확인한다.
 
@@ -108,11 +108,9 @@ select j.id,
  order by j.id;
 ```
 
-## 대시보드·경보 초안
+## 대시보드·경보 (Cloud 반영 완료)
 
-`monitoring/grafana-cloud/proposals/`에 저장본만 두었다(Cloud에 반영하지 않음 — 정답지 검증 뒤 고른다).
+처음에는 `monitoring/grafana-cloud/proposals/`에 초안만 두었다. 2026-12-14 정답지 100개 운영 측정([results.md](results.md)) 뒤 21:35 KST에 Cloud에 켰고, 저장본을 복구 경로로 옮겼다. 초안은 지웠다.
 
-- `proposals/dashboards/trova-analysis-quality.json` — outcome별 시간당 막대, 장소 0곳 비율, 평균 장소 수·빠진 후보 수, 이름 불일치 비율, Gemini 재시도.
-- `proposals/alerting/rules-trova-analysis-quality.json` — `[Candidate]` 두 개, 둘 다 `isPaused: true`. 장소 0곳 비율 6시간 > 40%(최소 5건), Gemini 실패 1시간 > 2건. 기준은 임시값.
-
-`alerting/`·`dashboards/`가 아니라 `proposals/`에 둔 이유: 그 두 폴더는 Cloud export 복구 경로이고 검증 스크립트가 후보(`candidate-` UID)의 유입을 막는다(grafana-cloud README "되돌리기·복구").
+- `monitoring/grafana-cloud/dashboards/trova-analysis-quality.json`: outcome별 시간당 막대, 장소 0곳 비율, 평균 장소 수, 이름 불일치 비율, Gemini 재시도. 초안에 있던 "평균 빠진 후보 수" 패널은 놓침과 관계가 없어 뺐다.
+- `monitoring/grafana-cloud/alerting/rules-trova-analysis-quality.json`: 2개 모두 활성. 장소 0곳 비율은 6시간 분석 5건 이상이고 30% 초과가 30분 이어질 때(측정 때 평소 5%). Gemini 실패는 1시간 2건 초과. 이름 불일치는 약한 신호라 경보를 걸지 않았다.
