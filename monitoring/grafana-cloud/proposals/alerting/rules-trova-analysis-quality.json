@@ -1,0 +1,141 @@
+{
+  "apiVersion": 1,
+  "groups": [
+    {
+      "orgId": 1,
+      "name": "trova-analysis-quality",
+      "folder": "Trova",
+      "interval": "5m",
+      "rules": [
+        {
+          "uid": "candidate-analysis-zero-places",
+          "title": "[Candidate] TrovaAnalysisZeroPlacesRateHigh",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": { "from": 21600, "to": 0 },
+              "datasourceUid": "grafanacloud-prom",
+              "model": {
+                "editorMode": "code",
+                "expr": "(sum(increase(trova_analysis_result_total{job=\"trova-prod\", outcome=~\"zero_no_candidate|zero_all_dropped\"}[6h])) / sum(increase(trova_analysis_result_total{job=\"trova-prod\", outcome=~\"places|zero_.*\"}[6h]))) and on() (sum(increase(trova_analysis_result_total{job=\"trova-prod\", outcome=~\"places|zero_.*\"}[6h])) >= 5)",
+                "instant": true,
+                "intervalMs": 1000,
+                "legendFormat": "__auto",
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              }
+            },
+            {
+              "refId": "C",
+              "relativeTimeRange": { "from": 0, "to": 0 },
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": { "params": [0.4], "type": "gt" },
+                    "operator": { "type": "and" },
+                    "query": { "params": ["C"] },
+                    "reducer": { "params": [], "type": "last" },
+                    "type": "query"
+                  }
+                ],
+                "datasource": { "type": "__expr__", "uid": "__expr__" },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "C",
+                "type": "threshold"
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "KeepLast",
+          "for": "30m",
+          "annotations": {
+            "current_value": "{{ with $values.A }}{{ printf \"%.0f\" (mulf .Value 100) }}%{{ end }}",
+            "dashboard_url": "https://indigostork3365.grafana.net/d/candidate-trova-analysis-quality",
+            "description": "초안(T89) — 기준 40%·최소 5건은 정답지 검증 전 임시값이다. 장소 영상인데 장소를 하나도 못 찾은 비율(zero_no_candidate·zero_all_dropped)이 6시간 동안 판정까지 간 분석의 40%를 넘었다. \"장소 영상 아님\"(zero_not_travel)은 넣지 않는다. 프롬프트·모델 변경 뒤 놓침이 늘었는지 본다.",
+            "pending": "30분",
+            "summary": "최근 6시간 분석 중 장소를 하나도 못 찾은 비율이 40%를 넘었습니다.",
+            "threshold": "40%",
+            "title": "영상 분석 장소 0곳 비율 높음",
+            "value_label": "장소 0곳 비율",
+            "window": "6시간"
+          },
+          "labels": {
+            "environment": "production",
+            "service": "trova-backend",
+            "severity": "warning"
+          },
+          "isPaused": true
+        },
+        {
+          "uid": "candidate-analysis-gemini-failed",
+          "title": "[Candidate] TrovaAnalysisGeminiFailed",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": { "from": 3600, "to": 0 },
+              "datasourceUid": "grafanacloud-prom",
+              "model": {
+                "editorMode": "code",
+                "expr": "sum(increase(trova_analysis_result_total{job=\"trova-prod\", outcome=\"gemini_failed\"}[1h]))",
+                "instant": true,
+                "intervalMs": 1000,
+                "legendFormat": "__auto",
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              }
+            },
+            {
+              "refId": "C",
+              "relativeTimeRange": { "from": 0, "to": 0 },
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": { "params": [2], "type": "gt" },
+                    "operator": { "type": "and" },
+                    "query": { "params": ["C"] },
+                    "reducer": { "params": [], "type": "last" },
+                    "type": "query"
+                  }
+                ],
+                "datasource": { "type": "__expr__", "uid": "__expr__" },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "C",
+                "type": "threshold"
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "KeepLast",
+          "for": "0s",
+          "annotations": {
+            "current_value": "{{ with $values.A }}{{ printf \"%.0f\" .Value }}건{{ end }}",
+            "dashboard_url": "https://indigostork3365.grafana.net/d/candidate-trova-analysis-quality",
+            "description": "초안(T89) — 기준 1시간 2건 초과는 임시값이다. Gemini 재시도 끝 실패·하루 한도(429)·응답 형식 복구 실패로 분석이 끝난 건수. 하루 한도면 다음 날까지 계속 실패한다.",
+            "pending": "없음",
+            "summary": "최근 1시간 Gemini 실패로 끝난 분석이 2건을 넘었습니다.",
+            "threshold": "2건 초과",
+            "title": "영상 분석 Gemini 실패",
+            "value_label": "Gemini 실패 분석",
+            "window": "1시간"
+          },
+          "labels": {
+            "environment": "production",
+            "service": "trova-backend",
+            "severity": "warning"
+          },
+          "isPaused": true
+        }
+      ]
+    }
+  ]
+}

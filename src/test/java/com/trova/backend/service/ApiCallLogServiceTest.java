@@ -182,4 +182,22 @@ class ApiCallLogServiceTest {
 
         apiCallLogService.recordBatch("gemini", "place-embedding-batch", 1500L, true, null, 2);
     }
+
+    @Test
+    void 재시도한_횟수를_호출_지표와_따로_센다() {
+        // 분석 품질 지표(T89): trova.api_call은 성공·실패만 보여 429·일시 오류 재시도가 안 보였다.
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        ApiCallLogService service = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository, registry);
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","latencyMs":9000,"success":true,"attempts":3,"waitedMs":6000}
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.filter","latencyMs":800,"success":true,"attempts":1,"waitedMs":0}
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.filter","latencyMs":800,"success":true}
+                """;
+
+        service.recordFromStderr(stderr, 1L);
+
+        assertThat(registry.get("trova.api_call.retries")
+                .tags("provider", "gemini", "operation", "extract_places.collect").counter().count()).isEqualTo(2.0);
+        assertThat(registry.find("trova.api_call.retries").tag("operation", "extract_places.filter").counter()).isNull();
+    }
 }

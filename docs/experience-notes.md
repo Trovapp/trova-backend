@@ -3869,3 +3869,13 @@ Linux ARM64·JDK 21에서 외부 네트워크를 끄고 최종 소스의 `./grad
 ffmpeg 4.4 확인(2026-12-13 02시, 맥 Docker `ubuntu:22.04` arm64, 매니저 실행, `check_ffmpeg44.sh ffmpeg44 3`): 검증에서 "7-2절 이미지는 ffmpeg 6.x라 `-fps_mode`가 돌았지만 운영 4.4에서는 키프레임 명령이 매번 되돌아가 프레임 절감 0"이라는 지적을 받아 옵션을 `-vsync` → `-fps_mode` 차례로 고친 뒤 4.4.2에서 다시 봤다. 시험 46개 통과, `-vsync`가 그대로 받아들여져 다시 실행 0, 섞음 영상 4개 모두 키프레임 경로 3/3·되돌아가기 0. 합성 영상 프레임+소리 자식 CPU는 20초 이상 −63~−85%, 17초 −4%로 WSL ffmpeg 8.0.1(−66~−84%·−7%)과 같은 범위였다. 배운 것: Docker 측정 이미지의 ffmpeg 버전이 운영과 다르면 "측정 통과"가 운영 동작을 보증하지 않는다 — 측정 전 운영과 같은 버전인지부터 맞춰야 했다. 한계는 합성 영상·arm64·Docker Desktop(운영은 x86_64)이라 비율만 쓰고, 7-2절 비율을 수정 뒤 코드에 그대로 쓰는 것은 추정이다. 원자료 `docs/memory-diet/09-analysis-cpu/raw/ffmpeg44/`, 표는 README 9-1절.
 
 남은 것: 운영 반영(별도 승인, 반영 전 운영 `ffmpeg -version` 한 줄 확인), 20초 미만 릴스(소리만 줄음)와 yt-dlp 몫, 조회와 겹친 한계 단계 측정.
+
+## 2026-12-14 영상 분석 품질 지표 (T89)
+
+분석이 틀려도 에러가 아니라 p95·5xx·단계 시간으로는 안 잡혀서, 분석 한 건이 끝날 때마다 "놓쳤을 가능성"을 남겼다: `trova.analysis.result{platform,outcome}`(outcome 8가지), 저장 장소 수·빠진 후보 수 분포, 카카오 이름 불일치 카운터, Gemini 재시도 카운터. 영상별로 맞춰 볼 수 있게 같은 값을 `ProcessingJob {id} 품질: …` 로그 한 줄로도 남긴다. 장소 0곳을 "1차 후보 없음"과 "후보는 있었으나 모두 빠짐"으로 나누려고 Python 결과 JSON에 `candidateCount`만 더했다(추출 동작은 그대로). 설명·SQL·카디널리티는 `docs/monitoring/2026-12-14-quality-metrics/README.md`, 대시보드·경보 초안은 `monitoring/grafana-cloud/proposals/`(Cloud 반영 안 함).
+
+확인: outcome 분류·이름 불일치·지표 기록·stderr로 실패 위치 정하기·후보 수 파싱·재시도 카운터를 테스트로 먼저 쓰고(컴파일 실패 확인) 구현했다. 변형 검사 — 장소 0곳 분류 되돌리기, 장소 아님 분기 지우기, 이름 정규화(기호 지우기·소문자·지점 단어 떼기·괄호 빼기) 하나씩 되돌리기, Python 후보 수 줄 지우기 — 모두 테스트 실패 확인 후 복구. 지점 단어 변형은 처음에 안 잡혀 "지점만 다른 같은 상호" 사례를 더했다.
+
+배운 것: 실패 문구(`failureSummary`)는 stderr 마지막 줄이라 Gemini 오류 본문(여러 줄 JSON)이면 `}`만 남고 yt-dlp 실패도 yt-dlp의 `ERROR:` 줄만 남는다 — 실패 종류는 문구가 아니라 stderr 전체(마지막 `TROVA_API_LOG` Gemini 기록)로 정해 예외에 붙였다. 유튜브 403 → 내려받기 → 내려받기 실패면 앞선 Gemini 실패 기록이 남아 있어 받기 실패를 먼저 본다. 윈도우에서는 `run_pipeline`이 `resource` 모듈 때문에 import되지 않아 Python 시험은 WSL에서 돌렸다.
+
+남은 것: 운영 배포 뒤 Prometheus 이름 확인, 정답지 100개 결과와 로그 줄 맞추기·경보 기준 고르기(매니저), 2차 Gemini 실패 뒤 1차 후보로 진행한 건·좌표 없는 장소 수는 아직 outcome에 없음.

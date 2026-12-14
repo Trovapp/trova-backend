@@ -23,6 +23,8 @@
 | `alerting/contact-points.json` | 연락처 `trova-slack-alerts` | Slack. **webhook 주소는 `[REDACTED]`** — 복구할 때 Slack 앱에서 다시 넣는다 |
 | `alerting/templates.json`, `trova.slack.tmpl` | 알림 템플릿 `trova.slack` | Slack 메시지 틀(같은 내용, `.tmpl`은 읽기용) |
 
+Cloud에 없는 초안(`proposals/`, 복구 대상 아님): `proposals/dashboards/trova-analysis-quality.json`·`proposals/alerting/rules-trova-analysis-quality.json` — 영상 분석 품질 지표(T89) 대시보드와 `[Candidate]` 경보 2개(멈춤 상태). 정답지 검증 뒤 고른다. 설명은 [docs/monitoring/2026-12-14-quality-metrics](../../docs/monitoring/2026-12-14-quality-metrics/README.md).
+
 담지 않은 것: Synthetic 체크 `trova-health`와 그 경보(Synthetic Monitoring 앱이 관리), Asserts가 자동으로 만든 경보.
 
 ## 다시 받는 방법
