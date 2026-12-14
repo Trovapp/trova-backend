@@ -296,7 +296,8 @@ for side in $ORDER; do
   wait "$(cat "$WORK/py.pid")" || FAILED=1
   rm -f "$WORK/py.pid"
   host_sample "run-$rep-$side-end"
-  grep -q '"error"' "$dir/meta.json" 2>/dev/null && FAILED=1
+  # 값이 빈 "error": ""(작업 목록의 빈 칸)는 실패가 아니다 — 값이 있을 때만 실패
+  grep -Eq '"error": *"[^"]' "$dir/meta.json" 2>/dev/null && FAILED=1
   grep -q '"deadline_hit"' "$dir/meta.json" 2>/dev/null && FAILED=1
   ls "$dir"/gc.log* >/dev/null 2>&1 && gzip -f "$dir"/gc.log*
 done
