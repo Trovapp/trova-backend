@@ -14,16 +14,18 @@
 | `dashboards/trova-operations.json` | "Trova 운영 모니터링" | 예전 운영 화면(11개 패널, 지표 이름은 직접 전송과 같아 그대로 나옴) |
 | `dashboards/trova-logs.json` | "Trova 운영 로그" | Loki 로그. alloy를 평소 꺼 두므로 대부분 비어 있음 |
 | `dashboards/trova-traces.json` | "Trova 요청 추적" | Tempo 추적. 위와 같은 이유로 대부분 비어 있음 |
+| `dashboards/trova-analysis-quality.json` | "Trova 영상 분석 품질" | 영상 분석 품질 지표(T89) 패널 5개. outcome별 결과, 장소 0곳 비율, 평균 장소 수, 카카오 이름 불일치 비율, Gemini 재시도. 후보 탈락 수는 놓침과 관계가 없어 뺐다 |
 | `alerting/rules-trova-http.json` | 경보 그룹 `trova-http` | HighHttp5xxErrorRate(critical), HighHttpLatencyP95(warning) |
 | `alerting/rules-trova-cloud-logs.json` | `trova-cloud-logs` | TrovaApplicationErrorLogs(warning, `logback_events_total` 기준) |
 | `alerting/rules-trova-cloud-availability.json` | `trova-cloud-availability` | TrovaCloudScrapeUnavailable(warning) |
 | `alerting/rules-trova-host.json` | `trova-host` | HighMemoryPressure(warning, PSI memory full 5분 > 20%, 2분 지속, 계산 공백 시 최근 5분 마지막 값 보완) — 기준 근거는 ADR 0042·`docs/runbooks/memory-pressure.md`(PR #381) |
 | `alerting/rules-trova-kafka.json` | `trova-kafka` | TrovaKafkaConsumerLag(warning, 토픽별 처리 못 한 메시지 > 3개 15분), TrovaKafkaDeadLetter(warning, 실패 작업 토픽으로 보낸 메시지 15분 > 0) — `docs/runbooks/kafka-queue.md` |
+| `alerting/rules-trova-analysis-quality.json` | `trova-analysis-quality` | TrovaAnalysisZeroPlacesRateHigh(warning, 6시간 분석 5건 이상이고 장소 0곳 비율 > 30%, 30분 지속), TrovaAnalysisGeminiFailed(warning, Gemini 실패로 끝난 분석 1시간 > 2건) |
 | `alerting/notification-policies.json` | 알림 정책 | 묶음·반복 주기(critical 1시간, warning 4시간) |
 | `alerting/contact-points.json` | 연락처 `trova-slack-alerts` | Slack. **webhook 주소는 `[REDACTED]`** — 복구할 때 Slack 앱에서 다시 넣는다 |
 | `alerting/templates.json`, `trova.slack.tmpl` | 알림 템플릿 `trova.slack` | Slack 메시지 틀(같은 내용, `.tmpl`은 읽기용) |
 
-Cloud에 없는 초안(`proposals/`, 복구 대상 아님): `proposals/dashboards/trova-analysis-quality.json`·`proposals/alerting/rules-trova-analysis-quality.json` — 영상 분석 품질 지표(T89) 대시보드와 `[Candidate]` 경보 2개(멈춤 상태). 정답지 검증 뒤 고른다. 설명은 [docs/monitoring/2026-12-14-quality-metrics](../../docs/monitoring/2026-12-14-quality-metrics/README.md).
+영상 분석 품질(T89) 반영 완료: 2026-12-14 21:35 KST에 대시보드 `trova-analysis-quality`(version 2)와 경보 그룹 `trova-analysis-quality`(폴더 `Trova`, 2개 활성)를 Cloud에 켰다. 위 두 파일은 반영 직후 Cloud에서 받은 값이다. 예전 `proposals/` 초안은 지웠다. 기준은 정답지 100개 운영 측정에서 정했다(0곳 비율 평소 5%, Gemini 실패 0건). 설명과 측정 결과는 [docs/monitoring/2026-12-14-quality-metrics](../../docs/monitoring/2026-12-14-quality-metrics/results.md).
 
 담지 않은 것: Synthetic 체크 `trova-health`와 그 경보(Synthetic Monitoring 앱이 관리), Asserts가 자동으로 만든 경보.
 

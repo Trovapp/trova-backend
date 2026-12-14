@@ -264,12 +264,15 @@ public class PipelineRunner {
     // extract_places.py가 Gemini 응답을 끝내 쓰지 못하고 끝낼 때의 문구(호출 자체는 성공으로 기록된다).
     private static final List<String> GEMINI_FAILURE_LINES =
             List.of("self-repair 재질의 이후에도 실패", "Unexpected Gemini response shape");
+    // run_pipeline.py가 유튜브 직접 입력 403/400을 받고 내려받기로 넘어갈 때 남기는 줄. 그 앞의 Gemini 실패는 처리된 것이다.
+    private static final String VIDEO_ACCESS_FALLBACK_LINE = "[pipeline] Gemini가 영상에 접근하지 못함";
     private static final ObjectMapper API_LOG_READER = new ObjectMapper();
 
     /**
      * 실패한 실행의 stderr 전체로 실패가 어디서 났는지 정한다(분석 품질 지표 T89). 받기 실패 문구가 있으면 받기 —
      * 유튜브 링크를 Gemini가 못 봐서(403) 받기로 바꾼 뒤 받기도 실패하면 Gemini 실패 기록이 앞에 남아 있어서 먼저 본다.
      * 그다음 마지막 Gemini 호출 기록(TROVA_API_LOG)이 실패거나 응답 형식 복구까지 실패했으면 Gemini.
+     * 403/400으로 내려받기로 넘어간 줄이 있으면 그 앞의 호출 기록은 보지 않는다(뒤에서 ffmpeg 등이 실패하면 그 밖의 실패).
      */
     static PipelineException.Source failureSource(String stderr) {
         if (stderr == null) {
@@ -283,6 +286,10 @@ public class PipelineRunner {
             }
             if (GEMINI_FAILURE_LINES.stream().anyMatch(line::contains)) {
                 geminiUnusable = true;
+            }
+            if (line.contains(VIDEO_ACCESS_FALLBACK_LINE)) {
+                // 403/400으로 내려받기로 넘어갔다. 그 뒤 Gemini 호출 기록만 근거로 본다.
+                lastGeminiSucceeded = null;
             }
             if (line.startsWith("TROVA_API_LOG:")) {
                 try {

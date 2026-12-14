@@ -114,6 +114,31 @@ class PipelineFailureSummaryTest {
     }
 
     @Test
+    void 유튜브_직접_입력_403으로_내려받기로_넘어간_뒤_ffmpeg가_실패하면_그_밖의_실패다() {
+        // 앞의 403은 내려받기로 넘어가며 처리됐다. 그 뒤 Gemini가 아닌 단계에서 실패했으니 Gemini 실패가 아니다.
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","success":false}
+                [pipeline] Gemini가 영상에 접근하지 못함 — 다운로드 방식으로 다시 시도: Gemini API error 403
+                ffmpeg 오디오 추출 실패: exit 1
+                """;
+
+        assertThat(PipelineRunner.failureSource(stderr)).isEqualTo(PipelineException.Source.OTHER);
+    }
+
+    @Test
+    void 내려받기로_넘어간_뒤_Gemini_호출이_실패하면_Gemini_실패다() {
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","success":false}
+                [pipeline] Gemini가 영상에 접근하지 못함 — 다운로드 방식으로 다시 시도: Gemini API error 400
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","success":false,"attempts":5}
+                Gemini API 요청이 5번 시도 후 실패: {
+                }
+                """;
+
+        assertThat(PipelineRunner.failureSource(stderr)).isEqualTo(PipelineException.Source.GEMINI);
+    }
+
+    @Test
     void 근거가_없으면_그_밖의_실패다() {
         assertThat(PipelineRunner.failureSource("TROVA_API_LOG:{깨진 줄\nffmpeg 오디오 추출 실패: x")).isEqualTo(PipelineException.Source.OTHER);
         assertThat(PipelineRunner.failureSource(null)).isEqualTo(PipelineException.Source.OTHER);
