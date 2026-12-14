@@ -20,7 +20,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -31,7 +33,7 @@ import java.util.concurrent.TimeUnit;
  * 2. 앞서 내보낸 자동 초안이 다 만들어졌다(초안 대기열에 자동 초안이 최대 1개라 사용자 초안이 그 뒤에 길게 서지 않는다).
  * 잡아 둔 지 MAX_HOLD가 지나면 조건과 상관없이 내보낸다. 잡아 둔 초안은 메모리에만 있고 DB에는 PENDING으로 남는다.
  * 서버가 재시작되면 잡아 둔 목록은 사라지지만 StuckJobRequeueService가 PENDING 초안을 3분 뒤 다시 보낸다(기존과 같은 복구).
- * 잡고 있는 동안에는 그 서비스가 이 초안을 건드리지 않는다(isHolding).
+ * 잡고 있는 동안과 내보낸 뒤 3분 동안은 그 서비스가 이 초안을 건드리지 않는다(isHolding).
  */
 @Component
 public class AutoDraftPacer {
@@ -53,7 +55,11 @@ public class AutoDraftPacer {
     private final DraftJobQueue draftJobQueue;
     private final MeterRegistry meterRegistry;
     private final Clock clock;
-    private final ConcurrentLinkedDeque<Held> held = new ConcurrentLinkedDeque<>();
+    // 용량을 정한 덱이라 여러 분석 스레드가 동시에 넣어도 상한을 넘지 않는다(offerLast가 확인과 추가를 한 번에 한다).
+    private final LinkedBlockingDeque<Held> held = new LinkedBlockingDeque<>(CAPACITY);
+    // 방금 내보낸 초안 → 내보낸 시각. 행의 updatedAt은 만든 시각 그대로라 오래 잡아 둔 초안은 내보낸 순간 이미
+    // "3분 넘은 PENDING"이다. 내보낸 뒤 PENDING_AFTER 동안은 StuckJobRequeueService가 다시 보내지 않게 한다.
+    private final Map<Long, Instant> recentlyReleased = new ConcurrentHashMap<>();
     // tick은 한 스레드(스케줄러, fixedDelay)에서만 돈다. 앞서 내보낸 자동 초안.
     private volatile Long released;
 
@@ -81,33 +87,41 @@ public class AutoDraftPacer {
 
     /**
      * 방금 저장한 자동 초안을 맡긴다. 분석 스레드에서 불리므로 DB를 읽지 않고 바로 돌아온다.
-     * 잡아 둔 수가 상한이면 TaskRejectedException — 부르는 쪽이 초안을 지운다(DraftJobQueue와 같은 약속).
+     * 잡아 둔 수가 상한이면 TaskRejectedException을 던진다. 부르는 쪽이 초안을 지운다(DraftJobQueue와 같은 약속).
      */
     public void submit(Long draftId) {
         if (!enabled) {
             draftJobQueue.enqueue(draftId);
             return;
         }
-        if (held.size() >= CAPACITY) {
+        if (!held.offerLast(new Held(draftId, clock.instant()))) {
             skipped("full").increment();
             throw new TaskRejectedException("자동 초안 대기가 가득 참");
         }
-        held.addLast(new Held(draftId, clock.instant()));
     }
 
-    /** StuckJobRequeueService가 일부러 잡아 둔 초안을 멈춘 작업으로 보고 먼저 보내지 않게 한다. */
+    /**
+     * StuckJobRequeueService가 일부러 잡아 둔 초안을 멈춘 작업으로 보고 먼저 보내지 않게 한다.
+     * 내보낸 뒤 PENDING_AFTER 동안도 참이다. 내보낸 시각부터 다른 초안과 같은 3분 기준을 쓴다.
+     */
     public boolean isHolding(Long draftId) {
+        Instant releasedAt = recentlyReleased.get(draftId);
+        if (releasedAt != null && clock.instant().isBefore(releasedAt.plus(StuckJobRequeueService.PENDING_AFTER))) {
+            return true;
+        }
         return held.stream().anyMatch(h -> h.draftId().equals(draftId));
     }
 
     /** 한 번에 최대 하나만 내보낸다. 최대 대기를 넘긴 초안이 여러 개여도 5초에 하나씩 나간다. */
     @Scheduled(fixedDelayString = "${app.auto-draft.pacing.interval-ms:5000}")
     public void tick() {
+        Instant now = clock.instant();
+        recentlyReleased.values().removeIf(at -> !now.isBefore(at.plus(StuckJobRequeueService.PENDING_AFTER)));
         Held head = held.peekFirst();
         if (head == null) {
             return;
         }
-        Duration waited = Duration.between(head.since(), clock.instant());
+        Duration waited = Duration.between(head.since(), now);
         boolean timedOut = waited.compareTo(MAX_HOLD) >= 0;
         try {
             if (!timedOut && (previousStillRunning() || analysesOutstanding())) {
@@ -118,6 +132,8 @@ public class AutoDraftPacer {
             log.warn("자동 초안 내보내기 확인 실패: {}", e.getClass().getSimpleName());
             return;
         }
+        // 목록에서 빼기 전에 먼저 표시한다. StuckJobRequeueService가 후보를 읽은 뒤 거르기 전에 꺼내도 isHolding이 참이다.
+        recentlyReleased.put(head.draftId(), now);
         held.pollFirst();
         release(head, waited, timedOut);
     }
@@ -141,6 +157,7 @@ public class AutoDraftPacer {
                 log.info("TripDraft {} 자동 초안: 분석이 계속돼 최대 대기({}분) 뒤 보냄", draftId, MAX_HOLD.toMinutes());
             }
         } catch (TaskRejectedException e) {
+            recentlyReleased.remove(draftId);
             skipped("rejected").increment();
             try {
                 tripDraftRepository.deleteById(draftId);
@@ -149,7 +166,8 @@ public class AutoDraftPacer {
             }
             log.warn("TripDraft {} 자동 초안 대기열이 가득 차 건너뜀", draftId);
         } catch (RuntimeException e) {
-            // 행은 PENDING으로 남고 더 이상 잡고 있지 않으므로 StuckJobRequeueService가 3분 뒤 다시 보낸다.
+            // 대기열에 들어가지 않았으니 표시를 지운다. 행은 PENDING으로 남아 StuckJobRequeueService가 다음 차례에 다시 보낸다.
+            recentlyReleased.remove(draftId);
             log.error("TripDraft {} 자동 초안 보내기 실패", draftId, e);
         }
     }

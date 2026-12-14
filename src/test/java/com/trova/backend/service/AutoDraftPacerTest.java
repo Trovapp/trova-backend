@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -68,7 +70,7 @@ class AutoDraftPacerTest {
     }
 
     @Test
-    void 분석이_끝나면_내보내고_더_이상_잡고_있지_않다() {
+    void 분석이_끝나면_내보내고_잡아_둔_시간을_기록한다() {
         analysesOutstanding(1);
         pacer.submit(10L);
         pacer.tick();
@@ -78,7 +80,6 @@ class AutoDraftPacerTest {
         pacer.tick();
 
         assertThat(queue.received).containsExactly(10L);
-        assertThat(pacer.isHolding(10L)).isFalse();
         assertThat(meterRegistry.get("trova.auto_draft.wait").tag("result", "quiet").timer().totalTime(TimeUnit.SECONDS))
                 .isEqualTo(40.0);
     }
@@ -149,6 +150,76 @@ class AutoDraftPacerTest {
     }
 
     @Test
+    void 오래_잡아_둔_뒤_내보낸_초안은_3분_동안_멈춘_작업으로_다시_보내지_않게_한다() {
+        // 행의 updatedAt은 만든 시각 그대로라 내보낸 순간 이미 3분 넘은 PENDING이다(T90 검증 지적).
+        analysesOutstanding(3);
+        pacer.submit(10L);
+        clock.advance(AutoDraftPacer.MAX_HOLD);
+        pacer.tick();
+        assertThat(queue.received).containsExactly(10L);
+
+        clock.advance(StuckJobRequeueService.PENDING_AFTER.minusSeconds(1));
+        assertThat(pacer.isHolding(10L)).isTrue();
+
+        clock.advance(Duration.ofSeconds(1));
+        assertThat(pacer.isHolding(10L)).isFalse();
+    }
+
+    @Test
+    void 대기열에_넣는_순간에도_다시_보내기_대상에서_빠져_있다() {
+        // StuckJobRequeueService가 후보를 읽은 뒤 거르기 전에 tick이 꺼내도 두 쪽이 다 보내지 않게 한다.
+        queue.onEnqueue = id -> assertThat(pacer.isHolding(id)).isTrue();
+        pacer.submit(10L);
+
+        pacer.tick();
+
+        assertThat(queue.received).containsExactly(10L);
+    }
+
+    @Test
+    void 보내기에_실패한_초안은_바로_다시_보내기_대상이_된다() {
+        queue.fail = true;
+        pacer.submit(10L);
+
+        pacer.tick();
+
+        assertThat(pacer.isHolding(10L)).isFalse();
+    }
+
+    @Test
+    void 여러_스레드가_동시에_넣어도_상한을_넘지_않는다() throws Exception {
+        analysesOutstanding(1);
+        int threadsCount = 8;
+        int perThread = 20;
+        ExecutorService threads = Executors.newFixedThreadPool(threadsCount);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Long> accepted = Collections.synchronizedList(new ArrayList<>());
+        try {
+            for (int t = 0; t < threadsCount; t++) {
+                long base = t * 1000L;
+                threads.submit(() -> {
+                    start.await();
+                    for (long i = 0; i < perThread; i++) {
+                        try {
+                            pacer.submit(base + i);
+                            accepted.add(base + i);
+                        } catch (TaskRejectedException ignored) {
+                            // 상한을 넘은 것은 거절된다.
+                        }
+                    }
+                    return null;
+                });
+            }
+            start.countDown();
+        } finally {
+            threads.shutdown();
+            assertThat(threads.awaitTermination(5, TimeUnit.SECONDS)).isTrue();
+        }
+
+        assertThat(accepted).hasSize(AutoDraftPacer.CAPACITY);
+    }
+
+    @Test
     void 잡아_둔_수가_상한이면_거절하고_건너뜀을_센다() {
         analysesOutstanding(1);
         for (long id = 1; id <= AutoDraftPacer.CAPACITY; id++) {
@@ -212,12 +283,19 @@ class AutoDraftPacerTest {
         final List<Long> received = new ArrayList<>();
         final Map<Long, TripDraftStatus> statuses = new HashMap<>();
         boolean reject;
+        boolean fail;
+        Consumer<Long> onEnqueue = id -> {
+        };
         int maxRunning;
 
         @Override
         public synchronized void enqueue(Long draftId) {
+            onEnqueue.accept(draftId);
             if (reject) {
                 throw new TaskRejectedException("가득 참");
+            }
+            if (fail) {
+                throw new IllegalStateException("broker");
             }
             received.add(draftId);
             statuses.put(draftId, TripDraftStatus.PROCESSING);
