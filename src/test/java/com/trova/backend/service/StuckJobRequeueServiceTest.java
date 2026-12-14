@@ -35,6 +35,7 @@ class StuckJobRequeueServiceTest {
     private final ShareJobQueue shareJobQueue = mock(ShareJobQueue.class);
     private final DraftJobQueue draftJobQueue = mock(DraftJobQueue.class);
     private final ReplanJobQueue replanJobQueue = mock(ReplanJobQueue.class);
+    private final AutoDraftPacer autoDraftPacer = mock(AutoDraftPacer.class);
     private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     private StuckJobRequeueService service;
 
@@ -44,7 +45,18 @@ class StuckJobRequeueServiceTest {
         when(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(any(), any(), any())).thenReturn(List.of());
         when(tripReplanJobRepository.findIdsByStatusAndUpdatedAtBetween(any(), any(), any())).thenReturn(List.of());
         service = new StuckJobRequeueService(processingJobRepository, tripDraftRepository, tripReplanJobRepository,
-                shareJobQueue, draftJobQueue, replanJobQueue, meterRegistry);
+                shareJobQueue, draftJobQueue, replanJobQueue, autoDraftPacer, meterRegistry);
+    }
+
+    @Test
+    void 자동_초안_줄에서_잡아_둔_초안은_멈춘_작업으로_보내지_않는다() {
+        when(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(eq(TripDraftStatus.PENDING), any(), any())).thenReturn(List.of(3L, 4L));
+        when(autoDraftPacer.isHolding(3L)).thenReturn(true);
+
+        assertThat(service.requeueStuckJobs(NOW)).isEqualTo(1);
+
+        verify(draftJobQueue, never()).enqueue(3L);
+        verify(draftJobQueue).enqueue(4L);
     }
 
     private double requeued(String queue) {

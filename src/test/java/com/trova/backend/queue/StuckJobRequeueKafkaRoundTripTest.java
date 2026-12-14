@@ -5,6 +5,7 @@ import com.trova.backend.entity.TripDraftStatus;
 import com.trova.backend.repository.ProcessingJobRepository;
 import com.trova.backend.repository.TripDraftRepository;
 import com.trova.backend.repository.TripReplanJobRepository;
+import com.trova.backend.service.AutoDraftPacer;
 import com.trova.backend.service.PlaceExtractionService;
 import com.trova.backend.service.StuckJobRequeueService;
 import com.trova.backend.service.TripPlannerService;
@@ -154,7 +155,7 @@ class StuckJobRequeueKafkaRoundTripTest {
                 KafkaDraftJobQueue draftJobQueue, KafkaReplanJobQueue replanJobQueue
         ) {
             return new StuckJobRequeueService(processingJobRepository, tripDraftRepository, tripReplanJobRepository,
-                    shareJobQueue, draftJobQueue, replanJobQueue, new SimpleMeterRegistry());
+                    shareJobQueue, draftJobQueue, replanJobQueue, mock(AutoDraftPacer.class), new SimpleMeterRegistry());
         }
     }
 

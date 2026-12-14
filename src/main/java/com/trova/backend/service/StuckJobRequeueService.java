@@ -52,6 +52,7 @@ public class StuckJobRequeueService {
     private final ShareJobQueue shareJobQueue;
     private final DraftJobQueue draftJobQueue;
     private final ReplanJobQueue replanJobQueue;
+    private final AutoDraftPacer autoDraftPacer;
     private final Map<String, Counter> counters = new ConcurrentHashMap<>();
     private final MeterRegistry meterRegistry;
     // "share:12" → 다시 보낸 시각. 정리기 기준(15분)을 넘긴 기록은 지운다.
@@ -60,8 +61,9 @@ public class StuckJobRequeueService {
     public StuckJobRequeueService(
             ProcessingJobRepository processingJobRepository, TripDraftRepository tripDraftRepository,
             TripReplanJobRepository tripReplanJobRepository, ShareJobQueue shareJobQueue, DraftJobQueue draftJobQueue,
-            ReplanJobQueue replanJobQueue, MeterRegistry meterRegistry
+            ReplanJobQueue replanJobQueue, AutoDraftPacer autoDraftPacer, MeterRegistry meterRegistry
     ) {
+        this.autoDraftPacer = autoDraftPacer;
         this.processingJobRepository = processingJobRepository;
         this.tripDraftRepository = tripDraftRepository;
         this.tripReplanJobRepository = tripReplanJobRepository;
@@ -96,6 +98,8 @@ public class StuckJobRequeueService {
         shares.addAll(processingJobRepository.findIdsByStatusAndUpdatedAtBetween(JobStatus.PROCESSING, giveUp, processingBefore));
         List<Long> drafts = new ArrayList<>(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(TripDraftStatus.PENDING, giveUp, pendingBefore));
         drafts.addAll(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(TripDraftStatus.PROCESSING, giveUp, processingBefore));
+        // 분석이 몰려 일부러 잡아 둔 자동 초안은 멈춘 게 아니다(T90). 재시작으로 잡은 목록이 사라지면 그때 여기서 다시 보낸다.
+        drafts.removeIf(autoDraftPacer::isHolding);
         List<Long> replans = new ArrayList<>(tripReplanJobRepository.findIdsByStatusAndUpdatedAtBetween(JobStatus.PENDING, giveUp, pendingBefore));
         replans.addAll(tripReplanJobRepository.findIdsByStatusAndUpdatedAtBetween(JobStatus.PROCESSING, giveUp, processingBefore));
 

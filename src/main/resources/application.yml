@@ -138,6 +138,9 @@ app:
   # 영상 분석이 끝나면 일정 초안을 자동으로 만들지(#136). 문제가 생기면 끌 수 있게 설정으로 둔다.
   auto-draft:
     enabled: ${AUTO_DRAFT_ENABLED:true}
+    # 영상 분석이 도는 동안 자동 초안을 잡아 뒀다가 하나씩 보낸다(T90, ADR 0074). 끄면 예전처럼 바로 보낸다.
+    pacing:
+      enabled: ${AUTO_DRAFT_PACING_ENABLED:true}
   # 다른 사용자가 같은 영상을 공유하면 분석은 한 번만(#601, ADR 0067) — 진행 중이면 합류, 최근 성공 결과는 이 기간 재사용.
   analysis-reuse:
     enabled: ${ANALYSIS_REUSE_ENABLED:true}
