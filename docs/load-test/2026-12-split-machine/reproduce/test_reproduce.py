@@ -6,8 +6,32 @@ import json
 import unittest
 
 import egress_gate
+import harness
 import make_tokens
 import sampler
+
+
+class HarnessTest(unittest.TestCase):
+    def test_compose는_구성과_외부_환경_파일_두_개로_띄운다(self):
+        cmd = harness.compose_cmd("b", "fake")
+        self.assertEqual(cmd[:2], ["docker", "compose"])
+        self.assertIn("trova-t89", cmd)
+        files = [cmd[i + 1] for i, x in enumerate(cmd) if x == "--env-file"]
+        self.assertTrue(files[0].endswith("b.env") and files[1].endswith("external-fake.env"))
+
+    def test_비밀값_파일은_허용된_세_이름만_받는다(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "secrets.env"
+            p.write_text("GEMINI_API_KEY=x\nKAKAO_REST_API_KEY=y\nGOOGLE_PLACES_API_KEY=z\n", encoding="utf-8")
+            harness.check_secrets(p)
+            p.write_text("GEMINI_API_KEY=x\nKAKAO_REST_API_KEY=\nGOOGLE_PLACES_API_KEY=z\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                harness.check_secrets(p)
+            p.write_text("GEMINI_API_KEY=x\nKAKAO_REST_API_KEY=y\nGOOGLE_PLACES_API_KEY=z\nOTHER=w\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                harness.check_secrets(p)
 
 
 class GateTest(unittest.TestCase):
