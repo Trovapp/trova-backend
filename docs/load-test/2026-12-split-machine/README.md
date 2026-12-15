@@ -1,7 +1,7 @@
 # 분리 부하 시험 (T89): 서버는 Windows 노트북, 부하는 맥
 
 계획과 기준은 [PRD.md](PRD.md)(2026-12-15 확정). 이 폴더는 1단계(시험 환경 세우기)까지다. 측정과 해결책 비교는 다음 작업이다.
-실행 방법은 [reproduce/README.md](reproduce/README.md).
+실행 방법은 [reproduce/README.md](reproduce/README.md). 2단계 구성 A 측정 분석(초안)은 [results.md](results.md).
 
 ## 시험 서버 기계 (2026-12-15 기록)
 

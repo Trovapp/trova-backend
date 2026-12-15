@@ -1,0 +1,3 @@
+# 큰 기록은 gzip -9 -c로 만든 압축본(.gz)만 커밋한다. 원본은 측정 중 샘플러·앱이 계속 쓰므로 레포에 넣지 않는다(report.py는 .gz를 읽는다).
+20261215-2036-a-real/server-samples.jsonl
+20261215-2036-a-real/evidence/gc.log
