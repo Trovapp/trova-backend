@@ -9,9 +9,10 @@ usage:
                                         [--parts check,compare,stages] [--stages 10,20,30] [--cooldown 20] [--no-analysis]
                                         [--alt-ratio 0] [--google-cap 80]
   2차(웹 요청만): run ... --out <raw-web 폴더> --parts stages --stages 50,75,100 --cooldown 30 --no-analysis
-  3차(대안 찾기 포함, 장소 넓힘): seed ... --place-pool-days 3650 --place-pool-max 60
+  3차(대안 찾기 포함, 장소는 2차와 같은 4곳): seed ...
                                  run ... --out <raw-alt 폴더> --parts stages --stages 50,75,100 --cooldown 30 --no-analysis
-                                         --alt-ratio 0.15 --google-cap 600
+                                         --alt-ratio 0.15 --google-cap 400
+  장소를 넓히려면 seed에 --place-pool-days, --place-pool-max를 준다. 3차 때는 조건을 갖춘 장소가 4곳뿐이라 쓰지 않았다.
   python3 run_prod_capacity.py report   --out <결과 폴더>
   python3 run_prod_capacity.py cleanup  --env-file <운영 DB 환경 파일>
 
@@ -65,7 +66,7 @@ MEM_AVAIL_MIN_KIB = 80 * 1024
 SWAP_DROP_MAX_KIB = 200 * 1024
 GEMINI_MAX_ATTEMPTS = 150
 # GCP는 예산 1달러를 넘으면 결제가 끊겨 운영 장소 검색이 멈춘다(매니저 지시 2026-12-15). 대안 찾기는 캐시 없이 Google 근처 검색을 부른다.
-# 3차는 --google-cap 600으로 올린다(사용자 허락: Nearby Search Pro 월 5,000건 무료 안, README "3차").
+# 3차는 --google-cap 400으로 올렸다. 이번 달 근처 검색 459건에 더해도 Enterprise 무료 월 1,000건 안이다(README "3차").
 GOOGLE_MAX_CALLS = 80
 # 대안 찾기 비율 기본값. 측정 전에 0으로 바꿨다(2026-12-15 02:06 KST, 매니저 지시: Google 상한을 올리지 않고 대안 찾기를 뺀다).
 # 3차는 --alt-ratio 0.15(T88 원래 비율)로 넘긴다.
