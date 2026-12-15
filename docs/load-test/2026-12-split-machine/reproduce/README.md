@@ -15,7 +15,7 @@ PRD는 [../PRD.md](../PRD.md), 기계 사양과 정한 구성 크기는 [../READ
 | `egress_gate.py` | real 모드 관문: Gemini·Google·카카오 호출을 세고 실제 서버로 보낸다. Gemini 429 한 건이면 Gemini 정지, Google은 상한까지만 |
 | `seed.sql` | 합성 데이터(크기는 psql 변수). 사진·요약이 이미 저장된 장소를 여행이 돌려 써서 조회는 외부 API를 부르지 않는다(T91과 같은 조건) |
 | `make_tokens.py` | 시험 앱 전용 JWT(맥·Windows 어디서나). 비밀값은 격리용이며 운영 값이 아니다 |
-| `k6/run_mac.sh` | 맥: ping 100회, 맥 CPU 기록, S1~S4 실행 |
+| `k6/run_mac.sh` | 맥: 기본 지연(health 100회), 맥 CPU 기록, S1~S4 실행 |
 | `k6/s2_crowd.js`, `k6/s3_analysis.js` | S2 몰림, S3 동시 분석. S1은 T91 `flow.js`를 그대로 쓴다 |
 | `test_reproduce.py` | Docker 없이 도는 확인(`python -m unittest test_reproduce`). 메트릭 설정은 앱 JAR의 Spring으로 묶어 본다 |
 | `MetricsBindingCheck.java` | 위 확인이 쓰는 작은 Java 파일(앱 코드 아님, JAR 안 Spring Boot 라이브러리로 실행) |
@@ -72,6 +72,8 @@ python $R/harness.py down
   | bookmarks | 512 | 5,120 | 5,250(사용자마다 7) |
   | bookmark_folders | 106 | 1,060 | 750(사용자마다 1) |
 - 결과: `docs/load-test/2026-12-split-machine/raw/<시각>-<구성>-<외부>/`(meta.json, seed-output.txt, evidence/gc.log, gate/requests.jsonl, server-samples.jsonl, pg-queries.jsonl, k6-check-u1.*). 인증서는 레포 밖 `%LOCALAPPDATA%/trova-t89/`.
+- seed-output.txt 등 harness가 쓰는 글 파일은 모두 UTF-8이다(psql 출력도 UTF-8로 받아 그대로 쓴다). Windows PowerShell 5.1의 `Get-Content`는 코드페이지로 읽어 한글이 깨져 보이므로 `Get-Content -Encoding utf8 <파일>`로 연다.
+- seed 열 검사: `test_reproduce.py`의 `SeedSchemaTest`가 `src/main/java/.../entity`를 읽어 표마다 NOT NULL 열(`nullable = false`, 기본형 필드, 생성되지 않는 `@Id`, `@ElementCollection`의 조인 열·`@OrderColumn`·임베더블 필드)을 모으고, seed.sql의 모든 INSERT가 그 열을 채우는지 본다. 한계: 필드 위 어노테이션과 한 줄 필드 선언만 읽는다. `@MappedSuperclass`·`@Embedded`·상속, DB 기본값·CHECK·외래 키 대상 존재, 엔티티 밖 DDL은 보지 않는다. 모르는 열 검사는 표를 가리지 않고 엔티티 전체 열 이름과 비교한다. 그래서 통과해도 실제 seed는 Docker에서 한 번 돌려 봐야 한다.
 - 샘플러 단계 이름: 결과 폴더의 `stage.txt`를 고치면 다음 줄부터 바뀐다(맥 단계와 맞추기용).
 - 지표 화면: Prometheus `http://127.0.0.1:19390`(이 노트북에서만). 예: `hikaricp_connections_pending`, `rate(hikaricp_connections_acquire_seconds_sum[30s]) / rate(hikaricp_connections_acquire_seconds_count[30s])`, `rate(jvm_gc_pause_seconds_sum[30s])`.
 - 쿼리 실행 계획: `docker exec -it trova-t89-db-1 psql -U loadtest -d loadtest` 안에서 `EXPLAIN (ANALYZE, BUFFERS) ...`.
@@ -104,7 +106,7 @@ bash run_mac.sh --base $BASE --scenario s4
 ```
 
 - 맥 CPU: `top`을 2초마다 `mac-cpu.log`에 남기고 끝에 80% 넘은 표본 수를 `summary.txt`에 적는다. 넘은 구간 결과는 믿지 않는다.
-- 기본 지연: 시작할 때 `ping -c 100 -i 0.2`를 `ping.txt`에 남긴다.
+- 기본 지연: 시작할 때 curl로 `/actuator/health`를 100회(0.2초 간격) 불러 `time_connect`·`time_total`의 p50·p95·최대를 `latency.txt`에 남긴다(원본은 `latency-raw.txt`). Windows 방화벽이 ICMP를 막아 ping은 100% 손실이므로 `ping.txt`는 참고용이고, ping이 실패해도 계속한다.
 - 사용자 번호: S1·S2는 1번부터, S3는 `--offset 280` 다음부터(흐름 사용자와 겹치지 않게). seed 사용자 수를 바꾸면 `--users`도 같이 준다.
 - S3 영상: 기본 T83 목록(`docs/memory-diet/07-memory-aware-limits/reproduce/urls.txt`). 회차마다 `--url-start`를 바꿔 같은 영상의 7일 재사용(ADR 0067)을 피한다. `reused=`가 0이 아니면 그 회차는 분석을 안 한 것이다.
 - Gemini 429: 서버 관문이 Gemini를 멈추고, 맥 쪽은 `ai_quota=`가 1 이상이면 다음 회차를 멈춘다. 분석 부하는 다음 초기화(KST 17시) 뒤에 이어 간다(PRD 11절). 관문 정지 풀기는 Windows에서 사람이 판단한 뒤 `Invoke-RestMethod -Method Post http://127.0.0.1:19383/resume-gemini`.

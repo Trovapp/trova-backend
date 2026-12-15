@@ -4,7 +4,8 @@
 #   bash run_mac.sh --base http://<Windows IP>:18080 --scenario s1|s2|s3|s4 [옵션]
 #
 # 하는 일
-#   1. 기본 지연: ping 100회(0.2초 간격) → ping.txt
+#   1. 기본 지연: curl로 /actuator/health 100회(0.2초 간격, time_connect·time_total) → latency.txt(p50·p95·최대).
+#      ping 100회도 ping.txt에 남기지만 참고용이며 실패해도 계속한다(Windows 방화벽이 ICMP를 막는다).
 #   2. 맥 CPU: top을 2초마다 → mac-cpu.log(시각, user, sys, idle). 끝나면 이 스크립트가 띄운 top만 끈다.
 #      idle이 20% 아래(맥 CPU 80% 넘음)인 표본 수를 summary.txt에 적는다. 그 구간 결과는 믿지 않는다(PRD 3절).
 #   3. 토큰: make_tokens.py로 레포 밖 폴더(--private, 기본 ~/.trova-t89)에 만든다(seed 규칙과 같아 DB를 읽지 않음).
@@ -60,9 +61,25 @@ curl -s -m 5 -o /dev/null -w '%{http_code}' "$BASE/actuator/health" | grep -q 20
 
 say "시작: $SCENARIO, 서버 $BASE, 결과 $OUT"
 { sysctl -n machdep.cpu.brand_string; sysctl -n hw.ncpu; sysctl -n hw.memsize; sw_vers -productVersion; k6 version; } > "$OUT/mac-info.txt" 2>&1
-say "ping 100회"
-ping -c 100 -i 0.2 "$HOST" > "$OUT/ping.txt" 2>&1
-tail -2 "$OUT/ping.txt" | tee -a "$SUMMARY"
+say "기본 지연: /actuator/health 100회"
+for _ in $(seq 1 100); do
+  curl -s -m 5 -o /dev/null -w '%{time_connect} %{time_total}\n' "$BASE/actuator/health" || echo "fail fail"
+  sleep 0.2
+done > "$OUT/latency-raw.txt"
+python3 - "$OUT/latency-raw.txt" > "$OUT/latency.txt" <<'PY'
+import sys
+rows = [l.split() for l in open(sys.argv[1]) if l.strip()]
+ok = [(float(a) * 1000, float(b) * 1000) for a, b in rows if a != "fail"]
+print(f"health {len(rows)}회 중 성공 {len(ok)}회 (ms)")
+for i, name in ((0, "time_connect"), (1, "time_total")):
+    v = sorted(x[i] for x in ok)
+    if v:
+        pick = lambda q: v[min(len(v) - 1, int(q * len(v)))]
+        print(f"{name} p50 {pick(0.5):.1f} p95 {pick(0.95):.1f} 최대 {v[-1]:.1f}")
+PY
+tee -a "$SUMMARY" < "$OUT/latency.txt"
+# ping은 참고용. Windows 방화벽이 ICMP를 막으면 100% 손실이라 실패해도 계속한다.
+ping -c 100 -i 0.2 -t 30 "$HOST" > "$OUT/ping.txt" 2>&1 || say "ping 실패(ICMP 차단일 수 있음), latency.txt를 쓴다"
 
 # 맥 CPU 기록(2초마다). 이 스크립트가 띄운 top과 읽는 쪽만 끈다.
 ( top -l 0 -s 2 -n 0 | while IFS= read -r line; do
