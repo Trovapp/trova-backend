@@ -17,6 +17,16 @@ python3 $D/reproduce/run_prod_capacity.py report --out $D/raw
 python3 $D/reproduce/run_prod_capacity.py cleanup --env-file <운영 DB 환경 파일>
 ```
 
+2차(분석 없이 웹 요청만, 50 → 75 → 100명, 단계 사이 30초). 1차 `raw/`를 덮어쓰지 않게 `raw-web/`에 쓴다.
+
+```bash
+python3 $D/reproduce/run_prod_capacity.py seed --env-file <운영 DB 환경 파일>
+python3 $D/reproduce/run_prod_capacity.py run --env-file <운영 DB 환경 파일> --ssh-key <키> --ssh-host <user@운영 서버> \
+    --public-base https://<운영 서버> --out $D/raw-web --private <레포 밖 임시 폴더> \
+    --parts stages --stages 50,75,100 --cooldown 30 --no-analysis
+python3 $D/reproduce/run_prod_capacity.py cleanup --env-file <운영 DB 환경 파일>
+```
+
 | 파일 | 무엇 |
 |---|---|
 | `run_prod_capacity.py` | 토큰(서버 안에서 생성), 터널, 서버 샘플러(2초), 구간 실행·판정·즉시 중단, 로그 수집, 요약 |
@@ -25,4 +35,4 @@ python3 $D/reproduce/run_prod_capacity.py cleanup --env-file <운영 DB 환경 �
 | `sql/precheck.sql` | 시작 전 확인 쿼리 |
 
 - 측정 중 `Ctrl-C`로 멈춰도 터널을 닫고 토큰 파일을 지운 뒤 그때까지의 `meta.json`을 남긴다.
-- `--parts check,compare,stages`로 구간을 고를 수 있다.
+- `--parts check,compare,stages`로 구간을 고를 수 있다. `--stages`는 단계별 사용자 수, `--cooldown`은 단계 사이 쉬는 초, `--no-analysis`는 공유를 보내지 않는다(판정에서 분석 기준이 빠진다).

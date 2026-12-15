@@ -6,7 +6,8 @@ usage:
   python3 run_prod_capacity.py seed     --env-file <운영 DB 환경 파일>
   python3 run_prod_capacity.py run      --env-file <운영 DB 환경 파일> --ssh-key <키> --ssh-host <user@host>
                                         --public-base <https://운영 주소> --out <결과 폴더> --private <레포 밖 임시 폴더>
-                                        [--parts check,compare,stages]
+                                        [--parts check,compare,stages] [--stages 10,20,30] [--cooldown 20] [--no-analysis]
+  2차(웹 요청만): run ... --out <raw-web 폴더> --parts stages --stages 50,75,100 --cooldown 30 --no-analysis
   python3 run_prod_capacity.py report   --out <결과 폴더>
   python3 run_prod_capacity.py cleanup  --env-file <운영 DB 환경 파일>
 
@@ -547,13 +548,19 @@ class Run:
         return row
 
     def run(self, parts):
+        stages = [int(x) for x in self.a.stages.split(',')]
+        cooldown = self.a.cooldown
+        no_analysis = self.a.no_analysis
+        self.meta['options'] = {'parts': sorted(parts), 'stages': stages, 'cooldown_s': cooldown, 'no_analysis': no_analysis,
+                                'stage_seconds': STAGE_SECONDS, 'alt_ratio': ALT_RATIO}
         sql = (HERE / 'sql' / 'precheck.sql').read_text(encoding='utf-8')
         self.meta['precheck_at_start'] = {r[0]: r[1] for r in query(self.a.env_file, sql) if len(r) >= 2}
         pre = self.meta['precheck_at_start']
         if pre.get('jobs_in_progress') != '0' or int(pre.get('cached_place_pool') or 0) < prod_db.MIN_PLACE_POOL:
             raise RuntimeError(f'시작 조건 아님: 진행 중 작업 {pre.get("jobs_in_progress")}, 캐시 장소 {pre.get("cached_place_pool")}')
         self.save()
-        self.pick_videos()  # 토큰을 만들기 전에 고른다(12-15 첫 실행은 여기서 멈춰 토큰 파일이 남았다)
+        if not no_analysis:
+            self.pick_videos()  # 토큰을 만들기 전에 고른다(12-15 첫 실행은 여기서 멈춰 토큰 파일이 남았다)
         try:
             flow_tokens, self.share_tokens, users = mint_tokens(self.ssh, self.a.env_file, self.private)
         except BaseException:
@@ -573,7 +580,7 @@ class Run:
                 if row['stop_condition'] or row['fails']:
                     self.meta['stopped'] = f'확인 실행에서 멈춤: {row["stop_condition"] or row["fails"]}'
                     return
-                time.sleep(COOLDOWN)
+                time.sleep(cooldown)
             if 'compare' in parts:
                 self.meta['compare'] = []
                 for label, base, public in (('cmp-public-u10', self.a.public_base, True), ('cmp-tunnel-u10', tunnel_base, False)):
@@ -583,17 +590,19 @@ class Run:
                     if row['stop_condition']:
                         self.meta['stopped'] = f'{label}에서 즉시 중단: {row["stop_condition"]}'
                         return
-                    time.sleep(COOLDOWN)
+                    time.sleep(cooldown)
             if 'stages' in parts:
-                for n in STAGES:
-                    row = self.segment(f'stage-u{n}', n, STAGE_SECONDS, tunnel_base, False, min(n // 10, MAX_SHARES))
+                for n in stages:
+                    # --no-analysis: 공유를 보내지 않아 Gemini를 부르지 않는다(2차 측정, 웹 요청 한계만 본다)
+                    shares = 0 if no_analysis else min(n // 10, MAX_SHARES)
+                    row = self.segment(f'stage-u{n}', n, STAGE_SECONDS, tunnel_base, False, shares)
                     self.meta['stages'].append(row)
                     self.save()
                     if not row['passed']:
                         self.meta['stopped'] = f'{n}명에서 멈춤: ' + '; '.join(row['fails'] + ([row['stop_condition']] if row['stop_condition'] else []))
                         break
                     self.sampler.label = f'cooldown-u{n}'
-                    time.sleep(COOLDOWN)
+                    time.sleep(cooldown)
                 passed = [r['users'] for r in self.meta['stages'] if r['passed']]
                 self.meta['max_users_passed'] = max(passed) if passed else 0
         finally:
@@ -636,7 +645,8 @@ class Run:
             r = self.ssh.run(f"journalctl -u trova-backend --since @{start} --until @{end} --no-pager | grep -c -- '{pat}' || true", timeout=120)
             counts[k] = int((r.stdout.strip() or '0').splitlines()[-1])
         self.meta['app_log_counts'] = {'since_epoch': start, 'until_epoch': end, **counts}
-        errs = self.ssh.run(f"journalctl -u trova-backend --since @{start} --until @{end} --no-pager | grep -E ' (ERROR|WARN) ' | tail -n 300 || true", timeout=120).stdout
+        # -o cat: journald 머리(시각·호스트 이름)를 빼고 앱 줄만 남긴다
+        errs = self.ssh.run(f"journalctl -u trova-backend --since @{start} --until @{end} --no-pager -o cat | grep -E ' (ERROR|WARN) ' | tail -n 300 || true", timeout=120).stdout
         (self.out / 'app-log-warn-error-masked.txt').write_text(self.mask(errs), encoding='utf-8')
 
     def all_rows(self):
@@ -727,6 +737,9 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--private')
     ap.add_argument('--parts', default='check,compare,stages')
+    ap.add_argument('--stages', default=','.join(str(n) for n in STAGES), help='단계별 사용자 수, 예: 50,75,100')
+    ap.add_argument('--cooldown', type=int, default=COOLDOWN, help='단계 사이 쉬는 초')
+    ap.add_argument('--no-analysis', action='store_true', help='영상 분석(공유)을 보내지 않는다. 판정에서 분석 기준이 빠진다')
     a = ap.parse_args()
     if a.cmd == 'precheck':
         sql = (HERE / 'sql' / 'precheck.sql').read_text(encoding='utf-8')
