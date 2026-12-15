@@ -1,6 +1,7 @@
 package com.trova.backend.limits;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.core.io.FileSystemResource;
@@ -9,6 +10,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 
@@ -103,7 +105,10 @@ class HeavyWorkLimitsYamlTest {
     /** 대기 줄 기본값 100(#619 T69 수정 2, 400은 비교 측정 뒤 되돌림) — 코드의 @Value 기본값도 운영 설정과 같아야 한다. */
     @Test
     void API_입장_제한_대기_줄_기본값은_코드에서도_100이다() {
-        Constructor<?> constructor = ApiAdmissionFilter.class.getConstructors()[0];
+        // Spring이 쓰는 생성자(@Autowired). 다른 생성자는 테스트용(빈 시간 추천 전용 칸 없음).
+        Constructor<?> constructor = Arrays.stream(ApiAdmissionFilter.class.getConstructors())
+                .filter(candidate -> candidate.isAnnotationPresent(Autowired.class))
+                .findFirst().orElseThrow();
         String maxQueueDefault = null;
         for (Parameter parameter : constructor.getParameters()) {
             Value value = parameter.getAnnotation(Value.class);
@@ -113,5 +118,27 @@ class HeavyWorkLimitsYamlTest {
         }
 
         assertThat(maxQueueDefault).isEqualTo("${app.admission.max-queue:100}");
+    }
+
+    /** 빈 시간 추천 묶기·동시 검색·전용 칸(T92, ADR 0075) — 각각 환경 변수로 끌 수 있어야 전후 측정과 되돌리기를 할 수 있다. */
+    @Test
+    void 빈_시간_추천_설정은_각각_환경_변수로_끌_수_있다() {
+        YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
+        yaml.setResources(new FileSystemResource("src/main/resources/application.yml"));
+        Properties props = yaml.getObject();
+
+        assertThat(props).isNotNull();
+        assertThat(props.getProperty("app.gap-recommendations.coalesce.enabled"))
+                .isEqualTo("${APP_GAP_COALESCE_ENABLED:true}");
+        assertThat(props.getProperty("app.gap-recommendations.parallel.enabled"))
+                .isEqualTo("${APP_GAP_PARALLEL_ENABLED:true}");
+        assertThat(props.getProperty("app.gap-recommendations.parallel.max-concurrent"))
+                .isEqualTo("${APP_GAP_PARALLEL_MAX_CONCURRENT:8}");
+        assertThat(props.getProperty("app.gap-recommendations.lane.enabled"))
+                .isEqualTo("${APP_GAP_LANE_ENABLED:true}");
+        assertThat(props.getProperty("app.gap-recommendations.lane.max-concurrent"))
+                .isEqualTo("${APP_GAP_LANE_MAX_CONCURRENT:4}");
+        assertThat(props.getProperty("app.gap-recommendations.lane.wait-ms"))
+                .isEqualTo("${APP_GAP_LANE_WAIT_MS:1000}");
     }
 }

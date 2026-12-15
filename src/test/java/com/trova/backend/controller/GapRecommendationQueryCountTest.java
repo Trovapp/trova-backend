@@ -13,6 +13,7 @@ import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.recommendation.AlternativeCandidate;
+import com.trova.backend.recommendation.GapNearbySearch;
 import com.trova.backend.recommendation.GapRecommendationService;
 import com.trova.backend.recommendation.GooglePlacesApiClient;
 import com.trova.backend.recommendation.GooglePlacesNearbySearchResponse;
@@ -95,6 +96,7 @@ class GapRecommendationQueryCountTest {
     @Autowired private MeterRegistry meterRegistry;
 
     @Autowired private GapRecommendationService gapRecommendationService;
+    @Autowired private GapNearbySearch gapNearbySearch;
 
     private final GooglePlacesApiClient googlePlacesApiClient = mock(GooglePlacesApiClient.class);
     private final GeminiEmbeddingClient geminiEmbeddingClient = mock(GeminiEmbeddingClient.class);
@@ -119,7 +121,7 @@ class GapRecommendationQueryCountTest {
 
     @AfterEach
     void restoreClients() {
-        restore(gapRecommendationService, "googlePlacesApiClient");
+        restore(gapNearbySearch, "client");
         restore(gapRecommendationService, "dailyQuotaService");
         restore(placeEmbeddingService, "geminiEmbeddingClient");
         restore(personalizationService, "geminiEmbeddingClient");
@@ -130,7 +132,8 @@ class GapRecommendationQueryCountTest {
 
     @BeforeEach
     void stubGoogle() {
-        swap(gapRecommendationService, "googlePlacesApiClient", googlePlacesApiClient);
+        // Google 근처 검색은 GapNearbySearch가 부른다(T92, ADR 0075).
+        swap(gapNearbySearch, "client", googlePlacesApiClient);
         swap(gapRecommendationService, "dailyQuotaService", new DailyQuotaService(jobs, 10, 10000, 20));
         swap(placeEmbeddingService, "geminiEmbeddingClient", geminiEmbeddingClient);
         swap(personalizationService, "geminiEmbeddingClient", geminiEmbeddingClient);

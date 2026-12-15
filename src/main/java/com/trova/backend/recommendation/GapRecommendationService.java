@@ -10,6 +10,7 @@ import com.trova.backend.service.ApiCallLogService;
 import com.trova.backend.service.DailyQuotaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * 시간이 입력된 연속 장소 사이에 30분 넘는 공백이 있으면, 두 장소의 중간지점
@@ -49,24 +51,38 @@ public class GapRecommendationService {
 
     private final SavedPlaceRepository savedPlaceRepository;
     private final TripPlaceRepository tripPlaceRepository;
-    private final GooglePlacesApiClient googlePlacesApiClient;
     private final PlaceCatalogService placeCatalogService;
     private final ApiCallLogService apiCallLogService;
     private final PlaceEmbeddingService placeEmbeddingService;
     private final PersonalizationService personalizationService;
     private final DailyQuotaService dailyQuotaService;
     private final CandidateFactsJdbcRepository candidateFactsJdbcRepository;
+    private final GapNearbySearch nearbySearch;
 
+    /** 묶기·동시 검색 없이 예전처럼 차례로 검색한다(테스트·대화 도구 테스트용). */
     public GapRecommendationService(
             SavedPlaceRepository savedPlaceRepository, TripPlaceRepository tripPlaceRepository,
             GooglePlacesApiClient googlePlacesApiClient, PlaceCatalogService placeCatalogService, ApiCallLogService apiCallLogService,
             PlaceEmbeddingService placeEmbeddingService, PersonalizationService personalizationService,
             DailyQuotaService dailyQuotaService, CandidateFactsJdbcRepository candidateFactsJdbcRepository
     ) {
+        this(savedPlaceRepository, tripPlaceRepository, googlePlacesApiClient, placeCatalogService, apiCallLogService,
+                placeEmbeddingService, personalizationService, dailyQuotaService, candidateFactsJdbcRepository, null);
+    }
+
+    @Autowired
+    public GapRecommendationService(
+            SavedPlaceRepository savedPlaceRepository, TripPlaceRepository tripPlaceRepository,
+            GooglePlacesApiClient googlePlacesApiClient, PlaceCatalogService placeCatalogService, ApiCallLogService apiCallLogService,
+            PlaceEmbeddingService placeEmbeddingService, PersonalizationService personalizationService,
+            DailyQuotaService dailyQuotaService, CandidateFactsJdbcRepository candidateFactsJdbcRepository,
+            GapNearbySearch nearbySearch
+    ) {
+        // null이면(위 생성자, Mockito @InjectMocks) 예전처럼 차례로 검색한다.
+        this.nearbySearch = nearbySearch != null ? nearbySearch : GapNearbySearch.sequential(googlePlacesApiClient);
         this.candidateFactsJdbcRepository = candidateFactsJdbcRepository;
         this.savedPlaceRepository = savedPlaceRepository;
         this.tripPlaceRepository = tripPlaceRepository;
-        this.googlePlacesApiClient = googlePlacesApiClient;
         this.placeCatalogService = placeCatalogService;
         this.apiCallLogService = apiCallLogService;
         this.placeEmbeddingService = placeEmbeddingService;
@@ -111,33 +127,61 @@ public class GapRecommendationService {
                            LocalTime from, LocalTime to, List<GapPlaceRow> neighbors) {
     }
 
-    /** Google 근처 검색 결과(성공이면 response, 실패면 failure)와 걸린 시간. */
-    private record SearchOutcome(GooglePlacesNearbySearchResponse response, Exception failure, long latencyMs) {
-    }
-
     private List<Gap> computeGaps(List<GapPlaceRow> places, Long userId, Long beforePlaceId) {
+        List<GapSpec> specs = findGapSpecs(places, beforePlaceId);
         List<Gap> gaps = new ArrayList<>();
-        for (GapSpec spec : findGapSpecs(places, beforePlaceId)) {
-            // ADR 0057: Google 검색 직전에 한 번 차감한다. 한도 초과는 검색 실패 폴백 바깥에서 던져 429가 된다 —
-            // 빈 시간이 둘이고 남은 한도가 하나면 첫 검색·처리만 하고 두 번째 직전에 끝난다.
-            dailyQuotaService.consumePlaceCall(userId);
-            gaps.add(new Gap(spec.beforePlaceId(), spec.afterPlaceId(), spec.gapMinutes(),
-                    rank(userId, spec.neighbors(), searchOne(spec))));
+        if (!nearbySearch.parallel()) {
+            for (GapSpec spec : specs) {
+                // ADR 0057: Google 검색 직전에 한 번 차감한다. 한도 초과는 검색 실패 폴백 바깥에서 던져 429가 된다 —
+                // 빈 시간이 둘이고 남은 한도가 하나면 첫 검색·처리만 하고 두 번째 직전에 끝난다.
+                dailyQuotaService.consumePlaceCall(userId);
+                gaps.add(toGap(userId, spec, startSearch(spec).join()));
+            }
+            return gaps;
+        }
+        // 동시 검색(ADR 0075): 빈 시간 순서대로 차감하고, 차감이 된 검색만 바로 보낸다. 차감과 검색이 1:1이고 차감이 늘 검색보다
+        // 먼저라 0057의 의미(검색 직전 차감, 실패한 시도도 차감, 남은 한도 k개면 앞 k개만 검색하고 429, 부분 응답 없음)가 같다.
+        List<CompletableFuture<GapNearbySearch.Result>> started = new ArrayList<>();
+        try {
+            for (GapSpec spec : specs) {
+                dailyQuotaService.consumePlaceCall(userId);
+                started.add(startSearch(spec));
+            }
+        } catch (RuntimeException quotaFailure) {
+            // 이미 보낸 검색은 끝까지 기다려 Google 호출 기록만 남긴다(예전에도 앞 검색의 기록은 남았다). 순위는 만들지 않는다.
+            for (CompletableFuture<GapNearbySearch.Result> search : started) {
+                recordOnly(search.join());
+            }
+            throw quotaFailure;
+        }
+        // 순위(DB)는 요청 스레드에서 빈 시간 순서대로 — DB 연결을 한 요청이 여러 개 잡지 않게 한다.
+        for (int i = 0; i < specs.size(); i++) {
+            gaps.add(toGap(userId, specs.get(i), started.get(i).join()));
         }
         return gaps;
     }
 
-    private SearchOutcome searchOne(GapSpec spec) {
+    private Gap toGap(Long userId, GapSpec spec, GapNearbySearch.Result outcome) {
+        return new Gap(spec.beforePlaceId(), spec.afterPlaceId(), spec.gapMinutes(), rank(userId, spec.neighbors(), outcome));
+    }
+
+    private CompletableFuture<GapNearbySearch.Result> startSearch(GapSpec spec) {
         // 점심·저녁 시간대가 걸리면 식당부터 찾는다 — 점심 시간 빈칸에 호텔·역·대학교가 20개 넘게 섞여 나왔다(#414).
         String includedType = overlaps(spec.from(), spec.to(), LUNCH_FROM, LUNCH_TO)
                 || overlaps(spec.from(), spec.to(), DINNER_FROM, DINNER_TO) ? "restaurant" : null;
-        long searchStart = System.currentTimeMillis();
-        try {
-            GooglePlacesNearbySearchResponse response =
-                    googlePlacesApiClient.searchNearby(spec.lat(), spec.lng(), SEARCH_RADIUS_METERS, includedType);
-            return new SearchOutcome(response, null, System.currentTimeMillis() - searchStart);
-        } catch (Exception e) {
-            return new SearchOutcome(null, e, System.currentTimeMillis() - searchStart);
+        return nearbySearch.start(spec.lat(), spec.lng(), SEARCH_RADIUS_METERS, includedType);
+    }
+
+    /** 순위 없이 Google 호출 기록만. 남의 검색에 합류했으면 Google을 부르지 않았으므로 남기지 않는다. */
+    private void recordOnly(GapNearbySearch.Result outcome) {
+        if (outcome.shared()) {
+            return;
+        }
+        if (outcome.failure() != null) {
+            apiCallLogService.recordCall("google-places", "nearby-search-alternative", outcome.latencyMs(), false,
+                    outcome.failure().getMessage());
+        } else {
+            apiCallLogService.recordCall("google-places", "nearby-search-alternative", outcome.latencyMs(), true, null);
         }
     }
 
@@ -185,12 +229,16 @@ public class GapRecommendationService {
         return gaps;
     }
 
-    private List<AlternativeCandidate> rank(Long userId, List<GapPlaceRow> neighbors, SearchOutcome outcome) {
+    private List<AlternativeCandidate> rank(Long userId, List<GapPlaceRow> neighbors, GapNearbySearch.Result outcome) {
         // 검색 실패를 500으로 흘려보내지 않는다 — AlternativeFinderService와 같은 원칙. 한도 초과는 computeGaps가 먼저 던진다.
         // 호출 기록 저장이 실패하면 이전처럼 실패 기록을 남기고 빈 후보로 둔다.
+        // 남의 검색에 합류한 결과(shared)는 Google을 부르지 않았으므로 호출 기록을 남기지 않는다(ADR 0075).
+        boolean logged = !outcome.shared();
         if (outcome.failure() != null) {
-            apiCallLogService.recordCall("google-places", "nearby-search-alternative", outcome.latencyMs(), false,
-                    outcome.failure().getMessage());
+            if (logged) {
+                apiCallLogService.recordCall("google-places", "nearby-search-alternative", outcome.latencyMs(), false,
+                        outcome.failure().getMessage());
+            }
             return rankCandidates(userId, neighbors, List.of(), List.of(), Optional.empty());
         }
         List<GooglePlacesNearbySearchResponse.Place> raw =
@@ -199,12 +247,12 @@ public class GapRecommendationService {
         // 성공 기록은 바로 저장하지 않고 다음 SQL에 붙인다(T84) — 기록 INSERT·카탈로그 조회·카카오·임베딩 유무·개인화 줄을
         // 왕복 한 번으로. 묶음을 쓸 수 없거나(H2·바깥 트랜잭션·결과 없음) 실패하면 이전처럼 기록을 따로 저장하고,
         // 그 저장이 실패하면 이전처럼 실패 기록을 남기고 빈 후보로 둔다.
-        CandidateFactsJdbcRepository.CallLogRow pendingLog =
-                apiCallLogService.pendingSuccess("google-places", "nearby-search-alternative", outcome.latencyMs());
+        CandidateFactsJdbcRepository.CallLogRow pendingLog = logged
+                ? apiCallLogService.pendingSuccess("google-places", "nearby-search-alternative", outcome.latencyMs()) : null;
         CandidateFactsJdbcRepository.KnownCandidates known = raw.isEmpty() ? null : knownCandidates(userId, ids, pendingLog);
-        if (known != null) {
+        if (logged && known != null) {
             apiCallLogService.pendingStored(pendingLog);
-        } else {
+        } else if (logged) {
             try {
                 apiCallLogService.storePending(pendingLog);
             } catch (Exception e) {

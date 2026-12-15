@@ -8,11 +8,13 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Semaphore;
@@ -29,6 +31,7 @@ import java.util.regex.Pattern;
  * 묶지 않는 것(UNLIMITED): /api 밖, OPTIONS, SSE(연결을 오래 잡음), 장소 사진(ADR 0066의 별도 상한·503),
  * 요청 스레드에서 외부 API(Gemini·구글·날씨·PostHog)를 수 초~20초 기다리는 경로 — 이런 요청 8개가 자리를 모두 붙잡으면
  * 홈·목록까지 줄을 서므로 뺀다(PR #621 검수 M1). 단일 JVM 범위.
+ * 빈 시간 추천은 공용 자리 대신 전용 작은 칸을 쓴다(T92, ADR 0075 — 0070 4항을 바꿈). 칸이 차면 같은 503 + Retry-After.
  * 순서: Spring Security 체인 안 CorsFilter 바로 뒤(SecurityConfig.addFilterAfter). IP 한도(IpRateLimitFilter)는 체인보다 앞이라
  * 한 IP가 대기 줄을 채우지 못하고, 503에도 CORS 머리가 붙으며, 사전 요청(OPTIONS)은 CorsFilter가 답해 여기까지 오지 않는다.
  * 인증 필터보다는 앞이라 거절에 드는 일은 여전히 작다. 서블릿 필터 자동 등록은 SecurityConfig에서 끈다(두 번 돌지 않게).
@@ -56,6 +59,13 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
             new Route("POST", "/api/trips/[^/]+/days/[^/]+/weather-check"),
             new Route("GET", "/api/admin/analytics/.+"));
 
+    /**
+     * 빈 시간 추천(T92, ADR 0075). 켜면 공용 자리 대신 전용 작은 칸(HeavyWorkLimiter lane "gap")을 쓴다 — Google 근처 검색을 기다리는 동안
+     * 공용 자리를 잡아 여행 상세·공유 링크·북마크가 그 뒤에 줄 서지 않게 한다. 끄면 예전처럼 공용 자리를 쓴다.
+     */
+    static final Route GAP_RECOMMENDATIONS = new Route("GET", "/api/trips/[^/]+/days/[^/]+/gap-recommendations");
+    static final String GAP_LANE = "gap";
+
     record Route(String method, Pattern path) {
         Route(String method, String regex) {
             this(method, Pattern.compile(regex));
@@ -76,16 +86,32 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
     private final Counter rejectedQueueFull;
     private final Counter rejectedWaitTimeout;
     private final Counter rejectedInterrupted;
+    private final HeavyWorkLimiter gapLane;
 
+    /** 빈 시간 추천 전용 칸 없이(예전과 같음). */
+    public ApiAdmissionFilter(boolean enabled, int maxConcurrent, long maxWaitMs, int maxQueue, int retryAfterSeconds,
+                              MeterRegistry registry) {
+        this(enabled, maxConcurrent, maxWaitMs, maxQueue, retryAfterSeconds, false, 1, 0, registry);
+    }
+
+    @Autowired
     public ApiAdmissionFilter(
             @Value("${app.admission.enabled:true}") boolean enabled,
             @Value("${app.admission.max-concurrent:8}") int maxConcurrent,
             @Value("${app.admission.max-wait-ms:10000}") long maxWaitMs,
             @Value("${app.admission.max-queue:100}") int maxQueue,
             @Value("${app.admission.retry-after-seconds:5}") int retryAfterSeconds,
+            @Value("${app.gap-recommendations.lane.enabled:true}") boolean gapLaneEnabled,
+            @Value("${app.gap-recommendations.lane.max-concurrent:4}") int gapLaneMaxConcurrent,
+            @Value("${app.gap-recommendations.lane.wait-ms:1000}") long gapLaneWaitMs,
             MeterRegistry registry
     ) {
         this.enabled = enabled;
+        // 빈 시간 추천 전용 칸(T92, ADR 0075). 지표는 trova.heavy.*{lane=gap}. 거절은 공용 자리와 같은 503 + Retry-After.
+        this.gapLane = enabled && gapLaneEnabled
+                ? new HeavyWorkLimiter(GAP_LANE, Math.max(1, gapLaneMaxConcurrent), Duration.ofMillis(Math.max(0, gapLaneWaitMs)),
+                        Math.max(1, retryAfterSeconds), registry)
+                : null;
         this.maxConcurrent = Math.max(1, maxConcurrent);
         this.maxWaitMs = Math.max(0, maxWaitMs);
         this.maxQueue = Math.max(0, maxQueue);
@@ -116,7 +142,7 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
         if (!enabled) {
             return true;
         }
-        String path = request.getRequestURI().substring(request.getContextPath().length());
+        String path = pathOf(request);
         String method = request.getMethod();
         if (!path.startsWith("/api/") || "OPTIONS".equals(method)) {
             return true;
@@ -129,9 +155,25 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
         return false;
     }
 
+    private static String pathOf(HttpServletRequest request) {
+        return request.getRequestURI().substring(request.getContextPath().length());
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        if (gapLane != null && GAP_RECOMMENDATIONS.matches(request.getMethod(), pathOf(request))) {
+            HeavyWorkLimiter.Permit permit = gapLane.tryAcquire();
+            if (permit == null) {
+                // 칸이 가득 — 공용 자리로 넘기지 않고 같은 과부하 응답(503 + Retry-After, SERVER_BUSY)으로 거절한다.
+                reject(response);
+                return;
+            }
+            try (permit) {
+                chain.doFilter(request, response);
+            }
+            return;
+        }
         if (!acquire(response)) {
             return;
         }
