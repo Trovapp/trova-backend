@@ -52,7 +52,7 @@ public class GapNearbySearch {
     ) {
         this.client = client;
         this.coalesce = coalesce;
-        this.executor = parallel ?executor(Math.max(1, maxConcurrent)) : null;
+        this.executor = parallel ? executor(Math.max(1, maxConcurrent)) : null;
     }
 
     /** 묶기·동시 검색 모두 끔 — 예전처럼 요청 스레드에서 차례로. */
