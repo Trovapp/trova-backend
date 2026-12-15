@@ -185,5 +185,120 @@ class SamplerTest(unittest.TestCase):
         self.assertIn("in (null)", sampler.query_text_sql([]))
 
 
+ENTITY_DIR = harness.HERE.parents[3] / "src" / "main" / "java" / "com" / "trova" / "backend" / "entity"
+PRIMITIVES = {"int", "long", "boolean", "double", "float", "short", "byte", "char"}
+
+
+def snake(name):
+    import re
+    return re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", name).lower()
+
+
+def java_fields(path):
+    """엔티티 파일의 (필드 위 어노테이션 글, 타입, 이름). 한 줄짜리 필드 선언만 본다."""
+    import re
+    out, pending = [], []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        t = line.strip()
+        if not t or t.startswith("//") or t.startswith("*") or t.startswith("/*"):
+            continue
+        m = re.match(r"^(?:private|protected|public)\s+(?!static)([\w<>, ?]+?)\s+(\w+)\s*(=.*)?;$", t)
+        if m:
+            out.append((" ".join(pending), m.group(1), m.group(2)))
+            pending = []
+        elif t.endswith(";") or t.endswith("{") or t.endswith("}"):
+            pending = []
+        else:
+            pending.append(t)
+    return out
+
+
+def required_columns(annotations, java_type, field):
+    """필드 하나가 DB에서 NOT NULL로 만드는 열."""
+    import re
+    if "@Id" in annotations and "@GeneratedValue" in annotations:
+        return set()
+    col = re.search(r'@(?:Join)?Column\(([^)]*)\)', annotations)
+    name = None
+    if col:
+        n = re.search(r'name\s*=\s*"(\w+)"', col.group(1))
+        name = n.group(1) if n else None
+    name = name or (snake(field) + ("_id" if "@ManyToOne" in annotations else ""))
+    if "@Id" in annotations or java_type in PRIMITIVES or (col and re.search(r"nullable\s*=\s*false", col.group(1))):
+        return {name}
+    return set()
+
+
+def entity_required():
+    """표 이름 → 앱 엔티티가 NOT NULL로 두는 열(@ElementCollection 표 포함)."""
+    import re
+    tables = {}
+    for path in ENTITY_DIR.glob("*.java"):
+        text = path.read_text(encoding="utf-8")
+        m = re.search(r'@Table\(name\s*=\s*"(\w+)"', text)
+        if not m or "@Entity" not in text:
+            continue
+        req = tables.setdefault(m.group(1), set())
+        for ann, typ, field in java_fields(path):
+            if "@Transient" in ann or "@OneToMany" in ann:
+                continue
+            if "@ElementCollection" in ann:
+                ct = re.search(r'@CollectionTable\(name\s*=\s*"(\w+)".*?joinColumns\s*=\s*@JoinColumn\(name\s*=\s*"(\w+)"', ann)
+                creq = tables.setdefault(ct.group(1), set())
+                creq.add(ct.group(2))
+                order = re.search(r'@OrderColumn\(name\s*=\s*"(\w+)"', ann)
+                if order:
+                    creq.add(order.group(1))
+                element = re.search(r"<(\w+)>", typ).group(1)
+                embeddable = ENTITY_DIR / f"{element}.java"
+                if embeddable.exists():
+                    for a2, t2, f2 in java_fields(embeddable):
+                        creq |= required_columns(a2, t2, f2)
+                continue
+            req |= required_columns(ann, typ, field)
+    return tables
+
+
+def seed_inserts():
+    """seed.sql의 표 이름 → INSERT가 채우는 열(같은 표 INSERT가 여러 번이면 각각)."""
+    import re
+    text = (harness.HERE / "seed.sql").read_text(encoding="utf-8")
+    found = []
+    for m in re.finditer(r"INSERT INTO (\w+)\s*\(([^)]*)\)", text):
+        found.append((m.group(1), {c.strip() for c in m.group(2).split(",")}))
+    return found
+
+
+class SeedSchemaTest(unittest.TestCase):
+    def test_엔티티를_읽어_알려진_NOT_NULL_열을_찾는다(self):
+        req = entity_required()
+        self.assertIn("snippet_order", req["place_review_snippets"])
+        self.assertIn("place_id", req["place_review_snippets"])
+        self.assertEqual(req["trip_members"], {"trip_id", "user_id", "role", "joined_at"})
+        self.assertIn("version", req["trips"])
+        self.assertNotIn("id", req["trips"])
+        self.assertIn("place_id", req["place_photo_searches"])
+
+    def test_seed의_모든_INSERT는_엔티티의_NOT_NULL_열을_채운다(self):
+        req = entity_required()
+        inserts = seed_inserts()
+        self.assertGreaterEqual(len({t for t, _ in inserts}), 13)
+        for table, cols in inserts:
+            with self.subTest(table=table):
+                self.assertIn(table, req, f"엔티티에 없는 표: {table}")
+                self.assertEqual(req[table] - cols, set(), f"{table} INSERT에 빠진 NOT NULL 열")
+                self.assertEqual(cols - req[table] - {"id"} - self.known(table), set(), f"{table} INSERT의 모르는 열")
+
+    @staticmethod
+    def known(table):
+        """엔티티 어딘가에 있는 열 이름 전체(NOT NULL 아니어도, 표를 가리지 않는 느슨한 검사)."""
+        import re
+        cols = set()
+        for path in ENTITY_DIR.glob("*.java"):
+            for ann, typ, field in java_fields(path):
+                cols |= set(re.findall(r'@(?:Join|Order)?Column\([^)]*?name\s*=\s*"(\w+)"', ann)) or {snake(field)}
+        return cols
+
+
 if __name__ == "__main__":
     unittest.main()

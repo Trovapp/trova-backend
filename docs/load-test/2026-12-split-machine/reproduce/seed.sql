@@ -55,8 +55,9 @@ SELECT n, 't89-pool-' || n, '합성 캐시 장소 ' || n, 'tourist_attraction',
        '{"highlights":"합성 요약 ' || n || '","pros":["넓다","조용하다"],"cons":["주차가 어렵다"],"hours":"09:00~18:00","fee":"무료","tips":["오전 방문"],"checklist":["편한 신발"]}',
        now(), '02-000-' || lpad(n::text, 4, '0'), now()
 FROM generate_series(1, :pool) n;
-INSERT INTO place_review_snippets(place_id, snippet)
-SELECT n, '합성 리뷰 ' || n || '-' || k FROM generate_series(1, :pool) n CROSS JOIN generate_series(1, 3) k;
+-- snippet_order는 @OrderColumn이라 NOT NULL, 0부터 센다.
+INSERT INTO place_review_snippets(place_id, snippet_order, snippet)
+SELECT n, k - 1, '합성 리뷰 ' || n || '-' || k FROM generate_series(1, :pool) n CROSS JOIN generate_series(1, 3) k;
 INSERT INTO place_photo_searches(place_id, status, checked_at, search_query, note)
 SELECT n, 'FOUND', now(), '합성 캐시 장소 ' || n, 't89 seed' FROM generate_series(1, :pool) n;
 INSERT INTO place_photos(place_id, source, url, width, height, link_url, site_name, position, fetched_at)
