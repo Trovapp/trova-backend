@@ -160,6 +160,65 @@ class GateTest(unittest.TestCase):
         self.assertIsNone(egress_gate.kind_of("www.youtube.com"))
         self.assertEqual(egress_gate.kind_of("maps.googleapis.com"), "google")
 
+    def test_chunked_본문을_다_읽고_다음_요청은_남긴다(self):
+        import io
+        raw = (b'7\r\n{"a":1,\r\n5\r\n"b":2\r\n1\r\n}\r\n0\r\n\r\n'
+               b"POST /next HTTP/1.1\r\n")
+        rfile = io.BytesIO(raw)
+        body = egress_gate.read_body(rfile, {"Transfer-Encoding": "chunked"})
+        self.assertEqual(body, b'{"a":1,"b":2}')
+        self.assertEqual(rfile.read(), b"POST /next HTTP/1.1\r\n")
+
+    def test_길이가_있으면_그만큼_읽고_없으면_None(self):
+        import io
+        self.assertEqual(egress_gate.read_body(io.BytesIO(b"abcdef"), {"Content-Length": "3"}), b"abc")
+        self.assertIsNone(egress_gate.read_body(io.BytesIO(b""), {}))
+
+
+class ReportTest(unittest.TestCase):
+    def test_단계는_다음_줄_시각에서_쉬는_시간을_뺀_데서_끝난다(self):
+        import tempfile
+        from pathlib import Path
+        import report
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "summary.txt").write_text(
+                "20:58:30 [run_mac] S1 10명 180s\n"
+                "s1-u10: users=10 reqs=699 p95=722ms\n"
+                "21:02:15 [run_mac] S1 30명 180s\n"
+                "s1-u30: users=30 reqs=2063 p95=110ms\n"
+                "21:05:30 [run_mac] 끝\n", encoding="utf-8")
+            stages = report.read_stages(Path(d), "2026-12-15", 30)
+        self.assertEqual([s["label"] for s in stages], ["s1-u10", "s1-u30"])
+        self.assertEqual(stages[0]["end"] - stages[0]["start"], 225 - 30)
+        self.assertEqual(report.hms(stages[1]["end"]), "21:05:00")
+
+    def test_GC_로그에서_종류와_뒤_힙과_멈춘_시간을_읽는다(self):
+        import report
+        line = ("[2026-12-15T21:40:36.897+0900][3813.871s][info][gc             ] GC(1677) Pause Full "
+                "(Allocation Failure) 129M->90M(139M) 5.637ms")
+        m = report.GC_LINE.match(line)
+        self.assertEqual((m.group(2), m.group(5), m.group(7)), ("Full", "90", "5.637"))
+
+    def test_DB_시간_분모는_SSE와_error를_뺀_api만(self):
+        import report
+        self.assertTrue(report.is_api('x{uri="/api/trips/{tripId}"}'))
+        self.assertFalse(report.is_api('x{uri="/api/trips/{tripId}/events"}'))
+        self.assertFalse(report.is_api('x{uri="/error"}'))
+
+
+class ShellScriptTest(unittest.TestCase):
+    def test_한글_바로_앞_변수는_중괄호로_감싼다(self):
+        """맥 bash는 '$start부터'의 한글까지 변수 이름으로 읽어 set -u에서 멈췄다(T90 a-real S3)."""
+        import re
+        from pathlib import Path
+        bad = re.compile(r"\$[A-Za-z_][A-Za-z0-9_]*[^\x00-\x7f]")
+        found = []
+        for sh in Path(__file__).resolve().parent.rglob("*.sh"):
+            for n, line in enumerate(sh.read_text(encoding="utf-8").splitlines(), 1):
+                if bad.search(line):
+                    found.append(f"{sh.name}:{n}")
+        self.assertEqual(found, [])
+
 
 class TokenTest(unittest.TestCase):
     def test_토큰은_격리용_비밀값으로_서명된다(self):

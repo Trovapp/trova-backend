@@ -96,6 +96,23 @@ def decide(kind: str) -> str | None:
     return None
 
 
+def read_body(rfile, headers) -> bytes | None:
+    """요청 본문을 읽는다. 앱의 Google 클라이언트(JDK HttpClient + RestClient)는 길이를 모르는 JSON 본문을
+    Transfer-Encoding: chunked로 보낸다. Content-Length만 읽으면 본문이 비어 Google이 400을 돌려준다(T90 a-real 300건)."""
+    if "chunked" in (headers.get("Transfer-Encoding") or "").lower():
+        parts = []
+        while True:
+            size = int(rfile.readline().split(b";")[0].strip() or b"0", 16)
+            if size == 0:
+                while rfile.readline() not in (b"\r\n", b"\n", b""):  # 끝 트레일러
+                    pass
+                return b"".join(parts)
+            parts.append(rfile.read(size))
+            rfile.readline()  # 조각 뒤 CRLF
+    length = int(headers.get("Content-Length") or 0)
+    return rfile.read(length) if length else None
+
+
 def status() -> dict:
     with LOCK:
         snap = json.loads(json.dumps(LEDGER))
@@ -121,15 +138,15 @@ class Proxy(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def handle_any(self) -> None:
-        length = int(self.headers.get("Content-Length") or 0)
-        body = self.rfile.read(length) if length else None
+        body = read_body(self.rfile, self.headers)
         if self.server.server_port == 8080:
             return self.control()
         host = (self.headers.get("Host") or "").split(":")[0]
         path_only = self.path.split("?")[0]
         kind = kind_of(host)
         started = time.time()
-        entry = {"t": round(started, 3), "host": host, "method": self.command, "path": path_only}
+        entry = {"t": round(started, 3), "host": host, "method": self.command, "path": path_only,
+                 "req_bytes": len(body or b"")}
         if kind is None:
             entry.update(decision="refused", reason="unknown host")
             log(entry)

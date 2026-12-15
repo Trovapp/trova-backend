@@ -122,14 +122,14 @@ case "$SCENARIO" in
   s3)
     start="$URL_START"
     for n in $(echo "${STAGES:-1,2,3,5,8}" | tr ',' ' '); do
-      say "S3 분석 ${n}개(영상 $start부터)"
+      say "S3 분석 ${n}개(영상 ${start}부터)"
       s3_round "$n" "$start"
       start=$((start + n))
       if grep -q "ai_quota=[1-9]" "$OUT/k6-s3-n$n.log"; then say "AI_QUOTA(Gemini 한도) 발생: 다음 회차를 멈추고 매니저에게 알린다"; break; fi
       sleep "$COOLDOWN"
     done ;;
   s4)
-    say "S4 S1 50명 $DURATION + 30초 뒤 S3 3개(영상 $URL_START부터)"
+    say "S4 S1 50명 $DURATION + 30초 뒤 S3 3개(영상 ${URL_START}부터)"
     s1_stage 50 "$DURATION" &
     S1_PID=$!
     sleep 30
