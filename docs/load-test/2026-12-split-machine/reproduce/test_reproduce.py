@@ -199,6 +199,20 @@ class ReportTest(unittest.TestCase):
         m = report.GC_LINE.match(line)
         self.assertEqual((m.group(2), m.group(5), m.group(7)), ("Full", "90", "5.637"))
 
+    def test_원본이_없으면_gz를_읽는다(self):
+        import gzip
+        import tempfile
+        from pathlib import Path
+        import report
+        with tempfile.TemporaryDirectory() as d:
+            with gzip.open(Path(d, "server-samples.jsonl.gz"), "wt", encoding="utf-8") as f:
+                f.write('{"t": 1, "stage": "x"}\n')
+            self.assertEqual(report.load_samples(Path(d))[0]["t"], 1)
+
+    def test_입장_제한_지표를_샘플러가_고른다(self):
+        self.assertTrue(sampler.WANT.match('trova_admission_rejected_total{reason="queue_full"} 3.0'))
+        self.assertTrue(sampler.WANT.match("trova_admission_waiting 0.0"))
+
     def test_DB_시간_분모는_SSE와_error를_뺀_api만(self):
         import report
         self.assertTrue(report.is_api('x{uri="/api/trips/{tripId}"}'))

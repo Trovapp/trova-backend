@@ -12,6 +12,7 @@ PRD는 [../PRD.md](../PRD.md), 기계 사양과 정한 구성 크기는 [../READ
 | `configs/external-real.env`, `configs/external-fake.env` | 실제 외부 API(기본) · 가짜 외부 API(T88 `fake_external.py`·`fake_pipeline.py`) 스위치 |
 | `harness.py` | Windows: 빌드, 띄우기(인증서·seed·meta.json), DB 지연 켜고 끄기, 노트북 안 확인 실행, 상태, 내리기 |
 | `sampler.py` | Windows: 2초마다 컨테이너 CPU·메모리, 힙·GC, Hikari, Postgres 연결·`pg_stat_statements` 상위 쿼리, 관문 누적을 `server-samples.jsonl`로 |
+| `report.py` | 서버 기록을 맥 단계 시각으로 나눠 단계별 표(앱 CPU·힙·GC·Hikari·DB·상위 쿼리·DB 시간 비율 추정)를 만든다 |
 | `egress_gate.py` | real 모드 관문: Gemini·Google·카카오 호출을 세고 실제 서버로 보낸다. Gemini 429 한 건이면 Gemini 정지, Google은 상한까지만 |
 | `seed.sql` | 합성 데이터(크기는 psql 변수). 사진·요약이 이미 저장된 장소를 여행이 돌려 써서 조회는 외부 API를 부르지 않는다(T91과 같은 조건) |
 | `make_tokens.py` | 시험 앱 전용 JWT(맥·Windows 어디서나). 비밀값은 격리용이며 운영 값이 아니다 |
@@ -54,6 +55,24 @@ python $R/harness.py down
 
 - 구성을 바꿀 때는 `down` 뒤 `up --config b`. 한 비교(전·후)는 같은 구성·같은 기계·같은 Docker 설정에서만 한다(PRD 4절). `meta.json`에 `.wslconfig`·Docker 자원·JAR 해시·yt-dlp 버전이 남는다.
 - Google 상한 300의 근거: 2026-12 이번 달 운영 사용량이 근처 검색(대안 찾기) 551건, 텍스트 검색 11건, 상세 11건이다. 근처 검색 Enterprise 무료 월 1,000건 중 남은 449건에서 이번 시험 상한을 300으로 잡았다(매니저 확인). 달이 바뀌거나 사용량이 바뀌면 다시 정한다.
+- Google 1건 확인(다음 실제 API 회차 전에 한 번). T90에서 Google 근처 검색 300건이 모두 400이었다. 원인은 관문이었다: 앱(JDK HttpClient + RestClient)은
+  POST 본문을 `Transfer-Encoding: chunked`로 보내는데 관문이 `Content-Length`만 읽어 빈 본문을 Google로 넘겼다(T83 관문은 chunked를 읽었고 T89에서 다시 쓰며 빠졌다).
+  관문을 고친 뒤 1건만 보내 본다. 상한을 1로 띄우면 실수로 더 나가지 않는다.
+
+  ```powershell
+  python $R/harness.py up --config a --external real --google-cap 1
+  python $R/make_tokens.py --users 1 --out $env:LOCALAPPDATA/trova-t89/one.json     # 레포 밖. 토큰은 출력하지 않는다
+  $T = (Get-Content -Encoding utf8 $env:LOCALAPPDATA/trova-t89/one.json | ConvertFrom-Json)[0].token
+  # 몰림 여행(meta.json의 crowd_trip_id, prod10x는 751, 주인 사용자 1)의 빈 시간 추천: 빈 시간마다 Google 근처 검색 1번
+  Invoke-RestMethod http://127.0.0.1:18080/api/trips/751/days/1/gap-recommendations -Headers @{Authorization = "Bearer $T"} | Out-Null
+  Get-Content -Encoding utf8 -Tail 3 <결과 폴더>/gate/requests.jsonl                  # places.googleapis.com 줄의 status 200, req_bytes 0보다 큼
+  python $R/harness.py status                                                          # google 1, status에 google:200
+  ```
+
+  - 200이면 고쳐진 것이다. 그래도 400이면 응답 본문의 `error.message`만 읽는다(키를 출력하지 않는다). `API key not valid`나 `referer`·`IP` 제한 문구면 키 제한 문제이므로 매니저에게 알린다.
+  - 확인한 1건도 이번 달 무료 양에서 뺀다(상한 300 계산은 아래). T90의 400 300건이 과금됐는지는 확인하지 못했다(Cloud 콘솔에서 사람이 본다).
+- 단계별 표: `python $R/report.py --server <결과 폴더> --mac <맥 결과 폴더> ... --out <결과 폴더>/report.md`. 맥 summary.txt의 단계 시각으로 서버 기록을 나눈다.
+  계산 방법(DB 시간 비율 하한·상한 등)은 report.py 맨 위 설명에 있다. 큰 기록(`server-samples.jsonl`, `evidence/gc.log`)은 `gzip -9 -c`로 압축본만 커밋하고, report.py는 원본이 없으면 `.gz`를 읽는다.
 - seed 크기: `up`의 기본은 `--seed prod10x`(운영 행 수의 10배). 예전 T88 규모는 `--seed t88`. 값 하나만 바꿀 때는 `--users N` 같은 인수가 프리셋을 덮어쓴다. 사용자 수를 바꾸면 맥 `run_mac.sh --users`도 같이 준다(기본 750).
 
   운영 행 수는 2026-12-15 `pg_stat_user_tables`의 `n_live_tup`(매니저 확인)이다. seed 모양(사용자마다 여행 1개·일정 3일·장소 12곳, 몰림 여행에 모든 사용자)이 고정이라 몇 표는 10배와 조금 다르다.
@@ -108,6 +127,11 @@ bash run_mac.sh --base $BASE --scenario s4
 - 맥 CPU: `top`을 2초마다 `mac-cpu.log`에 남기고 끝에 80% 넘은 표본 수를 `summary.txt`에 적는다. 넘은 구간 결과는 믿지 않는다.
 - 기본 지연: 시작할 때 curl로 `/actuator/health`를 100회(0.2초 간격) 불러 `time_connect`·`time_total`의 p50·p95·최대를 `latency.txt`에 남긴다(원본은 `latency-raw.txt`). Windows 방화벽이 ICMP를 막아 ping은 100% 손실이므로 `ping.txt`는 참고용이고, ping이 실패해도 계속한다.
 - 사용자 번호: S1·S2는 1번부터, S3는 `--offset 280` 다음부터(흐름 사용자와 겹치지 않게). seed 사용자 수를 바꾸면 `--users`도 같이 준다.
+- 맥에 레포 전체가 아니라 묶음(tar)만 옮길 때는 이 폴더와 함께 `docs/memory-diet/07-memory-aware-limits/reproduce/urls.txt`(S3 영상 목록)와
+  `docs/load-test/2026-12-15-prod-capacity/reproduce/flow.js`(S1)를 같은 상대 경로로 넣는다. run_mac.sh가 이 파일 기준 상대 경로로 찾는다.
+  맥 tar의 `._*` 파일은 Windows에서 풀면 생기는 부산물이니 지우고 커밋하지 않는다.
+- run_mac.sh 안 한글 바로 앞 변수는 `${start}부터`처럼 중괄호로 감싼다. 맥 bash가 `$start부터`의 한글까지 이름으로 읽어 `set -u`에서 멈췄다(T90 S3).
+  `test_reproduce.py`의 `ShellScriptTest`가 모든 .sh를 검사한다.
 - S3 영상: 기본 T83 목록(`docs/memory-diet/07-memory-aware-limits/reproduce/urls.txt`). 회차마다 `--url-start`를 바꿔 같은 영상의 7일 재사용(ADR 0067)을 피한다. `reused=`가 0이 아니면 그 회차는 분석을 안 한 것이다.
 - Gemini 429: 서버 관문이 Gemini를 멈추고, 맥 쪽은 `ai_quota=`가 1 이상이면 다음 회차를 멈춘다. 분석 부하는 다음 초기화(KST 17시) 뒤에 이어 간다(PRD 11절). 관문 정지 풀기는 Windows에서 사람이 판단한 뒤 `Invoke-RestMethod -Method Post http://127.0.0.1:19383/resume-gemini`.
 - Google 상한: 대안 찾기가 Google 근처 검색을 부른다. 관문 상한에 닿으면(`harness.py status`의 `google_cap_reached`) 대안 찾기 비율을 `--alt-ratio 0`으로 바꾸고 결과에 적는다.

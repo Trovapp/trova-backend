@@ -3,6 +3,7 @@
 한 줄에 담는 것(PRD 6절):
 - containers: trova-t89 컨테이너별 CPU %·메모리(docker stats)
 - app: 힙 사용·최대, GC 횟수·멈춘 시간 누적(jvm_gc_pause_seconds), 프로세스 CPU, 스레드, Tomcat 바쁜 스레드,
+       입장 제한(trova_admission_active·waiting·rejected_total{reason}),
        Hikari 사용 중·대기 중·유휴·최대·획득 시간 누적(count·sum·max), HTTP 요청 수 누적(앱 /actuator/prometheus를 직접 읽음)
 - pg: 연결 수(상태별), 잠금 대기 수, pg_stat_statements 총 시간 상위 15개(queryid·calls·total·mean·rows·shared hit/read)
 - gate: 관문 누적(Gemini·Google·카카오, Gemini 429 정지 여부). Gemini 정지면 화면에 크게 알린다.
@@ -33,7 +34,9 @@ WANT = re.compile(r"^(jvm_memory_used_bytes|jvm_memory_max_bytes|jvm_gc_pause_se
                   r"hikaricp_connections(_active|_idle|_pending|_max|_min|_timeout_total)?|"
                   r"hikaricp_connections_(acquire|usage|creation)_seconds_(count|sum|max)|"
                   r"http_server_requests_seconds_(count|sum)|http_server_requests_active_seconds_active_count|"
-                  r"jvm_classes_loaded_classes|process_files_open_files)\b")
+                  r"jvm_classes_loaded_classes|process_files_open_files|"
+                  # 입장 제한(ADR 0070): 자리 잡은 수·기다리는 수·거절 사유별 누적. T90 S2 503의 사유를 직접 보려고 더했다.
+                  r"trova_admission_(active|waiting|max|rejected_total))\b")
 PG_SQL = """
 select json_build_object(
  'conn', (select json_object_agg(coalesce(state, 'none'), c) from (select state, count(*) c from pg_stat_activity

@@ -29,6 +29,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import re
 import statistics
@@ -69,9 +70,16 @@ def read_stages(mac_dir: Path, date: str, cooldown: int) -> list[dict]:
     return stages
 
 
+def open_text(path: Path):
+    """원본이 있으면 원본, 없으면 레포에 넣은 압축본(<이름>.gz)을 연다. 큰 기록(표본·GC 로그)은 .gz로만 커밋한다."""
+    if path.exists():
+        return open(path, encoding="utf-8", errors="replace")
+    return gzip.open(path.with_name(path.name + ".gz"), "rt", encoding="utf-8", errors="replace")
+
+
 def load_samples(server: Path) -> list[dict]:
     rows = []
-    with open(server / "server-samples.jsonl", encoding="utf-8") as f:
+    with open_text(server / "server-samples.jsonl") as f:
         for line in f:
             try:
                 rows.append(json.loads(line))
@@ -96,9 +104,11 @@ def load_queries(server: Path) -> dict[str, str]:
 def load_gc(server: Path) -> list[tuple]:
     out = []
     path = server / "evidence" / "gc.log"
-    if not path.exists():
+    if not path.exists() and not path.with_name("gc.log.gz").exists():
         return out
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    with open_text(path) as fh:
+        lines = fh.read().splitlines()
+    for line in lines:
         m = GC_LINE.match(line)
         if m:
             t = datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S.%f%z").timestamp()
