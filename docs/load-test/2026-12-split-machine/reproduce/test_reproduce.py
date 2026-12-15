@@ -3,6 +3,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import unittest
 
 import egress_gate
@@ -32,6 +33,102 @@ class HarnessTest(unittest.TestCase):
             p.write_text("GEMINI_API_KEY=x\nKAKAO_REST_API_KEY=y\nGOOGLE_PLACES_API_KEY=z\nOTHER=w\n", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 harness.check_secrets(p)
+
+
+def app_environment():
+    """compose.yml app 서비스의 environment를 이름→값으로(이 파일의 한 줄 'NAME: 값' 형식만)."""
+    import re
+    with open(harness.HERE / "compose.yml", encoding="utf-8") as f:
+        text = f.read()
+    block = text.split("\n  app:\n", 1)[1].split("\n    environment:\n", 1)[1].split("\n  pg-exporter:", 1)[0]
+    env = {}
+    for line in block.splitlines():
+        m = re.match(r"^      ([A-Z][A-Z0-9_]*): (.*)$", line)
+        if m:
+            value = m.group(2)
+            if value.startswith("'") and value.endswith("'"):
+                value = value[1:-1].replace("''", "'")
+            env[m.group(1)] = value
+    return env
+
+
+class SeedPresetTest(unittest.TestCase):
+    # 운영 행 수(pg_stat_user_tables n_live_tup, 2026-12-15).
+    PROD = {"trips": 131, "places": 2624, "place_photos": 30, "processing_jobs": 617}
+
+    @staticmethod
+    def rows(s):
+        """seed.sql이 만드는 행 수(몰림 여행 포함)."""
+        return {"users": s["users"], "trips": s["users"] + 1 + s["extra_trips"],
+                "places": s["pool"] + s["extra_places"], "place_photos": s["pool"] * 5,
+                "processing_jobs": s["users"] + s["extra_jobs"], "saved_places": s["users"] * s["saved_per_user"],
+                "trip_places": s["users"] * 12 + 4 + s["extra_trips"] * 8}
+
+    def test_prod10x는_운영_행_수의_10배다(self):
+        rows = self.rows(harness.PRESETS["prod10x"])
+        for table, prod in self.PROD.items():
+            self.assertEqual(rows[table], prod * 10, table)
+        self.assertEqual(rows["users"], 750)
+        self.assertAlmostEqual(rows["saved_places"] / 31050, 1, delta=0.02)
+        self.assertAlmostEqual(rows["trip_places"] / 13410, 1, delta=0.02)
+
+    def test_up은_기본이_prod10x이고_따로_준_값이_이긴다(self):
+        import argparse
+        a = argparse.Namespace(seed="prod10x", **{k: None for k in harness.SEED_KEYS})
+        self.assertEqual(harness.seed_args(a), harness.PRESETS["prod10x"])
+        a.users = 300
+        self.assertEqual(harness.seed_args(a)["users"], 300)
+        self.assertEqual(harness.seed_args(a)["extra_trips"], 559)
+
+
+class MetricsSettingTest(unittest.TestCase):
+    """Hikari 분포 설정이 앱을 못 띄우게 하지 않는지(수정 1회차: 환경 변수 이름이 percentiles로 묶여 기동 실패)."""
+
+    HISTOGRAM = "management.metrics.distribution.percentiles-histogram"
+
+    def test_메트릭_분포는_환경_변수_이름으로_넣지_않는다(self):
+        env = app_environment()
+        self.assertEqual([n for n in env if n.startswith("MANAGEMENT_METRICS_DISTRIBUTION")], [])
+        settings = json.loads(env["SPRING_APPLICATION_JSON"])
+        self.assertEqual(settings, {f"{self.HISTOGRAM}[hikaricp.connections.acquire]": True,
+                                    f"{self.HISTOGRAM}[hikaricp.connections.usage]": True})
+
+    def run_binding(self, env):
+        import shutil
+        import subprocess
+        import tempfile
+        import zipfile
+        from pathlib import Path
+        java = shutil.which("java")
+        if not java or not harness.JAR.exists():
+            self.skipTest("java 또는 앱 JAR(harness.py build) 없음")
+        with tempfile.TemporaryDirectory() as d:
+            jars = []
+            with zipfile.ZipFile(harness.JAR) as z:
+                for name in z.namelist():
+                    base = name.rsplit("/", 1)[-1]
+                    if name.startswith("BOOT-INF/lib/") and base.startswith(("spring-boot-4", "spring-core-", "spring-jcl-", "spring-context-4", "spring-context-5",
+                                                                               "spring-context-6", "spring-context-7", "spring-beans-",
+                                                                               "commons-logging-", "jackson-")):
+                        target = Path(d) / base
+                        target.write_bytes(z.read(name))
+                        jars.append(str(target))
+            r = subprocess.run([java, "-cp", os.pathsep.join(jars), str(harness.HERE / "MetricsBindingCheck.java"),
+                                *[f"{k}={v}" for k, v in env.items()]],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        return r.returncode, r.stdout + r.stderr
+
+    def test_compose_설정은_앱_JAR의_Spring_바인더로_묶인다(self):
+        env = {k: v for k, v in app_environment().items() if k == "SPRING_APPLICATION_JSON"}
+        code, out = self.run_binding(env)
+        self.assertEqual(code, 0, out)
+        self.assertIn("hikaricp.connections.acquire=true", out)
+        self.assertIn("hikaricp.connections.usage=true", out)
+
+    def test_예전_환경_변수_이름은_묶기에_실패한다(self):
+        code, out = self.run_binding({"MANAGEMENT_METRICS_DISTRIBUTION_PERCENTILES_HISTOGRAM_HIKARICP_CONNECTIONS_USAGE": "true"})
+        self.assertEqual(code, 1, out)
+        self.assertIn("bind-failed", out)
 
 
 class GateTest(unittest.TestCase):
@@ -74,7 +171,7 @@ class TokenTest(unittest.TestCase):
         self.assertEqual(claims, {"sub": "7", "iat": 1000, "exp": 4600})
 
     def test_compose의_JWT_비밀값과_같다(self):
-        with open("compose.yml", encoding="utf-8") as f:
+        with open(harness.HERE / "compose.yml", encoding="utf-8") as f:
             self.assertIn("JWT_SECRET: " + make_tokens.SECRET.decode(), f.read())
 
 

@@ -23,7 +23,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LT="$(cd "$HERE/../../.." && pwd)"   # docs/load-test
 FLOW="$LT/2026-12-15-prod-capacity/reproduce/flow.js"
-BASE="" SCENARIO="" STAGES="" DURATION="180s" OUT="" PRIVATE="$HOME/.trova-t89" USERS=300 CROWD_TRIP="" ALT_RATIO=0.15
+BASE="" SCENARIO="" STAGES="" DURATION="180s" OUT="" PRIVATE="$HOME/.trova-t89" USERS=750 CROWD_TRIP="" ALT_RATIO=0.15
 URLS="$LT/../memory-diet/07-memory-aware-limits/reproduce/urls.txt" URL_START=0 OFFSET=280 COOLDOWN=30
 
 while [ $# -gt 0 ]; do

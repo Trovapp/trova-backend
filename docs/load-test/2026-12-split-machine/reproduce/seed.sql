@@ -1,12 +1,15 @@
 \set ON_ERROR_STOP on
 -- T89 시험 데이터. 합성 데이터만 쓴다(운영 덤프 없음). 표는 앱이 기동하며 만든다(ddl-auto update) — harness.py가 앱 UP 뒤에 돈다.
--- 크기는 psql 변수로 준다. 기본값은 T88 seed 규모(사용자 300, 장소 2만)다. 운영 행 수를 받으면 그 10배로 harness.py seed 인수를 바꾼다.
+-- 크기는 psql 변수로 준다. psql 기본값은 T88 seed 규모(사용자 300, 장소 2만)이고, harness.py up은 기본으로 prod10x(운영 행 수 10배)를 준다.
 --   users            사용자 수. 사용자 n의 여행 id = n(3일, 하루 4곳, T91 seed와 같은 모양)
 --   pool             리뷰 요약·전화·사진(FOUND)이 이미 저장된 국내 장소 수. 여행 장소는 이 장소들을 돌려 쓴다(T91처럼 조회가 외부 API를 부르지 않게)
 --   extra_places     그 밖의 장소 수(사진·요약 없음, 행 수 맞추기용)
 --   saved_per_user   사용자마다 저장 장소 수(완료된 분석 작업 1개에 딸림)
 --   bookmarks_per_user 사용자마다 북마크 수(폴더 1개)
+--   extra_trips      행 수 맞추기용 여행 수(2일, 하루 4곳, 사용자에게 돌려 배정). 시험이 직접 부르지 않는다
+--   extra_jobs       행 수 맞추기용 끝난 분석 작업 수(저장 장소 없음)
 -- 몰림(S2)용 여행: id = users + 1, 주인은 사용자 1, 나머지 모든 사용자가 EDITOR. 장소는 pool 첫 4곳.
+-- 프리셋 값(t88, prod10x)은 harness.py PRESETS에 있다.
 \if :{?users}
 \else
 \set users 300
@@ -26,6 +29,14 @@
 \if :{?bookmarks_per_user}
 \else
 \set bookmarks_per_user 5
+\endif
+\if :{?extra_trips}
+\else
+\set extra_trips 0
+\endif
+\if :{?extra_jobs}
+\else
+\set extra_jobs 0
 \endif
 
 BEGIN;
@@ -81,11 +92,32 @@ SELECT :users * 12 + s, :users * 3 + 1, p.name, '서울', p.category, p.latitude
        '09:00'::time + (s - 1) * interval '2 hours', '10:00'::time + (s - 1) * interval '2 hours', now(), 0
 FROM generate_series(1, 4) s JOIN places p ON p.id = s;
 
+-- 행 수 맞추기용 여행: id users+1+i, 주인 사용자 1 + (i-1) % users, 40일 뒤 2일. 일정 id·장소 id는 몰림 여행 뒤에 이어 붙인다.
+INSERT INTO trips(id, user_id, title, start_date, end_date, created_at, updated_at, version)
+SELECT :users + 1 + i, 1 + (i - 1) % :users, 't89 추가 여행 ' || i, current_date + 40, current_date + 41, now(), now(), 0
+FROM generate_series(1, :extra_trips) i;
+INSERT INTO trip_members(trip_id, user_id, role, joined_at)
+SELECT :users + 1 + i, 1 + (i - 1) % :users, 'OWNER', now() FROM generate_series(1, :extra_trips) i;
+INSERT INTO itineraries(id, trip_id, day_number, date)
+SELECT :users * 3 + 1 + (i - 1) * 2 + d, :users + 1 + i, d, current_date + 40 + (d - 1)
+FROM generate_series(1, :extra_trips) i CROSS JOIN generate_series(1, 2) d;
+INSERT INTO trip_places(id, itinerary_id, place_name, region, category, latitude, longitude, visit_order, source,
+                        google_place_id, visit_start_time, visit_end_time, created_at, version)
+SELECT :users * 12 + 4 + ((i - 1) * 2 + (d - 1)) * 4 + s, :users * 3 + 1 + (i - 1) * 2 + d, p.name, '서울', p.category,
+       p.latitude, p.longitude, s - 1, 'NORMAL', p.google_place_id,
+       '09:00'::time + (s - 1) * interval '2 hours', '10:00'::time + (s - 1) * interval '2 hours', now(), 0
+FROM generate_series(1, :extra_trips) i CROSS JOIN generate_series(1, 2) d CROSS JOIN generate_series(1, 4) s
+JOIN places p ON p.id = 1 + ((i * 8 + (d - 1) * 4 + s) % :pool);
+
 -- 저장 장소: 사용자마다 완료된 분석 작업 1개 + 저장 장소 saved_per_user개(장소 목록 /api/places 크기).
 INSERT INTO processing_jobs(id, user_id, source_url, title, source_platform, status, retry_count, created_at, updated_at)
 SELECT n, n, 'https://www.youtube.com/shorts/t89seed' || n, 't89 합성 영상 ' || n, 'YOUTUBE', 'DONE', 0,
        now() - interval '10 days', now() - interval '10 days'
 FROM generate_series(1, :users) n;
+INSERT INTO processing_jobs(id, user_id, source_url, title, source_platform, status, retry_count, created_at, updated_at)
+SELECT :users + i, 1 + (i - 1) % :users, 'https://www.youtube.com/shorts/t89old' || i, 't89 지난 영상 ' || i, 'YOUTUBE', 'DONE', 0,
+       now() - interval '20 days', now() - interval '20 days'
+FROM generate_series(1, :extra_jobs) i;
 INSERT INTO saved_places(processing_job_id, user_id, place_name, region, category, latitude, longitude, source_url, title,
                          source_platform, address, created_at)
 SELECT n, n, p.name, '서울', p.category, p.latitude, p.longitude, 'https://www.youtube.com/shorts/t89seed' || n,
@@ -114,7 +146,8 @@ SELECT 'users' AS t, count(*) FROM users UNION ALL SELECT 'places', count(*) FRO
 UNION ALL SELECT 'place_photos', count(*) FROM place_photos UNION ALL SELECT 'trips', count(*) FROM trips
 UNION ALL SELECT 'trip_members', count(*) FROM trip_members UNION ALL SELECT 'itineraries', count(*) FROM itineraries
 UNION ALL SELECT 'trip_places', count(*) FROM trip_places UNION ALL SELECT 'processing_jobs', count(*) FROM processing_jobs
-UNION ALL SELECT 'saved_places', count(*) FROM saved_places UNION ALL SELECT 'bookmarks', count(*) FROM bookmarks;
+UNION ALL SELECT 'saved_places', count(*) FROM saved_places UNION ALL SELECT 'bookmarks', count(*) FROM bookmarks
+UNION ALL SELECT 'bookmark_folders', count(*) FROM bookmark_folders;
 -- 몰림 시험이 쓸 값(harness.py가 meta.json에 남긴다).
 SELECT 'crowd_trip_id' AS k, (:users + 1)::text AS v
 UNION ALL SELECT 'crowd_trip_place_id', min(id)::text FROM trip_places WHERE itinerary_id = :users * 3 + 1;

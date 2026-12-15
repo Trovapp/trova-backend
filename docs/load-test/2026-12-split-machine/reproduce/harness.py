@@ -1,7 +1,7 @@
 """T89 Windows 시험 서버 도구(표준 라이브러리만). compose 프로젝트 trova-t89만 다룬다. 다른 compose 프로젝트·컨테이너는 건드리지 않는다.
 
   python harness.py build [--yt-dlp-version X]          JAR(./gradlew bootJar)와 앱 이미지
-  python harness.py up --config a|b --external real|fake [--google-cap N] [--db-latency-ms N] [--users N ...]
+  python harness.py up --config a|b --external real|fake [--google-cap N] [--db-latency-ms N] [--seed prod10x|t88] [--users N ...]
                                                          띄우기 → 앱 UP 확인 → seed → meta.json
   python harness.py latency on --ms 31 | latency off     DB 앞 지연(toxiproxy) 켜고 끄기
   python harness.py check [--users 1] [--duration 120s]  이 노트북 안에서 k6(Docker)로 T91 flow.js 확인 실행(분석·대안 찾기 0)
@@ -36,6 +36,24 @@ K6_IMAGE = "grafana/k6:0.54.0"
 SECRET_NAMES = {"GEMINI_API_KEY", "KAKAO_REST_API_KEY", "GOOGLE_PLACES_API_KEY"}
 STATE_DIR = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "trova-t89"
 JAR = REPO / "build" / "libs" / "trova-backend-0.0.1-SNAPSHOT.jar"
+SEED_KEYS = ("users", "pool", "extra_places", "saved_per_user", "bookmarks_per_user", "extra_trips", "extra_jobs")
+# seed 크기 프리셋. prod10x는 운영 행 수(pg_stat_user_tables n_live_tup, 2026-12-15)의 10배다(README 표).
+# 사용자 750 · 여행 131→1310 · 장소 2624→26240 · 사진 30→300 · 저장 장소 3105→31050 · 분석 작업 617→6170 · 북마크 512→5120.
+PRESETS = {
+    "t88": {"users": 300, "pool": 40, "extra_places": 20000, "saved_per_user": 10, "bookmarks_per_user": 5,
+            "extra_trips": 0, "extra_jobs": 0},
+    "prod10x": {"users": 750, "pool": 60, "extra_places": 26180, "saved_per_user": 41, "bookmarks_per_user": 7,
+                "extra_trips": 559, "extra_jobs": 5420},
+}
+
+
+def seed_args(a):
+    """프리셋 값에 따로 준 인수(--users 등)를 덮어쓴다."""
+    values = dict(PRESETS[a.seed])
+    for key in SEED_KEYS:
+        if getattr(a, key, None) is not None:
+            values[key] = getattr(a, key)
+    return values
 
 
 def say(msg):
@@ -190,9 +208,9 @@ def cmd_up(a):
     else:
         raise SystemExit("앱이 300초 안에 UP이 되지 않음")
     boot_s = round(time.time() - started, 1)
-    say(f"앱 UP({boot_s}초). seed")
-    seed_vars = ["-v", f"users={a.users}", "-v", f"pool={a.pool}", "-v", f"extra_places={a.extra_places}",
-                 "-v", f"saved_per_user={a.saved_per_user}", "-v", f"bookmarks_per_user={a.bookmarks_per_user}"]
+    sizes = seed_args(a)
+    say(f"앱 UP({boot_s}초). seed {a.seed} {sizes}")
+    seed_vars = [x for key in SEED_KEYS for x in ("-v", f"{key}={sizes[key]}")]
     seed = run(base + ["exec", "-T", "db", "psql", "-U", "loadtest", "-d", "loadtest", "-X", "-q", "-At", *seed_vars,
                        "-f", "/seed/seed.sql"], env=env, capture=True, check=False, timeout=1800)
     (out / "seed-output.txt").write_text((seed.stdout or "") + (seed.stderr or ""), encoding="utf-8")
@@ -207,8 +225,7 @@ def cmd_up(a):
     meta = {
         "label": label, "started": datetime.now().isoformat(timespec="seconds"), "config": config, "external": a.external,
         "google_cap": a.google_cap, "db_latency_ms": a.db_latency_ms, "toxics": toxics, "app_boot_s": boot_s,
-        "seed": seeded, "seed_args": {"users": a.users, "pool": a.pool, "extra_places": a.extra_places,
-                                      "saved_per_user": a.saved_per_user, "bookmarks_per_user": a.bookmarks_per_user},
+        "seed": seeded, "seed_preset": a.seed, "seed_args": sizes,
         "git_head": head, "jar_sha256_16": hashlib.sha256(JAR.read_bytes()).hexdigest()[:16],
         "yt_dlp": yt, "ffmpeg": ffmpeg, "docker": docker_facts(), "wslconfig": wslconfig(),
         "host": {"platform": platform.platform(), "processor": platform.processor(), "logical_cpus": os.cpu_count()},
@@ -217,7 +234,7 @@ def cmd_up(a):
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     (STATE_DIR / "current.json").write_text(json.dumps({"out": str(out), "private": str(private), "config": a.config,
-                                                        "external": a.external, "users": a.users,
+                                                        "external": a.external, "users": sizes["users"],
                                                         "crowd_trip_id": seeded.get("crowd_trip_id"),
                                                         "crowd_trip_place_id": seeded.get("crowd_trip_place_id")}),
                                             encoding="utf-8")
@@ -277,11 +294,10 @@ def main():
     u.add_argument("--db-latency-ms", type=int, default=0, help="DB 앞 지연. 운영 Supabase 왕복 31.5ms(2026-11-04) → 31")
     u.add_argument("--bind-ip", default="0.0.0.0", help="앱 포트를 열 주소. 맥 접속 없이 확인만 할 때는 127.0.0.1")
     u.add_argument("--out", default="")
-    u.add_argument("--users", type=int, default=300)
-    u.add_argument("--pool", type=int, default=40)
-    u.add_argument("--extra-places", type=int, default=20000)
-    u.add_argument("--saved-per-user", type=int, default=10)
-    u.add_argument("--bookmarks-per-user", type=int, default=5)
+    u.add_argument("--seed", choices=sorted(PRESETS), default="prod10x",
+                   help="seed 크기 프리셋. prod10x = 운영 행 수 10배(2026-12-15), t88 = 예전 T88 규모")
+    for key in SEED_KEYS:
+        u.add_argument("--" + key.replace("_", "-"), type=int, default=None, help="프리셋 값 덮어쓰기")
     lat = sub.add_parser("latency")
     lat.add_argument("mode", choices=["on", "off"])
     lat.add_argument("--ms", type=int, default=0)
