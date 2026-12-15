@@ -7,7 +7,11 @@ usage:
   python3 run_prod_capacity.py run      --env-file <운영 DB 환경 파일> --ssh-key <키> --ssh-host <user@host>
                                         --public-base <https://운영 주소> --out <결과 폴더> --private <레포 밖 임시 폴더>
                                         [--parts check,compare,stages] [--stages 10,20,30] [--cooldown 20] [--no-analysis]
+                                        [--alt-ratio 0] [--google-cap 80]
   2차(웹 요청만): run ... --out <raw-web 폴더> --parts stages --stages 50,75,100 --cooldown 30 --no-analysis
+  3차(대안 찾기 포함, 장소 넓힘): seed ... --place-pool-days 3650 --place-pool-max 60
+                                 run ... --out <raw-alt 폴더> --parts stages --stages 50,75,100 --cooldown 30 --no-analysis
+                                         --alt-ratio 0.15 --google-cap 600
   python3 run_prod_capacity.py report   --out <결과 폴더>
   python3 run_prod_capacity.py cleanup  --env-file <운영 DB 환경 파일>
 
@@ -20,7 +24,7 @@ run 순서(README "시나리오", 측정 전에 고정):
 즉시 중단(단계 중에도 5초마다 확인, 걸리면 k6를 끄고 다음 단계로 가지 않는다):
   health가 UP이 아님(연속 2번), MemAvailable < 80MiB, SwapFree가 단계 시작보다 200MiB 넘게 줄어듦,
   java PID·재시작 수 변화, Gemini 429·RESOURCE_EXHAUSTED 1건, 시작 뒤 Gemini 시도 합계(재시도 포함) 150 이상,
-  시작 뒤 google-places 호출 80 이상(GCP 예산 1달러 보호),
+  시작 뒤 google-places 호출 80 이상(GCP 예산 1달러 보호, --google-cap으로 바꿈),
   공개 주소 단계에서 429가 요청의 절반 이상.
 - 토큰은 서버 안에서 JWT_SECRET으로 만들고(서버 밖으로 비밀 값이 나오지 않음) --private 폴더에 600으로 둔 뒤 끝나면 지운다.
 - 결과 파일에는 서버 주소·사용자 이름을 남기지 않는다(<운영 서버>로 바꿈).
@@ -61,8 +65,10 @@ MEM_AVAIL_MIN_KIB = 80 * 1024
 SWAP_DROP_MAX_KIB = 200 * 1024
 GEMINI_MAX_ATTEMPTS = 150
 # GCP는 예산 1달러를 넘으면 결제가 끊겨 운영 장소 검색이 멈춘다(매니저 지시 2026-12-15). 대안 찾기는 캐시 없이 Google 근처 검색을 부른다.
+# 3차는 --google-cap 600으로 올린다(사용자 허락: Nearby Search Pro 월 5,000건 무료 안, README "3차").
 GOOGLE_MAX_CALLS = 80
-# 대안 찾기 비율. 측정 전에 0으로 바꿨다(2026-12-15 02:06 KST, 매니저 지시: Google 상한을 올리지 않고 대안 찾기를 뺀다).
+# 대안 찾기 비율 기본값. 측정 전에 0으로 바꿨다(2026-12-15 02:06 KST, 매니저 지시: Google 상한을 올리지 않고 대안 찾기를 뺀다).
+# 3차는 --alt-ratio 0.15(T88 원래 비율)로 넘긴다.
 ALT_RATIO = 0
 TUNNEL_PORT = 18080
 FLOW_USERS = prod_db.FLOW_USERS
@@ -434,8 +440,8 @@ class Run:
                     log(f'  Google 확인 실패: {e}')
                     continue
                 self.meta['google_live'] = gp
-                if max(gp['calls'], gp['attempts']) >= GOOGLE_MAX_CALLS:
-                    return f'Google 장소 호출 {max(gp["calls"], gp["attempts"])} ≥ {GOOGLE_MAX_CALLS}(GCP 예산 1달러 보호)'
+                if max(gp['calls'], gp['attempts']) >= self.a.google_cap:
+                    return f'Google 장소 호출 {max(gp["calls"], gp["attempts"])} ≥ {self.a.google_cap}(Google 상한)'
             if public:
                 partial = self.out / f'k6-{n_label}.json'
                 if partial.exists():
@@ -447,7 +453,7 @@ class Run:
     def k6(self, label, base, users, seconds):
         cmd = ['k6', 'run', '--quiet', '-e', f'BASE={base}', '-e', f'TOKENS={self.private / "flow-tokens.json"}',
                '-e', f'OUT={self.out}', '-e', f'USERS={users}', '-e', f'DURATION={seconds}s', '-e', 'HEAVY=1',
-               '-e', 'SHARE_RATIO=0', '-e', f'ALT_RATIO={ALT_RATIO}', '-e', f'LABEL={label}', str(HERE / 'flow.js')]
+               '-e', 'SHARE_RATIO=0', '-e', f'ALT_RATIO={self.a.alt_ratio}', '-e', f'LABEL={label}', str(HERE / 'flow.js')]
         return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def post_shares(self, base, k, results):
@@ -552,9 +558,17 @@ class Run:
         cooldown = self.a.cooldown
         no_analysis = self.a.no_analysis
         self.meta['options'] = {'parts': sorted(parts), 'stages': stages, 'cooldown_s': cooldown, 'no_analysis': no_analysis,
-                                'stage_seconds': STAGE_SECONDS, 'alt_ratio': ALT_RATIO}
+                                'stage_seconds': STAGE_SECONDS, 'alt_ratio': self.a.alt_ratio, 'google_cap': self.a.google_cap}
         sql = (HERE / 'sql' / 'precheck.sql').read_text(encoding='utf-8')
         self.meta['precheck_at_start'] = {r[0]: r[1] for r in query(self.a.env_file, sql) if len(r) >= 2}
+        # seed가 여행에 넣은 장소(--place-pool-days·--place-pool-max의 결과). 30일이 지난 사진 검색은 국내 재검색(카카오·Gemini) 대상이다.
+        pool = query(self.a.env_file, f"""select count(distinct tp.google_place_id),
+            count(distinct tp.google_place_id) filter (where s.checked_at <= (now() at time zone 'Asia/Seoul') - interval '30 days')
+            from trip_places tp join itineraries i on i.id = tp.itinerary_id join trips t on t.id = i.trip_id
+            join users u on u.id = t.user_id
+            left join places p on p.google_place_id = tp.google_place_id left join place_photo_searches s on s.place_id = p.id
+            where u.provider = '{prod_db.PROVIDER}'""")
+        self.meta['trip_place_pool'] = {'places': int(pool[0][0]), 'photo_older_30d': int(pool[0][1])}
         pre = self.meta['precheck_at_start']
         if pre.get('jobs_in_progress') != '0' or int(pre.get('cached_place_pool') or 0) < prod_db.MIN_PLACE_POOL:
             raise RuntimeError(f'시작 조건 아님: 진행 중 작업 {pre.get("jobs_in_progress")}, 캐시 장소 {pre.get("cached_place_pool")}')
@@ -697,7 +711,8 @@ def report(out):
     lines = ['# T91 결과 요약(자동 생성)', '', f'- 시작 {meta.get("started_kst")} / 끝 {meta.get("ended_kst")} (KST)',
              f'- 버틴 최대 사용자: {meta.get("max_users_passed")}명', f'- 멈춘 이유: {meta.get("stopped") or "없음(마지막 단계까지 통과)"}',
              f'- Gemini(시작 뒤): {meta.get("gemini_total")}', f'- Google 장소(시작 뒤): {meta.get("google_total")}',
-             f'- 시작 때 확인값: {meta.get("precheck_at_start")}', '',
+             f'- 시작 때 확인값: {meta.get("precheck_at_start")}',
+             f'- 실행 옵션: {meta.get("options")}', f'- 여행 장소: {meta.get("trip_place_pool")}', '',
              '| 구간 | 경로 | 사용자 | 분석 | 판정 | 요청 | 성공 | p50 초 | p95 초 | p99 초 | 5xx | 응답 없음 | 503 | 429 | 4xx | SSE 유지 | 분석 결과 | 서버 CPU % | steal % | java 코어 | sshd 코어 | caddy 코어 | 남은 메모리 최저 MiB | 서비스 메모리 최대 MiB | swap 최대 MiB | 파이썬 최대 |',
              '|' + '---|' * 26]
     rows = ([meta['check']] if meta.get('check') else []) + (meta.get('compare') or []) + meta.get('stages', [])
@@ -740,14 +755,21 @@ def main():
     ap.add_argument('--stages', default=','.join(str(n) for n in STAGES), help='단계별 사용자 수, 예: 50,75,100')
     ap.add_argument('--cooldown', type=int, default=COOLDOWN, help='단계 사이 쉬는 초')
     ap.add_argument('--no-analysis', action='store_true', help='영상 분석(공유)을 보내지 않는다. 판정에서 분석 기준이 빠진다')
+    ap.add_argument('--alt-ratio', type=float, default=ALT_RATIO, help='세션마다 대안 찾기를 부를 비율(flow.js ALT_RATIO). T88 원래 값 0.15')
+    ap.add_argument('--google-cap', type=int, default=GOOGLE_MAX_CALLS, help='시작 뒤 google-places 호출이 이 수에 닿으면 즉시 중단')
+    ap.add_argument('--place-pool-days', type=int, default=prod_db.PLACE_POOL_DAYS,
+                    help='seed: 사진 검색이 이 일수 안인 장소만 쓴다. 30일을 넘기면 오래된 사진은 다시 검색된다(README "3차")')
+    ap.add_argument('--place-pool-max', type=int, default=prod_db.PLACE_POOL_MAX, help='seed: 여행에 돌려 쓸 장소 최대 수')
     a = ap.parse_args()
+    if not 0 <= a.alt_ratio <= 1 or a.google_cap < 1:
+        ap.error('--alt-ratio는 0~1, --google-cap은 1 이상')
     if a.cmd == 'precheck':
         sql = (HERE / 'sql' / 'precheck.sql').read_text(encoding='utf-8')
         for r in query(a.env_file, sql):
             print(' | '.join(r))
         return 0
     if a.cmd in ('seed', 'cleanup'):
-        body = "set statement_timeout = '60s';\n" + (prod_db.SEED if a.cmd == 'seed' else prod_db.CLEANUP)
+        body = "set statement_timeout = '60s';\n" + (prod_db.seed_sql(a.place_pool_days, a.place_pool_max) if a.cmd == 'seed' else prod_db.CLEANUP)
         return prod_db.run(a.env_file, body)
     if a.cmd == 'report':
         report(Path(a.out).resolve())

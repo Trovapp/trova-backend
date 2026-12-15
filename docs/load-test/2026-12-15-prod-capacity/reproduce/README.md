@@ -27,6 +27,18 @@ python3 $D/reproduce/run_prod_capacity.py run --env-file <운영 DB 환경 파�
 python3 $D/reproduce/run_prod_capacity.py cleanup --env-file <운영 DB 환경 파일>
 ```
 
+3차(2차 조건에 대안 찾기 0.15, 장소 넓힘, Google 상한 600). `raw-alt/`에 쓴다. 이유와 Google 예상 호출은 상위 README "3차 측정"을 본다.
+넓힌 장소 중 사진 검색이 30일 넘게 지난 곳은 사진을 볼 때 카카오와 Gemini로 다시 검색한다(Google은 부르지 않음). Gemini 한도가 초기화되기 전(17:00 KST)에 돌리면 Gemini 429로 멈출 수 있다.
+
+```bash
+python3 $D/reproduce/run_prod_capacity.py precheck --env-file <운영 DB 환경 파일>   # google_nearby_month, place_pool_photo_any_age 확인
+python3 $D/reproduce/run_prod_capacity.py seed --env-file <운영 DB 환경 파일> --place-pool-days 3650 --place-pool-max 60
+python3 $D/reproduce/run_prod_capacity.py run --env-file <운영 DB 환경 파일> --ssh-key <키> --ssh-host <user@운영 서버> \
+    --public-base https://<운영 서버> --out $D/raw-alt --private <레포 밖 임시 폴더> \
+    --parts stages --stages 50,75,100 --cooldown 30 --no-analysis --alt-ratio 0.15 --google-cap 600
+python3 $D/reproduce/run_prod_capacity.py cleanup --env-file <운영 DB 환경 파일>
+```
+
 | 파일 | 무엇 |
 |---|---|
 | `run_prod_capacity.py` | 토큰(서버 안에서 생성), 터널, 서버 샘플러(2초), 구간 실행·판정·즉시 중단, 로그 수집, 요약 |
@@ -36,3 +48,4 @@ python3 $D/reproduce/run_prod_capacity.py cleanup --env-file <운영 DB 환경 �
 
 - 측정 중 `Ctrl-C`로 멈춰도 터널을 닫고 토큰 파일을 지운 뒤 그때까지의 `meta.json`을 남긴다.
 - `--parts check,compare,stages`로 구간을 고를 수 있다. `--stages`는 단계별 사용자 수, `--cooldown`은 단계 사이 쉬는 초, `--no-analysis`는 공유를 보내지 않는다(판정에서 분석 기준이 빠진다).
+- `--alt-ratio`는 대안 찾기 비율(기본 0), `--google-cap`은 Google 즉시 중단 상한(기본 80)이다. `seed`의 `--place-pool-days`·`--place-pool-max`는 사진 검색 기간(기본 25일)과 장소 최대 수(기본 60)다. 기본값은 1·2차 그대로다.

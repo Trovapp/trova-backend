@@ -11,4 +11,9 @@ union all select 'gemini_today_pt', count(*)::text from api_call_logs where prov
   and created_at >= (date_trunc('day', now() at time zone 'America/Los_Angeles') at time zone 'America/Los_Angeles') at time zone 'Asia/Seoul'
 union all select 'google_places_month', count(*)::text from api_call_logs where provider = 'google-places'
   and created_at >= date_trunc('month', now() at time zone 'Asia/Seoul')
+union all select 'google_nearby_month', count(*)::text from api_call_logs where provider = 'google-places'
+  and operation = 'nearby-search-alternative' and created_at >= date_trunc('month', now() at time zone 'Asia/Seoul')
+union all select 'place_pool_photo_any_age', count(*)::text from places p join place_photo_searches s on s.place_id = p.id
+  where p.review_summary is not null and p.phone_checked_at is not null and p.latitude is not null
+    and s.status = 'FOUND' and exists (select 1 from place_photos ph where ph.place_id = p.id)
 union all select 'now_kst', (now() at time zone 'Asia/Seoul')::text;

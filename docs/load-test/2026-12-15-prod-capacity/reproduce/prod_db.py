@@ -9,6 +9,7 @@ usage: python3 prod_db.py <mode> <운영 DB 환경 파일>
 
 - 환경 변수 대신 인자로 환경 파일을 받는다(워커 명령 가드가 환경 변수 접두를 막음).
 - 여행 장소는 운영 장소 목록(places) 중 리뷰 요약·전화 확인·25일 안 사진 검색 결과(FOUND)가 이미 있는 곳에만 연결한다.
+  3차는 run_prod_capacity.py seed --place-pool-days·--place-pool-max로 사진 검색 기간과 장소 수만 넓힌다(이 파일의 seed는 기본값).
   장소 상세·사진이 외부 API(Google·Gemini)를 새로 부르지 않게 하려는 것이다(무료 한도·비용 원칙).
 - 방문 시각을 넣지 않아 빈 시간 추천은 빈 시간을 찾지 않는다(Google 근처 검색 0회). 대안 찾기는 Google 근처 검색을 부른다.
 - 자격증명은 출력하지 않는다.
@@ -27,7 +28,22 @@ FLOW_USERS = 100
 SHARE_USERS = 15
 # 사진·요약이 저장된 장소 하한. 2026-12-15 precheck에서 25일 안 캐시 장소가 4곳뿐이라 12에서 4로 낮췄다(매니저 지시).
 # 창을 넓히면 사진 재검색으로 Google을 부를 수 있어 넓히지 않는다. 여행마다 이 장소들을 돌려 쓴다(4곳이면 3일 모두 같은 4곳이 같은 순서).
+# 3차 전 코드 확인(2026-12-15): 사진 검색 FOUND 기록은 국내 경로(카카오 이미지 + Gemini 고르기)만 만든다. 그래서 이 풀은 국내 장소뿐이고,
+# 사진 저장 기간 30일(app.photos.kakao-found-ttl-days)이 지난 곳은 Google이 아니라 카카오와 Gemini로 다시 찾는다.
 MIN_PLACE_POOL = 4
+# 장소 고르기 기본값(1·2차 그대로). 3차는 seed --place-pool-days·--place-pool-max로 넓힌다(README "3차").
+PLACE_POOL_DAYS = 25
+PLACE_POOL_MAX = 60
+
+
+def seed_sql(pool_days=PLACE_POOL_DAYS, pool_max=PLACE_POOL_MAX):
+    """테스트 계정·여행을 넣는 SQL. 리뷰 요약·전화 확인·사진 검색 FOUND 조건은 그대로 두고 사진 검색 기간과 장소 수만 바꾼다.
+    기간 안의 장소가 pool_max보다 많으면 사진 검색이 최근인 곳부터 고른다(오래된 사진 재검색을 줄이려고). 고른 뒤 순서는 id 순."""
+    pool_days, pool_max = int(pool_days), int(pool_max)
+    if pool_days < 1 or pool_max < MIN_PLACE_POOL:
+        raise ValueError(f'장소 기간 {pool_days}일, 최대 {pool_max}곳은 쓸 수 없음')
+    return SEED.replace('__POOL_DAYS__', str(pool_days)).replace('__POOL_MAX__', str(pool_max))
+
 
 SEED = f"""
 do $check$ begin
@@ -38,13 +54,14 @@ select '{PROVIDER}', 'lt91-'||u, 'lt91-'||u, now() from generate_series(1,{FLOW_
 create temp table lt_users on commit drop as
 select id, substring(provider_user_id from 6)::int as n from users where {LT};
 create temp table lt_pool on commit drop as
-select p.id, p.google_place_id, p.name, p.category, p.latitude, p.longitude, row_number() over (order by p.id) - 1 as k
-from places p join place_photo_searches s on s.place_id = p.id
-where p.review_summary is not null and p.phone_checked_at is not null
-  and p.latitude is not null and p.longitude is not null
-  and s.status = 'FOUND' and s.checked_at > (now() at time zone 'Asia/Seoul') - interval '25 days'
-  and exists (select 1 from place_photos ph where ph.place_id = p.id)
-order by p.id limit 60;
+select x.id, x.google_place_id, x.name, x.category, x.latitude, x.longitude, row_number() over (order by x.id) - 1 as k
+from (select p.id, p.google_place_id, p.name, p.category, p.latitude, p.longitude
+  from places p join place_photo_searches s on s.place_id = p.id
+  where p.review_summary is not null and p.phone_checked_at is not null
+    and p.latitude is not null and p.longitude is not null
+    and s.status = 'FOUND' and s.checked_at > (now() at time zone 'Asia/Seoul') - interval '__POOL_DAYS__ days'
+    and exists (select 1 from place_photos ph where ph.place_id = p.id)
+  order by s.checked_at desc, p.id limit __POOL_MAX__) x;
 do $pool$ begin
   if (select count(*) from lt_pool) < {MIN_PLACE_POOL} then raise exception 'cached place pool too small'; end if;
 end $pool$;
@@ -61,6 +78,8 @@ cross join generate_series(1,4) s
 join lt_pool lp on lp.k = ((u.n * 12 + (i.day_number - 1) * 4 + s) % (select count(*) from lt_pool));
 select (select count(*) from users where {LT}) users,
        (select count(*) from lt_pool) place_pool,
+       (select count(*) from lt_pool lp join place_photo_searches s on s.place_id = lp.id
+          where s.checked_at <= (now() at time zone 'Asia/Seoul') - interval '30 days') pool_photo_older_30d,
        (select count(*) from trips t join users u on u.id = t.user_id where u.{LT}) trips,
        (select count(*) from trip_places tp join itineraries i on i.id = tp.itinerary_id join trips t on t.id = i.trip_id
           join users u on u.id = t.user_id where u.{LT}) trip_places;
@@ -131,7 +150,7 @@ def main():
         return run(env_file, wrap(sql), single=False)
     if mode == 'ids':
         return run(env_file, wrap(IDS), tuples_only=True, single=False)
-    sql = SEED if mode == 'seed' else CLEANUP
+    sql = seed_sql() if mode == 'seed' else CLEANUP
     return run(env_file, "set statement_timeout = '60s';\n" + sql)
 
 
