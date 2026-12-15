@@ -1,0 +1,91 @@
+# 다시 재기 (T89 분리 부하 시험)
+
+서버는 이 Windows 노트북(Docker Desktop, WSL2), 부하는 맥(k6)이다. 같은 공유기 안에서 맥이 Windows의 앱 포트 하나(18080)로 접속한다.
+PRD는 [../PRD.md](../PRD.md), 기계 사양과 정한 구성 크기는 [../README.md](../README.md).
+
+## 파일
+
+| 파일 | 하는 일 |
+|---|---|
+| `compose.yml` | 앱(main JAR + 분석 파이썬) · Postgres 17(pgvector, `pg_stat_statements`) · toxiproxy(DB 앞 지연) · Kafka · 관문(gate) · 가짜 외부 API(mock) · postgres-exporter · Prometheus |
+| `configs/a.env`, `configs/b.env` | 구성 A(CPU 2, 956MiB, 힙 144m) · B(CPU 8, 8GiB, 힙 1g). 이 파일 하나로 크기를 바꾼다 |
+| `configs/external-real.env`, `configs/external-fake.env` | 실제 외부 API(기본) · 가짜 외부 API(T88 `fake_external.py`·`fake_pipeline.py`) 스위치 |
+| `harness.py` | Windows: 빌드, 띄우기(인증서·seed·meta.json), DB 지연 켜고 끄기, 노트북 안 확인 실행, 상태, 내리기 |
+| `sampler.py` | Windows: 2초마다 컨테이너 CPU·메모리, 힙·GC, Hikari, Postgres 연결·`pg_stat_statements` 상위 쿼리, 관문 누적을 `server-samples.jsonl`로 |
+| `egress_gate.py` | real 모드 관문: Gemini·Google·카카오 호출을 세고 실제 서버로 보낸다. Gemini 429 한 건이면 Gemini 정지, Google은 상한까지만 |
+| `seed.sql` | 합성 데이터(크기는 psql 변수). 사진·요약이 이미 저장된 장소를 여행이 돌려 써서 조회는 외부 API를 부르지 않는다(T91과 같은 조건) |
+| `make_tokens.py` | 시험 앱 전용 JWT(맥·Windows 어디서나). 비밀값은 격리용이며 운영 값이 아니다 |
+| `k6/run_mac.sh` | 맥: ping 100회, 맥 CPU 기록, S1~S4 실행 |
+| `k6/s2_crowd.js`, `k6/s3_analysis.js` | S2 몰림, S3 동시 분석. S1은 T91 `flow.js`를 그대로 쓴다 |
+| `test_reproduce.py` | Docker 없이 도는 순수 함수 확인(`python -m unittest test_reproduce`) |
+
+## 앱 설정에서 운영과 다른 것
+
+- 운영 JVM 옵션은 그대로다(`-Xss256k -XX:+ExitOnOutOfMemoryError -XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1`, `MALLOC_ARENA_MAX=2`, 운영과 같은 GC 로그). `-Xmx`만 구성마다(A 144m, B 1g).
+- THP: WSL2 커널 기본(always)이 운영(madvise)과 달라 T55 래퍼(`03-heavy-limits/reproduce/thp_off_exec.py`)로 java 프로세스만 끈다.
+- 사용자 보호 한도(IP 분당 한도, 주간 공유 한도, 하루 장소 호출, 사진 하루 한도)는 크게 푼다. 부하 발생기 IP가 하나이고 테스트 계정이 많은 사용자를 대신하기 때문이다. 입장 제한·무거운 일 제한 등 나머지는 운영 기본값이다.
+- `AUTO_DRAFT_ENABLED` 기본 false(운영은 켜짐, 분석 1건당 Gemini 1회 더). `APP_PHOTOS_GOOGLE_MONTHLY_CAP` 기본 0(앱은 로컬 DB로 세서 운영 사용량을 모른다).
+- Hikari 획득·사용 시간 분포는 환경 변수(`MANAGEMENT_METRICS_DISTRIBUTION_PERCENTILES_HISTOGRAM_HIKARICP_*`)로만 켠다. 사용 중·대기 중·최대는 원래 나온다. 앱 코드는 바꾸지 않았다.
+- 풀 크기는 운영과 같은 Hikari 기본(10)이다. 운영 환경 파일에 다른 값이 있으면 `compose.yml`에 같은 값을 넣는다(매니저 확인).
+- DB는 운영에서 서버 밖(Supabase)이라 앱 상한과 따로 A·B 모두 CPU 2, 2GiB로 고정했다. Kafka도 운영처럼(Aiven) 앱 상한 밖이다.
+
+## Windows: 서버
+
+PowerShell에서 레포 폴더 기준. 시작 전 PRD 3절 정리(에뮬레이터·맞테스트 자동화 멈춤, 충전기, 고성능 모드)를 하고 Docker Desktop을 켠다.
+
+```powershell
+$R = "docs/load-test/2026-12-split-machine/reproduce"
+python $R/harness.py build                                   # JAR + 앱 이미지(처음 한 번, 코드가 바뀌면 다시)
+# 실제 외부 API(기본): reproduce/secrets.env 필요(secrets.env.example 복사, 세 이름만). Google 상한은 이번 달 남은 무료 양 안
+python $R/harness.py up --config a --external real --google-cap 0
+# 같은 조건 반복용 가짜 외부 API
+python $R/harness.py up --config b --external fake
+# 운영 Supabase 왕복(31.5ms, 2026-11-04 실측, ADR 0036)을 넣는 회차: up --db-latency-ms 31, 또는 떠 있는 채로
+python $R/harness.py latency on --ms 31
+python $R/harness.py latency off
+python $R/harness.py check                                   # 노트북 안에서 1명 120초(분석 0, 대안 찾기 0)
+python $R/sampler.py                                         # 다른 창에서. Ctrl+C로 멈춤
+python $R/harness.py status
+python $R/harness.py down
+```
+
+- 구성을 바꿀 때는 `down` 뒤 `up --config b`. 한 비교(전·후)는 같은 구성·같은 기계·같은 Docker 설정에서만 한다(PRD 4절). `meta.json`에 `.wslconfig`·Docker 자원·JAR 해시·yt-dlp 버전이 남는다.
+- seed 크기: 기본은 T88 규모(사용자 300, 캐시 장소 40, 그 밖의 장소 20,000, 사용자마다 저장 장소 10·북마크 5). 운영 행 수의 10배로 바꿀 때는 `up --users N --extra-places N --saved-per-user N --bookmarks-per-user N`.
+- 결과: `docs/load-test/2026-12-split-machine/raw/<시각>-<구성>-<외부>/`(meta.json, seed-output.txt, evidence/gc.log, gate/requests.jsonl, server-samples.jsonl, pg-queries.jsonl, k6-check-u1.*). 인증서는 레포 밖 `%LOCALAPPDATA%/trova-t89/`.
+- 샘플러 단계 이름: 결과 폴더의 `stage.txt`를 고치면 다음 줄부터 바뀐다(맥 단계와 맞추기용).
+- 지표 화면: Prometheus `http://127.0.0.1:19390`(이 노트북에서만). 예: `hikaricp_connections_pending`, `rate(hikaricp_connections_acquire_seconds_sum[30s]) / rate(hikaricp_connections_acquire_seconds_count[30s])`, `rate(jvm_gc_pause_seconds_sum[30s])`.
+- 쿼리 실행 계획: `docker exec -it trova-t89-db-1 psql -U loadtest -d loadtest` 안에서 `EXPLAIN (ANALYZE, BUFFERS) ...`.
+
+### 맥 접속용 방화벽(시험 동안만, 관리자 PowerShell)
+
+규칙 추가·삭제는 시스템 권한이라 작업자가 직접 하지 않는다. 사람이 관리자 PowerShell에서 한다. 원격 주소를 맥 IP 하나로 좁힌다.
+
+```powershell
+# 추가(맥 IP가 172.30.1.50이라면)
+New-NetFirewallRule -DisplayName "trova-t89-k6" -Direction Inbound -Protocol TCP -LocalPort 18080 -RemoteAddress 172.30.1.50 -Action Allow -Profile Private
+# 확인
+Get-NetFirewallRule -DisplayName "trova-t89-k6" | Get-NetFirewallPortFilter
+# 시험이 끝나면 삭제(PRD 10절)
+Remove-NetFirewallRule -DisplayName "trova-t89-k6"
+```
+
+- Wi-Fi 네트워크 프로필이 공용(Public)이면 `-Profile Private` 규칙이 적용되지 않는다. 프로필을 확인하고(`Get-NetConnectionProfile`) 맞춘다.
+- Docker Desktop(WSL2)의 포트 공개는 Windows 쪽에서 받으므로 위 규칙 하나로 된다. 접속이 안 되면 맥에서 `curl http://<Windows IP>:18080/actuator/health`로 먼저 본다.
+
+## 맥: 부하
+
+```bash
+cd <레포>/docs/load-test/2026-12-split-machine/reproduce/k6
+BASE=http://<Windows IP>:18080
+bash run_mac.sh --base $BASE --scenario s3                     # 순서는 S3부터(PRD 5절)
+bash run_mac.sh --base $BASE --scenario s1 --stages 10,30,50,75,100,150,200
+bash run_mac.sh --base $BASE --scenario s2 --stages 20,50,100
+bash run_mac.sh --base $BASE --scenario s4
+```
+
+- 맥 CPU: `top`을 2초마다 `mac-cpu.log`에 남기고 끝에 80% 넘은 표본 수를 `summary.txt`에 적는다. 넘은 구간 결과는 믿지 않는다.
+- 기본 지연: 시작할 때 `ping -c 100 -i 0.2`를 `ping.txt`에 남긴다.
+- 사용자 번호: S1·S2는 1번부터, S3는 `--offset 280` 다음부터(흐름 사용자와 겹치지 않게). seed 사용자 수를 바꾸면 `--users`도 같이 준다.
+- S3 영상: 기본 T83 목록(`docs/memory-diet/07-memory-aware-limits/reproduce/urls.txt`). 회차마다 `--url-start`를 바꿔 같은 영상의 7일 재사용(ADR 0067)을 피한다. `reused=`가 0이 아니면 그 회차는 분석을 안 한 것이다.
+- Gemini 429: 서버 관문이 Gemini를 멈추고, 맥 쪽은 `ai_quota=`가 1 이상이면 다음 회차를 멈춘다. 분석 부하는 다음 초기화(KST 17시) 뒤에 이어 간다(PRD 11절). 관문 정지 풀기는 Windows에서 사람이 판단한 뒤 `Invoke-RestMethod -Method Post http://127.0.0.1:19383/resume-gemini`.
+- Google 상한: 대안 찾기가 Google 근처 검색을 부른다. 관문 상한에 닿으면(`harness.py status`의 `google_cap_reached`) 대안 찾기 비율을 `--alt-ratio 0`으로 바꾸고 결과에 적는다.

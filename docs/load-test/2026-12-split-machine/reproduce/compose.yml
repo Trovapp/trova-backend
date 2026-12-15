@@ -1,0 +1,227 @@
+# T89 분리 부하 시험(서버 = 이 Windows 노트북, 부하 = 맥) 시험 서버.
+# 직접 up 하지 말고 harness.py가 띄운다(환경 파일 두 개를 고르고, 인증서·결과 폴더를 만든 뒤 순서대로 올린다).
+#   python docs/load-test/2026-12-split-machine/reproduce/harness.py up --config a --external fake
+# 구성(configs/a.env, configs/b.env)과 외부 API(configs/external-real.env, configs/external-fake.env)를 각각 환경 파일 하나로 바꾼다.
+#
+# 무엇이 어디로 가나
+# - 앱(main JAR, 운영 JVM 옵션) → toxiproxy(지연 켜고 끄기) → Postgres 17 + pg_stat_statements
+# - 앱이 부르는 Gemini·Google·카카오 이름은 extra_hosts로 EXTERNAL_IP에 보낸다.
+#   real: gate(egress_gate.py)가 세고 상한을 확인한 뒤 실제 서버로 보낸다. Gemini 429 한 건이면 그 뒤 Gemini를 모두 막는다.
+#   fake: mock(T88 fake_external.py)이 같은 모양의 응답을 지연을 두고 돌려준다. 분석도 T88 fake_pipeline.py로 바뀐다.
+# - 분석 파이썬은 운영처럼 앱 컨테이너 안에서 자식 프로세스로 돈다(같은 CPU·메모리 상한을 나눠 쓴다).
+# - 대기열은 운영처럼 Kafka. 운영 Kafka(Aiven)는 서버 밖이므로 여기서도 앱 상한 밖 컨테이너로 둔다.
+# - 포트: 앱만 BIND_IP(기본 0.0.0.0, 맥 접속용). 나머지 제어·지표 포트는 127.0.0.1만.
+#
+# `docker compose config`는 비밀값을 화면에 펼친다. 문법 확인은 `config --quiet`로만 한다.
+name: trova-t89
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    cpus: ${DB_CPUS:?configs}
+    mem_limit: ${DB_MEMORY:?configs}
+    memswap_limit: ${DB_MEMORY:?configs}
+    shm_size: 256m
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - pg_stat_statements.max=5000
+      - -c
+      - track_io_timing=on
+      - -c
+      - max_connections=100
+    environment:
+      POSTGRES_DB: loadtest
+      POSTGRES_USER: loadtest
+      POSTGRES_PASSWORD: isolated-t89-only
+    networks: [backend]
+    volumes:
+      - ./:/seed:ro
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U loadtest -d loadtest']
+      interval: 3s
+      retries: 60
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    command: [-host=0.0.0.0, -config=/config.json]
+    cpus: 0.5
+    mem_limit: 128m
+    memswap_limit: 128m
+    networks: [backend]
+    ports: ['127.0.0.1:19385:8474']
+    volumes: ['./toxiproxy.json:/config.json:ro']
+    depends_on:
+      db:
+        condition: service_healthy
+  kafka:
+    image: apache/kafka:3.9.1
+    cpus: 1
+    mem_limit: 768m
+    memswap_limit: 768m
+    networks: [backend]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+  # real 모드의 외부 호출 관문. fake 모드에서도 떠 있지만 앱이 부르지 않는다.
+  gate:
+    image: python:3.12-slim
+    cpus: 1
+    mem_limit: 256m
+    memswap_limit: 256m
+    command: [python3, -u, /reproduce/egress_gate.py]
+    environment:
+      GATE_CERT: /certs/ext.pem
+      GATE_KEY: /certs/ext.key
+      GATE_STATE_DIR: /state
+      GOOGLE_CAP: ${GOOGLE_CAP:-0}
+      KAKAO_CAP: ${KAKAO_CAP:-5000}
+      GEMINI_CAP: ${GEMINI_CAP:-0}
+    volumes:
+      - ./:/reproduce:ro
+      - ${CERT_DIR:?harness}:/certs:ro
+      - ${GATE_STATE_DIR:?harness}:/state
+    ports: ['127.0.0.1:19383:8080']
+    networks:
+      fakeweb:
+        ipv4_address: 198.51.100.53
+      egress: {}
+  # fake 모드의 가짜 외부 API. T88 파일을 그대로 쓴다(읽기만).
+  mock:
+    image: python:3.12-slim
+    cpus: 1
+    mem_limit: 512m
+    memswap_limit: 512m
+    command: [python3, -u, /t88/fake_external.py]
+    environment:
+      FAKE_CERT: /certs/ext.pem
+      FAKE_KEY: /certs/ext.key
+      FAKE_IMAGE_KIB: ${FAKE_IMAGE_KIB:-600}
+    volumes:
+      - ../../../memory-diet/00-baseline/reproduce:/t88:ro
+      - ${CERT_DIR}:/certs:ro
+    ports: ['127.0.0.1:19386:8081']
+    networks:
+      fakeweb:
+        ipv4_address: 198.51.100.10
+        aliases:
+          - img.fakecdn.test
+          - blog.fakeblog.test
+  app:
+    build: .
+    image: trova-t89-app
+    cpus: ${APP_CPUS:?configs}
+    mem_limit: ${APP_MEMORY:?configs}
+    memswap_limit: ${APP_MEMORY:?configs}
+    restart: 'no'
+    # egress는 내부망만 붙은 컨테이너에는 포트 공개가 안 되므로 fake 모드에도 붙인다.
+    # fake 모드의 외부 API 이름은 extra_hosts가 mock으로 보내고 키는 자리값이라 실제 API로 나가지 않는다.
+    networks: [backend, fakeweb, egress]
+    ports: ['${BIND_IP:-0.0.0.0}:${APP_PORT:-18080}:8080']
+    extra_hosts:
+      - generativelanguage.googleapis.com:${EXTERNAL_IP:?external}
+      - places.googleapis.com:${EXTERNAL_IP}
+      - maps.googleapis.com:${EXTERNAL_IP}
+      - dapi.kakao.com:${EXTERNAL_IP}
+      - img.fakecdn.test:198.51.100.10
+      - blog.fakeblog.test:198.51.100.10
+    # 비밀값은 이 파일로만 들어온다(real: gitignore된 secrets.env, fake: 키 자리만 있는 secrets.fake.env).
+    env_file: ['${SECRETS_FILE:?harness}']
+    depends_on:
+      toxiproxy:
+        condition: service_started
+      kafka:
+        condition: service_started
+    volumes:
+      - ../../../..:/workspace:ro
+      - ${EVIDENCE_DIR:?harness}:/evidence
+      - ${CERT_DIR}:/certs:ro
+    command: [sh, /workspace/docs/load-test/2026-12-split-machine/reproduce/app_entry.sh]
+    environment:
+      TZ: Asia/Seoul
+      APP_HEAP: ${APP_HEAP:?configs}
+      APP_JAR_PATH: ${APP_JAR_PATH:-/workspace/build/libs/trova-backend-0.0.1-SNAPSHOT.jar}
+      THP_MODE: ${THP_MODE:-off}
+      # 운영 gc.conf와 같은 JVM 옵션 중 -Xmx·GC 로그 밖의 것(app_entry.sh가 -Xmx와 GC 로그를 붙인다).
+      JDK_JAVA_OPTIONS: -XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1
+      MALLOC_ARENA_MAX: '2'
+      PYTHONDONTWRITEBYTECODE: '1'
+      SPRING_DATASOURCE_URL: jdbc:postgresql://toxiproxy:15432/loadtest
+      SPRING_DATASOURCE_USERNAME: loadtest
+      SPRING_DATASOURCE_PASSWORD: isolated-t89-only
+      GOOGLE_CLIENT_ID: isolated
+      GOOGLE_CLIENT_SECRET: isolated
+      KAKAO_CLIENT_ID: isolated
+      KAKAO_CLIENT_SECRET: isolated
+      # make_tokens.py와 같은 격리용 값(운영 값 아님).
+      JWT_SECRET: isolated-t89-split-secret-never-production-123456789
+      APP_QUEUE_TYPE: kafka
+      APP_TRIP_EVENTS_TYPE: kafka
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      ACTUATOR_EXPOSE: health,prometheus
+      APP_INSTANCE_NAME: isolated-t89
+      # Hikari 획득·사용 시간 분포(설정만, 코드 변경 없음). 사용 중·대기 중·최대는 기본으로 나온다.
+      MANAGEMENT_METRICS_DISTRIBUTION_PERCENTILES_HISTOGRAM_HIKARICP_CONNECTIONS_ACQUIRE: 'true'
+      MANAGEMENT_METRICS_DISTRIBUTION_PERCENTILES_HISTOGRAM_HIKARICP_CONNECTIONS_USAGE: 'true'
+      PIPELINE_SCRIPT_PATH: ${PIPELINE_SCRIPT_PATH:?external}
+      ITINERARY_SCRIPT_PATH: /workspace/pipeline-test/generate_itinerary.py
+      VERIFY_SCRIPT_PATH: /workspace/pipeline-test/verify_places.py
+      SELECT_SCRIPT_PATH: /workspace/pipeline-test/select_place_match.py
+      TAG_PLACES_SCRIPT_PATH: /workspace/pipeline-test/tag_places.py
+      SUMMARIZE_REVIEWS_SCRIPT_PATH: /workspace/pipeline-test/summarize_reviews.py
+      PIPELINE_WORK_DIR: /tmp/pipeline-work
+      SSL_CERT_FILE: /tmp/t89-ca-bundle.pem
+      FAKE_PIPELINE_MIB: '110'
+      FAKE_PIPELINE_SECONDS: '25'
+      # 부하 시험용으로 사용자 보호 한도만 푼다(부하 발생기 IP 하나, 테스트 계정이 많은 사용자를 대신함). 입장 제한 등 나머지는 운영 기본값.
+      IP_RATE_LIMIT_PER_MINUTE: '0'
+      QUOTA_SHARES_PER_WEEK: '100000'
+      QUOTA_PLACE_CALLS_PER_DAY: '100000'
+      APP_PHOTOS_USER_DAILY_LIMIT: '100000'
+      # Google 사진 파일 요청. 앱의 월 상한은 로컬 DB로 세서 운영 사용량을 모르므로 기본 0으로 막는다(README).
+      APP_PHOTOS_GOOGLE_MONTHLY_CAP: ${APP_PHOTOS_GOOGLE_MONTHLY_CAP:-0}
+      # 운영은 켜져 있다. 기본 끔(분석 1건당 Gemini 1회 더). 켜는 회차는 결과에 적는다.
+      AUTO_DRAFT_ENABLED: ${AUTO_DRAFT_ENABLED:-false}
+  pg-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.16.0
+    cpus: 0.25
+    mem_limit: 128m
+    memswap_limit: 128m
+    environment:
+      DATA_SOURCE_NAME: postgresql://loadtest:isolated-t89-only@db:5432/loadtest?sslmode=disable
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    cpus: 0.5
+    mem_limit: 512m
+    memswap_limit: 512m
+    networks: [backend, pub]
+    ports: ['127.0.0.1:19390:9090']
+    volumes: ['./prometheus.yml:/etc/prometheus/prometheus.yml:ro']
+networks:
+  backend:
+    internal: true
+  fakeweb:
+    internal: true
+    ipam:
+      config:
+        - subnet: 198.51.100.0/24
+  # real 모드에서 앱이 인터넷(yt-dlp·이미지 CDN)으로 나가는 망, gate가 실제 API로 나가는 망.
+  egress: {}
+  pub: {}
