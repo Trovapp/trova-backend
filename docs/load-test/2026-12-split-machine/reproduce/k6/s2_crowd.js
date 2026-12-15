@@ -18,7 +18,9 @@ const CROWD_TRIP = Number(__ENV.CROWD_TRIP || rows.length + 1);
 const START_DELAY_S = Number(__ENV.START_DELAY_S || 10);
 
 const CLASSES = ['ok', 'c4xx', 'c429', 'c503', 'c5xx', 'timeout'];
-const STEPS = ['trip', 'place_detail', 'photo'];
+// 여행 묶음 5개는 경로별(trip_detail·share_link·bookmarks·folders·gap)로도 잰다(T92). trip은 다섯을 합친 값(이전 회차와 비교용).
+const TRIP_STEPS = ['trip_detail', 'share_link', 'bookmarks', 'folders', 'gap'];
+const STEPS = ['trip', ...TRIP_STEPS, 'place_detail', 'photo'];
 const lat = {};
 const cnt = {};
 for (const s of STEPS) {
@@ -64,9 +66,12 @@ function send(list) {
     {headers: auth(x.u), timeout: x.timeout || '30s', tags: {step: x.step}, responseType: 'none'}]));
   for (let i = 0; i < list.length; i++) {
     const c = classify(res[i].status);
+    const steps = TRIP_STEPS.includes(list[i].step) ? ['trip', list[i].step] : [list[i].step];
     total[c].add(1);
-    cnt[list[i].step + '_' + c].add(1);
-    lat[list[i].step].add(res[i].timings.duration);
+    for (const s of steps) {
+      cnt[s + '_' + c].add(1);
+      lat[s].add(res[i].timings.duration);
+    }
     all.add(res[i].timings.duration);
   }
 }
@@ -77,9 +82,10 @@ export default function (data) {
   if (wait > 0) sleep(wait / 1000);
   skew.add(Date.now() - data.startAt);
   send([
-    {step: 'trip', u, path: `/api/trips/${CROWD_TRIP}`}, {step: 'trip', u, path: `/api/trips/${CROWD_TRIP}/share-link`},
-    {step: 'trip', u, path: '/api/bookmarks'}, {step: 'trip', u, path: '/api/bookmarks/folders'},
-    {step: 'trip', u, path: `/api/trips/${CROWD_TRIP}/days/1/gap-recommendations`},
+    {step: 'trip_detail', u, path: `/api/trips/${CROWD_TRIP}`},
+    {step: 'share_link', u, path: `/api/trips/${CROWD_TRIP}/share-link`},
+    {step: 'bookmarks', u, path: '/api/bookmarks'}, {step: 'folders', u, path: '/api/bookmarks/folders'},
+    {step: 'gap', u, path: `/api/trips/${CROWD_TRIP}/days/1/gap-recommendations`},
   ]);
   send([
     {step: 'place_detail', u, path: `/api/trip-places/${data.placeId}/details`},
@@ -94,6 +100,8 @@ export function handleSummary(data) {
   out[`${OUT}/k6-${LABEL}.json`] = JSON.stringify(data);
   out.stdout = `${LABEL}: users=${USERS} reqs=${CLASSES.reduce((a, c) => a + v('n_' + c, 'count'), 0)} ` +
     `p95=${v('lat_all', 'p(95)').toFixed(0)}ms trip_p95=${v('lat_trip', 'p(95)').toFixed(0)}ms ` +
+    TRIP_STEPS.map((s) => `${s}_p95=${v('lat_' + s, 'p(95)').toFixed(0)}ms ${s}_503=${v('n_' + s + '_c503', 'count')}`)
+      .join(' ') + ' ' +
     `photo_p95=${v('lat_photo', 'p(95)').toFixed(0)}ms ok=${v('n_ok', 'count')} 4xx=${v('n_c4xx', 'count')} ` +
     `429=${v('n_c429', 'count')} 503=${v('n_c503', 'count')} 5xx=${v('n_c5xx', 'count')} timeout=${v('n_timeout', 'count')} ` +
     `start_skew_p95=${v('start_skew_ms', 'p(95)').toFixed(0)}ms\n`;
