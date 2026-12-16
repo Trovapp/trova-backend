@@ -156,10 +156,12 @@ def toxic_via_cli(ms, runner=None):
             raise SystemExit(f"toxiproxy-cli 지연 추가 실패({r.returncode}): {(r.stderr or r.stdout or '')[-300:]}")
     inspect = runner(["docker", "exec", TOXI_CONTAINER, "/toxiproxy-cli", "inspect", "pg"], check=False, capture=True)
     out = (inspect.stdout or "").strip()
-    if inspect.returncode != 0 or not out:
+    # toxiproxy-cli 2.12.0은 docker exec처럼 TTY가 없으면 toxic이 없을 때 아무것도 찍지 않는다.
+    # 그래서 종료 코드 0에 빈 출력은 지연 없음이다. 종료 코드가 0이 아니면(컨테이너 없음 포함) 멈춘다.
+    if inspect.returncode != 0:
         raise SystemExit(f"toxiproxy-cli inspect 실패({inspect.returncode}): {(inspect.stderr or inspect.stdout or '')[-300:]}")
     if ms and f"latency={int(ms)}" not in out:
-        raise SystemExit(f"toxiproxy-cli inspect에 latency={int(ms)}이 없다: {out[-300:]}")
+        raise SystemExit(f"toxiproxy-cli inspect에 latency={int(ms)}이 없다: {out[-300:] or '(빈 출력)'}")
     if not ms and "type=latency" in out:
         raise SystemExit(f"toxiproxy-cli로 지연을 지우지 못했다: {out[-300:]}")
     return {"via": "toxiproxy-cli", "latency_ms": int(ms), "inspect": out[-500:]}
