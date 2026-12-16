@@ -1,0 +1,55 @@
+time="2026-12-09T22:24:51+09:00" level=warning msg="There were unknown fields in the options exported in the script" error="json: unknown field \"gracefulStop\""
+time="2026-12-09T22:28:04+09:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-09T22:28:04+09:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-09T22:28:04+09:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-09T22:28:04+09:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-09T22:28:04+09:00" level=warning msg="Request Failed" error="Get \"https://<server>/api/trips\": request timeout"
+time="2026-12-09T22:28:04+09:00" level=warning msg="Request Failed" error="Get \"https://<server>/api/trips\": request timeout"
+time="2026-12-09T22:28:04+09:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-09T22:28:05+09:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-09T22:28:06+09:00" level=warning msg="Request Failed" error="Get \"https://<server>/api/trips/2877\": request timeout"
+time="2026-12-09T22:28:06+09:00" level=warning msg="Request Failed" error="Get \"https://<server>/api/notifications\": request timeout"
+time="2026-12-09T22:28:06+09:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-09T22:28:06+09:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-09T22:28:06+09:00" level=warning msg="Request Failed" error="Get \"https://<server>/api/trips\": request timeout"
+time="2026-12-09T22:28:06+09:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-09T22:28:07+09:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-09T22:28:07+09:00" level=warning msg="Request Failed" error="Get \"https://<server>/api/auth/me\": request timeout"
+time="2026-12-09T22:28:07+09:00" level=warning msg="Request Failed" error="request timeout"
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    measured_errors.....................: 0.11%  17 out of 14204
+    measured_latency....................: avg=475.68ms med=295.9ms  p(95)=1.19s p(99)=5.38s max=10s  
+      { name:/api/auth/me }.............: avg=519.6ms  med=311.84ms p(95)=1.21s p(99)=5.3s  max=10s  
+      { name:/api/bookmarks }...........: avg=359.38ms med=200.97ms p(95)=1.09s p(99)=2.69s max=9.39s
+      { name:/api/bookmarks/folders }...: avg=496.8ms  med=318.89ms p(95)=1.21s p(99)=4.18s max=9.69s
+      { name:/api/notifications }.......: avg=407.16ms med=235.55ms p(95)=1s    p(99)=3.57s max=10s  
+      { name:/api/places }..............: avg=541.32ms med=334.37ms p(95)=1.29s p(99)=5.68s max=10s  
+      { name:/api/places/pending }......: avg=430.8ms  med=218.31ms p(95)=1.09s p(99)=5.19s max=9.69s
+      { name:/api/trips }...............: avg=418.19ms med=190.37ms p(95)=1.19s p(99)=5.8s  max=10s  
+      { name:/api/trips/{id} }..........: avg=486.22ms med=309.93ms p(95)=1.12s p(99)=4.94s max=10s  
+      { name:/api/users/me }............: avg=531.95ms med=308.18ms p(95)=1.31s p(99)=5.69s max=10s  
+    measured_requests...................: 14204  32.709866/s
+
+    HTTP
+    http_req_duration...................: avg=472.37ms med=295.73ms p(95)=1.19s p(99)=5.31s max=10s  
+      { expected_response:true }........: avg=461.37ms med=295.64ms p(95)=1.18s p(99)=5.1s  max=9.89s
+    http_req_failed.....................: 0.11%  17 out of 14733
+    http_reqs...........................: 14733  33.92808/s
+
+    EXECUTION
+    iteration_duration..................: avg=1.47s    med=1.29s    p(95)=2.2s  p(99)=6.31s max=11s  
+    iterations..........................: 14687  33.822149/s
+    vus.................................: 50     min=50          max=50
+    vus_max.............................: 50     min=50          max=50
+
+    NETWORK
+    data_received.......................: 106 MB 244 kB/s
+    data_sent...........................: 1.0 MB 2.3 kB/s
+
+
+
+time="2026-12-09T22:32:06+09:00" level=error msg="test run was aborted because k6 received a 'terminated' signal"
