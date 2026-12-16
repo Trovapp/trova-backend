@@ -182,7 +182,7 @@ class ApiAdmissionFilterTest {
         ApiAdmissionFilter filter = filter(1, 50, 0);
         holdSlot(filter);
 
-        // 홈·여행 화면 경로는 묶는다 — 빈 시간 추천은 여행 열기마다 불리고 측정(6단계)에 들어 있었다.
+        // 홈·여행 화면 경로는 묶는다. 빈 시간 추천도 전용 칸(ADR 0075)을 끈 이 필터에서는 예전처럼 공용 자리를 쓴다.
         assertThat(call(filter, get("/api/trips/1/days/1/gap-recommendations")).getStatus()).isEqualTo(503);
         // 사진·상세라도 메서드가 다르거나 경로가 정확히 맞지 않으면 묶는다(검수 L3).
         assertThat(call(filter, new MockHttpServletRequest("POST", "/api/places/3/photos")).getStatus()).isEqualTo(503);
@@ -287,6 +287,117 @@ class ApiAdmissionFilterTest {
 
         assertThat(call(off, get("/api/places")).getStatus()).isEqualTo(200);
         assertThat(registry.get("trova.admission.enabled").gauge().value()).isZero();
+    }
+
+    private static final String GAP = "/api/trips/1/days/1/gap-recommendations";
+
+    /** 빈 시간 추천 전용 칸을 켠 필터(T92, ADR 0075). */
+    private ApiAdmissionFilter withGapLane(int maxConcurrent, int maxQueue, int gapLane, long gapWaitMs) {
+        return new ApiAdmissionFilter(true, maxConcurrent, 50, maxQueue, 5, true, gapLane, gapWaitMs, registry);
+    }
+
+    /** 빈 시간 추천 하나를 다른 스레드에서 붙잡는다. */
+    private void holdGap(ApiAdmissionFilter filter, CountDownLatch gapEntered) {
+        FilterChain blocking = (req, res) -> {
+            gapEntered.countDown();
+            try {
+                release.await(10, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        };
+        pool.submit(() -> {
+            filter.doFilter(get(GAP), new MockHttpServletResponse(), blocking);
+            return null;
+        });
+    }
+
+    @Test
+    void 빈_시간_추천도_공용_자리를_잡아_서버_전체_동시_처리는_공용_자리_수를_넘지_않는다() throws Exception {
+        // T92 수정 1: 칸이 공용 자리 밖에 따로 있으면 공용 2 + 칸 1 = 3개가 동시에 돌았다(힙 부족). 이제 칸은 공용 자리 안의 몫이다.
+        ApiAdmissionFilter filter = withGapLane(2, 0, 1, 50);
+        CountDownLatch gapEntered = new CountDownLatch(1);
+        holdGap(filter, gapEntered);
+        assertThat(gapEntered.await(5, TimeUnit.SECONDS)).isTrue();
+        assertThat(registry.get("trova.admission.active").gauge().value()).isEqualTo(1.0);
+        assertThat(registry.get("trova.heavy.active").tag("lane", "gap").gauge().value()).isEqualTo(1.0);
+
+        holdSlot(filter);
+
+        assertThat(registry.get("trova.admission.active").gauge().value()).isEqualTo(2.0);
+        assertThat(call(filter, get("/api/places")).getStatus()).isEqualTo(503);
+    }
+
+    @Test
+    void 공용_자리가_차면_빈_시간_추천도_거절되고_칸을_돌려준다() throws Exception {
+        ApiAdmissionFilter filter = withGapLane(1, 0, 1, 50);
+        holdSlot(filter);
+
+        assertThat(call(filter, get(GAP)).getStatus()).isEqualTo(503);
+        assertThat(registry.get("trova.heavy.active").tag("lane", "gap").gauge().value()).isZero();
+    }
+
+    @Test
+    void 빈_시간_추천_칸은_공용_자리보다_하나_적게까지만_둔다() {
+        assertThat(ApiAdmissionFilter.gapLaneLimit(3, 8)).isEqualTo(3);
+        assertThat(ApiAdmissionFilter.gapLaneLimit(8, 8)).isEqualTo(7);
+        assertThat(ApiAdmissionFilter.gapLaneLimit(20, 8)).isEqualTo(7);
+        assertThat(ApiAdmissionFilter.gapLaneLimit(0, 8)).isEqualTo(1);
+        assertThat(ApiAdmissionFilter.gapLaneLimit(4, 1)).isEqualTo(1);
+
+        withGapLane(8, 100, 8, 50);
+        assertThat(registry.get("trova.heavy.max").tag("lane", "gap").gauge().value()).isEqualTo(7.0);
+    }
+
+    @Test
+    void 전용_칸이_차면_503과_Retry_After로_거절하고_다른_요청은_받는다() throws Exception {
+        ApiAdmissionFilter filter = withGapLane(2, 0, 1, 50);
+        CountDownLatch gapEntered = new CountDownLatch(1);
+        holdGap(filter, gapEntered);
+        assertThat(gapEntered.await(5, TimeUnit.SECONDS)).isTrue();
+
+        MockHttpServletResponse rejected = call(filter, get("/api/trips/2/days/3/gap-recommendations"));
+
+        assertThat(rejected.getStatus()).isEqualTo(503);
+        assertThat(rejected.getHeader("Retry-After")).isEqualTo("5");
+        assertThat(rejected.getContentAsString()).contains(ApiAdmissionFilter.CODE);
+        assertThat(registry.get("trova.heavy.rejected").tag("lane", "gap").tag("reason", "busy").counter().count())
+                .isEqualTo(1.0);
+        assertThat(call(filter, get("/api/trips/1")).getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void 전용_칸은_자리가_나면_기다렸다가_처리하고_끝나면_자리를_돌려준다() throws Exception {
+        ApiAdmissionFilter filter = withGapLane(1, 0, 1, 5_000);
+        CountDownLatch gapEntered = new CountDownLatch(1);
+        holdGap(filter, gapEntered);
+        assertThat(gapEntered.await(5, TimeUnit.SECONDS)).isTrue();
+
+        Future<MockHttpServletResponse> waiting = pool.submit(() -> call(filter, get(GAP)));
+        Thread.sleep(200);
+        assertThat(waiting.isDone()).isFalse();
+        release.countDown();
+
+        assertThat(waiting.get(5, TimeUnit.SECONDS).getStatus()).isEqualTo(200);
+        assertThat(registry.get("trova.heavy.active").tag("lane", "gap").gauge().value()).isZero();
+    }
+
+    @Test
+    void 전용_칸을_끄면_빈_시간_추천은_예전처럼_공용_자리를_쓴다() throws Exception {
+        ApiAdmissionFilter filter = new ApiAdmissionFilter(true, 1, 50, 0, 5, false, 4, 50, registry);
+        holdSlot(filter);
+
+        assertThat(call(filter, get(GAP)).getStatus()).isEqualTo(503);
+        assertThat(registry.find("trova.heavy.active").tag("lane", "gap").gauge()).isNull();
+    }
+
+    @Test
+    void 전용_칸은_빈_시간_추천_GET만_받는다() throws Exception {
+        ApiAdmissionFilter filter = withGapLane(1, 0, 4, 50);
+        holdSlot(filter);
+
+        assertThat(call(filter, new MockHttpServletRequest("POST", GAP)).getStatus()).isEqualTo(503);
+        assertThat(call(filter, get(GAP + "/x")).getStatus()).isEqualTo(503);
     }
 
     @Test
