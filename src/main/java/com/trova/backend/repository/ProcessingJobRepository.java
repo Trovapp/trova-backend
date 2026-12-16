@@ -4,6 +4,7 @@ import com.trova.backend.entity.JobStatus;
 import com.trova.backend.entity.ProcessingJob;
 import com.trova.backend.entity.User;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -22,6 +23,8 @@ public interface ProcessingJobRepository extends JpaRepository<ProcessingJob, Lo
     List<ProcessingJob> findByUserOrderByCreatedAtDescIdDesc(User user);
     List<ProcessingJob> findByUserAndStatusIn(User user, List<JobStatus> statuses);
     // 사용자 ID만으로 읽는 조회 API용(ADR 0036) — 사용자 행을 따로 읽지 않는다.
+    // 작업의 사용자(즉시 로딩)를 같은 SQL로 채워 뒤따르는 사용자 조회 한 번을 없앤다(ADR 0076).
+    @EntityGraph(attributePaths = "user")
     List<ProcessingJob> findByUserIdAndStatusIn(Long userId, List<JobStatus> statuses);
     List<ProcessingJob> findByUserIdOrderByCreatedAtDescIdDesc(Long userId);
 

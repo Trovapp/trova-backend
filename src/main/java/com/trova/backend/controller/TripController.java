@@ -37,6 +37,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -265,11 +267,13 @@ public class TripController {
     }
 
     @GetMapping("/api/trips/{id}")
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public ResponseEntity<TripDetailResponse> getTrip(
             Authentication authentication, @PathVariable Long id
     ) {
         // 예열 뒤 SQL 2회(#476): 사용자 확인은 메모리(ADR 0036), 머리+소유자 1회, 일차 left join 장소 1회.
         // 조회 행이 없으면 비멤버(403)와 삭제된 여행(404)을 구분한다.
+        // SUPPORTS: 트랜잭션 없이 두 조회가 연결 하나를 같이 쓴다(ADR 0076).
         Long userId = currentUserService.resolveUserId(authentication);
         return tripRepository.findDetailHeader(id, userId)
                 .map(header -> ResponseEntity.ok(toDetail(header, tripRepository.findDetailRows(header.id()))))
