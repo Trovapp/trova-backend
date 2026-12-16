@@ -10,7 +10,7 @@ import org.springframework.boot.web.server.context.WebServerApplicationContext;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 실제로 뜬 Tomcat 커넥터에 연결 버퍼 크기와 쉬는 연결 시간이 들어가는지 본다(T95, ADR 0076).
+ * 실제로 뜬 Tomcat 커넥터에 연결 버퍼 크기와 쉬는 연결 시간이 들어가는지 본다(T95, ADR 0077).
  * 단위 테스트는 커스터마이저만 불러 빈이 서버에 붙지 않아도 통과하므로 서버를 띄운다.
  * 테스트 application.yml에는 keep-alive 키가 없어 운영 값을 속성으로 준다(값 자체는 TomcatConnectionMemoryConfigTest가 고정).
  */

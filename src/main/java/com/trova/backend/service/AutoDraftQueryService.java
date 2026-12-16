@@ -10,6 +10,8 @@ import com.trova.backend.repository.ProcessingJobRepository;
 import com.trova.backend.repository.TripDraftRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,6 +37,8 @@ public class AutoDraftQueryService {
     }
 
     // 값만 읽어 지연 로딩이 없다. 요청 간 캐시·추가 읽기 트랜잭션 없이 최신 커밋을 읽는다(ADR 0034·0036).
+    // SUPPORTS는 트랜잭션을 만들지 않고 세 조회가 연결 하나를 같이 쓰게 한다(ADR 0076).
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<AutoDraftResponse> list(Long userId) {
         List<AutoDraftRow> listed = drafts.findListedRowsByUserId(userId, VISIBLE);
         if (listed.isEmpty()) return List.of();

@@ -9,13 +9,17 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 public interface TripPlaceRepository extends JpaRepository<TripPlace, Long> {
+    // 트랜잭션 밖에서는 자동 커밋으로 읽는다(ADR 0076). 그래프로 멤버 확인에 필요한 값을 한 번에 채운다.
     @EntityGraph(attributePaths = {"itinerary.trip.user", "itinerary.trip.members.user"})
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     Optional<TripPlace> findById(Long id);
 
     List<TripPlace> findByItineraryOrderByVisitOrder(Itinerary itinerary);

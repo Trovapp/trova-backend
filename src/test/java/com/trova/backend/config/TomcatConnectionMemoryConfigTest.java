@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Tomcat 연결 메모리 설정(T95, ADR 0076). 테스트 클래스패스에서는 test application.yml이 main 것을 가리므로
+ * Tomcat 연결 메모리 설정(T95, ADR 0077). 테스트 클래스패스에서는 test application.yml이 main 것을 가리므로
  * 운영 설정은 파일을 직접 읽는다.
  */
 class TomcatConnectionMemoryConfigTest {

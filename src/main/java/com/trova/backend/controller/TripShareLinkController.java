@@ -26,6 +26,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -83,7 +85,9 @@ public class TripShareLinkController {
     ) {
     }
 
+    // SUPPORTS: 트랜잭션 없이 여행·링크 조회가 연결 하나를 같이 쓴다(ADR 0076).
     @GetMapping("/api/trips/{id}/share-link")
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public ResponseEntity<?> getShareLink(Authentication authentication, @PathVariable Long id) {
         return memberTrip(authentication, id)
                 .<ResponseEntity<?>>map(trip -> shareLinkService.getActive(trip)
@@ -160,10 +164,11 @@ public class TripShareLinkController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    // 사용자 존재는 메모리로 확인한다(ADR 0036). 여행은 멤버 그래프와 함께 자동 커밋 한 번으로 읽는다(ADR 0076).
     private Optional<Trip> memberTrip(Authentication authentication, Long id) {
-        User user = currentUserService.resolve(authentication);
+        Long userId = currentUserService.resolveUserId(authentication);
         return tripRepository.findById(id)
-                .filter(trip -> TripAccess.requireMember(trip, user));
+                .filter(trip -> TripAccess.requireMember(trip, userId));
     }
 
     private ShareLinkResponse toResponse(TripShareLink link) {

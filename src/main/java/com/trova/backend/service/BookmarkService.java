@@ -15,6 +15,7 @@ import com.trova.backend.repository.UserPreferenceRepository;
 import com.trova.backend.repository.UserPreferenceSignalRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -137,7 +138,10 @@ public class BookmarkService {
         return listFolders(user.getId());
     }
 
-    /** 사용자 ID만으로 폴더 목록을 만든다(ADR 0036). */
+    /**
+     * 사용자 ID만으로 폴더 목록을 만든다(ADR 0036). 트랜잭션 없이 연결 하나로 두 SQL을 자동 커밋으로 보낸다(ADR 0076).
+     */
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<FolderWithCount> listFolders(Long userId) {
         List<BookmarkFolder> folders = bookmarkFolderRepository.findByUserIdOrderByCreatedAtDesc(userId);
         if (folders.isEmpty()) {
