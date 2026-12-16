@@ -45,6 +45,78 @@ class HarnessTest(unittest.TestCase):
     def test_지연을_끄면_지우는_명령만_낸다(self):
         self.assertEqual(len(harness.toxic_cli_cmds(0)), 1)
 
+    @staticmethod
+    def fake_runner(results):
+        """toxiproxy-cli 하위 명령(remove·add·inspect)마다 정해 둔 결과를 돌려주는 run 대신."""
+        import types
+        calls = []
+
+        def runner(cmd, check=True, capture=False):
+            calls.append(cmd)
+            code, out = results.get(cmd[4] if cmd[4] == "inspect" else cmd[5], (0, ""))
+            return types.SimpleNamespace(returncode=code, stdout=out, stderr="Error: No such container" if code else "")
+        return runner, calls
+
+    def test_지연_0에서도_컨테이너가_없으면_멈춘다(self):
+        runner, _ = self.fake_runner({"remove": (1, ""), "inspect": (1, "")})
+        with self.assertRaises(SystemExit):
+            harness.toxic_via_cli(0, runner=runner)
+
+    def test_지연_0에서_지연이_남아_있으면_멈춘다(self):
+        runner, _ = self.fake_runner({"inspect": (0, "latency:\ttype=latency\tstream=downstream\tattributes=[\tlatency=31\t]")})
+        with self.assertRaises(SystemExit):
+            harness.toxic_via_cli(0, runner=runner)
+
+    def test_지연_0은_inspect가_비어_있음을_보이면_성공한다(self):
+        runner, calls = self.fake_runner({"remove": (1, ""), "inspect": (0, "Name: pg\nProxy has no toxics enabled.")})
+        result = harness.toxic_via_cli(0, runner=runner)
+        self.assertEqual(result["latency_ms"], 0)
+        self.assertEqual(len(calls), 2)
+
+    # docker exec는 TTY가 없어서 toxiproxy-cli 2.12.0이 비-TTY 형식으로 찍는다(toxic이 없으면 빈 출력).
+    NON_TTY_LATENCY_31 = "latency\ttype=latency\tstream=downstream\ttoxicity=1.00\tattributes=[\tjitter=0\tlatency=31\t]\n"
+
+    def test_비TTY_빈_출력은_지연_0의_정상_상태다(self):
+        runner, calls = self.fake_runner({"remove": (1, ""), "inspect": (0, "")})
+        result = harness.toxic_via_cli(0, runner=runner)
+        self.assertEqual(result["latency_ms"], 0)
+        self.assertEqual(result["inspect"], "")
+        self.assertEqual(len(calls), 2)
+
+    def test_비TTY_빈_출력이면_지연_31은_멈춘다(self):
+        runner, _ = self.fake_runner({"inspect": (0, "")})
+        with self.assertRaises(SystemExit):
+            harness.toxic_via_cli(31, runner=runner)
+
+    def test_비TTY_형식에서_지연_31이_보이면_성공한다(self):
+        runner, _ = self.fake_runner({"inspect": (0, self.NON_TTY_LATENCY_31)})
+        self.assertEqual(harness.toxic_via_cli(31, runner=runner)["latency_ms"], 31)
+
+    def test_비TTY_형식에서_지연_0인데_toxic이_남아_있으면_멈춘다(self):
+        runner, _ = self.fake_runner({"inspect": (0, self.NON_TTY_LATENCY_31)})
+        with self.assertRaises(SystemExit):
+            harness.toxic_via_cli(0, runner=runner)
+
+    def test_inspect_exec가_실패하면_출력이_비어도_멈춘다(self):
+        for ms in (0, 31):
+            runner, _ = self.fake_runner({"inspect": (126, "")})
+            with self.assertRaises(SystemExit) as caught:
+                harness.toxic_via_cli(ms, runner=runner)
+            self.assertIn("inspect 실패(126)", str(caught.exception))
+
+    def test_지연_추가_exec가_실패하면_멈춘다(self):
+        runner, calls = self.fake_runner({"add": (1, "")})
+        with self.assertRaises(SystemExit):
+            harness.toxic_via_cli(31, runner=runner)
+        self.assertNotIn("inspect", [c[4] for c in calls])
+
+    def test_지연_31은_inspect에_값이_보여야_성공한다(self):
+        runner, _ = self.fake_runner({"inspect": (0, "latency:\ttype=latency\tattributes=[\tjitter=0\tlatency=31\t]")})
+        self.assertEqual(harness.toxic_via_cli(31, runner=runner)["latency_ms"], 31)
+        runner, _ = self.fake_runner({"inspect": (0, "Proxy has no toxics enabled.")})
+        with self.assertRaises(SystemExit):
+            harness.toxic_via_cli(31, runner=runner)
+
     def test_떠_있는_채로_바꾼_지연은_meta에_남는다(self):
         import tempfile
         from pathlib import Path
