@@ -31,6 +31,7 @@ BASE_DIR = HERE.parent
 PROJECT = "trova-t89"
 APP_PORT = 18080
 TOXI = "http://127.0.0.1:19385"
+TOXI_CONTAINER = f"{PROJECT}-toxiproxy-1"
 GATE = "http://127.0.0.1:19383"
 K6_IMAGE = "grafana/k6:0.54.0"
 SECRET_NAMES = {"GEMINI_API_KEY", "KAKAO_REST_API_KEY", "GOOGLE_PLACES_API_KEY"}
@@ -133,7 +134,34 @@ def make_certs(cert_dir):
          "/certs/ext.key", "/certs/ext.pem"], capture=True)
 
 
+def toxic_cli_cmds(ms):
+    """컨테이너 안 toxiproxy-cli로 지연을 지우고(그리고 ms가 있으면 다시 넣는) 명령. 호스트 포트가 안 열릴 때 쓴다(T93).
+    toxiproxy-cli(urfave/cli)는 옵션을 프록시 이름보다 앞에 둬야 읽는다."""
+    base = ["docker", "exec", TOXI_CONTAINER, "/toxiproxy-cli"]
+    cmds = [base + ["toxic", "remove", "--toxicName", "latency", "pg"]]
+    if ms:
+        cmds.append(base + ["toxic", "add", "--type", "latency", "--toxicName", "latency", "--downstream",
+                            "--attribute", f"latency={int(ms)}", "--attribute", "jitter=0", "pg"])
+    return cmds
+
+
+def toxic_via_cli(ms):
+    remove, *add = toxic_cli_cmds(ms)
+    run(remove, check=False, capture=True)  # 지연이 없으면 실패하지만 괜찮다
+    for cmd in add:
+        r = run(cmd, check=False, capture=True)
+        if r.returncode != 0:
+            raise SystemExit(f"toxiproxy-cli 지연 추가 실패({r.returncode}): {(r.stderr or r.stdout)[-300:]}")
+    inspect = run(["docker", "exec", TOXI_CONTAINER, "/toxiproxy-cli", "inspect", "pg"], check=False, capture=True)
+    return {"via": "toxiproxy-cli", "latency_ms": int(ms), "inspect": (inspect.stdout or "").strip()[-500:]}
+
+
 def toxic(ms):
+    """DB 앞 지연을 ms로 맞춘다(0이면 끔). 호스트 포트(19385)로 먼저 하고, 닿지 않으면(상태 0) 컨테이너 안 CLI로 한다."""
+    status, _ = http("GET", f"{TOXI}/proxies/pg/toxics")
+    if status == 0:
+        say(f"toxiproxy 포트({TOXI})에 닿지 않아 컨테이너 안 toxiproxy-cli로 바꾼다")
+        return toxic_via_cli(ms)
     http("DELETE", f"{TOXI}/proxies/pg/toxics/latency")
     if ms:
         status, _ = http("POST", f"{TOXI}/proxies/pg/toxics",
@@ -245,7 +273,25 @@ def cmd_latency(a):
     ms = a.ms if a.mode == "on" else 0
     if a.mode == "on" and not ms:
         raise SystemExit("latency on에는 --ms가 필요합니다")
-    print(json.dumps(toxic(ms), ensure_ascii=False))
+    toxics = toxic(ms)
+    record_latency(ms, toxics)
+    print(json.dumps(toxics, ensure_ascii=False))
+
+
+def record_latency(ms, toxics, state_dir=None):
+    """떠 있는 채로 바꾼 지연을 마지막 up의 meta.json에 남긴다. T92 main-a-fake-lat31b는 지연을 손으로 넣어
+    meta.json이 db_latency_ms 0으로 남았다(그 회차는 results.md에 31ms라고 따로 적음)."""
+    path = Path(state_dir or STATE_DIR) / "current.json"
+    if not path.exists():
+        return
+    meta_path = Path(json.loads(path.read_text(encoding="utf-8"))["out"]) / "meta.json"
+    if not meta_path.exists():
+        return
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["db_latency_ms"] = ms
+    meta["toxics"] = toxics
+    meta.setdefault("latency_changes", []).append({"at": datetime.now().isoformat(timespec="seconds"), "ms": ms})
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def cmd_check(a):

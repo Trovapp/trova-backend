@@ -1,0 +1,60 @@
+{
+ "label": "20261216-0235-a-fake",
+ "started": "2026-12-16T02:36:21",
+ "config": {
+  "CONFIG_NAME": "a",
+  "APP_CPUS": "2",
+  "APP_MEMORY": "956m",
+  "APP_HEAP": "144m",
+  "DB_CPUS": "2",
+  "DB_MEMORY": "2g"
+ },
+ "external": "fake",
+ "google_cap": 0,
+ "db_latency_ms": 0,
+ "toxics": null,
+ "app_boot_s": 24.4,
+ "seed": {
+  "place_photos": "300",
+  "users": "750",
+  "bookmark_folders": "750",
+  "trips": "1310",
+  "trip_members": "2059",
+  "itineraries": "3369",
+  "bookmarks": "5250",
+  "processing_jobs": "6170",
+  "trip_places": "13476",
+  "places": "26240",
+  "saved_places": "30750",
+  "crowd_trip_id": "751",
+  "crowd_trip_place_id": "9001"
+ },
+ "seed_preset": "prod10x",
+ "seed_args": {
+  "users": 750,
+  "pool": 60,
+  "extra_places": 26180,
+  "saved_per_user": 41,
+  "bookmarks_per_user": 7,
+  "extra_trips": 559,
+  "extra_jobs": 5420
+ },
+ "git_head": "3135b10f872a0fc711170cf36d91546bc2355dff",
+ "jar_sha256_16": "ee11ab55e41f1b35",
+ "yt_dlp": "2026.10.21",
+ "ffmpeg": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+ "docker": {
+  "ServerVersion": "29.10.1",
+  "KernelVersion": "6.18.58.1-microsoft-standard-WSL2",
+  "OperatingSystem": "Docker Desktop",
+  "NCPU": 22,
+  "MemTotal": 16503971840
+ },
+ "wslconfig": null,
+ "host": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "logical_cpus": 22
+ },
+ "bind": "0.0.0.0:18080"
+}

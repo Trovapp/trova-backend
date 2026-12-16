@@ -1,0 +1,22 @@
+tokens 750 saved
+11:12:37 [run_mac] 시작: s1, 서버 http://172.30.1.43:18080, 결과 /private/tmp/claude-501/s/757237936042/scratchpad/t92-out/stage-after-s1
+11:12:37 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 14.3 p95 47.5 최대 69.4
+time_total p50 33.9 p95 59.6 최대 84.2
+11:13:34 [run_mac] ping 실패(ICMP 차단일 수 있음), latency.txt를 쓴다
+11:13:34 [run_mac] S1 10명 180s
+s1-u10: users=10 sse=6 sessions=41 reqs=693 p95=284ms ok=693 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=15
+11:17:19 [run_mac] S1 100명 180s
+s1-u100: users=100 sse=60 sessions=427 reqs=6813 p95=275ms ok=6813 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=129
+11:21:04 [run_mac] S1 200명 180s
+s1-u200: users=200 sse=120 sessions=754 reqs=10418 p95=8535ms ok=8481 4xx=0 429=0 503=854 5xx=0 timeout=1083 sse_held=212
+11:24:50 [run_mac] 끝
+11:24:50 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 308 (넘은 구간 결과는 믿지 않는다)
+/private/tmp/claude-501/s/757237936042/scratchpad/t92k/docs/load-test/2026-12-split-machine/reproduce/k6/run_mac.sh: line 56: 31743 Terminated: 15          ( top -l 0 -s 2 -n 0 | while IFS= read -r line; do
+    case "$line" in 
+        "CPU usage:"*)
+            echo "$(date +%s) $line"
+        ;;
+    esac;
+done ) > "$OUT/mac-cpu.log"

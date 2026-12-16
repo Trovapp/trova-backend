@@ -34,6 +34,72 @@ class HarnessTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 harness.check_secrets(p)
 
+    def test_컨테이너_안_CLI_지연_명령은_옵션을_프록시_이름보다_앞에_둔다(self):
+        remove, add = harness.toxic_cli_cmds(31)
+        self.assertEqual(remove[:4], ["docker", "exec", "trova-t89-toxiproxy-1", "/toxiproxy-cli"])
+        self.assertEqual(remove[4:], ["toxic", "remove", "--toxicName", "latency", "pg"])
+        self.assertEqual(add[-1], "pg")
+        self.assertIn("latency=31", add)
+        self.assertIn("--downstream", add)
+
+    def test_지연을_끄면_지우는_명령만_낸다(self):
+        self.assertEqual(len(harness.toxic_cli_cmds(0)), 1)
+
+    def test_떠_있는_채로_바꾼_지연은_meta에_남는다(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "run"
+            out.mkdir()
+            (out / "meta.json").write_text(json.dumps({"db_latency_ms": 0}), encoding="utf-8")
+            (Path(d) / "current.json").write_text(json.dumps({"out": str(out)}), encoding="utf-8")
+            harness.record_latency(31, {"via": "toxiproxy-cli"}, state_dir=d)
+            meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["db_latency_ms"], 31)
+        self.assertEqual(meta["toxics"], {"via": "toxiproxy-cli"})
+        self.assertEqual([c["ms"] for c in meta["latency_changes"]], [31])
+
+
+def compose_services():
+    """compose.yml을 표준 라이브러리로 읽는다(이 파일 모양만): 서비스 → (포트를 여는지, 붙은 망), internal 망 이름."""
+    import re
+    lines = (harness.HERE / "compose.yml").read_text(encoding="utf-8").splitlines()
+    services, internal, section, name, in_nets = {}, set(), None, None, False
+    for line in lines:
+        if re.match(r"^\S", line):
+            section, name, in_nets = line.rstrip(":"), None, False
+            continue
+        top = re.match(r"^  ([a-z0-9-]+):\s*(\{\})?$", line)
+        if top:
+            name, in_nets = top.group(1), False
+            if section == "services":
+                services[name] = {"ports": False, "networks": set()}
+            continue
+        if section == "networks" and name and re.match(r"^    internal: true", line):
+            internal.add(name)
+        if section != "services" or not name:
+            continue
+        if re.match(r"^    ports:", line):
+            services[name]["ports"] = True
+        inline = re.match(r"^    networks: \[(.*)\]", line)
+        if inline:
+            services[name]["networks"] |= {n.strip() for n in inline.group(1).split(",")}
+        in_nets = bool(re.match(r"^    networks:\s*$", line)) or (in_nets and line.startswith("      "))
+        block = re.match(r"^      ([a-z0-9-]+):", line)
+        if in_nets and block:
+            services[name]["networks"].add(block.group(1))
+    return services, internal
+
+
+class ComposeTest(unittest.TestCase):
+    def test_호스트에_포트를_여는_서비스는_internal_아닌_망에도_붙는다(self):
+        """internal 망에만 붙으면 Docker가 포트를 열지 않는다. T92에서 toxiproxy 19385가 이래서 닫혀 있었다."""
+        services, internal = compose_services()
+        self.assertEqual(internal, {"backend", "fakeweb"})
+        self.assertEqual(services["toxiproxy"]["networks"], {"backend", "pub"})
+        closed = [s for s, v in services.items() if v["ports"] and not (v["networks"] - internal)]
+        self.assertEqual(closed, [])
+
 
 def app_environment():
     """compose.yml app 서비스의 environment를 이름→값으로(이 파일의 한 줄 'NAME: 값' 형식만)."""
@@ -212,6 +278,11 @@ class ReportTest(unittest.TestCase):
     def test_입장_제한_지표를_샘플러가_고른다(self):
         self.assertTrue(sampler.WANT.match('trova_admission_rejected_total{reason="queue_full"} 3.0'))
         self.assertTrue(sampler.WANT.match("trova_admission_waiting 0.0"))
+
+    def test_칸_거절과_요청당_SQL_수를_샘플러가_고른다(self):
+        self.assertTrue(sampler.WANT.match('trova_heavy_rejected_total{lane="gap"} 3.0'))
+        self.assertTrue(sampler.WANT.match('trova_db_queries_per_request_sum{method="GET",uri="/api/trips"} 9.0'))
+        self.assertFalse(sampler.WANT.match('trova_db_queries_per_request_bucket{le="1.0"} 1.0'))
 
     def test_DB_시간_분모는_SSE와_error를_뺀_api만(self):
         import report
