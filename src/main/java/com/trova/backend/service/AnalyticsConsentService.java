@@ -33,7 +33,7 @@ public class AnalyticsConsentService {
     public record State(String consentVersion, long revision, boolean usageConsent, boolean transferConsent,
                         UUID analyticsId, boolean noticeReady) {}
 
-    @Transactional(readOnly = true)
+    // 한 줄 조회라 트랜잭션을 걸지 않는다(ADR 0076). checkBatch 안에서 부르면 그 트랜잭션에서 읽는다.
     public State get(Long userId) {
         return state(consents.findById(userId).orElseGet(() -> new AnalyticsConsent(userId)));
     }

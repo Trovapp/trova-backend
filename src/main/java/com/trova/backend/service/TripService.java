@@ -31,6 +31,7 @@ import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.TripShareLinkRepository;
 import com.trova.backend.repository.UserPreferenceSignalRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -166,6 +167,8 @@ public class TripService {
      * 트랜잭션을 걸지 않는다: 여행 값과 (여행 id, 지역) 튜플만 쓰고 지연 로딩이 없어서, 두 조회를 자동 커밋으로 보내면
      * COMMIT 왕복 한 번(운영 약 31ms)을 아낀다. 위의 User 버전은 기존 호출부를 위해 읽기 전용 트랜잭션을 유지한다.
      */
+    // SUPPORTS: 트랜잭션은 만들지 않고 두 조회가 연결 하나를 같이 쓴다(ADR 0076).
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<TripSummary> listTripSummaries(Long userId) {
         List<Trip> trips = tripRepository.findTripsForMember(userId);
         if (trips.isEmpty()) {

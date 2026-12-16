@@ -8,12 +8,16 @@ import com.trova.backend.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface TripRepository extends JpaRepository<Trip, Long> {
+    // 트랜잭션 밖에서는 자동 커밋으로 읽는다(ADR 0076). 그래프로 멤버 확인에 필요한 값을 한 번에 채운다.
     @EntityGraph(attributePaths = {"user", "members.user"})
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     Optional<Trip> findById(Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
