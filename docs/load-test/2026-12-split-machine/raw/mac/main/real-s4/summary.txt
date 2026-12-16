@@ -1,0 +1,11 @@
+15:33:37 [run_mac] 시작: s4, 서버 http://172.30.1.43:18080, 결과 /private/tmp/claude-501/s/757237936042/scratchpad/main-out/real-s4
+15:33:37 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 10.7 p95 52.2 최대 59.9
+time_total p50 25.1 p95 66.6 최대 72.1
+15:34:34 [run_mac] ping 실패(ICMP 차단일 수 있음), latency.txt를 쓴다
+15:34:34 [run_mac] S4 S1 50명 300s + 30초 뒤 S3 3개(영상 20부터)
+s3-n3: n=3 done=2 failed=1 timeout=0 reused=0 share_bad=0 ai_quota=0 analysis_med=30.2s analysis_max=70.4s pending_p95=74ms
+s1-u50: users=50 sse=30 sessions=341 reqs=5605 p95=97ms ok=5605 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=121
+15:39:49 [run_mac] 끝
+15:39:49 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 143 (넘은 구간 결과는 믿지 않는다)

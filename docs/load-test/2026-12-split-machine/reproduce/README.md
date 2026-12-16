@@ -11,7 +11,7 @@ PRD는 [../PRD.md](../PRD.md), 기계 사양과 정한 구성 크기는 [../READ
 | `configs/a.env`, `configs/b.env` | 구성 A(CPU 2, 956MiB, 힙 144m) · B(CPU 8, 8GiB, 힙 1g). 이 파일 하나로 크기를 바꾼다 |
 | `configs/external-real.env`, `configs/external-fake.env` | 실제 외부 API(기본) · 가짜 외부 API(T88 `fake_external.py`·`fake_pipeline.py`) 스위치 |
 | `harness.py` | Windows: 빌드, 띄우기(인증서·seed·meta.json), DB 지연 켜고 끄기, 노트북 안 확인 실행, 상태, 내리기 |
-| `sampler.py` | Windows: 2초마다 컨테이너 CPU·메모리, 힙·GC, Hikari, Postgres 연결·`pg_stat_statements` 상위 쿼리, 관문 누적을 `server-samples.jsonl`로 |
+| `sampler.py` | Windows: 2초마다 컨테이너 CPU·메모리, 힙·GC, Hikari, Postgres 연결·`pg_stat_statements` 상위 쿼리, 관문 누적, 입장 제한·칸 거절, 경로별 요청당 SQL 수를 `server-samples.jsonl`로 |
 | `report.py` | 서버 기록을 맥 단계 시각으로 나눠 단계별 표(앱 CPU·힙·GC·Hikari·DB·상위 쿼리·DB 시간 비율 추정)를 만든다 |
 | `egress_gate.py` | real 모드 관문: Gemini·Google·카카오 호출을 세고 실제 서버로 보낸다. Gemini 429 한 건이면 Gemini 정지, Google은 상한까지만 |
 | `seed.sql` | 합성 데이터(크기는 psql 변수). 사진·요약이 이미 저장된 장소를 여행이 돌려 써서 조회는 외부 API를 부르지 않는다(T91과 같은 조건) |
@@ -52,6 +52,20 @@ python $R/sampler.py                                         # 다른 창에서.
 python $R/harness.py status
 python $R/harness.py down
 ```
+
+- DB 지연 스위치(T93에서 고침). T92까지는 toxiproxy가 internal 망(backend)에만 붙어 Docker가 19385를 호스트에 열지 않았고,
+  `up --db-latency-ms`·`latency on`이 "toxiproxy 지연 추가 실패(0)"로 멈췄다. 지금은 toxiproxy를 `pub` 망에도 붙여 포트가 열리고,
+  그래도 닿지 않으면 harness가 컨테이너 안 `/toxiproxy-cli`로 같은 지연을 넣는다(화면에 "toxiproxy-cli로 바꾼다"가 찍힌다).
+  떠 있는 채 바꾼 지연은 마지막 `up`의 `meta.json`(`db_latency_ms`, `toxics`, `latency_changes`)에 남는다. 처음 한 번 확인:
+
+  ```powershell
+  python $R/harness.py down
+  python $R/harness.py up --config a --external fake --bind-ip 127.0.0.1 --db-latency-ms 31   # "DB 지연 31ms"까지 멈추지 않고 진행
+  Invoke-RestMethod http://127.0.0.1:19385/proxies/pg/toxics                                  # latency 31 한 개(포트가 열렸는지)
+  python $R/harness.py latency off; python $R/harness.py latency on --ms 31                   # 둘 다 JSON을 찍고 끝남
+  Get-Content -Encoding utf8 <결과 폴더>/meta.json | Select-String db_latency_ms,latency_changes  # 31과 바꾼 기록
+  docker exec trova-t89-toxiproxy-1 /toxiproxy-cli inspect pg                                   # 뒷길 확인(같은 지연이 보임)
+  ```
 
 - 구성을 바꿀 때는 `down` 뒤 `up --config b`. 한 비교(전·후)는 같은 구성·같은 기계·같은 Docker 설정에서만 한다(PRD 4절). `meta.json`에 `.wslconfig`·Docker 자원·JAR 해시·yt-dlp 버전이 남는다.
 - Google 상한 300의 근거: 2026-12 이번 달 운영 사용량이 근처 검색(대안 찾기) 551건, 텍스트 검색 11건, 상세 11건이다. 근처 검색 Enterprise 무료 월 1,000건 중 남은 449건에서 이번 시험 상한을 300으로 잡았다(매니저 확인). 달이 바뀌거나 사용량이 바뀌면 다시 정한다.
