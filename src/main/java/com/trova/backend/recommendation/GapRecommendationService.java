@@ -22,7 +22,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * 시간이 입력된 연속 장소 사이에 30분 넘는 공백이 있으면, 두 장소의 중간지점
@@ -135,37 +137,93 @@ public class GapRecommendationService {
                 // ADR 0057: Google 검색 직전에 한 번 차감한다. 한도 초과는 검색 실패 폴백 바깥에서 던져 429가 된다 —
                 // 빈 시간이 둘이고 남은 한도가 하나면 첫 검색·처리만 하고 두 번째 직전에 끝난다.
                 dailyQuotaService.consumePlaceCall(userId);
-                gaps.add(toGap(userId, spec, startSearch(spec).join()));
+                gaps.add(toGap(userId, spec, startSearch(spec).future().join()));
             }
             return gaps;
         }
         // 동시 검색(ADR 0075): 빈 시간 순서대로 차감하고, 차감이 된 검색만 바로 보낸다. 차감과 검색이 1:1이고 차감이 늘 검색보다
         // 먼저라 0057의 의미(검색 직전 차감, 실패한 시도도 차감, 남은 한도 k개면 앞 k개만 검색하고 429, 부분 응답 없음)가 같다.
-        List<CompletableFuture<GapNearbySearch.Result>> started = new ArrayList<>();
+        // 기다림은 요청 하나에 wait-ms까지(T92 수정 1). 넘긴 검색은 빈 후보가 되고, 끝나면(정상·예외 모두) 아직 줄에 있는
+        // 검색은 취소해 Google을 부르지 않는다. 그래서 응답을 포기한 요청의 검색이 줄에 쌓이지 않는다.
+        List<GapNearbySearch.Search> started = new ArrayList<>();
+        int consumed = 0;
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(nearbySearch.waitMs());
         try {
-            for (GapSpec spec : specs) {
-                dailyQuotaService.consumePlaceCall(userId);
-                started.add(startSearch(spec));
+            try {
+                for (GapSpec spec : specs) {
+                    dailyQuotaService.consumePlaceCall(userId);
+                    started.add(startSearch(spec));
+                }
+            } catch (RuntimeException quotaFailure) {
+                // 이미 보낸 검색은 기다림 상한까지 기다려 Google 호출 기록만 남긴다(예전에도 앞 검색의 기록은 남았다). 순위는 만들지 않는다.
+                for (GapNearbySearch.Search search : started) {
+                    consumed++;
+                    recordOnly(await(search, deadline));
+                }
+                throw quotaFailure;
             }
-        } catch (RuntimeException quotaFailure) {
-            // 이미 보낸 검색은 끝까지 기다려 Google 호출 기록만 남긴다(예전에도 앞 검색의 기록은 남았다). 순위는 만들지 않는다.
-            for (CompletableFuture<GapNearbySearch.Result> search : started) {
-                recordOnly(search.join());
+            // 순위(DB)는 요청 스레드에서 빈 시간 순서대로. DB 연결을 한 요청이 여러 개 잡지 않게 한다.
+            for (int i = 0; i < specs.size(); i++) {
+                GapNearbySearch.Result outcome = await(started.get(i), deadline);
+                consumed++;
+                gaps.add(toGap(userId, specs.get(i), outcome));
             }
-            throw quotaFailure;
+            return gaps;
+        } finally {
+            // 순위 중 예외 등으로 받지 않은 검색: 끝났으면 호출 기록만 남기고, 아니면 취소한다.
+            for (int i = consumed; i < started.size(); i++) {
+                abandon(started.get(i));
+            }
         }
-        // 순위(DB)는 요청 스레드에서 빈 시간 순서대로 — DB 연결을 한 요청이 여러 개 잡지 않게 한다.
-        for (int i = 0; i < specs.size(); i++) {
-            gaps.add(toGap(userId, specs.get(i), started.get(i).join()));
+    }
+
+    /**
+     * 검색 결과를 기다림 상한까지 기다린다. 넘기면 검색을 취소하고 실패 결과(빈 후보)를 돌려준다. 취소로 Google을 부르지 않게 됐거나
+     * 남의 검색에 합류했으면 호출 기록을 남기지 않는 결과(shared), 이미 부르는 중이면 이 요청이 실패 기록을 남기는 결과다.
+     */
+    private GapNearbySearch.Result await(GapNearbySearch.Search search, long deadlineNanos) {
+        long remaining = Math.max(0, deadlineNanos - System.nanoTime());
+        try {
+            return search.future().get(remaining, TimeUnit.NANOSECONDS);
+        } catch (TimeoutException e) {
+            boolean notCalled = search.cancel();
+            RuntimeException failure = new GapNearbySearch.NotSearchedException("검색 응답을 기다리는 시간이 지났습니다");
+            return new GapNearbySearch.Result(null, failure, nearbySearch.waitMs(), notCalled || search.shared());
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof Error error) {
+                throw error;
+            }
+            RuntimeException failure = e.getCause() instanceof RuntimeException runtime ? runtime : new IllegalStateException(e.getCause());
+            return new GapNearbySearch.Result(null, failure, 0, search.shared());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            boolean notCalled = search.cancel();
+            return new GapNearbySearch.Result(null, new GapNearbySearch.NotSearchedException("검색을 기다리다 끊겼습니다"), 0,
+                    notCalled || search.shared());
         }
-        return gaps;
+    }
+
+    /** 받지 않고 떠나는 검색. 끝났으면 호출 기록만, 아직이면 취소하고 이미 부르는 중이면 실패 기록을 남긴다. */
+    private void abandon(GapNearbySearch.Search search) {
+        try {
+            if (search.future().isDone()) {
+                recordOnly(search.future().getNow(null));
+                return;
+            }
+            if (!search.cancel() && !search.shared()) {
+                apiCallLogService.recordCall("google-places", "nearby-search-alternative", 0, false, "응답을 기다리지 않음");
+            }
+        } catch (RuntimeException e) {
+            // 정리 중 실패가 원래 예외를 가리지 않게 한다.
+            log.warn("빈 시간 검색 정리 실패", e);
+        }
     }
 
     private Gap toGap(Long userId, GapSpec spec, GapNearbySearch.Result outcome) {
         return new Gap(spec.beforePlaceId(), spec.afterPlaceId(), spec.gapMinutes(), rank(userId, spec.neighbors(), outcome));
     }
 
-    private CompletableFuture<GapNearbySearch.Result> startSearch(GapSpec spec) {
+    private GapNearbySearch.Search startSearch(GapSpec spec) {
         // 점심·저녁 시간대가 걸리면 식당부터 찾는다 — 점심 시간 빈칸에 호텔·역·대학교가 20개 넘게 섞여 나왔다(#414).
         String includedType = overlaps(spec.from(), spec.to(), LUNCH_FROM, LUNCH_TO)
                 || overlaps(spec.from(), spec.to(), DINNER_FROM, DINNER_TO) ? "restaurant" : null;

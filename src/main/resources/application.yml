@@ -249,14 +249,19 @@ app:
       enabled: ${APP_GAP_COALESCE_ENABLED:true}
     # 한 요청의 빈 시간 검색을 동시에 보낸다. max-concurrent는 서버 전체 동시 Google 근처 검색 상한(실행기 스레드 수) —
     # 예전 최대(공용 자리 8 × 차례 검색 1)와 같게 둔다. 하루 한도는 여전히 검색마다 직전에 차감한다(ADR 0057).
+    # max-queue: 실행기 줄 상한. 넘치면 Google을 부르지 않고 그 빈 시간은 빈 후보로 끝낸다(T92 수정 1, 몰릴 때 작업이 쌓이지 않게).
+    # wait-ms: 요청 하나가 검색 결과를 기다리는 상한. 넘기면 빈 후보로 답하고 줄에 남은 검색은 취소한다.
     parallel:
       enabled: ${APP_GAP_PARALLEL_ENABLED:true}
       max-concurrent: ${APP_GAP_PARALLEL_MAX_CONCURRENT:8}
-    # 공용 입장 자리(admission) 대신 쓰는 전용 칸. 차면 wait-ms까지 기다린 뒤 503 + Retry-After(admission과 같은 값).
+      max-queue: ${APP_GAP_PARALLEL_MAX_QUEUE:16}
+      wait-ms: ${APP_GAP_PARALLEL_WAIT_MS:8000}
+    # 공용 입장 자리(admission 8) 중 빈 시간 추천이 쓸 수 있는 몫. 칸을 먼저 잡고 공용 자리를 잡으므로 합은 8을 넘지 않는다(T92 수정 1).
+    # 칸이 차면 wait-ms까지 기다린 뒤 503 + Retry-After(admission과 같은 값). 공용 자리 - 1보다 크게 줘도 그 값으로 줄인다.
     # admission이 꺼져 있으면 이 칸도 쓰지 않는다.
     lane:
       enabled: ${APP_GAP_LANE_ENABLED:true}
-      max-concurrent: ${APP_GAP_LANE_MAX_CONCURRENT:4}
+      max-concurrent: ${APP_GAP_LANE_MAX_CONCURRENT:3}
       wait-ms: ${APP_GAP_LANE_WAIT_MS:1000}
   # 무거운 요청의 동시 처리 상한(#593, ADR 0066). 넘치면 wait-ms만 기다린 뒤 503 + Retry-After로 바로 거절한다.
   heavy-limits:

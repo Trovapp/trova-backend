@@ -15,7 +15,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -53,12 +53,15 @@ class GapRecommendationConcurrencyTest {
     private final GooglePlacesApiClient google = mock(GooglePlacesApiClient.class);
     private final ApiCallLogService apiCallLogService = mock(ApiCallLogService.class);
     private final DailyQuotaService quota = mock(DailyQuotaService.class);
+    private final PlaceEmbeddingService placeEmbeddingService = mock(PlaceEmbeddingService.class);
+    private final CountDownLatch googleHeld = new CountDownLatch(1);
     private final ExecutorService callers = Executors.newCachedThreadPool();
     private final List<GapNearbySearch> searches = new ArrayList<>();
     private final AtomicInteger googleCalls = new AtomicInteger();
 
     @AfterEach
     void tearDown() {
+        googleHeld.countDown();
         callers.shutdownNow();
         searches.forEach(GapNearbySearch::shutdown);
     }
@@ -68,13 +71,13 @@ class GapRecommendationConcurrencyTest {
     }
 
     private GapRecommendationService service(boolean coalesce, boolean parallel) {
-        return service(new GapNearbySearch(google, coalesce, parallel, 8));
+        return service(new GapNearbySearch(google, coalesce, parallel, 8, 16, 8000));
     }
 
     private GapRecommendationService service(GapNearbySearch search) {
         searches.add(search);
         return new GapRecommendationService(savedPlaceRepository, tripPlaceRepository, google,
-                mock(PlaceCatalogService.class), apiCallLogService, mock(PlaceEmbeddingService.class),
+                mock(PlaceCatalogService.class), apiCallLogService, placeEmbeddingService,
                 mock(PersonalizationService.class), quota, mock(CandidateFactsJdbcRepository.class), search);
     }
 
@@ -197,21 +200,88 @@ class GapRecommendationConcurrencyTest {
     }
 
     @Test
-    void 남의_검색에_합류한_결과는_Google_호출_기록을_남기지_않는다() {
-        when(tripPlaceRepository.findGapPlaceRows(TRIP_ID, 1L, 1)).thenReturn(List.of(
-                row(10L, "09:00", "10:00", 37.50, 127.00), row(11L, "11:00", "12:00", 37.51, 127.01)));
-        GapNearbySearch shared = mock(GapNearbySearch.class);
-        when(shared.parallel()).thenReturn(true);
-        when(shared.start(anyDouble(), anyDouble(), anyDouble(), any())).thenReturn(CompletableFuture.completedFuture(
-                new GapNearbySearch.Result(new GooglePlacesNearbySearchResponse(List.of()), null, 5, true)));
-        GapRecommendationService service = service(shared);
+    void 남의_검색에_합류한_결과는_Google_호출_기록을_남기지_않는다() throws Exception {
+        fourGaps(1L);
+        fourGaps(2L);
+        slowGoogle(quotaWithRemaining(100));
+        GapRecommendationService service = service(true, true);
+        CyclicBarrier together = new CyclicBarrier(2);
 
-        // 장소 사이 1 + 12시~21시 1.
-        assertThat(service.findGaps(1L, TRIP_ID, 1).orElseThrow()).hasSize(2);
+        Future<?> first = callers.submit(() -> {
+            together.await();
+            return service.findGaps(1L, TRIP_ID, 1);
+        });
+        Future<?> second = callers.submit(() -> {
+            together.await();
+            return service.findGaps(2L, TRIP_ID, 1);
+        });
+        first.get(5, TimeUnit.SECONDS);
+        second.get(5, TimeUnit.SECONDS);
 
-        verify(apiCallLogService, never()).pendingSuccess(anyString(), anyString(), anyLong());
-        verify(apiCallLogService, never()).storePending(any());
+        // 두 사용자 × 빈 시간 4 = 8건 중 Google은 4번. 기록도 실제 호출 수(4)만큼이다.
+        assertThat(googleCalls.get()).isEqualTo(4);
+        verify(apiCallLogService, times(4)).pendingSuccess(anyString(), anyString(), anyLong());
         verify(apiCallLogService, never()).recordCall(anyString(), anyString(), anyLong(), anyBoolean(), any());
-        verify(quota, times(2)).consumePlaceCall(eq(1L));
+    }
+
+    @Test
+    void 기다림_상한을_넘기면_빈_후보로_답하고_줄에_남은_검색은_취소한다() {
+        fourGaps(1L);
+        quotaWithRemaining(100);
+        // Google 하나가 멈춰 있다(실행기 스레드 1개). 나머지 셋은 줄에서 기다린다.
+        when(google.searchNearby(anyDouble(), anyDouble(), anyDouble(), any())).thenAnswer(invocation -> {
+            googleCalls.incrementAndGet();
+            googleHeld.await(10, TimeUnit.SECONDS);
+            return new GooglePlacesNearbySearchResponse(List.of());
+        });
+        GapRecommendationService service = service(new GapNearbySearch(google, true, true, 1, 16, 300));
+
+        long start = System.nanoTime();
+        List<GapRecommendationService.Gap> gaps = service.findGaps(1L, TRIP_ID, 1).orElseThrow();
+        long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+
+        // 응답은 기다림 상한(300ms) 근처에 오고, 빈 시간마다 빈 후보다(부분 실패를 500으로 흘리지 않음).
+        assertThat(elapsedMs).isLessThan(2_000);
+        assertThat(gaps).hasSize(4).allSatisfy(gap -> assertThat(gap.recommendations()).isEmpty());
+        // 줄에 있던 셋은 취소돼 Google을 부르지 않았다. 부르는 중이던 하나만 실패 기록을 남긴다.
+        assertThat(googleCalls.get()).isEqualTo(1);
+        verify(apiCallLogService, times(1)).recordCall(anyString(), anyString(), anyLong(), eq(false), any());
+    }
+
+    @Test
+    void 대기열이_가득이면_넘친_빈_시간은_Google_없이_빈_후보다() {
+        fourGaps(1L);
+        quotaWithRemaining(100);
+        when(google.searchNearby(anyDouble(), anyDouble(), anyDouble(), any())).thenAnswer(invocation -> {
+            googleCalls.incrementAndGet();
+            googleHeld.await(10, TimeUnit.SECONDS);
+            return new GooglePlacesNearbySearchResponse(List.of());
+        });
+        // 스레드 1 + 줄 1: 빈 시간 4개 중 2개는 바로 넘친다.
+        GapRecommendationService service = service(new GapNearbySearch(google, false, true, 1, 1, 300));
+
+        List<GapRecommendationService.Gap> gaps = service.findGaps(1L, TRIP_ID, 1).orElseThrow();
+
+        assertThat(gaps).hasSize(4).allSatisfy(gap -> assertThat(gap.recommendations()).isEmpty());
+        assertThat(googleCalls.get()).isEqualTo(1);
+        // 하루 한도는 검색 시도마다 그대로 차감한다(ADR 0057).
+        verify(quota, times(4)).consumePlaceCall(1L);
+    }
+
+    @Test
+    void 순위_중_예외가_나도_받지_않은_검색의_Google_호출_기록은_남긴다() {
+        fourGaps(1L);
+        slowGoogle(quotaWithRemaining(100));
+        doAnswer(invocation -> {
+            throw new IllegalStateException("embedding down");
+        }).when(placeEmbeddingService).ensureEmbeddings(any());
+        GapRecommendationService service = service(true, true);
+
+        assertThatThrownBy(() -> service.findGaps(1L, TRIP_ID, 1)).hasMessage("embedding down");
+
+        // 첫 빈 시간은 순위 안에서 기록했고, 나머지 셋은 정리에서 기록한다(끝났으면 결과대로, 아니면 실패로). 4번 호출에 기록 4줄.
+        assertThat(googleCalls.get()).isEqualTo(4);
+        verify(apiCallLogService, times(1)).storePending(any());
+        verify(apiCallLogService, times(3)).recordCall(anyString(), anyString(), anyLong(), anyBoolean(), any());
     }
 }

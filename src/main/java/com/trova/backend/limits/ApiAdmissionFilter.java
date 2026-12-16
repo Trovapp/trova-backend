@@ -31,7 +31,8 @@ import java.util.regex.Pattern;
  * 묶지 않는 것(UNLIMITED): /api 밖, OPTIONS, SSE(연결을 오래 잡음), 장소 사진(ADR 0066의 별도 상한·503),
  * 요청 스레드에서 외부 API(Gemini·구글·날씨·PostHog)를 수 초~20초 기다리는 경로 — 이런 요청 8개가 자리를 모두 붙잡으면
  * 홈·목록까지 줄을 서므로 뺀다(PR #621 검수 M1). 단일 JVM 범위.
- * 빈 시간 추천은 공용 자리 대신 전용 작은 칸을 쓴다(T92, ADR 0075 — 0070 4항을 바꿈). 칸이 차면 같은 503 + Retry-After.
+ * 빈 시간 추천은 공용 자리 중 최대 몇 개(칸)만 쓴다(T92, ADR 0075). 칸을 먼저 잡고 공용 자리를 잡으므로 서버 전체 동시 처리는
+ * 공용 자리 수 그대로다. 칸이 차면 같은 503 + Retry-After.
  * 순서: Spring Security 체인 안 CorsFilter 바로 뒤(SecurityConfig.addFilterAfter). IP 한도(IpRateLimitFilter)는 체인보다 앞이라
  * 한 IP가 대기 줄을 채우지 못하고, 503에도 CORS 머리가 붙으며, 사전 요청(OPTIONS)은 CorsFilter가 답해 여기까지 오지 않는다.
  * 인증 필터보다는 앞이라 거절에 드는 일은 여전히 작다. 서블릿 필터 자동 등록은 SecurityConfig에서 끈다(두 번 돌지 않게).
@@ -60,8 +61,8 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
             new Route("GET", "/api/admin/analytics/.+"));
 
     /**
-     * 빈 시간 추천(T92, ADR 0075). 켜면 공용 자리 대신 전용 작은 칸(HeavyWorkLimiter lane "gap")을 쓴다 — Google 근처 검색을 기다리는 동안
-     * 공용 자리를 잡아 여행 상세·공유 링크·북마크가 그 뒤에 줄 서지 않게 한다. 끄면 예전처럼 공용 자리를 쓴다.
+     * 빈 시간 추천(T92, ADR 0075). 켜면 공용 자리 중 최대 몇 개(HeavyWorkLimiter lane "gap")만 쓴다. Google 근처 검색을 기다리는
+     * 요청이 공용 자리를 모두 잡아 여행 상세·공유 링크·북마크가 그 뒤에 줄 서지 않게 한다. 끄면 예전처럼 공용 자리만 쓴다.
      */
     static final Route GAP_RECOMMENDATIONS = new Route("GET", "/api/trips/[^/]+/days/[^/]+/gap-recommendations");
     static final String GAP_LANE = "gap";
@@ -102,17 +103,18 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
             @Value("${app.admission.max-queue:100}") int maxQueue,
             @Value("${app.admission.retry-after-seconds:5}") int retryAfterSeconds,
             @Value("${app.gap-recommendations.lane.enabled:true}") boolean gapLaneEnabled,
-            @Value("${app.gap-recommendations.lane.max-concurrent:4}") int gapLaneMaxConcurrent,
+            @Value("${app.gap-recommendations.lane.max-concurrent:3}") int gapLaneMaxConcurrent,
             @Value("${app.gap-recommendations.lane.wait-ms:1000}") long gapLaneWaitMs,
             MeterRegistry registry
     ) {
         this.enabled = enabled;
-        // 빈 시간 추천 전용 칸(T92, ADR 0075). 지표는 trova.heavy.*{lane=gap}. 거절은 공용 자리와 같은 503 + Retry-After.
-        this.gapLane = enabled && gapLaneEnabled
-                ? new HeavyWorkLimiter(GAP_LANE, Math.max(1, gapLaneMaxConcurrent), Duration.ofMillis(Math.max(0, gapLaneWaitMs)),
-                        Math.max(1, retryAfterSeconds), registry)
-                : null;
         this.maxConcurrent = Math.max(1, maxConcurrent);
+        // 빈 시간 추천 칸(T92, ADR 0075). 공용 자리 안에서 나눈 몫이라 공용 자리보다 하나 적게까지만 둔다(다른 요청 몫을 남김).
+        // 지표는 trova.heavy.*{lane=gap}. 거절은 공용 자리와 같은 503 + Retry-After.
+        this.gapLane = enabled && gapLaneEnabled
+                ? new HeavyWorkLimiter(GAP_LANE, gapLaneLimit(gapLaneMaxConcurrent, this.maxConcurrent),
+                        Duration.ofMillis(Math.max(0, gapLaneWaitMs)), Math.max(1, retryAfterSeconds), registry)
+                : null;
         this.maxWaitMs = Math.max(0, maxWaitMs);
         this.maxQueue = Math.max(0, maxQueue);
         this.retryAfter = String.valueOf(Math.max(1, retryAfterSeconds));
@@ -130,6 +132,12 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
         this.rejectedQueueFull = rejected(registry, "queue_full");
         this.rejectedWaitTimeout = rejected(registry, "wait_timeout");
         this.rejectedInterrupted = rejected(registry, "interrupted");
+    }
+
+    /** 빈 시간 추천 칸 크기: 1 이상, 공용 자리가 둘 이상이면 공용 자리 - 1 이하. */
+    static int gapLaneLimit(int requested, int maxConcurrent) {
+        int upper = maxConcurrent > 1 ? maxConcurrent - 1 : 1;
+        return Math.min(Math.max(1, requested), upper);
     }
 
     private static Counter rejected(MeterRegistry registry, String reason) {
@@ -162,18 +170,24 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        HeavyWorkLimiter.Permit gapPermit = null;
         if (gapLane != null && GAP_RECOMMENDATIONS.matches(request.getMethod(), pathOf(request))) {
-            HeavyWorkLimiter.Permit permit = gapLane.tryAcquire();
-            if (permit == null) {
-                // 칸이 가득 — 공용 자리로 넘기지 않고 같은 과부하 응답(503 + Retry-After, SERVER_BUSY)으로 거절한다.
+            // 빈 시간 추천은 칸(공용 자리 중 최대 몇 개)을 먼저 잡고, 그다음 다른 요청과 같이 공용 자리를 잡는다(T92 수정 1).
+            // 그래서 서버 전체 동시 처리는 공용 자리 수를 넘지 않고, 빈 시간 추천이 자리를 모두 차지하지도 못한다.
+            gapPermit = gapLane.tryAcquire();
+            if (gapPermit == null) {
+                // 칸이 가득. 같은 과부하 응답(503 + Retry-After, SERVER_BUSY)으로 거절한다.
                 reject(response);
                 return;
             }
-            try (permit) {
-                chain.doFilter(request, response);
-            }
-            return;
         }
+        try (HeavyWorkLimiter.Permit ignored = gapPermit) {
+            admit(request, response, chain);
+        }
+    }
+
+    private void admit(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
         if (!acquire(response)) {
             return;
         }

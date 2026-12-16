@@ -313,25 +313,40 @@ class ApiAdmissionFilterTest {
     }
 
     @Test
-    void 빈_시간_추천은_전용_칸을_켜면_공용_자리를_쓰지_않는다() throws Exception {
-        ApiAdmissionFilter filter = withGapLane(1, 0, 2, 50);
+    void 빈_시간_추천도_공용_자리를_잡아_서버_전체_동시_처리는_공용_자리_수를_넘지_않는다() throws Exception {
+        // T92 수정 1: 칸이 공용 자리 밖에 따로 있으면 공용 2 + 칸 1 = 3개가 동시에 돌았다(힙 부족). 이제 칸은 공용 자리 안의 몫이다.
+        ApiAdmissionFilter filter = withGapLane(2, 0, 1, 50);
         CountDownLatch gapEntered = new CountDownLatch(1);
         holdGap(filter, gapEntered);
         assertThat(gapEntered.await(5, TimeUnit.SECONDS)).isTrue();
-
-        // 빈 시간 추천이 Google을 기다려도 공용 자리(1개)는 비어 있다.
-        assertThat(registry.get("trova.admission.active").gauge().value()).isZero();
-        assertThat(call(filter, get("/api/trips/1")).getStatus()).isEqualTo(200);
+        assertThat(registry.get("trova.admission.active").gauge().value()).isEqualTo(1.0);
         assertThat(registry.get("trova.heavy.active").tag("lane", "gap").gauge().value()).isEqualTo(1.0);
+
+        holdSlot(filter);
+
+        assertThat(registry.get("trova.admission.active").gauge().value()).isEqualTo(2.0);
+        assertThat(call(filter, get("/api/places")).getStatus()).isEqualTo(503);
     }
 
     @Test
-    void 공용_자리가_차도_빈_시간_추천은_전용_칸에서_처리한다() throws Exception {
+    void 공용_자리가_차면_빈_시간_추천도_거절되고_칸을_돌려준다() throws Exception {
         ApiAdmissionFilter filter = withGapLane(1, 0, 1, 50);
         holdSlot(filter);
 
-        assertThat(call(filter, get(GAP)).getStatus()).isEqualTo(200);
-        assertThat(call(filter, get("/api/places")).getStatus()).isEqualTo(503);
+        assertThat(call(filter, get(GAP)).getStatus()).isEqualTo(503);
+        assertThat(registry.get("trova.heavy.active").tag("lane", "gap").gauge().value()).isZero();
+    }
+
+    @Test
+    void 빈_시간_추천_칸은_공용_자리보다_하나_적게까지만_둔다() {
+        assertThat(ApiAdmissionFilter.gapLaneLimit(3, 8)).isEqualTo(3);
+        assertThat(ApiAdmissionFilter.gapLaneLimit(8, 8)).isEqualTo(7);
+        assertThat(ApiAdmissionFilter.gapLaneLimit(20, 8)).isEqualTo(7);
+        assertThat(ApiAdmissionFilter.gapLaneLimit(0, 8)).isEqualTo(1);
+        assertThat(ApiAdmissionFilter.gapLaneLimit(4, 1)).isEqualTo(1);
+
+        withGapLane(8, 100, 8, 50);
+        assertThat(registry.get("trova.heavy.max").tag("lane", "gap").gauge().value()).isEqualTo(7.0);
     }
 
     @Test

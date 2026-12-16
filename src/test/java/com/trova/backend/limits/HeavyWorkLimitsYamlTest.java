@@ -134,10 +134,14 @@ class HeavyWorkLimitsYamlTest {
                 .isEqualTo("${APP_GAP_PARALLEL_ENABLED:true}");
         assertThat(props.getProperty("app.gap-recommendations.parallel.max-concurrent"))
                 .isEqualTo("${APP_GAP_PARALLEL_MAX_CONCURRENT:8}");
+        assertThat(props.getProperty("app.gap-recommendations.parallel.max-queue"))
+                .isEqualTo("${APP_GAP_PARALLEL_MAX_QUEUE:16}");
+        assertThat(props.getProperty("app.gap-recommendations.parallel.wait-ms"))
+                .isEqualTo("${APP_GAP_PARALLEL_WAIT_MS:8000}");
         assertThat(props.getProperty("app.gap-recommendations.lane.enabled"))
                 .isEqualTo("${APP_GAP_LANE_ENABLED:true}");
         assertThat(props.getProperty("app.gap-recommendations.lane.max-concurrent"))
-                .isEqualTo("${APP_GAP_LANE_MAX_CONCURRENT:4}");
+                .isEqualTo("${APP_GAP_LANE_MAX_CONCURRENT:3}");
         assertThat(props.getProperty("app.gap-recommendations.lane.wait-ms"))
                 .isEqualTo("${APP_GAP_LANE_WAIT_MS:1000}");
     }
