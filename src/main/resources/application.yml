@@ -8,6 +8,9 @@ server:
   tomcat:
     remoteip:
       host-header: X-Forwarded-Host
+    # 요청 사이에 쉬는 연결을 닫기까지의 시간(T95, ADR 0077). Tomcat 기본은 연결 대기 시간과 같은 60초라
+    # 200명 부하에서 열린 연결이 1,471개까지 남아 연결 버퍼만 23MiB였다. 앱 폴링(5초)보다 넉넉한 20초로 줄인다.
+    keep-alive-timeout: ${SERVER_TOMCAT_KEEP_ALIVE_TIMEOUT:20s}
   servlet:
     session:
       cookie:
@@ -101,6 +104,9 @@ management:
         http.server.requests: true
 
 app:
+  # Tomcat 연결마다 잡는 읽기·쓰기 버퍼 크기(T95, ADR 0077, TomcatConnectionMemoryConfig). 8192면 Tomcat 기본으로 돌아간다.
+  tomcat:
+    socket-buffer-bytes: ${APP_TOMCAT_SOCKET_BUFFER_BYTES:4096}
   analytics:
     notice-ready: ${APP_ANALYTICS_NOTICE_READY:false}
     # 삭제 작업은 DB 대기열에만 기록한다. 실제 삭제 연동은 별도 운영 검증 후 활성화한다.
