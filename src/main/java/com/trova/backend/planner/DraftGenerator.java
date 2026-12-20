@@ -351,7 +351,7 @@ public class DraftGenerator {
             if (stay.isPresent()) {
                 notes.add(days.get(i).day() + "일차 숙소: " + stay.get().getPlaceName() + "(영상 속 숙소)");
             } else if (last != null) {
-                notes.add(days.get(i).day() + "일차 숙소 미정 — 마지막 장소(" + last.name() + ") 근처를 추천해요.");
+                notes.add(days.get(i).day() + "일차 숙소는 아직 정하지 않았어요. 마지막 장소(" + last.name() + ") 근처를 추천해요.");
             }
         }
         return notes;

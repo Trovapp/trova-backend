@@ -158,6 +158,16 @@ class DraftGeneratorTest {
         List<DraftGenerator.Day> days = List.of(new DraftGenerator.Day(1, null, List.of(last)), new DraftGenerator.Day(2, null, List.of()));
 
         assertThat(DraftGenerator.lodging(days, List.of(far, near))).containsExactly("1일차 숙소: 가까운 숙소(영상 속 숙소)");
-        assertThat(DraftGenerator.lodging(days, List.of())).singleElement().asString().contains("숙소 미정");
+        assertThat(DraftGenerator.lodging(days, List.of())).singleElement().asString().contains("숙소는 아직 정하지 않았어요");
+    }
+
+    @Test
+    void 숙소_미정_안내_문구에는_대시가_없다() {
+        DraftGenerator.Item last = new DraftGenerator.Item(1L, "수로왕릉", "attraction", LocalTime.of(10, 0), LocalTime.of(11, 0), 35.2, 128.9);
+        List<DraftGenerator.Day> days = List.of(new DraftGenerator.Day(1, null, List.of(last)), new DraftGenerator.Day(2, null, List.of()));
+
+        assertThat(DraftGenerator.lodging(days, List.of()))
+                .containsExactly("1일차 숙소는 아직 정하지 않았어요. 마지막 장소(수로왕릉) 근처를 추천해요.")
+                .allSatisfy(note -> assertThat(note).doesNotContain("—", "–", " -- "));
     }
 }
