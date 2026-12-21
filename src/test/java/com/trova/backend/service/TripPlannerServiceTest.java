@@ -320,6 +320,26 @@ class TripPlannerServiceTest {
                 "이동 시간은 직선거리로 어림했어요.");
     }
 
+    @Test
+    void 숙소_안내를_다시_만들면_버튼용_칸도_같이_만들고_자동_초안_안내를_바꿔도_남는다() {
+        SavedPlace visit = mock(SavedPlace.class);
+        when(visit.getId()).thenReturn(1L);
+        when(visit.getRegion()).thenReturn("서귀포");
+        when(visit.getAddress()).thenReturn("제주특별자치도 서귀포시 안덕면");
+        DraftGenerator.Item last = new DraftGenerator.Item(1L, "오설록", "attraction",
+                java.time.LocalTime.of(10, 0), java.time.LocalTime.of(11, 0), 33.3, 126.29);
+        DraftGenerator.Draft plan = new DraftGenerator.Draft(List.of(
+                new DraftGenerator.Day(1, null, List.of(last)), new DraftGenerator.Day(2, null, List.of())),
+                List.of(), List.of(), List.of());
+
+        DraftGenerator.Draft withLodging = TripPlannerService.withLodging(plan, List.of(), List.of(visit));
+        DraftGenerator.Draft auto = TripPlannerService.withAutoDraftNotes(withLodging);
+
+        assertThat(auto.lodging()).hasSize(1);
+        assertThat(auto.lodgingHints()).containsExactly(
+                new DraftGenerator.LodgingHint(1, "UNDECIDED", "오설록", null, 33.3, 126.29, "서귀포", true));
+    }
+
     // #390 Kafka로 같은 초안을 다시 받을 수 있다 — 끝난 초안은 Gemini를 다시 부르지 않는다.
     @Test
     void 이미_끝난_초안을_다시_받으면_Gemini를_부르지_않고_건너뛴다() {

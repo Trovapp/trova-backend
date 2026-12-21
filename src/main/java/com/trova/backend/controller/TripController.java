@@ -10,6 +10,7 @@ import com.trova.backend.entity.TransportMode;
 import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
+import com.trova.backend.photo.KoreaRegion;
 import com.trova.backend.pipeline.ReviewSummary;
 import com.trova.backend.recommendation.AlternativeFinderService;
 import com.trova.backend.recommendation.AlternativeCandidate;
@@ -41,6 +42,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -129,9 +131,15 @@ public class TripController {
     public record ReorderRequest(String direction) {
     }
 
+    /** booked: 예약 표시(true 표시, false 풀기). 예전 앱은 보내지 않으므로 null이면 그대로 둔다. */
     public record UpdateDetailsRequest(
-            LocalTime visitStartTime, LocalTime visitEndTime, String arrivalTransportMode, String memo
+            LocalTime visitStartTime, LocalTime visitEndTime, String arrivalTransportMode, String memo, Boolean booked
     ) {
+        public UpdateDetailsRequest(
+                LocalTime visitStartTime, LocalTime visitEndTime, String arrivalTransportMode, String memo
+        ) {
+            this(visitStartTime, visitEndTime, arrivalTransportMode, memo, null);
+        }
     }
 
     public record TripResponse(Long id, String title, LocalDate startDate, LocalDate endDate,
@@ -161,16 +169,26 @@ public class TripController {
             Long id, String placeName, String region, String category,
             Double latitude, Double longitude, String phone, String address,
             int visitOrder, String source, String googlePlaceId,
-            LocalTime visitStartTime, LocalTime visitEndTime, String arrivalTransportMode, String memo, long version
+            LocalTime visitStartTime, LocalTime visitEndTime, String arrivalTransportMode, String memo, long version,
+            // 국내면 true, 해외면 false, 주소·좌표가 없어 모르면 null(예약 연결 업체 고르기).
+            Boolean domestic,
+            // 예약 표시. 없으면 셋 다 null. bookedByName은 체크한 사람의 표시 이름이고, 상세·정보 수정 응답에만 채운다.
+            LocalDateTime bookedAt, Long bookedByUserId, String bookedByName
     ) {
         static TripPlaceResponse from(TripPlace p) {
+            return from(p, null);
+        }
+
+        static TripPlaceResponse from(TripPlace p, String bookedByName) {
             return new TripPlaceResponse(
                     p.getId(), p.getPlaceName(), p.getRegion(), p.getCategory(),
                     p.getLatitude(), p.getLongitude(), p.getPhone(), p.getAddress(),
                     p.getVisitOrder(), p.getSource().name(), p.getGooglePlaceId(),
                     p.getVisitStartTime(), p.getVisitEndTime(),
                     p.getArrivalTransportMode() != null ? p.getArrivalTransportMode().name() : null,
-                    p.getMemo(), p.getVersion());
+                    p.getMemo(), p.getVersion(),
+                    KoreaRegion.domesticOrNull(p.getAddress(), p.getLatitude(), p.getLongitude()),
+                    p.getBookedAt(), p.getBookedByUserId(), p.getBookedAt() == null ? null : bookedByName);
         }
 
         static TripPlaceResponse from(TripDetailRow r) {
@@ -180,7 +198,9 @@ public class TripController {
                     r.visitOrder(), r.source().name(), r.googlePlaceId(),
                     r.visitStartTime(), r.visitEndTime(),
                     r.arrivalTransportMode() != null ? r.arrivalTransportMode().name() : null,
-                    r.memo(), r.version());
+                    r.memo(), r.version(),
+                    KoreaRegion.domesticOrNull(r.address(), r.latitude(), r.longitude()),
+                    r.bookedAt(), r.bookedByUserId(), r.bookedByName());
         }
     }
 
@@ -452,9 +472,9 @@ public class TripController {
             }
         }
         User user = currentUserService.resolve(authentication);
-        return tripService.updateDetails(
-                        user, id, request.visitStartTime(), request.visitEndTime(), transportMode, request.memo())
-                .map(place -> ResponseEntity.ok(TripPlaceResponse.from(place)))
+        return tripService.updateDetails(user, id, request.visitStartTime(), request.visitEndTime(), transportMode,
+                        request.memo(), request.booked())
+                .map(result -> ResponseEntity.ok(TripPlaceResponse.from(result.place(), result.bookedByName())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 

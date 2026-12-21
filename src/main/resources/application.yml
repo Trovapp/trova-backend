@@ -107,6 +107,12 @@ app:
   # Tomcat 연결마다 잡는 읽기·쓰기 버퍼 크기(T95, ADR 0077, TomcatConnectionMemoryConfig). 8192면 Tomcat 기본으로 돌아간다.
   tomcat:
     socket-buffer-bytes: ${APP_TOMCAT_SOCKET_BUFFER_BYTES:4096}
+  # 예약 연결 제휴 번호(GET /api/booking-links). 사용자가 누르는 주소에 그대로 보이는 값이라 비밀값은 아니다.
+  # 기본은 빈 값이고 비어 있으면 affiliateId: null(일반 링크)로 내려 간다. 실제 번호는 저장소에 넣지 않는다.
+  booking:
+    agoda-cid: ${APP_BOOKING_AGODA_CID:}
+    booking-aid: ${APP_BOOKING_BOOKING_AID:}
+    klook-aid: ${APP_BOOKING_KLOOK_AID:}
   analytics:
     notice-ready: ${APP_ANALYTICS_NOTICE_READY:false}
     # 삭제 작업은 DB 대기열에만 기록한다. 실제 삭제 연동은 별도 운영 검증 후 활성화한다.

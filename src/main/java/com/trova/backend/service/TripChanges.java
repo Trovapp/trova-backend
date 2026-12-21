@@ -16,6 +16,8 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Service
 public class TripChanges {
     public static final String VERSION_HEADER = "X-Trip-Version";
@@ -56,6 +58,17 @@ public class TripChanges {
     }
 
     public void record(Trip trip, User actor, String type, String summary) {
+        record(trip, actor, type, summary, null);
+    }
+
+    /** 예약 표시 변경. 실시간 알림에 바뀐 뒤의 표시(booking)를 함께 실어 앱이 다시 읽기 전에도 이름을 띄울 수 있게 한다. */
+    public void recordBooking(Trip trip, User actor, TripChangedEvent.Booking booking) {
+        boolean booked = booking.bookedAt() != null;
+        record(trip, actor, booked ? TripChangedEvent.PLACE_BOOKED : TripChangedEvent.PLACE_UNBOOKED,
+                booked ? "장소를 예약했다고 표시했어요" : "장소 예약 표시를 풀었어요", booking);
+    }
+
+    private void record(Trip trip, User actor, String type, String summary, TripChangedEvent.Booking booking) {
         trip.touch();
         returnVersionAfterCommit(trip);
         jdbc.update("""
@@ -66,7 +79,7 @@ public class TripChanges {
                 delete from trip_activity where trip_id=? and id in
                 (select id from trip_activity where trip_id=? order by id desc offset 100 rows)
                 """, trip.getId(), trip.getId());
-        publisher.publishEvent(new Recorded(trip, actor.getId(), actor.getNickname(), type, summary));
+        publisher.publishEvent(new Recorded(trip, actor.getId(), actor.getNickname(), type, summary, booking));
     }
 
     private record Deletion(TripChangedEvent event) {}
@@ -83,12 +96,13 @@ public class TripChanges {
         publisher.publishEvent(deletion.event());
     }
 
-    record Recorded(Trip trip, long actorId, String actorName, String type, String summary) {}
+    record Recorded(Trip trip, long actorId, String actorName, String type, String summary,
+                    TripChangedEvent.Booking booking) {}
 
     @TransactionalEventListener
     public void committed(Recorded change) {
         Trip trip = change.trip();
         publisher.publishEvent(new TripChangedEvent(trip.getId(), trip.getVersion(), change.actorId(),
-                change.actorName(), change.type(), change.summary()));
+                change.actorName(), change.type(), change.summary(), List.of(), change.booking()));
     }
 }
