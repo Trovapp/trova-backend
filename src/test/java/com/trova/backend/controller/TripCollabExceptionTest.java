@@ -10,8 +10,8 @@ import com.trova.backend.repository.ItineraryRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.UserRepository;
+import com.trova.backend.service.TripChanges;
 import com.trova.backend.service.TripService;
-import org.hibernate.Hibernate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -39,6 +40,10 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -73,6 +78,10 @@ class TripCollabExceptionTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    // 삭제 경합 테스트가 변경 기록 직전에 삭제를 끼워 넣는다. 다른 테스트에서는 실제 동작 그대로다.
+    @MockitoSpyBean
+    private TripChanges tripChanges;
 
     @Autowired
     private PlatformTransactionManager transactionManager;
@@ -211,33 +220,30 @@ class TripCollabExceptionTest {
     /**
      * 편집자가 여행을 읽은 뒤 주인이 여행을 지우고 커밋하면, 편집자의 변경 기록이 지워진 여행을 가리켜 500이었다.
      * 지워진 여행이면 404로 돌려준다(앱은 여행을 목록에서 뺀다).
+     * 테스트 트랜잭션 없이 요청이 운영처럼 자기 트랜잭션에서 돈다. 요청이 장소와 여행을 읽고 변경 기록을 남기기 직전에
+     * 다른 스레드가 여행을 지우고 커밋한다.
      */
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void 여행을_읽은_뒤_주인이_지우면_편집_요청은_500이_아니라_404다() throws Exception {
         Setup s = setup("cx6");
         try {
-            TransactionTemplate tx = new TransactionTemplate(transactionManager);
-            tx.executeWithoutResult(status -> {
-                // 편집 요청이 여행과 장소를 이미 읽은 상태를 만든다(같은 스레드의 트랜잭션에 MockMvc 요청이 합류한다).
-                Trip loaded = tripRepository.findById(s.trip().getId()).orElseThrow();
-                Hibernate.initialize(loaded.getMembers());
-                TripPlace place = tripPlaceRepository.findById(s.place().getId()).orElseThrow();
-                Hibernate.initialize(place.getItinerary());
-                try {
-                    CompletableFuture.runAsync(() -> tripService.deleteTrip(s.owner(), s.trip().getId()))
-                            .get(10, TimeUnit.SECONDS);
-                    mockMvc.perform(patch("/api/trip-places/" + s.place().getId() + "/details")
-                                    .with(loginAs("cx6-editor"))
-                                    .contentType(MediaType.APPLICATION_JSON).content("{\"memo\":\"늦게 쓴 메모\"}"))
-                            .andExpect(status().isNotFound())
-                            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
-                } catch (Exception e) {
-                    throw new IllegalStateException(e);
-                }
-                status.setRollbackOnly();
-            });
+            doAnswer(invocation -> {
+                assertThat(CompletableFuture.supplyAsync(() -> tripService.deleteTrip(s.owner(), s.trip().getId()))
+                        .get(10, TimeUnit.SECONDS)).isTrue();
+                return invocation.callRealMethod();
+            }).when(tripChanges).record(any(Trip.class), any(User.class), eq("PLACE_DETAILS"), anyString());
+
+            mockMvc.perform(patch("/api/trip-places/" + s.place().getId() + "/details")
+                            .with(loginAs("cx6-editor"))
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"memo\":\"늦게 쓴 메모\"}"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+
             assertThat(tripRepository.existsById(s.trip().getId())).isFalse();
+            assertThat(tripPlaceRepository.existsById(s.place().getId())).isFalse();
+            assertThat(jdbc.queryForObject("select count(*) from trip_activity where trip_id=?",
+                    Integer.class, s.trip().getId())).isZero();
         } finally {
             cleanUp(s);
         }

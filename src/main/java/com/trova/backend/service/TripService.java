@@ -31,9 +31,11 @@ import com.trova.backend.repository.TripReplanJobRepository;
 import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.TripShareLinkRepository;
 import com.trova.backend.repository.UserPreferenceSignalRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -823,36 +825,40 @@ public class TripService {
     public record ScheduleEntry(Long id, LocalTime visitStartTime, LocalTime visitEndTime) {
     }
 
+    private static ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+
     /**
      * 동선 다듬기 되돌리기(#414). 다듬기 전에 앱이 받아 둔 순서·시간을 그대로 돌려놓는다 — 되돌리기가 없어 결과가
      * 마음에 안 들면 하나씩 고쳐야 했다(안드로이드 사용성 테스트 2026-11-12). 그날 장소와 목록이 정확히 같을 때만
      * 적용한다(그 사이 장소가 추가·삭제됐으면 되돌릴 대상이 달라 거절).
+     * 여행이나 일차가 없으면 404를 던진다. 같은 트랜잭션에서 판정해야, 확인과 복원 사이에 일차가 지워져도
+     * 409(목록이 달라짐)로 잘못 답하지 않는다. 빈 결과는 그날 장소 목록이 달라졌을 때만이다.
      */
     @Transactional
     public Optional<List<TripPlace>> restoreDay(User user, Long tripId, int day, List<ScheduleEntry> entries) {
-        return tripRepository.findById(tripId)
-                .filter(trip -> requireTripEdit(trip, user))
-                .flatMap(trip -> itineraryRepository.findByTripAndDay(trip, day))
-                .flatMap(itinerary -> {
-                    List<TripPlace> places = tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary);
-                    Map<Long, TripPlace> byId = new HashMap<>();
-                    places.forEach(p -> byId.put(p.getId(), p));
-                    if (entries == null || entries.size() != places.size()
-                            || entries.stream().map(ScheduleEntry::id).distinct().count() != places.size()
-                            || !entries.stream().allMatch(e -> byId.containsKey(e.id()))) {
-                        return Optional.empty();
-                    }
-                    List<TripPlace> restored = new ArrayList<>();
-                    for (int i = 0; i < entries.size(); i++) {
-                        ScheduleEntry e = entries.get(i);
-                        TripPlace p = byId.get(e.id());
-                        p.restoreSchedule(i + 1, e.visitStartTime(), e.visitEndTime());
-                        restored.add(p);
-                    }
-                    changes.record(itinerary.getTrip(), user, "DAY_RESTORED", "동선을 복원했어요");
-                    tripPlaceRepository.saveAll(restored);
-                    return Optional.of(restored);
-                });
+        Trip trip = tripRepository.findById(tripId).orElseThrow(TripService::notFound);
+        requireTripEdit(trip, user);
+        Itinerary itinerary = itineraryRepository.findByTripAndDay(trip, day).orElseThrow(TripService::notFound);
+        List<TripPlace> places = tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary);
+        Map<Long, TripPlace> byId = new HashMap<>();
+        places.forEach(p -> byId.put(p.getId(), p));
+        if (entries == null || entries.size() != places.size()
+                || entries.stream().map(ScheduleEntry::id).distinct().count() != places.size()
+                || !entries.stream().allMatch(e -> byId.containsKey(e.id()))) {
+            return Optional.empty();
+        }
+        List<TripPlace> restored = new ArrayList<>();
+        for (int i = 0; i < entries.size(); i++) {
+            ScheduleEntry e = entries.get(i);
+            TripPlace p = byId.get(e.id());
+            p.restoreSchedule(i + 1, e.visitStartTime(), e.visitEndTime());
+            restored.add(p);
+        }
+        changes.record(trip, user, "DAY_RESTORED", "동선을 복원했어요");
+        tripPlaceRepository.saveAll(restored);
+        return Optional.of(restored);
     }
 
     /**

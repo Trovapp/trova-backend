@@ -51,7 +51,6 @@ import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -595,11 +594,7 @@ public class TripController {
             @RequestBody RestoreDayRequest body
     ) {
         User user = currentUserService.resolve(authentication);
-        Optional<Trip> trip = tripRepository.findById(tripId).filter(t -> TripAccess.requireMember(t, user));
-        // 없는 일차는 다른 일차 API처럼 404다. 409는 그날 장소 목록이 달라졌을 때만 쓴다.
-        if (trip.isEmpty() || itineraryRepository.findByTripAndDay(trip.get(), day).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+        // 없는 여행·일차는 서비스가 같은 트랜잭션에서 404로 던진다. 409는 그날 장소 목록이 달라졌을 때만 쓴다.
         return tripService.restoreDay(user, tripId, day, body == null ? null : body.places())
                 .map(places -> ResponseEntity.ok(placeResponses(places)))
                 .orElseGet(() -> ResponseEntity.status(409).build());
