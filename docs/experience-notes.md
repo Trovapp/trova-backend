@@ -3923,3 +3923,20 @@ ffmpeg 4.4 확인(2026-12-13 02시, 맥 Docker `ubuntu:22.04` arm64, 매니저 �
   - `validate_host_alert.py`와 그 테스트 10개는 새 경보 파일을 넣어도 고칠 것 없이 통과했다(UID·title 중복 없음, 후보 아님).
 - 배운 것: 측정 중 동시 2개로 넣자 분석 뒤 자동 일정 초안에서 Gemini 429가 1건 났다. 분석 하나 뒤에 초안 호출도 따라온다는 것을 간격에 넣어야 했다. 동시 1개·30초 간격으로 바꿨다. 계정당 주 10건 한도(`app.quota.shares-per-week`) 때문에 테스트 계정 60개가 필요했다. 영상당 Gemini는 재시도 포함 약 4회였다.
 - 남은 것: 확인 필요 21건 사람 검토(12-11 기록의 사람 확인 값 0.92/0.85와 비교하려면 필요). 장소를 냈지만 틀린 16개를 잡을 신호는 아직 없다. 숫자는 `docs/monitoring/2026-12-14-quality-metrics/results.md`.
+
+## 2026-12-21 예약 연결 서버 부분 (T98)
+
+- 범위: 앱 기획서(trova-app PR #321) 11.1의 서버 몫. 업체 목록 API, 장소 응답 `domestic`, 초안 `lodgingHints`, 여행 장소 "예약했어요" 표시. 결정은 [ADR 0078](adr/0078-booking-links.md).
+- 한 것:
+  - `GET /api/booking-links`(로그인 불필요, 하루 캐시). 업체 7곳과 링크 틀, 환경 변수 제휴 번호(비면 null).
+  - `KoreaRegion.domesticOrNull`(모르면 null)로 영상 장소·여행 장소 응답에 `domestic`.
+  - `DraftGenerator.lodgingHints`는 `lodging` 문장과 같은 규칙으로 만들고, `Draft`에 5번째 칸을 더하되 4칸 생성자를 남겨 기존 호출을 그대로 두었다. 예전 초안 JSON은 빈 목록으로 읽는다.
+  - `TripPlace.bookedAt`·`bookedByUserId`, `PATCH /details`의 `booked`. 푸는 것은 체크한 사람과 주인만(403 `BOOKING_UNMARK_FORBIDDEN`). 알림은 `PLACE_BOOKED`·`PLACE_UNBOOKED`에 `booking` 칸.
+- 확인: 새 테스트 7개 파일(예약 표시 통합 11건, 업체 목록 4건, 초안 4건, 알림 JSON 4건 등)과 `./gradlew build` 전체 통과. 예전 앱 요청(booked 없음)이 표시를 건드리지 않는 것, 오래된 버전은 409인 것도 테스트로 고정했다.
+- 배운 것: Kafka 여행 이벤트는 `new ObjectMapper()`(Jackson 2 기본)라 모르는 칸이 오면 실패하고 시간 모듈도 없다. 새 칸은 문자열 시각으로 넣고 이벤트에 `ignoreUnknown`을 붙였다. 공개 주소 확인은 작업 환경에서 curl이 막혀 페이지 가져오기 도구로 했고, 마이리얼트립 `search?q=`만 확인됐다.
+- 수정 1회차(PR #663 검증 지적):
+  - 장소 교체가 예약 표시를 새 장소로 넘기던 것을 고쳤다(`applyReplacement`에서 지움).
+  - 정보와 예약을 한 요청에서 바꾸면 `record`가 두 번 불려 같은 여행 버전의 알림이 둘 나갔다. 예약 알림 하나로 합쳤고 같은 상태의 `booked`만 보내면 아무것도 남기지 않는다.
+  - `bookedByName`을 순서 바꾸기·교체·추가·다듬기·되돌리기·이름 바꾸기 응답에도 채운다(예약 표시가 있을 때만 쿼리 하나).
+  - 매니저 에뮬레이터 확인으로 네이버 지도는 `m.map.naver.com/search2/search.naver?query=`로 바꾸고 아고다는 뺐다. 업체는 6곳, 틀 호스트가 허용 도메인 안인지 테스트한다.
+- 남은 것: 마이리얼트립 제휴 칸 이름, 아고다 제휴 딥링크 형식, 운영 배포(사용자 승인 뒤 매니저).

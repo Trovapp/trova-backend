@@ -10,6 +10,7 @@ import com.trova.backend.entity.TransportMode;
 import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
+import com.trova.backend.photo.KoreaRegion;
 import com.trova.backend.pipeline.ReviewSummary;
 import com.trova.backend.recommendation.AlternativeFinderService;
 import com.trova.backend.recommendation.AlternativeCandidate;
@@ -41,12 +42,15 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -129,9 +133,15 @@ public class TripController {
     public record ReorderRequest(String direction) {
     }
 
+    /** booked: 예약 표시(true 표시, false 풀기). 예전 앱은 보내지 않으므로 null이면 그대로 둔다. */
     public record UpdateDetailsRequest(
-            LocalTime visitStartTime, LocalTime visitEndTime, String arrivalTransportMode, String memo
+            LocalTime visitStartTime, LocalTime visitEndTime, String arrivalTransportMode, String memo, Boolean booked
     ) {
+        public UpdateDetailsRequest(
+                LocalTime visitStartTime, LocalTime visitEndTime, String arrivalTransportMode, String memo
+        ) {
+            this(visitStartTime, visitEndTime, arrivalTransportMode, memo, null);
+        }
     }
 
     public record TripResponse(Long id, String title, LocalDate startDate, LocalDate endDate,
@@ -161,16 +171,26 @@ public class TripController {
             Long id, String placeName, String region, String category,
             Double latitude, Double longitude, String phone, String address,
             int visitOrder, String source, String googlePlaceId,
-            LocalTime visitStartTime, LocalTime visitEndTime, String arrivalTransportMode, String memo, long version
+            LocalTime visitStartTime, LocalTime visitEndTime, String arrivalTransportMode, String memo, long version,
+            // 국내면 true, 해외면 false, 주소·좌표가 없어 모르면 null(예약 연결 업체 고르기).
+            Boolean domestic,
+            // 예약 표시. 없으면 셋 다 null. bookedByName은 체크한 사람의 표시 이름이고, 여행 장소를 돌려주는 모든 응답에 채운다(탈퇴했으면 null).
+            LocalDateTime bookedAt, Long bookedByUserId, String bookedByName
     ) {
         static TripPlaceResponse from(TripPlace p) {
+            return from(p, null);
+        }
+
+        static TripPlaceResponse from(TripPlace p, String bookedByName) {
             return new TripPlaceResponse(
                     p.getId(), p.getPlaceName(), p.getRegion(), p.getCategory(),
                     p.getLatitude(), p.getLongitude(), p.getPhone(), p.getAddress(),
                     p.getVisitOrder(), p.getSource().name(), p.getGooglePlaceId(),
                     p.getVisitStartTime(), p.getVisitEndTime(),
                     p.getArrivalTransportMode() != null ? p.getArrivalTransportMode().name() : null,
-                    p.getMemo(), p.getVersion());
+                    p.getMemo(), p.getVersion(),
+                    KoreaRegion.domesticOrNull(p.getAddress(), p.getLatitude(), p.getLongitude()),
+                    p.getBookedAt(), p.getBookedByUserId(), p.getBookedAt() == null ? null : bookedByName);
         }
 
         static TripPlaceResponse from(TripDetailRow r) {
@@ -180,7 +200,9 @@ public class TripController {
                     r.visitOrder(), r.source().name(), r.googlePlaceId(),
                     r.visitStartTime(), r.visitEndTime(),
                     r.arrivalTransportMode() != null ? r.arrivalTransportMode().name() : null,
-                    r.memo(), r.version());
+                    r.memo(), r.version(),
+                    KoreaRegion.domesticOrNull(r.address(), r.latitude(), r.longitude()),
+                    r.bookedAt(), r.bookedByUserId(), r.bookedByName());
         }
     }
 
@@ -334,16 +356,45 @@ public class TripController {
     }
 
     private TripDetailResponse toDetail(Trip trip) {
-        Map<Long, List<TripPlace>> placesByDay = tripPlaceRepository.findByTripOrderByDayAndVisitOrder(trip).stream()
+        List<TripPlace> allPlaces = tripPlaceRepository.findByTripOrderByDayAndVisitOrder(trip);
+        Map<Long, String> bookerNames = bookerNames(allPlaces);
+        Map<Long, List<TripPlace>> placesByDay = allPlaces.stream()
                 .collect(Collectors.groupingBy(place -> place.getItinerary().getId()));
         List<ItineraryResponse> days = itineraryRepository.findByTripOrderByDay(trip).stream()
                 .map(itinerary -> new ItineraryResponse(
                         itinerary.getId(), itinerary.getDay(), itinerary.getDate(),
                         placesByDay.getOrDefault(itinerary.getId(), List.of()).stream()
-                                .map(TripPlaceResponse::from)
+                                .map(place -> TripPlaceResponse.from(place, bookerNames.get(place.getBookedByUserId())))
                                 .toList()))
                 .toList();
         return new TripDetailResponse(trip.getId(), trip.getTitle(), trip.getStartDate(), trip.getEndDate(), days, trip.getVersion());
+    }
+
+    /** 장소 하나의 응답. 예약 표시가 있을 때만 체크한 사람 이름 한 칸을 더 읽는다(없으면 쿼리 없음). */
+    private TripPlaceResponse placeResponse(TripPlace place) {
+        Long bookerId = place.getBookedByUserId();
+        String name = bookerId == null ? null : tripPlaceRepository.findUserNickname(bookerId).orElse(null);
+        return TripPlaceResponse.from(place, name);
+    }
+
+    /** 장소 여러 개의 응답. 예약 표시가 하나라도 있으면 이름을 한 번에 읽는다(쿼리 최대 하나). */
+    private List<TripPlaceResponse> placeResponses(List<TripPlace> places) {
+        Map<Long, String> names = bookerNames(places);
+        return places.stream()
+                .map(place -> TripPlaceResponse.from(place, names.get(place.getBookedByUserId())))
+                .toList();
+    }
+
+    private Map<Long, String> bookerNames(List<TripPlace> places) {
+        Set<Long> ids = places.stream()
+                .map(TripPlace::getBookedByUserId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, String> names = new HashMap<>();
+        if (!ids.isEmpty()) {
+            tripPlaceRepository.findUserNicknames(ids).forEach(u -> names.put(u.id(), u.nickname()));
+        }
+        return names;
     }
 
     @DeleteMapping("/api/trips/{id}")
@@ -364,7 +415,7 @@ public class TripController {
         User user = currentUserService.resolve(authentication);
         return tripService.addPlaceToDay(user, tripId, day, request.googlePlaceId(),
                         Boolean.TRUE.equals(request.fitRoute()), Boolean.TRUE.equals(request.allowOtherDay()))
-                .map(place -> ResponseEntity.ok(TripPlaceResponse.from(place)))
+                .map(place -> ResponseEntity.ok(placeResponse(place)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -385,7 +436,7 @@ public class TripController {
         }
         User user = currentUserService.resolve(authentication);
         return tripService.addVideoPlaceToDay(user, tripId, day, request.savedPlaceId(), Boolean.TRUE.equals(request.allowOtherDay()))
-                .map(place -> ResponseEntity.ok(TripPlaceResponse.from(place)))
+                .map(place -> ResponseEntity.ok(placeResponse(place)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -398,7 +449,7 @@ public class TripController {
         }
         User user = currentUserService.resolve(authentication);
         return tripService.replacePlace(user, id, request.googlePlaceId())
-                .map(place -> ResponseEntity.ok(TripPlaceResponse.from(place)))
+                .map(place -> ResponseEntity.ok(placeResponse(place)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -412,7 +463,7 @@ public class TripController {
         }
         User user = currentUserService.resolve(authentication);
         return tripService.insertPlaceAfter(user, request.afterTripPlaceId(), request.googlePlaceId())
-                .map(place -> ResponseEntity.ok(TripPlaceResponse.from(place)))
+                .map(place -> ResponseEntity.ok(placeResponse(place)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -432,7 +483,7 @@ public class TripController {
         }
         User user = currentUserService.resolve(authentication);
         return tripService.reorderPlace(user, id, request.direction())
-                .map(place -> ResponseEntity.ok(TripPlaceResponse.from(place)))
+                .map(place -> ResponseEntity.ok(placeResponse(place)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -452,9 +503,9 @@ public class TripController {
             }
         }
         User user = currentUserService.resolve(authentication);
-        return tripService.updateDetails(
-                        user, id, request.visitStartTime(), request.visitEndTime(), transportMode, request.memo())
-                .map(place -> ResponseEntity.ok(TripPlaceResponse.from(place)))
+        return tripService.updateDetails(user, id, request.visitStartTime(), request.visitEndTime(), transportMode,
+                        request.memo(), request.booked())
+                .map(result -> ResponseEntity.ok(TripPlaceResponse.from(result.place(), result.bookedByName())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -526,7 +577,7 @@ public class TripController {
     ) {
         User user = currentUserService.resolve(authentication);
         return tripService.optimizeRoute(user, tripId, day)
-                .map(places -> ResponseEntity.ok(places.stream().map(TripPlaceResponse::from).toList()))
+                .map(places -> ResponseEntity.ok(placeResponses(places)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -545,7 +596,7 @@ public class TripController {
             return ResponseEntity.notFound().build();
         }
         return tripService.restoreDay(user, tripId, day, body == null ? null : body.places())
-                .map(places -> ResponseEntity.ok(places.stream().map(TripPlaceResponse::from).toList()))
+                .map(places -> ResponseEntity.ok(placeResponses(places)))
                 .orElseGet(() -> ResponseEntity.status(409).build());
     }
 

@@ -12,6 +12,7 @@ import com.trova.backend.entity.SavedPlace;
 import com.trova.backend.entity.SignalType;
 import com.trova.backend.entity.TransportMode;
 import com.trova.backend.entity.Trip;
+import com.trova.backend.events.TripChangedEvent;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.entity.UserPreferenceSignal;
@@ -35,6 +36,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -518,13 +520,74 @@ public class TripService {
             User user, Long tripPlaceId, LocalTime visitStartTime, LocalTime visitEndTime,
             TransportMode arrivalTransportMode, String memo
     ) {
+        return updateDetails(user, tripPlaceId, visitStartTime, visitEndTime, arrivalTransportMode, memo, null)
+                .map(DetailsUpdate::place);
+    }
+
+    /** 장소 정보 수정 결과. bookedByName은 예약 표시가 있을 때 체크한 사람의 표시 이름(탈퇴했으면 null). */
+    public record DetailsUpdate(TripPlace place, String bookedByName) {
+    }
+
+    /** 예약 표시는 체크한 사람과 여행 주인만 풀 수 있다(정책 P6). 앱에 그대로 보이는 문구다. */
+    public static class BookingUnmarkForbiddenException extends RuntimeException {
+        public BookingUnmarkForbiddenException() {
+            super("예약 표시는 예약한 사람이나 여행 주인만 풀 수 있어요.");
+        }
+    }
+
+    /**
+     * booked: null이면 예약 표시를 건드리지 않는다(예전 앱 요청). true면 표시하고 false면 푼다.
+     * 이미 같은 상태면 체크한 사람·시각을 바꾸지 않는다. 한 요청은 기록과 알림을 하나만 남긴다:
+     * 예약 표시가 바뀌면 PLACE_BOOKED·PLACE_UNBOOKED(시간·메모도 바꿨으면 문구에 함께 적음), 아니면 PLACE_DETAILS다.
+     * 바뀐 것이 없으면(같은 상태의 booked만 보냄) 기록·여행 버전·알림을 모두 건드리지 않는다.
+     */
+    @Transactional
+    public Optional<DetailsUpdate> updateDetails(
+            User user, Long tripPlaceId, LocalTime visitStartTime, LocalTime visitEndTime,
+            TransportMode arrivalTransportMode, String memo, Boolean booked
+    ) {
         return tripPlaceRepository.findById(tripPlaceId)
                 .filter(p -> requirePlaceEdit(p, user))
                 .map(place -> {
-                    changes.record(place.getItinerary().getTrip(), user, "PLACE_DETAILS", "장소 정보를 바꿨어요");
+                    Trip trip = place.getItinerary().getTrip();
+                    boolean bookingChanges = booked != null && booked != place.isBooked();
+                    if (bookingChanges && !booked && !mayUnmarkBooking(place, trip, user)) {
+                        throw new BookingUnmarkForbiddenException();
+                    }
+                    boolean detailsGiven = visitStartTime != null || visitEndTime != null
+                            || arrivalTransportMode != null || memo != null;
+                    if (detailsGiven && !bookingChanges) {
+                        changes.record(trip, user, "PLACE_DETAILS", "장소 정보를 바꿨어요");
+                    }
                     place.applyDetails(visitStartTime, visitEndTime, arrivalTransportMode, memo);
-                    return tripPlaceRepository.save(place);
+                    if (bookingChanges) {
+                        if (booked) {
+                            place.markBooked(user.getId(), LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
+                        } else {
+                            place.clearBooking();
+                        }
+                    }
+                    String bookedByName = bookedByName(place, user);
+                    if (bookingChanges) {
+                        changes.recordBooking(trip, user, new TripChangedEvent.Booking(place.getId(),
+                                place.getBookedAt() == null ? null : place.getBookedAt().toString(),
+                                place.getBookedByUserId(), bookedByName), detailsGiven);
+                    }
+                    return new DetailsUpdate(tripPlaceRepository.save(place), bookedByName);
                 });
+    }
+
+    private static boolean mayUnmarkBooking(TripPlace place, Trip trip, User user) {
+        return user.getId().equals(place.getBookedByUserId()) || trip.getUser().getId().equals(user.getId());
+    }
+
+    private String bookedByName(TripPlace place, User user) {
+        Long bookerId = place.getBookedByUserId();
+        if (bookerId == null) {
+            return null;
+        }
+        return bookerId.equals(user.getId()) ? user.getNickname()
+                : tripPlaceRepository.findUserNickname(bookerId).orElse(null);
     }
 
     /**

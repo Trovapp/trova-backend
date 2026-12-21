@@ -37,8 +37,10 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
     @Query("select new com.trova.backend.repository.TripDetailRow("
             + "i.id, i.day, i.date, tp.id, tp.placeName, tp.region, tp.category, tp.latitude, tp.longitude, "
             + "tp.phone, tp.address, tp.visitOrder, tp.source, tp.googlePlaceId, "
-            + "tp.visitStartTime, tp.visitEndTime, tp.arrivalTransportMode, tp.memo, tp.version) "
+            + "tp.visitStartTime, tp.visitEndTime, tp.arrivalTransportMode, tp.memo, tp.version, "
+            + "tp.bookedAt, tp.bookedByUserId, booker.nickname) "
             + "from Itinerary i left join TripPlace tp on tp.itinerary = i "
+            + "left join User booker on booker.id = tp.bookedByUserId "
             + "where i.trip.id = :tripId order by i.day, i.id, tp.visitOrder, tp.id")
     List<TripDetailRow> findDetailRows(@Param("tripId") Long tripId);
 

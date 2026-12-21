@@ -17,6 +17,14 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TripPlaceRepository extends JpaRepository<TripPlace, Long> {
+
+    // 예약 표시를 한 사람의 표시 이름(예약 연결). 사용자 엔티티를 통째로 읽지 않는다.
+    @Query("select u.nickname from User u where u.id = :id")
+    Optional<String> findUserNickname(@Param("id") Long id);
+
+    // 여러 장소의 체크한 사람 이름을 한 번에 읽는다(일정 다듬기·되돌리기·이름 바꾸기 응답).
+    @Query("select new com.trova.backend.repository.UserNickname(u.id, u.nickname) from User u where u.id in :ids")
+    List<UserNickname> findUserNicknames(@Param("ids") Collection<Long> ids);
     // 트랜잭션 밖에서는 자동 커밋으로 읽는다(ADR 0076). 그래프로 멤버 확인에 필요한 값을 한 번에 채운다.
     @EntityGraph(attributePaths = {"itinerary.trip.user", "itinerary.trip.members.user"})
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
