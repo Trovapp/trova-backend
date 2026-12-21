@@ -539,7 +539,8 @@ public class TripService {
      * booked: null이면 예약 표시를 건드리지 않는다(예전 앱 요청). true면 표시하고 false면 푼다.
      * 이미 같은 상태면 체크한 사람·시각을 바꾸지 않는다. 한 요청은 기록과 알림을 하나만 남긴다:
      * 예약 표시가 바뀌면 PLACE_BOOKED·PLACE_UNBOOKED(시간·메모도 바꿨으면 문구에 함께 적음), 아니면 PLACE_DETAILS다.
-     * 바뀐 것이 없으면(같은 상태의 booked만 보냄) 기록·여행 버전·알림을 모두 건드리지 않는다.
+     * 바뀐 것이 없으면(같은 상태의 booked만 보냄, 빈 요청) 기록·여행 버전·알림을 모두 건드리지 않고
+     * 응답 헤더에는 지금 여행 버전을 그대로 싣는다(성공한 공동 편집 요청은 모두 X-Trip-Version을 돌려준다).
      */
     @Transactional
     public Optional<DetailsUpdate> updateDetails(
@@ -558,6 +559,8 @@ public class TripService {
                             || arrivalTransportMode != null || memo != null;
                     if (detailsGiven && !bookingChanges) {
                         changes.record(trip, user, "PLACE_DETAILS", "장소 정보를 바꿨어요");
+                    } else if (!detailsGiven && !bookingChanges) {
+                        changes.returnVersionAfterCommit(trip);
                     }
                     place.applyDetails(visitStartTime, visitEndTime, arrivalTransportMode, memo);
                     if (bookingChanges) {

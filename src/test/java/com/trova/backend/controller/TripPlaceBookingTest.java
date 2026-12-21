@@ -6,10 +6,13 @@ import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripMember;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
+import com.trova.backend.events.TripChangedEvent;
 import com.trova.backend.repository.ItineraryRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.UserRepository;
+import com.trova.backend.service.TripChanges;
+import com.trova.backend.service.TripService;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,18 +22,23 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -38,6 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+@RecordApplicationEvents
 class TripPlaceBookingTest {
 
     @Autowired
@@ -57,6 +66,12 @@ class TripPlaceBookingTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private TripService tripService;
+
+    @Autowired
+    private ApplicationEvents events;
 
     private ClientRegistration googleRegistration() {
         return ClientRegistration.withRegistrationId("google")
@@ -307,6 +322,45 @@ class TripPlaceBookingTest {
                         .content("{\"title\":\"제주 겨울 여행\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.days[0].places[0].bookedByName").value("민지"));
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 바뀐_것이_없는_요청도_200과_지금_여행_버전_헤더를_받고_버전과_알림은_그대로다() throws Exception {
+        // 헤더는 커밋 뒤에 실리므로 테스트 트랜잭션 없이 실제로 커밋한다.
+        Setup s = setup("bk16");
+        try {
+            String before = String.valueOf(tripVersion(s.trip()));
+            events.clear();
+
+            for (String body : new String[]{"{\"booked\":false}", "{}"}) {
+                patchDetails(s.place(), "bk16-editor", body)
+                        .andExpect(status().isOk())
+                        .andExpect(header().string(TripChanges.VERSION_HEADER, before));
+            }
+
+            assertThat(String.valueOf(tripVersion(s.trip()))).isEqualTo(before);
+            assertThat(allActivities(s.trip())).isZero();
+            assertThat(events.stream(TripChangedEvent.class)).isEmpty();
+
+            // 대조: 실제로 바꾸면 헤더가 한 칸 오르고 알림이 하나 나간다(기록기가 알림을 잡고 있다는 확인).
+            patchDetails(s.place(), "bk16-editor", "{\"booked\":true}")
+                    .andExpect(status().isOk())
+                    .andExpect(header().string(TripChanges.VERSION_HEADER, String.valueOf(Long.parseLong(before) + 1)));
+            assertThat(events.stream(TripChangedEvent.class)).hasSize(1);
+
+            // 같은 상태 true를 다시 보내도 지금 버전(오른 값) 그대로다.
+            String booked = String.valueOf(tripVersion(s.trip()));
+            events.clear();
+            patchDetails(s.place(), "bk16-other", "{\"booked\":true}")
+                    .andExpect(status().isOk())
+                    .andExpect(header().string(TripChanges.VERSION_HEADER, booked));
+            assertThat(String.valueOf(tripVersion(s.trip()))).isEqualTo(booked);
+            assertThat(events.stream(TripChangedEvent.class)).isEmpty();
+        } finally {
+            tripService.deleteTrip(s.owner(), s.trip().getId());
+            userRepository.deleteAll(List.of(s.owner(), s.editor(), s.other()));
+        }
     }
 
     private int allActivities(Trip trip) {
