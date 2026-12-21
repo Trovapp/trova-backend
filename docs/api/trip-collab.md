@@ -15,8 +15,8 @@
 | 상태 | 의미 |
 | --- | --- |
 | 401 | 인증 필요 |
-| 403 | 비멤버, OWNER 전용 작업 또는 OWNER 나가기 |
-| 404 | 없는 대상 또는 무효 링크 |
+| 403 | 비멤버 `{"code":"TRIP_MEMBER_REQUIRED"}`, OWNER 전용 작업 `{"code":"TRIP_OWNER_REQUIRED"}`, OWNER 나가기 `{"code":"TRIP_OWNER_CANNOT_LEAVE"}`, 남의 예약 표시 풀기 `{"code":"BOOKING_UNMARK_FORBIDDEN"}` |
+| 404 | 없는 대상 또는 무효 링크. 편집 중에 여행이 삭제된 경우도 404 |
 | 409 | 10명 상한 `{"code":"MEMBER_LIMIT"}` 또는 버전 충돌 `{"code":"VERSION_CONFLICT","latest":{...}}` |
 | 429 | 공개 링크 요청 한도 초과. Retry-After 초 뒤 재시도 |
 
@@ -52,6 +52,17 @@
 | rotate, 없는 여행 | 404. 기본 JSON 오류 응답의 예시 필드 `{"status":404,"error":"Not Found","path":"/api/trips/12/share-link/rotate"}` |
 
 인증·권한·리소스 오류는 HTTP 상태로 처리한다. 편집 충돌은 `VERSION_CONFLICT`, 인원 상한은 `MEMBER_LIMIT` 코드로 구분한다.
+
+403은 본문의 `code`로 이유를 나눈다(2026-12-22, T100). 상태는 예전과 같은 403이라 `code`를 모르는 앱도 그대로 동작한다. 문구는 `message`에 함께 온다.
+
+| code | 언제 | 앱 처리 예 |
+| --- | --- | --- |
+| `TRIP_MEMBER_REQUIRED` | 멤버가 아닌 사람의 여행·장소·멤버·링크 요청. 내보내졌거나 나간 뒤의 요청과 멤버가 아닌 사람의 OWNER 전용 작업 포함 | 여행을 목록에서 빼고 "이 여행에서 빠졌어요" |
+| `TRIP_OWNER_REQUIRED` | EDITOR가 여행 삭제, 링크 끄기·다시 켜기·재발급, 다른 멤버 내보내기 | 여행은 그대로 두고 "여행을 만든 사람만 할 수 있어요" |
+| `TRIP_OWNER_CANNOT_LEAVE` | OWNER가 자기 자신을 멤버에서 뺌 | 나가기 대신 삭제 안내 |
+| `BOOKING_UNMARK_FORBIDDEN` | 체크한 사람이나 OWNER가 아닌 멤버가 예약 표시를 풂 | `message`를 그대로 표시 |
+
+예약 표시와 나머지 편집이 겹칠 때의 규칙과 점검 결과는 [QA 기록](../qa/2026-12-22-collab-booking-server-exceptions.md)에 있다. 동선 복원 `POST /api/trips/{id}/days/{day}/restore`는 없는 일차면 404, 그날 장소 목록이 달라졌으면 409 `CONFLICT`다.
 
 ## 앱 요청 예시
 

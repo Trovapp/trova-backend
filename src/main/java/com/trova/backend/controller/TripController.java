@@ -51,6 +51,7 @@ import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -299,7 +300,10 @@ public class TripController {
         Long userId = currentUserService.resolveUserId(authentication);
         return tripRepository.findDetailHeader(id, userId)
                 .map(header -> ResponseEntity.ok(toDetail(header, tripRepository.findDetailRows(header.id()))))
-                .orElseGet(() -> tripRepository.existsById(id) ? ResponseEntity.status(403).build() : ResponseEntity.notFound().build());
+                .orElseGet(() -> {
+                    if (tripRepository.existsById(id)) throw new TripAccess.Denied(TripAccess.MEMBER_REQUIRED);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
     /** 일차·방문 순서로 정렬된 줄을 한 번 훑어 일차별로 묶는다. 장소 칸이 빈 줄은 빈 일차다. */
@@ -591,8 +595,9 @@ public class TripController {
             @RequestBody RestoreDayRequest body
     ) {
         User user = currentUserService.resolve(authentication);
-        boolean owned = tripRepository.findById(tripId).filter(t -> TripAccess.requireMember(t, user)).isPresent();
-        if (!owned) {
+        Optional<Trip> trip = tripRepository.findById(tripId).filter(t -> TripAccess.requireMember(t, user));
+        // 없는 일차는 다른 일차 API처럼 404다. 409는 그날 장소 목록이 달라졌을 때만 쓴다.
+        if (trip.isEmpty() || itineraryRepository.findByTripAndDay(trip.get(), day).isEmpty()) {
             return ResponseEntity.notFound().build();
         }
         return tripService.restoreDay(user, tripId, day, body == null ? null : body.places())

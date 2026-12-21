@@ -26,6 +26,15 @@ class TripChangedEventBookingTest {
     }
 
     @Test
+    void 정각에_체크해도_알림의_시각은_장소_응답처럼_초까지_적는다() {
+        TripChangedEvent.Booking booking = TripChangedEvent.Booking.of(11,
+                java.time.LocalDateTime.of(2026, 12, 21, 10, 0, 0), 4L, "민지");
+
+        assertThat(booking.bookedAt()).isEqualTo("2026-12-21T10:00:00");
+        assertThat(TripChangedEvent.Booking.of(11, null, null, null).bookedAt()).isNull();
+    }
+
+    @Test
     void 예약과_무관한_알림에는_booking_칸이_없다() throws Exception {
         TripChangedEvent event = new TripChangedEvent(7, 3, 4, "민지", "PLACE_DETAILS", "장소 정보를 바꿨어요");
 

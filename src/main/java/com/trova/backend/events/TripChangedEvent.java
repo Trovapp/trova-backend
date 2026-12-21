@@ -2,6 +2,8 @@ package com.trova.backend.events;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -22,6 +24,15 @@ public record TripChangedEvent(long tripId, long version, long actorId, String a
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Booking(long tripPlaceId, String bookedAt, Long bookedByUserId, String bookedByName) {
+
+        /**
+         * 시각은 REST 응답과 같은 모양(초까지)으로 적는다. LocalDateTime.toString()은 초가 0이면 "10:00"처럼 초를 빼서
+         * 같은 표시가 알림과 장소 응답에서 다른 글자가 됐다.
+         */
+        public static Booking of(long tripPlaceId, LocalDateTime bookedAt, Long bookedByUserId, String bookedByName) {
+            return new Booking(tripPlaceId, bookedAt == null ? null : bookedAt.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+                    bookedByUserId, bookedByName);
+        }
     }
 
     public TripChangedEvent {

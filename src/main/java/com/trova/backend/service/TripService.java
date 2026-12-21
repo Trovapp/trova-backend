@@ -130,7 +130,9 @@ public class TripService {
      */
     @Transactional
     public boolean deleteTrip(User user, Long tripId) {
-        return tripRepository.findById(tripId)
+        // 참여·링크·멤버 변경처럼 여행 행을 먼저 잠근다. 잠그지 않으면 진행 중인 참여가 넣은 멤버를 보지 못하고 지우다
+        // 교착이나 외래 키 오류로 500이 났다. 잠근 뒤 읽으므로 앞서 커밋된 편집의 장소와 버전까지 보고 지운다.
+        return tripRepository.lockById(tripId)
                 .filter(trip -> TripAccess.requireOwner(trip, user))
                 .map(trip -> {
                     changes.checkVersion(trip, trip.getVersion());
@@ -572,9 +574,8 @@ public class TripService {
                     }
                     String bookedByName = bookedByName(place, user);
                     if (bookingChanges) {
-                        changes.recordBooking(trip, user, new TripChangedEvent.Booking(place.getId(),
-                                place.getBookedAt() == null ? null : place.getBookedAt().toString(),
-                                place.getBookedByUserId(), bookedByName), detailsGiven);
+                        changes.recordBooking(trip, user, TripChangedEvent.Booking.of(place.getId(),
+                                place.getBookedAt(), place.getBookedByUserId(), bookedByName), detailsGiven);
                     }
                     return new DetailsUpdate(tripPlaceRepository.save(place), bookedByName);
                 });
