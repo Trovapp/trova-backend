@@ -3,6 +3,7 @@ package com.trova.backend.planner;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.trova.backend.entity.SavedPlace;
+import com.trova.backend.service.AiTextSanitizer;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -148,6 +149,7 @@ public class DraftGenerator {
                 - 같은 날 연달아 가는 두 장소는 직선 30km 안이어야 합니다. 다른 장소들과 멀리 떨어진 곳은 excluded로 빼세요.
                 - 공항·기차역·터미널처럼 지나가는 곳은 일정에 넣지 말고 excluded로 빼세요.
                 - excluded의 reason은 사용자에게 그대로 보여줄 존댓말 한 문장입니다(예: "다른 장소들과 40km 넘게 떨어져 있어 이번 일정에서 뺐어요.").
+                  reason에는 대시(—, –, -), 글머리 기호, 따옴표, 화살표·별표 같은 기호를 넣지 말고 자연스러운 문장으로 쓰세요.
                 %s- 모든 장소는 days나 excluded 중 정확히 한 곳에 한 번만 나와야 합니다.
 
                 장소 목록:
@@ -232,7 +234,8 @@ public class DraftGenerator {
             if (!seen.add(id)) {
                 return new Parsed(null, "placeId " + id + "가 두 번 나옴");
             }
-            excluded.add(new Excluded(id, p.getPlaceName(), ex.path("reason").asText("")));
+            // reason은 앱에 그대로 보이므로 다른 AI 문장처럼 대시·글머리·따옴표를 정리한다(#53).
+            excluded.add(new Excluded(id, p.getPlaceName(), AiTextSanitizer.clean(ex.path("reason").asText(""))));
         }
         List<Long> missing = byId.keySet().stream().filter(id -> !seen.contains(id)).sorted().toList();
         if (!missing.isEmpty()) {
@@ -351,7 +354,7 @@ public class DraftGenerator {
             if (stay.isPresent()) {
                 notes.add(days.get(i).day() + "일차 숙소: " + stay.get().getPlaceName() + "(영상 속 숙소)");
             } else if (last != null) {
-                notes.add(days.get(i).day() + "일차 숙소 미정 — 마지막 장소(" + last.name() + ") 근처를 추천해요.");
+                notes.add(days.get(i).day() + "일차 숙소는 아직 정하지 않았어요. 마지막 장소(" + last.name() + ") 근처를 추천해요.");
             }
         }
         return notes;

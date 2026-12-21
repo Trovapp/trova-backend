@@ -158,6 +158,28 @@ class DraftGeneratorTest {
         List<DraftGenerator.Day> days = List.of(new DraftGenerator.Day(1, null, List.of(last)), new DraftGenerator.Day(2, null, List.of()));
 
         assertThat(DraftGenerator.lodging(days, List.of(far, near))).containsExactly("1일차 숙소: 가까운 숙소(영상 속 숙소)");
-        assertThat(DraftGenerator.lodging(days, List.of())).singleElement().asString().contains("숙소 미정");
+        assertThat(DraftGenerator.lodging(days, List.of()))
+                .containsExactly("1일차 숙소는 아직 정하지 않았어요. 마지막 장소(수로왕릉) 근처를 추천해요.");
+    }
+
+    @Test
+    void 앱에_보이는_숙소_가정_제외_이유_문구에는_대시가_없다() {
+        String dashed = """
+                {"days":[{"day":1,"items":[{"placeId":1,"start":"10:00","end":"11:30"},{"placeId":2,"start":"12:00","end":"13:00"}]},
+                         {"day":2,"items":[]}],
+                 "excluded":[{"placeId":3,"reason":"동선에서 멀어요 — 이번 일정에서 뺐어요."}]}
+                """;
+        when(gemini.generateJson(anyString(), eq(DraftGenerator.OPERATION))).thenReturn(Optional.of(dashed));
+
+        DraftGenerator.Draft d = generator.generate(2, null, places, List.of()).draft().orElseThrow();
+
+        assertThat(d.excluded()).extracting(DraftGenerator.Excluded::reason)
+                .containsExactly("동선에서 멀어요, 이번 일정에서 뺐어요.");
+        assertThat(d.lodging()).containsExactly("1일차 숙소는 아직 정하지 않았어요. 마지막 장소(밀양돼지국밥) 근처를 추천해요.");
+        List<String> appTexts = new java.util.ArrayList<>(d.lodging());
+        appTexts.addAll(d.assumptions());
+        d.excluded().forEach(e -> appTexts.add(e.reason()));
+        assertThat(appTexts).allSatisfy(text -> assertThat(text).doesNotContain("—", "–", "--", " - "));
+        verify(gemini).generateJson(contains("reason에는 대시"), eq(DraftGenerator.OPERATION));
     }
 }
