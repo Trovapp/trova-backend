@@ -89,6 +89,10 @@ class DraftValidatorTest {
                         org.assertj.core.groups.Tuple.tuple("DAY_TOO_FULL", DraftValidator.Severity.ERROR),
                         // 9곳을 2일에 나눌 수 있는데 1곳인 날 — 예전엔 WARNING이라 AI 수정이 돌지 않았다(#414).
                         org.assertj.core.groups.Tuple.tuple("DAY_UNBALANCED", DraftValidator.Severity.ERROR));
+        assertThat(r.violations()).filteredOn(v -> v.type().equals("DAY_UNBALANCED")).extracting(DraftValidator.Violation::message)
+                .containsExactly("2일차에 장소가 1곳뿐이에요. 다른 날 장소를 나눠 넣어야 해요.");
+        assertThat(r.violations()).extracting(DraftValidator.Violation::message)
+                .allSatisfy(message -> assertThat(message).doesNotContain("—", "–", "--", " - "));
     }
 
     @Test
@@ -116,6 +120,9 @@ class DraftValidatorTest {
         DraftValidator.Report r = DraftValidator.validate(draft(List.of(d1, d2, List.of())), byId(ps), 3, null);
         assertThat(r.violations()).extracting(DraftValidator.Violation::type, DraftValidator.Violation::severity)
                 .contains(org.assertj.core.groups.Tuple.tuple("EMPTY_DAY", DraftValidator.Severity.ERROR));
+        // 남은 위반 문장은 앱의 "확인해 주세요" 칸에 그대로 나간다.
+        assertThat(r.violations()).filteredOn(v -> v.type().equals("EMPTY_DAY")).extracting(DraftValidator.Violation::message)
+                .containsExactly("3일차가 비어 있어요. 다른 날 장소를 나눠 넣어야 해요.");
 
         SavedPlace only = place(120, "한곳", "restaurant", 35.10, 129.03, null);
         DraftValidator.Report one = DraftValidator.validate(draft(List.of(List.of(item(only, "12:00", "13:00")), List.of())),
