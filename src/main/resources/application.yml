@@ -110,7 +110,6 @@ app:
   # 예약 연결 제휴 번호(GET /api/booking-links). 사용자가 누르는 주소에 그대로 보이는 값이라 비밀값은 아니다.
   # 기본은 빈 값이고 비어 있으면 affiliateId: null(일반 링크)로 내려 간다. 실제 번호는 저장소에 넣지 않는다.
   booking:
-    agoda-cid: ${APP_BOOKING_AGODA_CID:}
     booking-aid: ${APP_BOOKING_BOOKING_AID:}
     klook-aid: ${APP_BOOKING_KLOOK_AID:}
   analytics:

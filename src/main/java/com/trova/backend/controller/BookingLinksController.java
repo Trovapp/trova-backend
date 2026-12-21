@@ -37,7 +37,6 @@ public class BookingLinksController {
     private final BookingLinksResponse response;
 
     public BookingLinksController(
-            @Value("${app.booking.agoda-cid:}") String agodaCid,
             @Value("${app.booking.booking-aid:}") String bookingAid,
             @Value("${app.booking.klook-aid:}") String klookAid
     ) {
@@ -46,11 +45,9 @@ public class BookingLinksController {
                 new Provider("naver-hotels", "네이버 숙소", List.of(LODGING), List.of(DOMESTIC),
                         "https://hotels.naver.com/accommodation/search/{q}/domestic?checkIn={in}&checkOut={out}&adultCnt={n}",
                         null, null),
-                // 해외 숙소 대표. 지역 이름으로 여는 검색 주소는 아직 가정이다(기획서 5.1).
-                new Provider("agoda", "아고다", List.of(LODGING), List.of(OVERSEAS),
-                        "https://www.agoda.com/search?textToSearch={q}&checkIn={in}&checkOut={out}&adults={n}",
-                        "cid", blankToNull(agodaCid)),
-                // 국내 숙소 "다른 곳에서 찾기", 해외 숙소 두 번째.
+                // 국내 숙소 "다른 곳에서 찾기", 해외 숙소 대표.
+                // 아고다는 뺐다. 호텔 번호 없이 지역으로 여는 공개 주소를 확인하지 못했고(검색어 없이 첫 화면이 열림),
+                // 제휴 가입 때 딥링크 형식으로 다시 넣는다(ADR 0078).
                 new Provider("booking", "부킹닷컴", List.of(LODGING), List.of(DOMESTIC, OVERSEAS),
                         "https://www.booking.com/searchresults.html?ss={q}&checkin={in}&checkout={out}",
                         "aid", blankToNull(bookingAid)),
@@ -61,8 +58,9 @@ public class BookingLinksController {
                 new Provider("klook", "클룩", List.of(TOUR), List.of(OVERSEAS),
                         "https://www.klook.com/ko/search/?query={q}",
                         "aid", blankToNull(klookAid)),
+                // map.naver.com/p/search는 휴대폰에서 앱 설치 화면이 떠서 모바일 웹 검색 주소를 쓴다.
                 new Provider("naver-map", "네이버 지도", List.of(RESTAURANT), List.of(DOMESTIC),
-                        "https://map.naver.com/p/search/{q}",
+                        "https://m.map.naver.com/search2/search.naver?query={q}",
                         null, null),
                 new Provider("google-maps", "구글 지도", List.of(RESTAURANT), List.of(OVERSEAS),
                         "https://www.google.com/maps/search/?api=1&query={q}",

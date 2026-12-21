@@ -218,6 +218,7 @@ class TripPlaceBookingTest {
         TripPlace place = tripPlaceRepository.findById(s.place().getId()).orElseThrow();
         place.markBooked(s.editor().getId(), first);
         tripPlaceRepository.saveAndFlush(place);
+        long before = versionBefore(s.trip());
 
         patchDetails(s.place(), "bk8-other", "{\"booked\":true}")
                 .andExpect(status().isOk())
@@ -226,16 +227,100 @@ class TripPlaceBookingTest {
 
         TripPlace saved = tripPlaceRepository.findById(s.place().getId()).orElseThrow();
         assertThat(saved.getBookedAt()).isEqualTo(first);
-        assertThat(activities(s.trip(), "PLACE_BOOKED")).isZero();
+        // 바뀐 것이 없으니 기록도, 여행 버전 증가(알림)도 없다.
+        assertThat(allActivities(s.trip())).isZero();
+        assertThat(tripVersion(s.trip())).isEqualTo(before);
     }
 
     @Test
     void 이미_풀린_장소에_false를_보내면_누구든_그대로_성공한다() throws Exception {
         Setup s = setup("bk9");
+        long before = versionBefore(s.trip());
 
         patchDetails(s.place(), "bk9-other", "{\"booked\":false}").andExpect(status().isOk());
 
-        assertThat(activities(s.trip(), "PLACE_UNBOOKED")).isZero();
+        assertThat(allActivities(s.trip())).isZero();
+        assertThat(tripVersion(s.trip())).isEqualTo(before);
+    }
+
+    @Test
+    void 정보와_예약을_한_요청에서_바꾸면_기록과_알림이_하나이고_여행_버전은_한_번_오른다() throws Exception {
+        Setup s = setup("bk12");
+        long before = versionBefore(s.trip());
+
+        patchDetails(s.place(), "bk12-editor", "{\"memo\":\"체크인 3시\",\"booked\":true}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.memo").value("체크인 3시"))
+                .andExpect(jsonPath("$.bookedByName").value("민지"));
+
+        assertThat(allActivities(s.trip())).isOne();
+        assertThat(jdbc.queryForObject("select summary from trip_activity where trip_id=? and type='PLACE_BOOKED'",
+                String.class, s.trip().getId())).isEqualTo("장소 정보를 바꾸고 예약했다고 표시했어요");
+        assertThat(tripVersion(s.trip())).isEqualTo(before + 1);
+    }
+
+    @Test
+    void 여행_멤버가_아니면_예약_표시를_바꿀_수_없어_403이다() throws Exception {
+        Setup s = setup("bk13");
+        User outsider = userRepository.save(new User("google", "bk13-outsider", "남", null));
+        // 다른 여행의 장소: bk13-editor는 이 여행의 멤버가 아니다.
+        LocalDate start = LocalDate.of(2027, 2, 1);
+        Trip otherTrip = tripRepository.save(new Trip(outsider, "부산 여행", start, start));
+        Itinerary otherDay = itineraryRepository.save(new Itinerary(otherTrip, 1, start));
+        TripPlace otherPlace = tripPlaceRepository.save(new TripPlace(otherDay, "해운대 숙소", "부산", "lodging",
+                35.16, 129.16, null, "부산광역시 해운대구", 1, PlaceSource.NORMAL, null));
+
+        patchDetails(s.place(), "bk13-outsider", "{\"booked\":true}").andExpect(status().isForbidden());
+        patchDetails(otherPlace, "bk13-editor", "{\"booked\":true}").andExpect(status().isForbidden());
+
+        assertThat(tripPlaceRepository.findById(s.place().getId()).orElseThrow().isBooked()).isFalse();
+        assertThat(tripPlaceRepository.findById(otherPlace.getId()).orElseThrow().isBooked()).isFalse();
+        assertThat(allActivities(s.trip())).isZero();
+        assertThat(allActivities(otherTrip)).isZero();
+    }
+
+    @Test
+    void 순서를_바꾼_응답에도_체크한_사람_이름이_온다() throws Exception {
+        Setup s = setup("bk14");
+        Itinerary day1 = itineraryRepository.findByTripAndDay(s.trip(), 1).orElseThrow();
+        tripPlaceRepository.save(new TripPlace(day1, "협재 해변", "제주", "beach",
+                33.39, 126.24, null, "제주특별자치도 제주시 한림읍", 2, PlaceSource.NORMAL, null));
+        patchDetails(s.place(), "bk14-editor", "{\"booked\":true}").andExpect(status().isOk());
+        tripPlaceRepository.flush();
+
+        mockMvc.perform(patch("/api/trip-places/" + s.place().getId() + "/order")
+                        .with(loginAs("bk14-owner")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"direction\":\"DOWN\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bookedByUserId").value(s.editor().getId()))
+                .andExpect(jsonPath("$.bookedByName").value("민지"));
+    }
+
+    @Test
+    void 여행_이름을_바꾼_응답의_장소에도_체크한_사람_이름이_온다() throws Exception {
+        Setup s = setup("bk15");
+        patchDetails(s.place(), "bk15-editor", "{\"booked\":true}").andExpect(status().isOk());
+        tripPlaceRepository.flush();
+
+        mockMvc.perform(patch("/api/trips/" + s.trip().getId() + "/title")
+                        .with(loginAs("bk15-owner")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"제주 겨울 여행\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.days[0].places[0].bookedByName").value("민지"));
+    }
+
+    private int allActivities(Trip trip) {
+        return jdbc.queryForObject("select count(*) from trip_activity where trip_id=?", Integer.class, trip.getId());
+    }
+
+    private long versionBefore(Trip trip) {
+        tripRepository.flush();
+        return tripVersion(trip);
+    }
+
+    private long tripVersion(Trip trip) {
+        tripRepository.flush();
+        return tripRepository.findById(trip.getId()).orElseThrow().getVersion();
     }
 
     @Test

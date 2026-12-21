@@ -171,6 +171,8 @@ public class TripPlace {
         this.googlePlaceId = newPlace.getGooglePlaceId();
         this.savedPlaceId = null;
         this.memo = null;
+        // 예약 표시는 바꾸기 전 장소에 한 것이라 새 장소로 넘기지 않는다.
+        clearBooking();
     }
 
     public void applyDetails(

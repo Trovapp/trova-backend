@@ -61,11 +61,20 @@ public class TripChanges {
         record(trip, actor, type, summary, null);
     }
 
-    /** 예약 표시 변경. 실시간 알림에 바뀐 뒤의 표시(booking)를 함께 실어 앱이 다시 읽기 전에도 이름을 띄울 수 있게 한다. */
-    public void recordBooking(Trip trip, User actor, TripChangedEvent.Booking booking) {
+    /**
+     * 예약 표시 변경. 실시간 알림에 바뀐 뒤의 표시(booking)를 함께 실어 앱이 다시 읽기 전에도 이름을 띄울 수 있게 한다.
+     * 같은 요청에서 시간·메모도 바꿨으면 detailsChanged로 알려 기록 한 줄, 알림 하나로 남긴다.
+     * 한 요청에서 record를 두 번 부르면 여행 버전은 한 번만 오르는데 알림이 두 개 나가 뒤 알림이 버려질 수 있다.
+     */
+    public void recordBooking(Trip trip, User actor, TripChangedEvent.Booking booking, boolean detailsChanged) {
         boolean booked = booking.bookedAt() != null;
-        record(trip, actor, booked ? TripChangedEvent.PLACE_BOOKED : TripChangedEvent.PLACE_UNBOOKED,
-                booked ? "장소를 예약했다고 표시했어요" : "장소 예약 표시를 풀었어요", booking);
+        String summary;
+        if (booked) {
+            summary = detailsChanged ? "장소 정보를 바꾸고 예약했다고 표시했어요" : "장소를 예약했다고 표시했어요";
+        } else {
+            summary = detailsChanged ? "장소 정보를 바꾸고 예약 표시를 풀었어요" : "장소 예약 표시를 풀었어요";
+        }
+        record(trip, actor, booked ? TripChangedEvent.PLACE_BOOKED : TripChangedEvent.PLACE_UNBOOKED, summary, booking);
     }
 
     private void record(Trip trip, User actor, String type, String summary, TripChangedEvent.Booking booking) {
