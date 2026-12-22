@@ -299,7 +299,10 @@ public class TripController {
         Long userId = currentUserService.resolveUserId(authentication);
         return tripRepository.findDetailHeader(id, userId)
                 .map(header -> ResponseEntity.ok(toDetail(header, tripRepository.findDetailRows(header.id()))))
-                .orElseGet(() -> tripRepository.existsById(id) ? ResponseEntity.status(403).build() : ResponseEntity.notFound().build());
+                .orElseGet(() -> {
+                    if (tripRepository.existsById(id)) throw new TripAccess.Denied(TripAccess.MEMBER_REQUIRED);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
     /** 일차·방문 순서로 정렬된 줄을 한 번 훑어 일차별로 묶는다. 장소 칸이 빈 줄은 빈 일차다. */
@@ -591,10 +594,7 @@ public class TripController {
             @RequestBody RestoreDayRequest body
     ) {
         User user = currentUserService.resolve(authentication);
-        boolean owned = tripRepository.findById(tripId).filter(t -> TripAccess.requireMember(t, user)).isPresent();
-        if (!owned) {
-            return ResponseEntity.notFound().build();
-        }
+        // 없는 여행·일차는 서비스가 같은 트랜잭션에서 404로 던진다. 409는 그날 장소 목록이 달라졌을 때만 쓴다.
         return tripService.restoreDay(user, tripId, day, body == null ? null : body.places())
                 .map(places -> ResponseEntity.ok(placeResponses(places)))
                 .orElseGet(() -> ResponseEntity.status(409).build());

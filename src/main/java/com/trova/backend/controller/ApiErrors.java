@@ -55,6 +55,9 @@ public final class ApiErrors {
             case "DRAFT_LEGACY_JOB_IN_PROGRESS" -> "이전에 요청한 일정을 처리하고 있어요. 잠시 후 다시 시도해 주세요.";
             case "VERSION_CONFLICT" -> "여행 일정이 변경됐어요. 최신 내용을 확인해 주세요.";
             case "MEMBER_LIMIT" -> "이미 10명이 함께하고 있어요.";
+            case "TRIP_MEMBER_REQUIRED" -> "이 여행의 멤버가 아니에요.";
+            case "TRIP_OWNER_REQUIRED" -> "여행을 만든 사람만 할 수 있어요.";
+            case "TRIP_OWNER_CANNOT_LEAVE" -> "여행을 만든 사람은 나갈 수 없어요.";
             case "PLACE_MATCH_AMBIGUOUS" -> "지도에서 이 장소를 정확히 찾지 못했어요.";
             case "REAUTH_REQUIRED" -> "다시 인증해 주세요.";
             default -> switch (status) {

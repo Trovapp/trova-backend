@@ -1,5 +1,6 @@
 package com.trova.backend.controller;
 
+import com.trova.backend.service.TripAccess;
 import org.springframework.http.HttpStatus;
 import org.slf4j.MDC;
 import org.springframework.web.server.ResponseStatusException;
@@ -20,6 +21,7 @@ public final class ConversationStreamErrors {
         fields.put("timestamp", Instant.now().toString());
         fields.put("path", path);
         fields.put("error", known == null ? "Error" : known.getReasonPhrase());
+        if (failure instanceof TripAccess.Denied denied) fields.put("code", denied.code());
         String previous = MDC.get("traceId");
         try {
             MDC.put("traceId", traceId);

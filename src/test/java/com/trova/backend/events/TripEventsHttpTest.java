@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -130,6 +131,28 @@ class TripEventsHttpTest {
         assertThat(streams.viewing(trip.getId(), editor.getId())).isFalse();
         mvc.perform(get(path).param("ticket", outstanding)).andExpect(status().isForbidden());
         mvc.perform(post(path + "/ticket").header("Authorization", token)).andExpect(status().isForbidden());
+    }
+
+    @Test void 멤버가_아니면_표_발급과_스트림_거절에_TRIP_MEMBER_REQUIRED_code가_실린다() throws Exception {
+        User owner = user();
+        User outsider = user();
+        Trip trip = trips.saveAndFlush(new Trip(owner, "여행", LocalDate.now(), LocalDate.now()));
+        String path = "/api/trips/" + trip.getId() + "/events";
+        String bearer = "Bearer " + jwt.issue(outsider);
+
+        mvc.perform(post(path + "/ticket").header("Authorization", bearer))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("TRIP_MEMBER_REQUIRED"))
+                .andExpect(jsonPath("$.message").value("이 여행의 멤버가 아니에요."));
+        mvc.perform(get(path).header("Authorization", bearer).header("Accept", "text/event-stream, application/json"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("TRIP_MEMBER_REQUIRED"));
+        mvc.perform(get(path).header("Authorization", bearer).header("Accept", "*/*"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("TRIP_MEMBER_REQUIRED"));
+        // EventSource처럼 text/event-stream만 받는 요청에는 JSON 본문을 쓸 수 없어 상태만 403이다.
+        mvc.perform(get(path).header("Authorization", bearer).header("Accept", "text/event-stream"))
+                .andExpect(status().isForbidden());
     }
 
     @Test void logoutRevokesSessionTicketAndStream() throws Exception {
