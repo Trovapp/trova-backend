@@ -155,6 +155,35 @@ class TripEventsHttpTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test void 지워진_여행의_표_발급과_스트림은_404다() throws Exception {
+        User owner = user();
+        User outsider = user();
+        long id = trips.saveAndFlush(new Trip(owner, "여행", LocalDate.now(), LocalDate.now())).getId();
+        String path = "/api/trips/" + id + "/events";
+        String bearer = "Bearer " + jwt.issue(owner);
+        String outstanding = ticket(path, bearer);
+        tripService.deleteTrip(owner, id);
+
+        mvc.perform(post(path + "/ticket").header("Authorization", bearer)).andExpect(status().isNotFound());
+        mvc.perform(get(path).header("Authorization", bearer).header("Accept", "text/event-stream, application/json"))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(path).header("Authorization", bearer).header("Accept", "*/*"))
+                .andExpect(status().isNotFound());
+        // EventSource처럼 text/event-stream만 받는 요청도 본문 없이 상태 404를 받는다.
+        MvcResult eventSource = mvc.perform(get(path).header("Authorization", bearer).header("Accept", "text/event-stream"))
+                .andExpect(status().isNotFound()).andReturn();
+        assertThat(eventSource.getRequest().isAsyncStarted()).isFalse();
+        // 지우기 전에 받은 표로 열어도 404다.
+        mvc.perform(get(path).param("ticket", outstanding).header("Accept", "text/event-stream"))
+                .andExpect(status().isNotFound());
+        // 다른 여행 API와 같은 순서: 여행이 없으면 멤버 여부보다 404가 먼저다.
+        String stranger = "Bearer " + jwt.issue(outsider);
+        mvc.perform(post(path + "/ticket").header("Authorization", stranger)).andExpect(status().isNotFound());
+        mvc.perform(get(path).header("Authorization", stranger).header("Accept", "text/event-stream"))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/trips/" + id).header("Authorization", stranger)).andExpect(status().isNotFound());
+    }
+
     @Test void logoutRevokesSessionTicketAndStream() throws Exception {
         User owner = user();
         Trip trip = trips.saveAndFlush(new Trip(owner, "여행", LocalDate.now(), LocalDate.now()));
