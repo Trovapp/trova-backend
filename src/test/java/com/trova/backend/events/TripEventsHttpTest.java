@@ -184,6 +184,32 @@ class TripEventsHttpTest {
         mvc.perform(get("/api/trips/" + id).header("Authorization", stranger)).andExpect(status().isNotFound());
     }
 
+    @Test void 열린_스트림은_여행을_지우면_삭제_이벤트로_끝나고_다시_연결은_404다() throws Exception {
+        User owner = user();
+        User editor = user();
+        Trip trip = new Trip(owner, "여행", LocalDate.now(), LocalDate.now());
+        trip.getMembers().add(new TripMember(editor, TripMember.Role.EDITOR));
+        long id = trips.saveAndFlush(trip).getId();
+        String path = "/api/trips/" + id + "/events";
+        String bearer = "Bearer " + jwt.issue(editor);
+        MvcResult open = mvc.perform(get(path).header("Authorization", bearer))
+                .andExpect(status().isOk()).andExpect(request().asyncStarted()).andReturn();
+        org.awaitility.Awaitility.await().untilAsserted(() ->
+                assertThat(open.getResponse().getContentAsString()).contains("event:ready"));
+
+        tripService.deleteTrip(owner, id);
+
+        assertThat(open.getAsyncResult(3000)).isNull();
+        String body = open.getResponse().getContentAsString();
+        assertThat(body).contains("event:changed", "\"type\":\"TRIP_DELETED\"");
+        assertThat(body.trim()).endsWith("}");
+        assertThat(streams.viewing(id, editor.getId())).isFalse();
+        // 앱이 끊긴 스트림을 다시 열려고 하면 표 발급도 스트림도 404다.
+        mvc.perform(post(path + "/ticket").header("Authorization", bearer)).andExpect(status().isNotFound());
+        mvc.perform(get(path).header("Authorization", bearer).header("Accept", "text/event-stream"))
+                .andExpect(status().isNotFound());
+    }
+
     @Test void logoutRevokesSessionTicketAndStream() throws Exception {
         User owner = user();
         Trip trip = trips.saveAndFlush(new Trip(owner, "여행", LocalDate.now(), LocalDate.now()));
