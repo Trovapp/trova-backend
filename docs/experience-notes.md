@@ -3968,3 +3968,10 @@ ffmpeg 4.4 확인(2026-12-13 02시, 맥 Docker `ubuntu:22.04` arm64, 매니저 �
   - 동선 복원은 컨트롤러가 일차를 트랜잭션 밖에서 먼저 보고 서비스가 다시 찾아, 그 사이 일차가 지워지면 409였다. 이제 `TripService.restoreDay`가 같은 트랜잭션에서 없는 여행·일차를 404로 던지고, 빈 결과는 목록이 달라졌을 때만이다.
   - 실시간 알림의 멤버 거절도 `TripAccess.Denied(TRIP_MEMBER_REQUIRED)`로 바꿨다. 표 발급과 JSON을 받는 스트림 요청에는 code가 실리고, `text/event-stream`만 받는 요청은 본문 없는 403이다(문서에 적음).
   - 삭제 경합 테스트는 요청이 테스트 트랜잭션에 합류해 운영과 경로가 달랐다. 테스트 트랜잭션 없이 요청을 보내고, `TripChanges.record` 스파이로 변경 기록 직전에 다른 스레드가 여행을 지우고 커밋하게 했다. 끝나면 여행·장소·기록이 남지 않았는지 보고 사용자를 지운다.
+
+## 2026-12-22 지워진 여행의 실시간 연결을 404로 (T101)
+
+- 문제: 지워진 여행에 표 발급(`POST /api/trips/{id}/events/ticket`)이나 스트림(`GET /api/trips/{id}/events`)을 요청하면 404가 아니라 403 `TRIP_MEMBER_REQUIRED`였다. `TripAudience.version`이 여행과 멤버를 한 번에 조인해 "여행 없음"과 "멤버 아님"을 나누지 못했다. trova-app T78 QA에서 찾았다.
+- 고친 방법: 여행 행을 먼저 읽고 멤버 여부는 같은 쿼리의 `exists`로 본다. 행이 없으면 404, 멤버가 아니면 지금처럼 403이다. 다른 여행 API(`findById` 뒤 `TripAccess.requireMember`)와 같은 순서라 여행 번호의 존재는 이미 다른 API에서도 비멤버에게 보이고 새로 드러나는 정보는 없다.
+- 확인: `TripEventsHttpTest`에 지운 여행의 표 발급, `Accept` 세 가지 스트림, 지우기 전에 받은 표, 비멤버의 같은 요청을 더했다. `text/event-stream`만 받는 요청도 비동기를 시작하지 않고 본문 없는 404로 끝난다.
+- 따로 본 것: `TripEventsWireTest`의 `연결_후_버전_이벤트가_누락되면_오류_JSON_없이_스트림이_끝난다`가 가끔 `IOException: closed`로 실패한다. 이 변경 전 코드에서도 단독 10번 중 4번 실패해 이 변경과 상관없다.
