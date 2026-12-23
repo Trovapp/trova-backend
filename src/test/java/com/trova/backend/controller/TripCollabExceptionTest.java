@@ -15,6 +15,7 @@ import com.trova.backend.service.TripService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -44,6 +45,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -215,6 +217,31 @@ class TripCollabExceptionTest {
         mockMvc.perform(post("/api/trips/" + s.trip().getId() + "/days/1/restore").with(loginAs("cx5-editor"))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"places\":[]}"))
                 .andExpect(status().isConflict());
+    }
+
+    /**
+     * 잠금 순서를 맞춘 뒤에도 DB가 교착을 알리면 그 요청은 되돌려진 것이므로 500이 아니라 409와 최신 여행이다(T103).
+     * PostgreSQL 교착은 CannotAcquireLockException으로 올라온다.
+     */
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 편집이_DB_교착으로_되돌려지면_500이_아니라_409다() throws Exception {
+        Setup s = setup("cx9");
+        try {
+            doThrow(new CannotAcquireLockException("deadlock detected"))
+                    .when(tripChanges).record(any(Trip.class), any(User.class), eq("PLACE_DETAILS"), anyString());
+
+            mockMvc.perform(patch("/api/trip-places/" + s.place().getId() + "/details")
+                            .with(loginAs("cx9-editor"))
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"memo\":\"교착 메모\"}"))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"))
+                    .andExpect(jsonPath("$.latest.id").value(s.trip().getId()));
+
+            assertThat(tripPlaceRepository.findById(s.place().getId()).orElseThrow().getMemo()).isNull();
+        } finally {
+            cleanUp(s);
+        }
     }
 
     /**

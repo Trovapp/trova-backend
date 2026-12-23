@@ -62,7 +62,7 @@
 | `TRIP_OWNER_CANNOT_LEAVE` | OWNER가 자기 자신을 멤버에서 뺌 | 나가기 대신 삭제 안내 |
 | `BOOKING_UNMARK_FORBIDDEN` | 체크한 사람이나 OWNER가 아닌 멤버가 예약 표시를 풂 | `message`를 그대로 표시 |
 
-예약 표시와 나머지 편집이 겹칠 때의 규칙과 점검 결과는 [QA 기록](../qa/2026-12-22-collab-booking-server-exceptions.md)에 있다. 동선 복원 `POST /api/trips/{id}/days/{day}/restore`는 없는 일차면 404, 그날 장소 목록이 달라졌으면 409 `CONFLICT`다.
+예약 표시와 나머지 편집이 겹칠 때의 규칙과 점검 결과는 [QA 기록](../qa/2026-12-22-collab-booking-server-exceptions.md)에 있다. 여러 사람이 같은 여행을 같은 순간에 편집할 때의 결과는 [동시 편집 QA 기록](../qa/2026-12-23-collab-concurrency.md)에 있다. 같은 여행의 편집은 장소가 달라도 동시에 하나만 성공하고 나머지는 409 `VERSION_CONFLICT`를 받는다. 동선 복원 `POST /api/trips/{id}/days/{day}/restore`는 없는 일차면 404, 그날 장소 목록이 달라졌으면 409 `CONFLICT`다.
 
 ## 앱 요청 예시
 

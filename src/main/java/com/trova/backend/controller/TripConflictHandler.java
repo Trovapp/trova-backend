@@ -5,6 +5,7 @@ import com.trova.backend.service.TripChanges;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,7 +27,10 @@ public class TripConflictHandler {
 
     public record Conflict(String code, TripController.TripDetailResponse latest) {}
 
-    @ExceptionHandler({TripChanges.VersionConflict.class, OptimisticLockingFailureException.class})
+    // 잠금 순서를 맞춰도 DB가 교착을 알리면(PessimisticLockingFailureException) 한쪽만 되돌려진 것이므로 500 대신
+    // 버전 충돌과 같은 409와 최신 여행으로 답한다. 여행이 지워졌으면 최신 조회가 404를 돌려준다.
+    @ExceptionHandler({TripChanges.VersionConflict.class, OptimisticLockingFailureException.class,
+            PessimisticLockingFailureException.class})
     public ResponseEntity<?> conflict(HttpServletRequest request, Authentication authentication) {
         Long id = (Long) request.getAttribute(TripChanges.CONFLICT_TRIP);
         if (id == null) return ResponseEntity.status(409).body(new Conflict("VERSION_CONFLICT", null));
