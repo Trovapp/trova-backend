@@ -30,11 +30,13 @@ public interface TripPlaceRepository extends JpaRepository<TripPlace, Long> {
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     Optional<TripPlace> findById(Long id);
 
-    List<TripPlace> findByItineraryOrderByVisitOrder(Itinerary itinerary);
+    // 방문 순서 값이 겹친 예전 데이터(T103)에서도 화면·다시 매기기·한 칸 옮기기가 같은 순서를 보도록 동순위는 id로 고정한다.
+    @Query("select tp from TripPlace tp where tp.itinerary = :itinerary order by tp.visitOrder, tp.id")
+    List<TripPlace> findByItineraryOrderByVisitOrder(@Param("itinerary") Itinerary itinerary);
 
-    // 기본 EAGER 연관까지 함께 읽어 트랜잭션 밖에서도 일차별 추가 SELECT를 막는다.
+    // 기본 EAGER 연관까지 함께 읽어 트랜잭션 밖에서도 일차별 추가 SELECT를 막는다. 동순위는 id(T103).
     @Query("select tp from TripPlace tp join fetch tp.itinerary i join fetch i.trip t join fetch t.user "
-            + "where t = :trip order by i.day, tp.visitOrder")
+            + "where t = :trip order by i.day, tp.visitOrder, tp.id")
     List<TripPlace> findByTripOrderByDayAndVisitOrder(@Param("trip") Trip trip);
 
     // 빈 시간 추천(#482) — 소유자·일차 조건으로 일차와 장소를 한 번에 읽는다(SQL 1회). 남의 여행·없는 여행·없는 일차는
@@ -56,7 +58,7 @@ public interface TripPlaceRepository extends JpaRepository<TripPlace, Long> {
     @Query("select tp from TripPlace tp join fetch tp.itinerary i join fetch i.trip t join fetch t.user "
             + "where t.id = (select i2.trip.id from TripPlace tp2 join tp2.itinerary i2 where tp2.id = :tripPlaceId) "
             + "and (t.user.id = :userId or exists (select 1 from Trip t3 join t3.members m where t3 = t and m.user.id = :userId)) "
-            + "order by i.day, tp.visitOrder")
+            + "order by i.day, tp.visitOrder, tp.id")
     List<TripPlace> findTripPlacesForMember(@Param("tripPlaceId") Long tripPlaceId, @Param("userId") Long userId);
 
     long countByItinerary_Trip(Trip trip);

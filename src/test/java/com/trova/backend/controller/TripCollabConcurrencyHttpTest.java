@@ -14,7 +14,9 @@ import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.UserRepository;
 import com.trova.backend.security.JwtService;
+import com.trova.backend.service.TripService;
 import com.trova.backend.service.TripShareLinkService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -60,22 +62,48 @@ class TripCollabConcurrencyHttpTest {
     @Autowired private PlaceRepository places;
     @Autowired private TripShareLinkService shareLinks;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private TripService tripService;
 
     @MockitoBean private PlaceEmbeddingService placeEmbeddingService;
 
     private final HttpClient client = HttpClient.newHttpClient();
+    private final List<Runnable> cleanups = new ArrayList<>();
 
     private record Reply(int status, String body, String tripVersion) {}
 
     private record Crew(User owner, List<User> editors, Trip trip, Itinerary day, List<TripPlace> places) {}
 
+    @AfterEach
+    void cleanUp() {
+        cleanups.reversed().forEach(Runnable::run);
+        cleanups.clear();
+    }
+
+    /** 판마다 만든 사용자를 지운다. 여행이 남아 있으면 주인으로 먼저 지운다. */
+    private User user(String providerUserId, String nickname) {
+        User user = users.save(new User("google", providerUserId, nickname, null));
+        cleanups.add(() -> {
+            jdbc.update("delete from user_preference_signals where user_id=?", user.getId());
+            users.deleteById(user.getId());
+        });
+        return user;
+    }
+
+    private void catalogPlace(String googlePlaceId, String name, double lat) {
+        Place place = places.save(new Place(googlePlaceId, name, "cafe", 4.0, 3, null, lat, 126.6, "제주"));
+        cleanups.add(() -> {
+            jdbc.update("delete from user_preference_signals where place_id=?", place.getId());
+            places.deleteById(place.getId());
+        });
+    }
+
     private Crew crew(String prefix, int editorCount, int placeCount) {
-        User owner = users.save(new User("google", prefix + "-owner", "주인", null));
+        User owner = user(prefix + "-owner", "주인");
         LocalDate start = LocalDate.of(2027, 3, 1);
         Trip trip = trips.save(new Trip(owner, "제주", start, start));
         List<User> editors = new ArrayList<>();
         for (int i = 0; i < editorCount; i++) {
-            User editor = users.save(new User("google", prefix + "-e" + i, "친구" + i, null));
+            User editor = user(prefix + "-e" + i, "친구" + i);
             trip.getMembers().add(new TripMember(editor, TripMember.Role.EDITOR));
             editors.add(editor);
         }
@@ -86,6 +114,10 @@ class TripCollabConcurrencyHttpTest {
             saved.add(tripPlaces.saveAndFlush(new TripPlace(day, "장소" + i, "제주", "cafe",
                     33.4 + i * 0.01, 126.5 + i * 0.01, null, "제주", i, PlaceSource.NORMAL, null)));
         }
+        Long tripId = trip.getId();
+        cleanups.add(() -> {
+            if (trips.existsById(tripId)) tripService.deleteTrip(owner, tripId);
+        });
         return new Crew(owner, editors, trip, day, saved);
     }
 
@@ -95,18 +127,22 @@ class TripCollabConcurrencyHttpTest {
                 .header("Content-Type", "application/json");
     }
 
+    /** 모든 스레드가 준비된 뒤에 출발 신호를 놓는다(MockMvc 판과 같다). */
     private List<Reply> race(List<HttpRequest> requests) throws Exception {
+        CountDownLatch ready = new CountDownLatch(requests.size());
         CountDownLatch go = new CountDownLatch(1);
         List<Future<Reply>> futures = new ArrayList<>();
         try (ExecutorService pool = Executors.newFixedThreadPool(requests.size())) {
             for (HttpRequest request : requests) {
                 futures.add(pool.submit(() -> {
+                    ready.countDown();
                     go.await(5, TimeUnit.SECONDS);
                     HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
                     return new Reply(response.statusCode(), response.body(),
                             response.headers().firstValue("X-Trip-Version").orElse(null));
                 }));
             }
+            assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
             go.countDown();
             List<Reply> replies = new ArrayList<>();
             for (Future<Reply> future : futures) replies.add(future.get(30, TimeUnit.SECONDS));
@@ -129,7 +165,7 @@ class TripCollabConcurrencyHttpTest {
             List<HttpRequest> requests = new ArrayList<>();
             for (int i = 0; i < actors.size(); i++) {
                 String id = "hh1-" + round + "-" + i;
-                places.save(new Place(id, "카탈로그" + i, "cafe", 4.0, 3, null, 33.5 + i * 0.01, 126.6, "제주"));
+                catalogPlace(id, "카탈로그" + i, 33.5 + i * 0.01);
                 requests.add(request(actors.get(i), "/api/trips/" + c.trip().getId() + "/days/1/places")
                         .POST(HttpRequest.BodyPublishers.ofString("{\"googlePlaceId\":\"" + id + "\"}")).build());
             }
@@ -182,8 +218,9 @@ class TripCollabConcurrencyHttpTest {
     void 주인이_여행을_지우는_동안_세_명이_편집하고_한_명이_참여해도_5xx가_없고_남는_행이_없다() throws Exception {
         Map<Integer, Integer> statuses = new TreeMap<>();
         for (int round = 0; round < ROUNDS; round++) {
+            // 참여한 사람은 여행이 남으면 멤버라서 여행을 지운 뒤에 지워야 한다. 정리는 거꾸로 도므로 먼저 만든다.
+            User joiner = user("hh3-" + round + "-joiner", "늦은 친구");
             Crew c = crew("hh3-" + round, 3, 3);
-            User joiner = users.save(new User("google", "hh3-" + round + "-joiner", "늦은 친구", null));
             String token = shareLinks.createOrGet(c.trip(), c.owner()).link().getToken();
             List<HttpRequest> requests = List.of(
                     request(c.owner(), "/api/trips/" + c.trip().getId()).DELETE().build(),

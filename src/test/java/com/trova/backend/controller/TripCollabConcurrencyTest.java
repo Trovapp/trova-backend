@@ -1,5 +1,6 @@
 package com.trova.backend.controller;
 
+import com.jayway.jsonpath.JsonPath;
 import com.trova.backend.entity.Itinerary;
 import com.trova.backend.entity.Place;
 import com.trova.backend.entity.PlaceSource;
@@ -51,6 +52,7 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -305,6 +307,72 @@ class TripCollabConcurrencyTest {
                 Long.class, s.day1().getId()))
                 .containsExactly(s.places().get(0).getId(), last, s.places().get(1).getId());
         assertThat(visitOrders(s.day1())).doesNotHaveDuplicates();
+    }
+
+    /** 앱이 받는 상세(GET)와 상세를 돌려주는 제목 바꾸기(PATCH) 응답의 첫날 장소 id 순서. 둘이 같아야 한다. */
+    private List<Long> dayOrderFromApi(Setup s) throws Exception {
+        String detail = mockMvc.perform(get("/api/trips/" + s.trip().getId()).with(loginAs(s.sub(s.editor()))))
+                .andReturn().getResponse().getContentAsString();
+        String renamed = mockMvc.perform(json(patch("/api/trips/" + s.trip().getId() + "/title")
+                        .with(loginAs(s.sub(s.owner()))), "{\"title\":\"부산 여행\"}"))
+                .andReturn().getResponse().getContentAsString();
+        List<Number> fromDetail = JsonPath.read(detail, "$.days[0].places[*].id");
+        List<Number> fromRename = JsonPath.read(renamed, "$.days[0].places[*].id");
+        List<Long> ids = fromDetail.stream().map(Number::longValue).toList();
+        assertThat(fromRename.stream().map(Number::longValue).toList()).as("제목 바꾸기 응답").isEqualTo(ids);
+        return ids;
+    }
+
+    @Test
+    void 순서_값이_겹친_날에서_상세_API_순서가_한_칸_옮기기의_기준과_같다() throws Exception {
+        Setup s = setup("cc3c", 3);
+        Long first = s.places().get(0).getId();
+        Long middle = s.places().get(1).getId();
+        Long last = s.places().get(2).getId();
+        jdbc.update("update trip_places set visit_order=3 where id=?", middle);
+
+        // 겹친 값(1, 3, 3)은 id 순서로 보인다. 화면에서 맨 아래인 장소를 올리면 화면에서 바로 위였던 장소와 자리를 바꾼다.
+        assertThat(dayOrderFromApi(s)).containsExactly(first, middle, last);
+        int moved = mockMvc.perform(json(patch("/api/trip-places/" + last + "/order")
+                        .with(loginAs(s.sub(s.editor()))), "{\"direction\":\"UP\"}"))
+                .andReturn().getResponse().getStatus();
+        assertThat(moved).isEqualTo(200);
+        assertThat(dayOrderFromApi(s)).containsExactly(first, last, middle);
+    }
+
+    private Map<Long, Long> placeVersions(Itinerary day) {
+        Map<Long, Long> versions = new TreeMap<>();
+        jdbc.queryForList("select id, version from trip_places where itinerary_id=?", day.getId())
+                .forEach(row -> versions.put(((Number) row.get("id")).longValue(), ((Number) row.get("version")).longValue()));
+        return versions;
+    }
+
+    @Test
+    void 다시_매기기는_순서_값이_실제로_바뀐_장소의_버전만_올린다() throws Exception {
+        Setup s = setup("cc3d", 3);
+        catalogPlace("cc3d-a", 35.4, 129.4);
+        catalogPlace("cc3d-b", 35.5, 129.5);
+        String url = "/api/trips/" + s.trip().getId() + "/days/1/places";
+
+        // 빈틈없는 날(1, 2, 3)에 맨 끝으로 담으면 다시 매겨도 값이 그대로라 기존 장소의 버전은 그대로다.
+        Map<Long, Long> before = placeVersions(s.day1());
+        assertThat(mockMvc.perform(json(post(url).with(loginAs(s.sub(s.editor()))), "{\"googlePlaceId\":\"cc3d-a\"}"))
+                .andReturn().getResponse().getStatus()).isEqualTo(200);
+        Map<Long, Long> afterAdd = placeVersions(s.day1());
+        before.forEach((id, version) -> assertThat(afterAdd.get(id)).as("장소 " + id).isEqualTo(version));
+
+        // 가운데를 지운 뒤(1, 3, 4) 담으면 3과 4만 2와 3으로 당겨지고 첫 장소는 그대로다.
+        mockMvc.perform(delete("/api/trip-places/" + s.places().get(1).getId()).with(loginAs(s.sub(s.editor()))))
+                .andReturn();
+        Map<Long, Long> beforeRenumber = placeVersions(s.day1());
+        assertThat(mockMvc.perform(json(post(url).with(loginAs(s.sub(s.editor()))), "{\"googlePlaceId\":\"cc3d-b\"}"))
+                .andReturn().getResponse().getStatus()).isEqualTo(200);
+        Map<Long, Long> afterRenumber = placeVersions(s.day1());
+        Long first = s.places().get(0).getId();
+        assertThat(afterRenumber.get(first)).as("그대로인 첫 장소").isEqualTo(beforeRenumber.get(first));
+        beforeRenumber.keySet().stream().filter(id -> !id.equals(first)).forEach(id ->
+                assertThat(afterRenumber.get(id)).as("당겨진 장소 " + id).isEqualTo(beforeRenumber.get(id) + 1));
+        assertContiguous(visitOrders(s.day1()));
     }
 
     // ---- 2. 지우는 순간 다른 사람이 같은 장소를 예약·수정·교체 ----

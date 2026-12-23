@@ -775,7 +775,7 @@ public class TripService {
                     swapVisitOrder(place, neighbor);
                     // 순서만 바꾸면 시간이 거꾸로 남는다(#175) — 새 순서대로 시간을 다시 매긴다.
                     List<TripPlace> reordered = new ArrayList<>(siblings);
-                    reordered.sort(Comparator.comparingInt(TripPlace::getVisitOrder));
+                    reordered.sort(Comparator.comparingInt(TripPlace::getVisitOrder).thenComparing(TripPlace::getId));
                     TripDayRetimer.retime(reordered);
                     tripPlaceRepository.saveAll(reordered);
                     return place;
@@ -784,9 +784,7 @@ public class TripService {
 
     /** 그날 장소를 화면과 같은 순서(방문 순서, 같으면 id)로 읽는다. */
     private List<TripPlace> orderedSiblings(Itinerary itinerary) {
-        List<TripPlace> siblings = new ArrayList<>(tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary));
-        siblings.sort(Comparator.comparingInt(TripPlace::getVisitOrder).thenComparing(TripPlace::getId));
-        return siblings;
+        return new ArrayList<>(tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary));
     }
 
     /**
