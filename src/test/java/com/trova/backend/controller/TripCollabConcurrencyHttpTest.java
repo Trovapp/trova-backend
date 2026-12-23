@@ -16,6 +16,7 @@ import com.trova.backend.repository.UserRepository;
 import com.trova.backend.security.JwtService;
 import com.trova.backend.service.TripService;
 import com.trova.backend.service.TripShareLinkService;
+import com.trova.backend.support.Cleanups;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,7 +68,7 @@ class TripCollabConcurrencyHttpTest {
     @MockitoBean private PlaceEmbeddingService placeEmbeddingService;
 
     private final HttpClient client = HttpClient.newHttpClient();
-    private final List<Runnable> cleanups = new ArrayList<>();
+    private final Cleanups cleanups = new Cleanups();
 
     private record Reply(int status, String body, String tripVersion) {}
 
@@ -75,8 +76,7 @@ class TripCollabConcurrencyHttpTest {
 
     @AfterEach
     void cleanUp() {
-        cleanups.reversed().forEach(Runnable::run);
-        cleanups.clear();
+        cleanups.runAll();
     }
 
     /** 판마다 만든 사용자를 지운다. 여행이 남아 있으면 주인으로 먼저 지운다. */
@@ -136,7 +136,8 @@ class TripCollabConcurrencyHttpTest {
             for (HttpRequest request : requests) {
                 futures.add(pool.submit(() -> {
                     ready.countDown();
-                    go.await(5, TimeUnit.SECONDS);
+                    // 출발 신호를 못 받고 시간이 다 돼 혼자 출발하면 경합이 아니므로 그 판은 실패로 본다.
+                    if (!go.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("출발 신호를 받지 못했다");
                     HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
                     return new Reply(response.statusCode(), response.body(),
                             response.headers().firstValue("X-Trip-Version").orElse(null));

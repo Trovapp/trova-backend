@@ -17,7 +17,9 @@ import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.UserRepository;
 import com.trova.backend.service.TripService;
 import com.trova.backend.service.TripShareLinkService;
+import com.trova.backend.support.Cleanups;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -50,6 +52,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doAnswer;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -77,11 +81,12 @@ class TripCollabConcurrencyTest {
     @Autowired private TripShareLinkService shareLinks;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private EventLog eventLog;
+    @Autowired private TripConflictHandler conflictHandler;
 
     // embedding 칸은 pgvector라 H2 스키마에 없다(TripControllerTest와 같은 이유).
     @MockitoBean private PlaceEmbeddingService placeEmbeddingService;
 
-    private final List<Runnable> cleanups = new ArrayList<>();
+    private final Cleanups cleanups = new Cleanups();
     private final Map<String, Integer> outcome = new TreeMap<>();
 
     /** 커밋 뒤 나간 실시간 변경 이벤트를 모은다. 받는 스레드가 요청 스레드와 다를 수 있어 스레드 안전한 목록이다. */
@@ -106,12 +111,22 @@ class TripCollabConcurrencyTest {
         }
     }
 
+    // 운영의 임베딩 확인은 저장소의 네이티브 조회라 실행 전에 바뀐 엔티티를 모두 DB로 내보낸다. 목으로 바꾸면 그 flush가
+    // 사라져 장소 끼워 넣기의 잠금 순서 문제가 PostgreSQL 판에서도 드러나지 않으므로 저장소로 같은 flush를 하게 한다(T104).
+    // 저장소를 거쳐야 운영처럼 JPA 예외가 스프링 예외로 바뀐다.
+    @BeforeEach
+    void flushLikeEmbeddingLookup() {
+        doAnswer(invocation -> {
+            tripPlaceRepository.flush();
+            return null;
+        }).when(placeEmbeddingService).ensureEmbeddings(anyList());
+    }
+
     @AfterEach
     void cleanUp() {
-        cleanups.reversed().forEach(Runnable::run);
-        cleanups.clear();
         if (!outcome.isEmpty()) System.out.println("[T103] " + outcome);
         outcome.clear();
+        cleanups.runAll();
     }
 
     private RequestPostProcessor loginAs(String sub) {
@@ -183,7 +198,8 @@ class TripCollabConcurrencyTest {
             for (RequestBuilder request : requests) {
                 futures.add(pool.submit(() -> {
                     ready.countDown();
-                    go.await(5, TimeUnit.SECONDS);
+                    // 출발 신호를 못 받고 시간이 다 돼 혼자 출발하면 경합이 아니므로 그 판은 실패로 본다.
+                    if (!go.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("출발 신호를 받지 못했다");
                     MockHttpServletResponse response = mockMvc.perform(request).andReturn().getResponse();
                     return response.getStatus();
                 }));
@@ -537,21 +553,28 @@ class TripCollabConcurrencyTest {
         for (int round = 0; round < ROUNDS; round++) {
             Setup s = setup("cc10-" + round, 2);
             catalogPlace("cc10-a-" + round, 35.6, 129.6);
-            RequestBuilder edit = switch (round % 3) {
+            RequestBuilder edit = switch (round % 4) {
                 case 0 -> json(post("/api/trips/" + s.trip().getId() + "/days/1/places").with(loginAs(s.sub(s.editor()))),
                         "{\"googlePlaceId\":\"cc10-a-" + round + "\"}");
                 case 1 -> json(patch("/api/trip-places/" + s.places().get(0).getId() + "/details")
                         .with(loginAs(s.sub(s.editor()))), "{\"booked\":true,\"memo\":\"m\"}");
+                // 첫 장소 뒤에 끼워 넣어 뒤 장소의 순서 값을 다시 매기게 한다(T104).
+                case 3 -> json(post("/api/trip-places/insert").with(loginAs(s.sub(s.editor()))),
+                        "{\"afterTripPlaceId\":" + s.places().get(0).getId() + ",\"googlePlaceId\":\"cc10-a-" + round + "\"}");
                 default -> json(patch("/api/trip-places/" + s.places().get(1).getId() + "/order")
                         .with(loginAs(s.sub(s.editor()))), "{\"direction\":\"UP\"}");
             };
+            long deadlocksBefore = conflictHandler.deadlocksCaught();
             List<Integer> statuses = race(List.of(
                     delete("/api/trips/" + s.trip().getId()).with(loginAs(s.sub(s.owner()))), edit));
-            count("deleteTrip,edit" + round % 3, statuses);
+            count("deleteTrip,edit" + round % 4, statuses);
 
-            assertThat(statuses.get(0)).isIn(204, 409);
-            assertThat(statuses.get(1)).isIn(200, 404, 409);
-            if (statuses.get(0) == 204) assertNoOrphans(s.trip().getId());
+            // 잠금 순서가 맞으면 교착이 없다. 409를 허용하면 교착을 409로 바꾸는 안전장치가 순서 문제를 가려서
+            // lockForDelete를 되돌려도 통과했다(T104). 그래서 안전장치가 잡은 횟수와 409를 함께 막는다.
+            assertThat(conflictHandler.deadlocksCaught()).as("안전장치가 잡은 교착").isEqualTo(deadlocksBefore);
+            assertThat(statuses.get(0)).isEqualTo(204);
+            assertThat(statuses.get(1)).isIn(200, 404);
+            assertNoOrphans(s.trip().getId());
         }
     }
 
@@ -598,6 +621,33 @@ class TripCollabConcurrencyTest {
             assertThat(statuses).containsOnlyOnce(200).allMatch(code -> code == 200 || code == 409);
             assertThat(jdbc.queryForObject("select count(*) from trip_places where itinerary_id=? and google_place_id=?",
                     Integer.class, s.day1().getId(), "cc12-a-" + round)).isOne();
+        }
+    }
+
+    @Test
+    void 두_사람이_같은_If_Match로_같은_장소를_동시에_담으면_진_쪽이_최신_버전으로_다시_보낼_때_DUPLICATE_SAME_DAY다() throws Exception {
+        // 앱 T87 질문. 중복 확인은 If-Match 확인 뒤에 요청마다 DB를 다시 읽으므로, 버전 충돌로 진 쪽이 최신 버전으로
+        // 다시 보내면 이미 담긴 장소를 보고 같은 날 중복으로 거절해야 한다.
+        for (int round = 0; round < ROUNDS; round++) {
+            Setup s = setup("cc15-" + round, 1);
+            catalogPlace("cc15-a-" + round, 35.8, 129.8);
+            String url = "/api/trips/" + s.trip().getId() + "/days/1/places";
+            String body = "{\"googlePlaceId\":\"cc15-a-" + round + "\"}";
+            String ifMatch = "\"" + tripVersion(s.trip()) + "\"";
+            List<User> actors = List.of(s.editor(), s.second());
+            List<Integer> statuses = race(List.of(
+                    json(post(url).with(loginAs(s.sub(actors.get(0)))).header("If-Match", ifMatch), body),
+                    json(post(url).with(loginAs(s.sub(actors.get(1)))).header("If-Match", ifMatch), body)));
+            count("add,add(same place, same If-Match)", statuses);
+
+            assertThat(statuses).containsOnlyOnce(200).allMatch(code -> code == 200 || code == 409);
+            User loser = actors.get(statuses.indexOf(409));
+            MockHttpServletResponse retry = mockMvc.perform(json(post(url).with(loginAs(s.sub(loser)))
+                    .header("If-Match", "\"" + tripVersion(s.trip()) + "\""), body)).andReturn().getResponse();
+            assertThat(retry.getStatus()).isEqualTo(409);
+            assertThat((String) JsonPath.read(retry.getContentAsString(), "$.code")).isEqualTo("DUPLICATE_SAME_DAY");
+            assertThat(jdbc.queryForObject("select count(*) from trip_places where itinerary_id=? and google_place_id=?",
+                    Integer.class, s.day1().getId(), "cc15-a-" + round)).isOne();
         }
     }
 

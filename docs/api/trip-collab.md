@@ -17,7 +17,7 @@
 | 401 | 인증 필요 |
 | 403 | 비멤버 `{"code":"TRIP_MEMBER_REQUIRED"}`, OWNER 전용 작업 `{"code":"TRIP_OWNER_REQUIRED"}`, OWNER 나가기 `{"code":"TRIP_OWNER_CANNOT_LEAVE"}`, 남의 예약 표시 풀기 `{"code":"BOOKING_UNMARK_FORBIDDEN"}` |
 | 404 | 없는 대상 또는 무효 링크. 편집 중에 여행이 삭제된 경우와 지워진 여행의 실시간 연결(표 발급·스트림)도 404 |
-| 409 | 10명 상한 `{"code":"MEMBER_LIMIT"}` 또는 버전 충돌 `{"code":"VERSION_CONFLICT","latest":{...}}` |
+| 409 | 10명 상한 `{"code":"MEMBER_LIMIT"}`, 버전 충돌 `{"code":"VERSION_CONFLICT","latest":{...}}`, 버전을 쓰지 않는 요청(멤버 내보내기·나가기, 공유 링크)이 동시 변경에 밀린 경우 `{"code":"CONCURRENT_UPDATE"}`. `CONCURRENT_UPDATE`는 아무것도 바뀌지 않았으니 같은 요청을 다시 보내면 된다 |
 | 429 | 공개 링크 요청 한도 초과. Retry-After 초 뒤 재시도 |
 
 여행 삭제 및 링크 해제·재발급은 OWNER 전용이다. 편집과 AI 요청은 EDITOR도 가능하고 한도는 요청한 사용자에게 적용한다.
@@ -51,7 +51,7 @@
 | rotate, EDITOR 또는 비멤버 | 403. 기본 JSON 오류 응답의 예시 필드 `{"status":403,"error":"Forbidden","path":"/api/trips/12/share-link/rotate"}` |
 | rotate, 없는 여행 | 404. 기본 JSON 오류 응답의 예시 필드 `{"status":404,"error":"Not Found","path":"/api/trips/12/share-link/rotate"}` |
 
-인증·권한·리소스 오류는 HTTP 상태로 처리한다. 편집 충돌은 `VERSION_CONFLICT`, 인원 상한은 `MEMBER_LIMIT` 코드로 구분한다.
+인증·권한·리소스 오류는 HTTP 상태로 처리한다. 편집 충돌은 `VERSION_CONFLICT`, 인원 상한은 `MEMBER_LIMIT`, 버전과 무관한 요청의 동시 변경 충돌은 `CONCURRENT_UPDATE` 코드로 구분한다.
 
 403은 본문의 `code`로 이유를 나눈다(2026-12-22, T100). 상태는 예전과 같은 403이라 `code`를 모르는 앱도 그대로 동작한다. 문구는 `message`에 함께 온다.
 

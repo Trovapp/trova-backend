@@ -696,6 +696,9 @@ public class TripService {
         return tripPlaceRepository.findById(afterTripPlaceId)
                 .filter(p -> requirePlaceEdit(p, user))
                 .flatMap(after -> placeRepository.findByGooglePlaceId(googlePlaceId).map(newPlace -> {
+                    // 변경 기록을 가장 먼저 남긴다(T104). 기록이 여행 행을 처음 잠가야 삭제(lockForDelete)와 잠금 순서가 같다.
+                    // 형제 장소를 먼저 바꾸면 그 변경이 기록 전에 flush되어 장소 행을 쥔 채 여행 행을 기다려 삭제와 교착할 수 있었다.
+                    changes.record(after.getItinerary().getTrip(), user, "PLACE_INSERTED", "장소를 넣었어요");
                     List<TripPlace> siblings = renumber(orderedSiblings(after.getItinerary()));
                     for (TripPlace sibling : siblings) {
                         if (sibling.getVisitOrder() > after.getVisitOrder()) {
@@ -729,7 +732,6 @@ public class TripService {
                     }
                     userPreferenceSignalRepository.save(new UserPreferenceSignal(user, newPlace, SignalType.GAP_INSERTED));
                     placeEmbeddingService.ensureEmbeddings(List.of(newPlace));
-                    changes.record(after.getItinerary().getTrip(), user, "PLACE_INSERTED", "장소를 넣었어요");
                     return tripPlaceRepository.save(inserted);
                 }));
     }
@@ -955,12 +957,14 @@ public class TripService {
                             SavedPlace::getOrderInDay, Comparator.nullsLast(Comparator.naturalOrder())))
                     .toList();
 
+            // 영상 순서(없으면 맨 뒤)대로 정렬한 차례로 1..n을 매긴다(T104). 순서 없는 장소에 0을 주면 같은 날 값이 겹쳤다.
+            int visitOrder = 0;
             for (SavedPlace place : dayPlaces) {
+                visitOrder++;
                 TripPlace tripPlace = new TripPlace(
                         itinerary, place.getPlaceName(), place.getRegion(), place.getCategory(),
                         place.getLatitude(), place.getLongitude(), place.getPhone(), place.getAddress(),
-                        place.getOrderInDay() != null ? place.getOrderInDay() : 0,
-                        PlaceSource.VIDEO, place.getId());
+                        visitOrder, PlaceSource.VIDEO, place.getId());
                 tripPlace.applyDetails(null, null, null, place.videoNotesAsMemo()); // 영상에서 말한 내용(#134)
                 tripPlaceRepository.save(tripPlace);
             }
