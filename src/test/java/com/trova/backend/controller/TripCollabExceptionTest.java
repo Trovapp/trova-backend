@@ -245,6 +245,38 @@ class TripCollabExceptionTest {
     }
 
     /**
+     * 버전을 확인하지 않는 경로(멤버 내보내기·나가기, 공유 링크)가 교착으로 되돌려지면 맞출 버전이 없다. 예전에는
+     * latest 없는 VERSION_CONFLICT였다(T104). 다시 시도하라는 CONCURRENT_UPDATE와 문구로 답한다.
+     */
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 버전과_무관한_멤버_내보내기와_공유_링크가_교착으로_되돌려지면_CONCURRENT_UPDATE다() throws Exception {
+        Setup s = setup("cx10");
+        try {
+            doThrow(new CannotAcquireLockException("deadlock detected"))
+                    .when(tripChanges).record(any(Trip.class), any(User.class), eq("MEMBER_REMOVED"), anyString());
+            doThrow(new CannotAcquireLockException("deadlock detected"))
+                    .when(tripChanges).record(any(Trip.class), any(User.class), eq("LINK_CREATED"), anyString());
+
+            mockMvc.perform(delete("/api/trips/" + s.trip().getId() + "/members/" + s.editor().getId())
+                            .with(loginAs("cx10-owner")))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
+                    .andExpect(jsonPath("$.message").value("다른 사람이 같은 여행을 바꾸는 중이었어요. 다시 시도해 주세요."))
+                    .andExpect(jsonPath("$.latest").doesNotExist());
+            mockMvc.perform(post("/api/trips/" + s.trip().getId() + "/share-link").with(loginAs("cx10-owner")))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"))
+                    .andExpect(jsonPath("$.latest").doesNotExist());
+
+            assertThat(jdbc.queryForObject("select count(*) from trip_members where trip_id=? and user_id=?",
+                    Integer.class, s.trip().getId(), s.editor().getId())).isOne();
+        } finally {
+            cleanUp(s);
+        }
+    }
+
+    /**
      * 편집자가 여행을 읽은 뒤 주인이 여행을 지우고 커밋하면, 편집자의 변경 기록이 지워진 여행을 가리켜 500이었다.
      * 지워진 여행이면 404로 돌려준다(앱은 여행을 목록에서 뺀다).
      * 테스트 트랜잭션 없이 요청이 운영처럼 자기 트랜잭션에서 돈다. 요청이 장소와 여행을 읽고 변경 기록을 남기기 직전에
