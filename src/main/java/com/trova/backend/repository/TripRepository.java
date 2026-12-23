@@ -24,6 +24,15 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
     @Query("select t from Trip t where t.id=:id")
     Optional<Trip> lockById(Long id);
 
+    /**
+     * 여행 삭제용 잠금. PostgreSQL에서 PESSIMISTIC_WRITE(lockById)는 "for no key update"라서 편집이 변경 기록을 넣을 때
+     * 외래 키 검사로 잡는 공유 잠금(FOR KEY SHARE)을 막지 못한다. 그러면 편집이 여행 행 공유 잠금을 쥔 채 여행 버전을
+     * 올리려고 삭제를 기다리고, 삭제는 여행 행을 지우려고 편집을 기다려 교착이 났다(T103). "for update"는 그 공유 잠금과
+     * 부딪히므로 삭제가 먼저 잡으면 편집은 처음부터 기다렸다가 지워진 여행을 보고 404가 된다.
+     */
+    @Query(value = "select id from trips where id = :id for update", nativeQuery = true)
+    Optional<Long> lockForDelete(@Param("id") Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from Trip t where t.id=(select l.trip.id from TripShareLink l where l.token=:token and l.revokedAt is null)")
     Optional<Trip> lockForToken(String token);

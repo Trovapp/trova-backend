@@ -134,6 +134,10 @@ public class TripService {
     public boolean deleteTrip(User user, Long tripId) {
         // 참여·링크·멤버 변경처럼 여행 행을 먼저 잠근다. 잠그지 않으면 진행 중인 참여가 넣은 멤버를 보지 못하고 지우다
         // 교착이나 외래 키 오류로 500이 났다. 잠근 뒤 읽으므로 앞서 커밋된 편집의 장소와 버전까지 보고 지운다.
+        // 잠금은 for update로 잡는다. 편집의 외래 키 검사 잠금과 부딪혀야 PostgreSQL에서 교착이 나지 않는다(lockForDelete 설명).
+        if (tripRepository.lockForDelete(tripId).isEmpty()) {
+            return false;
+        }
         return tripRepository.lockById(tripId)
                 .filter(trip -> TripAccess.requireOwner(trip, user))
                 .map(trip -> {
