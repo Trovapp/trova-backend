@@ -277,7 +277,7 @@ public class TripService {
                     rejectDuplicate(itinerary, allowOtherDay, existing ->
                             googlePlaceId.equals(existing.getGooglePlaceId())
                                     || isSameNameNearby(existing, place.getName(), place.getLatitude(), place.getLongitude()));
-                    List<TripPlace> siblings = tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary);
+                    List<TripPlace> siblings = renumber(orderedSiblings(itinerary));
                     int index = fitRoute
                             ? RouteInsertion.bestIndex(siblings, place.getLatitude(), place.getLongitude())
                             : siblings.size();
@@ -330,7 +330,7 @@ public class TripService {
                             place.getId().equals(existing.getSavedPlaceId())
                                     || (place.getGooglePlaceId() != null && place.getGooglePlaceId().equals(existing.getGooglePlaceId()))
                                     || isSameNameNearby(existing, place.getPlaceName(), place.getLatitude(), place.getLongitude()));
-                    int nextOrder = tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary).size() + 1;
+                    int nextOrder = renumber(orderedSiblings(itinerary)).size() + 1;
                     TripPlace tripPlace = new TripPlace(
                             itinerary, place.getPlaceName(), place.getRegion(), place.getCategory(),
                             place.getLatitude(), place.getLongitude(), place.getPhone(), place.getAddress(),
@@ -692,8 +692,7 @@ public class TripService {
         return tripPlaceRepository.findById(afterTripPlaceId)
                 .filter(p -> requirePlaceEdit(p, user))
                 .flatMap(after -> placeRepository.findByGooglePlaceId(googlePlaceId).map(newPlace -> {
-                    List<TripPlace> siblings =
-                            tripPlaceRepository.findByItineraryOrderByVisitOrder(after.getItinerary());
+                    List<TripPlace> siblings = renumber(orderedSiblings(after.getItinerary()));
                     for (TripPlace sibling : siblings) {
                         if (sibling.getVisitOrder() > after.getVisitOrder()) {
                             sibling.applyVisitOrder(sibling.getVisitOrder() + 1);
@@ -755,8 +754,7 @@ public class TripService {
         return tripPlaceRepository.findById(tripPlaceId)
                 .filter(p -> requirePlaceEdit(p, user))
                 .map(place -> {
-                    List<TripPlace> siblings =
-                            tripPlaceRepository.findByItineraryOrderByVisitOrder(place.getItinerary());
+                    List<TripPlace> siblings = orderedSiblings(place.getItinerary());
 
                     int index = -1;
                     for (int i = 0; i < siblings.size(); i++) {
@@ -772,6 +770,7 @@ public class TripService {
                     }
 
                     TripPlace neighbor = siblings.get(swapIndex);
+                    renumber(siblings);
                     changes.record(place.getItinerary().getTrip(), user, "PLACE_ORDER", "방문 순서를 바꿨어요");
                     swapVisitOrder(place, neighbor);
                     // 순서만 바꾸면 시간이 거꾸로 남는다(#175) — 새 순서대로 시간을 다시 매긴다.
@@ -781,6 +780,24 @@ public class TripService {
                     tripPlaceRepository.saveAll(reordered);
                     return place;
                 });
+    }
+
+    /** 그날 장소를 화면과 같은 순서(방문 순서, 같으면 id)로 읽는다. */
+    private List<TripPlace> orderedSiblings(Itinerary itinerary) {
+        List<TripPlace> siblings = new ArrayList<>(tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary));
+        siblings.sort(Comparator.comparingInt(TripPlace::getVisitOrder).thenComparing(TripPlace::getId));
+        return siblings;
+    }
+
+    /**
+     * 순서 값을 지금 순서대로 1..n으로 다시 매긴다(T103). 장소를 지우면 빈자리가 남는데, 맨 끝에 담을 때 개수+1을 쓰면
+     * 남은 장소와 같은 값이 됐고 같은 값끼리는 한 칸 옮기기가 바꿔도 그대로였다. 값이 바뀐 장소만 저장된다.
+     */
+    private static List<TripPlace> renumber(List<TripPlace> ordered) {
+        for (int i = 0; i < ordered.size(); i++) {
+            ordered.get(i).applyVisitOrder(i + 1);
+        }
+        return ordered;
     }
 
     private void swapVisitOrder(TripPlace a, TripPlace b) {
