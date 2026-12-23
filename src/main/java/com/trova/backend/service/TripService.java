@@ -281,6 +281,12 @@ public class TripService {
                     rejectDuplicate(itinerary, allowOtherDay, existing ->
                             googlePlaceId.equals(existing.getGooglePlaceId())
                                     || isSameNameNearby(existing, place.getName(), place.getLatitude(), place.getLongitude()));
+                    // 임베딩 확인(Gemini 호출)은 변경 기록 전에 한다(T105). 기록 뒤에 하면 호출하는 동안 여행 행 잠금을 쥐어 삭제가 기다린다.
+                    // 아직 바꾼 엔티티가 없으므로 이 확인의 네이티브 조회가 flush해도 DB로 나가는 쓰기가 없다.
+                    placeEmbeddingService.ensureEmbeddings(List.of(place));
+                    // 변경 기록을 형제 장소를 바꾸기 전에 남긴다(T105, 끼워 넣기와 같은 규칙). 기록이 여행 행을 처음 잠가야
+                    // 삭제(lockForDelete)와 잠금 순서가 같다. 다시 매긴 형제 장소가 먼저 flush되면 삭제와 교착했다.
+                    changes.record(itinerary.getTrip(), user, "PLACE_ADDED", "장소를 추가했어요");
                     List<TripPlace> siblings = renumber(orderedSiblings(itinerary));
                     int index = fitRoute
                             ? RouteInsertion.bestIndex(siblings, place.getLatitude(), place.getLongitude())
@@ -303,9 +309,7 @@ public class TripService {
                         TripDayRetimer.retime(ordered);
                     }
                     userPreferenceSignalRepository.save(new UserPreferenceSignal(user, place, SignalType.TRIP_PLACE_ADDED));
-                    placeEmbeddingService.ensureEmbeddings(List.of(place));
                     tripPlaceRepository.saveAll(siblings);
-                    changes.record(itinerary.getTrip(), user, "PLACE_ADDED", "장소를 추가했어요");
                     return tripPlaceRepository.save(tripPlace);
                 }));
     }
@@ -681,12 +685,13 @@ public class TripService {
         return tripPlaceRepository.findById(tripPlaceId)
                 .filter(p -> requirePlaceEdit(p, user))
                 .flatMap(place -> placeRepository.findByGooglePlaceId(googlePlaceId).map(newPlace -> {
+                    // 임베딩 확인(Gemini 호출)을 변경 기록보다 먼저 해 호출하는 동안 여행 행 잠금을 쥐지 않는다(T105).
+                    placeEmbeddingService.ensureEmbeddings(List.of(newPlace));
                     changes.record(place.getItinerary().getTrip(), user, "PLACE_REPLACED", "장소를 교체했어요");
                     place.applyReplacement(newPlace);
                     // 비 알림은 교체 전 장소(예: 실외)를 기준으로 만든 것이라, 대안으로 바꿨으면 이미 대응한 것이다(#41).
                     notificationRepository.findByTripPlaceId(place.getId()).forEach(Notification::markRead);
                     userPreferenceSignalRepository.save(new UserPreferenceSignal(user, newPlace, SignalType.ALTERNATIVE_REPLACED));
-                    placeEmbeddingService.ensureEmbeddings(List.of(newPlace));
                     return tripPlaceRepository.save(place);
                 }));
     }
@@ -696,6 +701,9 @@ public class TripService {
         return tripPlaceRepository.findById(afterTripPlaceId)
                 .filter(p -> requirePlaceEdit(p, user))
                 .flatMap(after -> placeRepository.findByGooglePlaceId(googlePlaceId).map(newPlace -> {
+                    // 임베딩 확인(Gemini 호출)을 변경 기록보다 먼저 해 호출하는 동안 여행 행 잠금을 쥐지 않는다(T105).
+                    // 아직 바꾼 엔티티가 없으므로 이 확인의 flush로 장소 행이 먼저 잠기지 않는다.
+                    placeEmbeddingService.ensureEmbeddings(List.of(newPlace));
                     // 변경 기록을 가장 먼저 남긴다(T104). 기록이 여행 행을 처음 잠가야 삭제(lockForDelete)와 잠금 순서가 같다.
                     // 형제 장소를 먼저 바꾸면 그 변경이 기록 전에 flush되어 장소 행을 쥔 채 여행 행을 기다려 삭제와 교착할 수 있었다.
                     changes.record(after.getItinerary().getTrip(), user, "PLACE_INSERTED", "장소를 넣었어요");
@@ -731,7 +739,6 @@ public class TripService {
                         }
                     }
                     userPreferenceSignalRepository.save(new UserPreferenceSignal(user, newPlace, SignalType.GAP_INSERTED));
-                    placeEmbeddingService.ensureEmbeddings(List.of(newPlace));
                     return tripPlaceRepository.save(inserted);
                 }));
     }

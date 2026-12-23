@@ -579,6 +579,47 @@ class TripCollabConcurrencyTest {
     }
 
     @Test
+    void 주인이_여행을_지우는_동안_멤버가_순서_값에_빈자리가_있는_날에_장소를_담아도_교착이_없다() throws Exception {
+        // 동시에 출발시키면 삭제가 거의 늘 먼저 끝나 고치기 전 코드도 PostgreSQL에서 4번 중 1번만 교착이 났다(T105).
+        // 그래서 담기가 임베딩 확인에 들어간 순간 삭제를 보내고, 삭제가 여행 행을 잡을 틈을 준 뒤 담기를 이어 간다.
+        // 고치기 전에는 이때 다시 매긴 장소 행이 이미 DB로 나가 있어 삭제는 그 행을, 담기는 여행 행을 기다리며 교착했다.
+        int rounds = Math.min(ROUNDS, 5);
+        for (int round = 0; round < rounds; round++) {
+            Setup s = setup("cc13-" + round, 2);
+            catalogPlace("cc13-a-" + round, 35.6, 129.6);
+            // 장소를 지운 뒤처럼 순서 값에 빈자리를 둔다. 담기가 뒤 장소의 순서 값을 다시 매겨 그 장소 행을 쓰게 된다.
+            jdbc.update("update trip_places set visit_order=3 where id=?", s.places().get(1).getId());
+            CountDownLatch inEmbedding = new CountDownLatch(1);
+            doAnswer(invocation -> {
+                tripPlaceRepository.flush();
+                inEmbedding.countDown();
+                Thread.sleep(500);
+                return null;
+            }).when(placeEmbeddingService).ensureEmbeddings(anyList());
+            long deadlocksBefore = conflictHandler.deadlocksCaught();
+            List<Integer> statuses = new ArrayList<>();
+            RequestBuilder addRequest = json(post("/api/trips/" + s.trip().getId() + "/days/1/places")
+                    .with(loginAs(s.sub(s.editor()))), "{\"googlePlaceId\":\"cc13-a-" + round + "\"}");
+            RequestBuilder deleteRequest = delete("/api/trips/" + s.trip().getId()).with(loginAs(s.sub(s.owner())));
+            try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+                Future<Integer> add = pool.submit(() -> mockMvc.perform(addRequest).andReturn().getResponse().getStatus());
+                assertThat(inEmbedding.await(10, TimeUnit.SECONDS)).as("담기가 임베딩 확인에 들어감").isTrue();
+                Future<Integer> remove = pool.submit(() ->
+                        mockMvc.perform(deleteRequest).andReturn().getResponse().getStatus());
+                statuses.add(remove.get(30, TimeUnit.SECONDS));
+                statuses.add(add.get(30, TimeUnit.SECONDS));
+            }
+            count("deleteTrip,addWithGap", statuses);
+
+            // 안전장치가 교착을 409로 바꾸므로 409를 허용하면 잠금 순서 문제가 가려진다(6.2와 같은 이유).
+            assertThat(conflictHandler.deadlocksCaught()).as("안전장치가 잡은 교착").isEqualTo(deadlocksBefore);
+            assertThat(statuses.get(0)).isEqualTo(204);
+            assertThat(statuses.get(1)).isIn(200, 404);
+            assertNoOrphans(s.trip().getId());
+        }
+    }
+
+    @Test
     void 주인이_멤버를_내보내는_동안_그_멤버가_편집하면_둘_중_하나만_먼저_끝나고_500이_없다() throws Exception {
         for (int round = 0; round < ROUNDS; round++) {
             Setup s = setup("cc11-" + round, 2);
