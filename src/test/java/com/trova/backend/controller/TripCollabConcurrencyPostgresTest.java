@@ -1,6 +1,7 @@
 package com.trova.backend.controller;
 
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -17,6 +18,8 @@ import org.testcontainers.utility.DockerImageName;
 @SpringBootTest(properties = {"app.share-link.public-per-minute=100000", "spring.jpa.hibernate.ddl-auto=create"})
 // 컨테이너가 이 클래스와 함께 내려가므로 컨텍스트도 캐시에 남기지 않는다(PersonalizationPgvectorEquivalenceTest와 같은 이유).
 @DirtiesContext
+// 스프링은 부모 클래스의 중첩 @TestConfiguration을 찾지 않으므로 H2 판의 시험 설정(EventLog)을 직접 가져온다.
+@Import(TripCollabConcurrencyTest.Events.class)
 class TripCollabConcurrencyPostgresTest extends TripCollabConcurrencyTest {
 
     @Container
