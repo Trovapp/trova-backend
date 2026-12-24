@@ -28,6 +28,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -581,8 +582,9 @@ class TripCollabConcurrencyTest {
     @Test
     void 주인이_여행을_지우는_동안_멤버가_순서_값에_빈자리가_있는_날에_장소를_담아도_교착이_없다() throws Exception {
         // 동시에 출발시키면 삭제가 거의 늘 먼저 끝나 고치기 전 코드도 PostgreSQL에서 4번 중 1번만 교착이 났다(T105).
-        // 그래서 담기가 임베딩 확인에 들어간 순간 삭제를 보내고, 삭제가 여행 행을 잡을 틈을 준 뒤 담기를 이어 간다.
-        // 고치기 전에는 이때 다시 매긴 장소 행이 이미 DB로 나가 있어 삭제는 그 행을, 담기는 여행 행을 기다리며 교착했다.
+        // 그래서 담기가 임베딩 확인에 들어간 순간 삭제를 보내고, 삭제가 여행 행을 잡은 것을 DB에서 확인한 뒤 담기를 이어 간다.
+        // 고친 코드에서는 담기가 아직 아무 행도 잡지 않아 삭제가 끝까지 가고, 담기는 지워진 여행에 기록하려다 404다.
+        // 고치기 전에는 다시 매긴 장소 행이 이미 DB로 나가 있어 삭제는 그 행을, 담기는 여행 행을 기다리며 교착했다.
         int rounds = Math.min(ROUNDS, 5);
         for (int round = 0; round < rounds; round++) {
             Setup s = setup("cc13-" + round, 2);
@@ -590,10 +592,13 @@ class TripCollabConcurrencyTest {
             // 장소를 지운 뒤처럼 순서 값에 빈자리를 둔다. 담기가 뒤 장소의 순서 값을 다시 매겨 그 장소 행을 쓰게 된다.
             jdbc.update("update trip_places set visit_order=3 where id=?", s.places().get(1).getId());
             CountDownLatch inEmbedding = new CountDownLatch(1);
+            CountDownLatch deleteHoldsTrip = new CountDownLatch(1);
             doAnswer(invocation -> {
                 tripPlaceRepository.flush();
                 inEmbedding.countDown();
-                Thread.sleep(500);
+                if (!deleteHoldsTrip.await(30, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("삭제가 여행 행을 잡았다는 신호가 오지 않음");
+                }
                 return null;
             }).when(placeEmbeddingService).ensureEmbeddings(anyList());
             long deadlocksBefore = conflictHandler.deadlocksCaught();
@@ -606,6 +611,8 @@ class TripCollabConcurrencyTest {
                 assertThat(inEmbedding.await(10, TimeUnit.SECONDS)).as("담기가 임베딩 확인에 들어감").isTrue();
                 Future<Integer> remove = pool.submit(() ->
                         mockMvc.perform(deleteRequest).andReturn().getResponse().getStatus());
+                awaitDeletePassedTripLock(remove);
+                deleteHoldsTrip.countDown();
                 statuses.add(remove.get(30, TimeUnit.SECONDS));
                 statuses.add(add.get(30, TimeUnit.SECONDS));
             }
@@ -614,9 +621,31 @@ class TripCollabConcurrencyTest {
             // 안전장치가 교착을 409로 바꾸므로 409를 허용하면 잠금 순서 문제가 가려진다(6.2와 같은 이유).
             assertThat(conflictHandler.deadlocksCaught()).as("안전장치가 잡은 교착").isEqualTo(deadlocksBefore);
             assertThat(statuses.get(0)).isEqualTo(204);
-            assertThat(statuses.get(1)).isIn(200, 404);
+            // 삭제가 여행 행을 먼저 잡은 것을 확인한 뒤 담기를 이어 가므로 담기는 늘 진다.
+            assertThat(statuses.get(1)).isEqualTo(404);
             assertNoOrphans(s.trip().getId());
         }
+    }
+
+    /**
+     * 삭제가 첫 문장 lockForDelete로 여행 행을 잡은 것을 확인할 때까지 기다린다. 행 잠금은 잡은 쪽에서는 DB 목록에
+     * 보이지 않으므로 그 뒤의 결과로 본다. 삭제가 끝났거나(담기가 아무 행도 쥐지 않은 경우), 삭제 세션이 다른 행 잠금을
+     * 기다리고 있으면(담기가 이미 장소 행을 쥔 경우) 여행 행은 삭제가 잡고 있다. 담기는 임베딩 확인 안에서 멈춰 있어
+     * 잠금을 기다릴 수 있는 세션은 삭제뿐이다.
+     */
+    private void awaitDeletePassedTripLock(Future<Integer> remove) throws Exception {
+        String product = jdbc.execute((ConnectionCallback<String>) c -> c.getMetaData().getDatabaseProductName());
+        String waitingSql = "PostgreSQL".equals(product)
+                ? "select count(*) from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'"
+                : "select count(*) from information_schema.sessions where blocker_id is not null";
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            if (remove.isDone()) return;
+            Integer waiting = jdbc.queryForObject(waitingSql, Integer.class);
+            if (waiting != null && waiting > 0) return;
+            Thread.sleep(10);
+        }
+        throw new AssertionError("삭제가 10초 안에 끝나지도 잠금을 기다리지도 않았다");
     }
 
     @Test
