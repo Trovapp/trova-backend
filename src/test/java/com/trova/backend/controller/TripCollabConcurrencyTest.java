@@ -15,6 +15,7 @@ import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.UserRepository;
+import com.trova.backend.service.TripChanges;
 import com.trova.backend.service.TripService;
 import com.trova.backend.service.TripShareLinkService;
 import com.trova.backend.support.Cleanups;
@@ -34,6 +35,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -53,7 +55,11 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -86,6 +92,8 @@ class TripCollabConcurrencyTest {
 
     // embedding 칸은 pgvector라 H2 스키마에 없다(TripControllerTest와 같은 이유).
     @MockitoBean private PlaceEmbeddingService placeEmbeddingService;
+    // 기본은 실제 메서드를 그대로 부른다. 순서를 고정하는 시험만 기록 직후에 멈추게 한다.
+    @MockitoSpyBean private TripChanges tripChanges;
 
     private final Cleanups cleanups = new Cleanups();
     private final Map<String, Integer> outcome = new TreeMap<>();
@@ -582,9 +590,12 @@ class TripCollabConcurrencyTest {
     @Test
     void 주인이_여행을_지우는_동안_멤버가_순서_값에_빈자리가_있는_날에_장소를_담아도_교착이_없다() throws Exception {
         // 동시에 출발시키면 삭제가 거의 늘 먼저 끝나 고치기 전 코드도 PostgreSQL에서 4번 중 1번만 교착이 났다(T105).
-        // 그래서 담기가 임베딩 확인에 들어간 순간 삭제를 보내고, 삭제가 여행 행을 잡은 것을 DB에서 확인한 뒤 담기를 이어 간다.
+        // 그래서 담기가 임베딩 확인에 들어간 순간 삭제를 보내고, 삭제가 끝났거나 잠금을 기다리는 것을 DB에서 본 뒤 담기를 이어 간다.
         // 고친 코드에서는 담기가 아직 아무 행도 잡지 않아 삭제가 끝까지 가고, 담기는 지워진 여행에 기록하려다 404다.
         // 고치기 전에는 다시 매긴 장소 행이 이미 DB로 나가 있어 삭제는 그 행을, 담기는 여행 행을 기다리며 교착했다.
+        // 이 시험이 지키는 것은 담기 쪽 순서뿐이다. 임베딩 확인을 기록보다 먼저, 기록을 형제 장소를 다시 매기기보다 먼저 한다.
+        // 삭제 쪽 lockForDelete를 빼도 통과한다. 담기가 멈춘 동안 아무 행도 쥐지 않아 삭제가 어느 잠금으로 시작하든 끝까지 가기
+        // 때문이다(T106에서 PostgreSQL 판으로 확인). lockForDelete는 바로 아래 시험이 지킨다.
         int rounds = Math.min(ROUNDS, 5);
         for (int round = 0; round < rounds; round++) {
             Setup s = setup("cc13-" + round, 2);
@@ -611,7 +622,7 @@ class TripCollabConcurrencyTest {
                 assertThat(inEmbedding.await(10, TimeUnit.SECONDS)).as("담기가 임베딩 확인에 들어감").isTrue();
                 Future<Integer> remove = pool.submit(() ->
                         mockMvc.perform(deleteRequest).andReturn().getResponse().getStatus());
-                awaitDeletePassedTripLock(remove);
+                awaitDeleteDoneOrWaiting(remove);
                 deleteHoldsTrip.countDown();
                 statuses.add(remove.get(30, TimeUnit.SECONDS));
                 statuses.add(add.get(30, TimeUnit.SECONDS));
@@ -621,21 +632,68 @@ class TripCollabConcurrencyTest {
             // 안전장치가 교착을 409로 바꾸므로 409를 허용하면 잠금 순서 문제가 가려진다(6.2와 같은 이유).
             assertThat(conflictHandler.deadlocksCaught()).as("안전장치가 잡은 교착").isEqualTo(deadlocksBefore);
             assertThat(statuses.get(0)).isEqualTo(204);
-            // 삭제가 여행 행을 먼저 잡은 것을 확인한 뒤 담기를 이어 가므로 담기는 늘 진다.
+            // 삭제가 끝났거나 잠금을 기다리는 것을 본 뒤 담기를 이어 가므로 담기는 늘 진다.
             assertThat(statuses.get(1)).isEqualTo(404);
             assertNoOrphans(s.trip().getId());
         }
     }
 
+    @Test
+    void 멤버가_변경을_기록한_뒤_주인이_여행을_지우면_삭제가_처음부터_기다려_교착이_없다() throws Exception {
+        // lockForDelete를 지키는 순서 고정 시험(T106). 편집이 변경 기록을 넣어 여행 행에 FOR KEY SHARE를 쥔 순간 멈추고
+        // 삭제를 보낸다. lockForDelete의 for update는 그 공유 잠금과 부딪혀 삭제가 첫 문장에서 기다리고, 편집이 커밋된 뒤
+        // 지운다(편집 200, 삭제 204). lockForDelete를 빼면 삭제의 lockById(for no key update)는 공유 잠금과 부딪히지 않아
+        // 장소를 지우다 여행 행 삭제에서 편집을 기다리고, 이어 간 편집은 여행 버전을 올리려고 삭제를 기다려 교착한다.
+        // H2는 외래 키 검사로 부모 행을 잠그지 않아 이 차이가 없으므로 PostgreSQL 판에서만 돈다.
+        assumeTrue(isPostgres(), "외래 키 공유 잠금은 PostgreSQL에서만 재현된다");
+        int rounds = Math.min(ROUNDS, 3);
+        for (int round = 0; round < rounds; round++) {
+            Setup s = setup("cc14-" + round, 2);
+            CountDownLatch recorded = new CountDownLatch(1);
+            CountDownLatch deleteWaiting = new CountDownLatch(1);
+            doAnswer(invocation -> {
+                invocation.callRealMethod();
+                recorded.countDown();
+                if (!deleteWaiting.await(30, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("삭제가 끝났거나 기다린다는 신호가 오지 않음");
+                }
+                return null;
+            }).when(tripChanges).record(any(Trip.class), any(User.class), eq("PLACE_DETAILS"), anyString());
+            long deadlocksBefore = conflictHandler.deadlocksCaught();
+            List<Integer> statuses = new ArrayList<>();
+            RequestBuilder editRequest = json(patch("/api/trip-places/" + s.places().get(0).getId() + "/details")
+                    .with(loginAs(s.sub(s.editor()))), "{\"memo\":\"m\"}");
+            RequestBuilder deleteRequest = delete("/api/trips/" + s.trip().getId()).with(loginAs(s.sub(s.owner())));
+            try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+                Future<Integer> edit = pool.submit(() -> mockMvc.perform(editRequest).andReturn().getResponse().getStatus());
+                assertThat(recorded.await(10, TimeUnit.SECONDS)).as("편집이 변경 기록을 넣음").isTrue();
+                Future<Integer> remove = pool.submit(() ->
+                        mockMvc.perform(deleteRequest).andReturn().getResponse().getStatus());
+                awaitDeleteDoneOrWaiting(remove);
+                assertThat(remove.isDone()).as("삭제는 편집의 공유 잠금을 기다려야 한다").isFalse();
+                deleteWaiting.countDown();
+                statuses.add(remove.get(30, TimeUnit.SECONDS));
+                statuses.add(edit.get(30, TimeUnit.SECONDS));
+            }
+            count("recordedEdit,deleteTrip", statuses);
+
+            assertThat(conflictHandler.deadlocksCaught()).as("안전장치가 잡은 교착").isEqualTo(deadlocksBefore);
+            assertThat(statuses).containsExactly(204, 200);
+            assertNoOrphans(s.trip().getId());
+        }
+    }
+
+    private boolean isPostgres() {
+        return "PostgreSQL".equals(jdbc.execute((ConnectionCallback<String>) c -> c.getMetaData().getDatabaseProductName()));
+    }
+
     /**
-     * 삭제가 첫 문장 lockForDelete로 여행 행을 잡은 것을 확인할 때까지 기다린다. 행 잠금은 잡은 쪽에서는 DB 목록에
-     * 보이지 않으므로 그 뒤의 결과로 본다. 삭제가 끝났거나(담기가 아무 행도 쥐지 않은 경우), 삭제 세션이 다른 행 잠금을
-     * 기다리고 있으면(담기가 이미 장소 행을 쥔 경우) 여행 행은 삭제가 잡고 있다. 담기는 임베딩 확인 안에서 멈춰 있어
-     * 잠금을 기다릴 수 있는 세션은 삭제뿐이다.
+     * 삭제가 끝났거나 삭제 세션이 DB 잠금을 기다리는 것을 볼 때까지 기다린다. 다른 요청은 시험이 멈춰 둔 상태라 잠금을
+     * 기다릴 수 있는 세션은 삭제뿐이다. 행 잠금은 잡은 쪽에서는 DB 목록에 보이지 않으므로, 이것만으로 삭제가 어느 문장에서
+     * 기다리는지(lockForDelete인지 그 뒤인지)는 알 수 없다.
      */
-    private void awaitDeletePassedTripLock(Future<Integer> remove) throws Exception {
-        String product = jdbc.execute((ConnectionCallback<String>) c -> c.getMetaData().getDatabaseProductName());
-        String waitingSql = "PostgreSQL".equals(product)
+    private void awaitDeleteDoneOrWaiting(Future<Integer> remove) throws Exception {
+        String waitingSql = isPostgres()
                 ? "select count(*) from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'"
                 : "select count(*) from information_schema.sessions where blocker_id is not null";
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
