@@ -960,7 +960,8 @@ def rejected_table(rows):
         steps = ', '.join(f'{k} {v["c503"]}' for k, v in (f.get('by_step') or {}).items() if v.get('c503')) or '-'
         rc = reason_columns(r.get('rejected_503'))
         if rc is None:
-            lines.append(f'| {r["label"]} | {f.get("c503")} | {steps} | ' + ' | '.join('-' for _ in REASON_NAMES) + ' | - | - | 서버 카운터를 읽지 못함 |')
+            note = '이 측정은 사유 카운터를 기록하지 않음' if 'rejected_503' not in r else '서버 카운터를 읽지 못함'
+            lines.append(f'| {r["label"]} | {f.get("c503")} | {steps} | ' + ' | '.join('-' for _ in REASON_NAMES) + f' | - | - | {note} |')
             continue
         heavy = ', '.join(f'{k} {v}' for k, v in rc['heavy'].items()) or '0'
         note = '앱 재시작으로 카운터가 0부터 다시 셈' if rc['reset'] else ''
