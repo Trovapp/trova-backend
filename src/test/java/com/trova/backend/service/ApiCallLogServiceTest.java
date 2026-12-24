@@ -31,11 +31,14 @@ class ApiCallLogServiceTest {
     @Mock
     private ApiCallLogJdbcRepository apiCallLogJdbcRepository;
 
+    @Mock
+    private ApiCallLogSeparateWriter separateWriter;
+
     private ApiCallLogService apiCallLogService;
 
     @BeforeEach
     void setUp() {
-        apiCallLogService = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository, new SimpleMeterRegistry());
+        apiCallLogService = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository, new SimpleMeterRegistry(), separateWriter);
     }
 
     @Test
@@ -187,7 +190,7 @@ class ApiCallLogServiceTest {
     void 재시도한_횟수를_호출_지표와_따로_센다() {
         // 분석 품질 지표(T89): trova.api_call은 성공·실패만 보여 429·일시 오류 재시도가 안 보였다.
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
-        ApiCallLogService service = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository, registry);
+        ApiCallLogService service = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository, registry, separateWriter);
         String stderr = """
                 TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","latencyMs":9000,"success":true,"attempts":3,"waitedMs":6000}
                 TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.filter","latencyMs":800,"success":true,"attempts":1,"waitedMs":0}

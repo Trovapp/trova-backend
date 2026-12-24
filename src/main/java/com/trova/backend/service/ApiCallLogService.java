@@ -13,6 +13,8 @@ import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.concurrent.TimeUnit;
@@ -38,32 +40,37 @@ public class ApiCallLogService {
     private final ApiCallLogRepository apiCallLogRepository;
     private final ApiCallLogJdbcRepository apiCallLogJdbcRepository;
     private final MeterRegistry meterRegistry;
+    private final ApiCallLogSeparateWriter separateWriter;
 
     public ApiCallLogService(
             ApiCallLogRepository apiCallLogRepository,
             ApiCallLogJdbcRepository apiCallLogJdbcRepository,
-            MeterRegistry meterRegistry
+            MeterRegistry meterRegistry,
+            ApiCallLogSeparateWriter separateWriter
     ) {
         this.apiCallLogRepository = apiCallLogRepository;
         this.apiCallLogJdbcRepository = apiCallLogJdbcRepository;
         this.meterRegistry = meterRegistry;
+        this.separateWriter = separateWriter;
     }
 
     /**
      * 같은 외부 호출이 여러 건으로 세어질 때(예: 묶음 임베딩은 무료 한도를 문장 수로 셈) 기록을 count줄 남기되,
      * DB에는 묶음 INSERT 한 번으로 보낸다(#79). 기록 실패가 본 동작을 막지 않도록 예외는 삼킨다.
+     * 바깥 트랜잭션 안이면 그 트랜잭션과 함께 커밋하고, 롤백되면 롤백이 끝난 뒤 따로 다시 남긴다(T106).
      */
     public void recordBatch(String provider, String operation, long latencyMs, boolean success, String errorMessage, int count) {
         if (count <= 0) {
             return;
         }
         RequestIoTime.recordExternal(provider, latencyMs);
+        ApiCallLog row = new ApiCallLog(provider, operation, null, latencyMs, success, errorMessage, null, null, null);
         try {
-            apiCallLogJdbcRepository.insertCopies(new ApiCallLog(
-                    provider, operation, null, latencyMs, success, errorMessage, null, null, null), count);
+            apiCallLogJdbcRepository.insertCopies(row, count);
         } catch (Exception e) {
             log.warn("호출 기록 묶음 저장 실패: {} {} {}줄", provider, operation, count, e);
         }
+        keepIfRolledBack(row, count);
         Timer timer = Timer.builder("trova.api_call")
                 .tag("provider", provider)
                 .tag("operation", operation)
@@ -72,6 +79,33 @@ public class ApiCallLogService {
         for (int i = 0; i < count; i++) {
             timer.record(latencyMs, TimeUnit.MILLISECONDS);
         }
+    }
+
+    /**
+     * 외부 호출은 이미 나갔으므로 바깥 트랜잭션이 롤백돼도 기록은 남아야 무료 한도 사용량이 실제와 맞다(T106). 예를 들어 장소 담기가
+     * 임베딩을 만든 뒤 여행 삭제와 겹쳐 404로 끝나면 같은 트랜잭션의 기록 INSERT도 함께 롤백됐다.
+     * 롤백이 끝난 뒤(afterCompletion) 새 트랜잭션으로 같은 줄을 다시 넣는다. 커밋되면 아무것도 하지 않아 두 번 세지 않는다.
+     * 호출 직후 매번 REQUIRES_NEW로 넣지 않은 이유: 정상 경로까지 요청 하나가 연결을 둘 쥐게 된다. 이 방식은 드문 롤백 경로에서만
+     * INSERT 한 번 동안 연결을 하나 더 쓴다(바깥 연결은 afterCompletion 뒤에 반납된다).
+     */
+    private void keepIfRolledBack(ApiCallLog row, int count) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()
+                || !TransactionSynchronizationManager.isSynchronizationActive()) {
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status != STATUS_ROLLED_BACK) {
+                    return;
+                }
+                try {
+                    separateWriter.insertCopies(row, count);
+                } catch (Exception e) {
+                    log.warn("롤백 뒤 호출 기록 저장 실패: {} {} {}줄", row.getProvider(), row.getOperation(), count, e);
+                }
+            }
+        });
     }
 
     /**
