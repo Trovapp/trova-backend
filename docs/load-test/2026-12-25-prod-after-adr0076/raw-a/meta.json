@@ -1,0 +1,912 @@
+{
+ "started_kst": "2026-12-25 12:37:50",
+ "segment": "A",
+ "stages": [
+  {
+   "label": "a-u10",
+   "users": 10,
+   "public": false,
+   "analyses": 0,
+   "t0": 1798169881.971286,
+   "t_flow_end": 1798170079.5411148,
+   "t1": 1798170079.5411189,
+   "t0_kst": "12:38:01",
+   "t1_kst": "12:41:19",
+   "flow": {
+    "requests": 753,
+    "p50_ms": 171.581,
+    "p95_ms": 391.61299999999994,
+    "p99_ms": 456.88255999999996,
+    "max_ms": 588.241,
+    "retry_after": 0,
+    "sessions": 46,
+    "sse_held": 15,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "status0_timeout": null,
+    "status0_other": null,
+    "ok": 753,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "by_step": {
+     "home": {
+      "p95_ms": 287.14809999999994,
+      "med_ms": 162.28949999999998,
+      "count": 368,
+      "ok": 368,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "trip": {
+      "p95_ms": 213.7793,
+      "med_ms": 143.59050000000002,
+      "count": 200,
+      "ok": 200,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "place_detail": {
+      "p95_ms": 401.75634999999994,
+      "med_ms": 321.359,
+      "count": 74,
+      "ok": 74,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "photo": {
+      "p95_ms": 448.7455999999999,
+      "med_ms": 364.62,
+      "count": 74,
+      "ok": 74,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "memo": {
+      "p95_ms": 378.092,
+      "med_ms": 343.564,
+      "count": 21,
+      "ok": 21,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "order": {
+      "p95_ms": 515.8258,
+      "med_ms": 440.444,
+      "count": 10,
+      "ok": 10,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "gap": {
+      "p95_ms": 158.2685,
+      "med_ms": 145.656,
+      "count": 6,
+      "ok": 6,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     }
+    },
+    "home_by_req": {
+     "me": {
+      "count": 46,
+      "med_ms": 158.77800000000002,
+      "p95_ms": 315.2649999999999,
+      "c503": 0
+     },
+     "consent": {
+      "count": 46,
+      "med_ms": 162.41000000000003,
+      "p95_ms": 265.70275,
+      "c503": 0
+     },
+     "notifications": {
+      "count": 46,
+      "med_ms": 163.17450000000002,
+      "p95_ms": 254.47975,
+      "c503": 0
+     },
+     "bookmarks": {
+      "count": 46,
+      "med_ms": 177.77300000000002,
+      "p95_ms": 312.4404999999999,
+      "c503": 0
+     },
+     "trips": {
+      "count": 46,
+      "med_ms": 210.4615,
+      "p95_ms": 302.68049999999994,
+      "c503": 0
+     },
+     "drafts": {
+      "count": 46,
+      "med_ms": 176.07850000000002,
+      "p95_ms": 281.68325,
+      "c503": 0
+     },
+     "places": {
+      "count": 46,
+      "med_ms": 124.52449999999999,
+      "p95_ms": 244.6567499999999,
+      "c503": 0
+     },
+     "pending": {
+      "count": 46,
+      "med_ms": 104.619,
+      "p95_ms": 212.29674999999997,
+      "c503": 0
+     }
+    }
+   },
+   "shares": [],
+   "jobs": [],
+   "job_wait_s": 0,
+   "job_wait_capped": false,
+   "server_flow": {
+    "seconds": 195.3,
+    "samples": 91,
+    "cpu_busy_pct": 9.7,
+    "cpu_iowait_pct": 0.1,
+    "cpu_steal_pct": 5.1,
+    "java_cores": 0.048,
+    "sshd_cores": 0.002,
+    "caddy_cores": 0.001,
+    "mem_avail_min_mib": 181.4,
+    "swap_free_min_mib": 1937.5,
+    "swap_used_max_mib": 110.5,
+    "service_mem_max_mib": 445.6,
+    "java_rss_max_mib": 432.6,
+    "python_max": 0,
+    "pswpin": 264,
+    "pswpout": 2,
+    "pids": [
+     "1918866"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "server_all": {
+    "seconds": 195.3,
+    "samples": 91,
+    "cpu_busy_pct": 9.7,
+    "cpu_iowait_pct": 0.1,
+    "cpu_steal_pct": 5.1,
+    "java_cores": 0.048,
+    "sshd_cores": 0.002,
+    "caddy_cores": 0.001,
+    "mem_avail_min_mib": 181.4,
+    "swap_free_min_mib": 1937.5,
+    "swap_used_max_mib": 110.5,
+    "service_mem_max_mib": 445.6,
+    "java_rss_max_mib": 432.6,
+    "python_max": 0,
+    "pswpin": 264,
+    "pswpout": 2,
+    "pids": [
+     "1918866"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "rejected_503": {
+    "admission/interrupted": 0,
+    "admission/queue_full": 0,
+    "admission/wait_timeout": 0,
+    "heavy/gap/backfill_running": 0,
+    "heavy/gap/busy": 0,
+    "heavy/gap/executor_closed": 0,
+    "heavy/gap/wait_timeout": 0,
+    "heavy/photo/backfill_running": 0,
+    "heavy/photo/busy": 0,
+    "heavy/photo/executor_closed": 0,
+    "heavy/photo/wait_timeout": 0
+   },
+   "health_recovery": null,
+   "stop_condition": null,
+   "fails": [],
+   "passed": true
+  },
+  {
+   "label": "a-u50",
+   "users": 50,
+   "public": false,
+   "analyses": 0,
+   "t0": 1798170112.941192,
+   "t_flow_end": 1798170312.624057,
+   "t1": 1798170312.624065,
+   "t0_kst": "12:41:52",
+   "t1_kst": "12:45:12",
+   "flow": {
+    "requests": 3274,
+    "p50_ms": 166.494,
+    "p95_ms": 400.64529999999996,
+    "p99_ms": 526.10977,
+    "max_ms": 1013.956,
+    "retry_after": 0,
+    "sessions": 199,
+    "sse_held": 71,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 7,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "status0_timeout": null,
+    "status0_other": null,
+    "ok": 3274,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "by_step": {
+     "home": {
+      "p95_ms": 302.85285,
+      "med_ms": 155.541,
+      "count": 1592,
+      "ok": 1592,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "trip": {
+      "p95_ms": 225.18629999999965,
+      "med_ms": 121.179,
+      "count": 860,
+      "ok": 860,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "place_detail": {
+      "p95_ms": 432.5344,
+      "med_ms": 290.993,
+      "count": 329,
+      "ok": 329,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "photo": {
+      "p95_ms": 502.0836,
+      "med_ms": 352.65,
+      "count": 329,
+      "ok": 329,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "memo": {
+      "p95_ms": 478.395,
+      "med_ms": 320.004,
+      "count": 101,
+      "ok": 101,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "order": {
+      "p95_ms": 571.7217999999999,
+      "med_ms": 390.254,
+      "count": 35,
+      "ok": 35,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "gap": {
+      "p95_ms": 171.64894999999999,
+      "med_ms": 122.9385,
+      "count": 28,
+      "ok": 28,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     }
+    },
+    "home_by_req": {
+     "me": {
+      "count": 199,
+      "med_ms": 148.741,
+      "p95_ms": 270.0090999999998,
+      "c503": 0
+     },
+     "consent": {
+      "count": 199,
+      "med_ms": 154.117,
+      "p95_ms": 278.14959999999985,
+      "c503": 0
+     },
+     "notifications": {
+      "count": 199,
+      "med_ms": 165.858,
+      "p95_ms": 287.59979999999985,
+      "c503": 0
+     },
+     "bookmarks": {
+      "count": 199,
+      "med_ms": 164.076,
+      "p95_ms": 304.0089,
+      "c503": 0
+     },
+     "trips": {
+      "count": 199,
+      "med_ms": 206.78,
+      "p95_ms": 360.0709,
+      "c503": 0
+     },
+     "drafts": {
+      "count": 199,
+      "med_ms": 171.293,
+      "p95_ms": 323.5454999999999,
+      "c503": 0
+     },
+     "places": {
+      "count": 199,
+      "med_ms": 117.494,
+      "p95_ms": 251.36219999999992,
+      "c503": 0
+     },
+     "pending": {
+      "count": 199,
+      "med_ms": 96.463,
+      "p95_ms": 224.80269999999996,
+      "c503": 0
+     }
+    }
+   },
+   "shares": [],
+   "jobs": [],
+   "job_wait_s": 0,
+   "job_wait_capped": false,
+   "server_flow": {
+    "seconds": 199.3,
+    "samples": 91,
+    "cpu_busy_pct": 14.8,
+    "cpu_iowait_pct": 0.2,
+    "cpu_steal_pct": 6.7,
+    "java_cores": 0.134,
+    "sshd_cores": 0.017,
+    "caddy_cores": 0.001,
+    "mem_avail_min_mib": 164.8,
+    "swap_free_min_mib": 1936.0,
+    "swap_used_max_mib": 112.0,
+    "service_mem_max_mib": 447.3,
+    "java_rss_max_mib": 432.3,
+    "python_max": 0,
+    "pswpin": 71,
+    "pswpout": 455,
+    "pids": [
+     "1918866"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "server_all": {
+    "seconds": 199.3,
+    "samples": 91,
+    "cpu_busy_pct": 14.8,
+    "cpu_iowait_pct": 0.2,
+    "cpu_steal_pct": 6.7,
+    "java_cores": 0.134,
+    "sshd_cores": 0.017,
+    "caddy_cores": 0.001,
+    "mem_avail_min_mib": 164.8,
+    "swap_free_min_mib": 1936.0,
+    "swap_used_max_mib": 112.0,
+    "service_mem_max_mib": 447.3,
+    "java_rss_max_mib": 432.3,
+    "python_max": 0,
+    "pswpin": 71,
+    "pswpout": 455,
+    "pids": [
+     "1918866"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "rejected_503": {
+    "admission/interrupted": 0,
+    "admission/queue_full": 0,
+    "admission/wait_timeout": 0,
+    "heavy/gap/backfill_running": 0,
+    "heavy/gap/busy": 0,
+    "heavy/gap/executor_closed": 0,
+    "heavy/gap/wait_timeout": 0,
+    "heavy/photo/backfill_running": 0,
+    "heavy/photo/busy": 0,
+    "heavy/photo/executor_closed": 0,
+    "heavy/photo/wait_timeout": 0
+   },
+   "health_recovery": null,
+   "stop_condition": null,
+   "fails": [],
+   "passed": true
+  },
+  {
+   "label": "a-u100",
+   "users": 100,
+   "public": false,
+   "analyses": 0,
+   "t0": 1798170345.915004,
+   "t_flow_end": 1798170546.077722,
+   "t1": 1798170546.077732,
+   "t0_kst": "12:45:45",
+   "t1_kst": "12:49:06",
+   "flow": {
+    "requests": 7031,
+    "p50_ms": 180.041,
+    "p95_ms": 659.8104999999999,
+    "p99_ms": 1121.0254999999995,
+    "max_ms": 2105.991,
+    "retry_after": 0,
+    "sessions": 438,
+    "sse_held": 151,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "status0_timeout": null,
+    "status0_other": null,
+    "ok": 7031,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "by_step": {
+     "home": {
+      "p95_ms": 668.3624499999997,
+      "med_ms": 164.7775,
+      "count": 3504,
+      "ok": 3504,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "trip": {
+      "p95_ms": 524.06565,
+      "med_ms": 122.1225,
+      "count": 1850,
+      "ok": 1850,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "place_detail": {
+      "p95_ms": 743.7171499999989,
+      "med_ms": 285.1085,
+      "count": 682,
+      "ok": 682,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "photo": {
+      "p95_ms": 815.4941999999995,
+      "med_ms": 349.97299999999996,
+      "count": 682,
+      "ok": 682,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "memo": {
+      "p95_ms": 1000.6915999999993,
+      "med_ms": 314.516,
+      "count": 189,
+      "ok": 189,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "order": {
+      "p95_ms": 983.8059999999994,
+      "med_ms": 384.9365,
+      "count": 72,
+      "ok": 72,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "gap": {
+      "p95_ms": 423.40195,
+      "med_ms": 114.488,
+      "count": 52,
+      "ok": 52,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     }
+    },
+    "home_by_req": {
+     "me": {
+      "count": 438,
+      "med_ms": 149.86849999999998,
+      "p95_ms": 627.8150499999998,
+      "c503": 0
+     },
+     "consent": {
+      "count": 438,
+      "med_ms": 159.59300000000002,
+      "p95_ms": 661.1185499999998,
+      "c503": 0
+     },
+     "notifications": {
+      "count": 438,
+      "med_ms": 170.4475,
+      "p95_ms": 692.0383499999996,
+      "c503": 0
+     },
+     "bookmarks": {
+      "count": 438,
+      "med_ms": 175.22050000000002,
+      "p95_ms": 739.4225999999994,
+      "c503": 0
+     },
+     "trips": {
+      "count": 438,
+      "med_ms": 212.781,
+      "p95_ms": 807.5207499999998,
+      "c503": 0
+     },
+     "drafts": {
+      "count": 438,
+      "med_ms": 176.7775,
+      "p95_ms": 741.1809499999999,
+      "c503": 0
+     },
+     "places": {
+      "count": 438,
+      "med_ms": 115.5745,
+      "p95_ms": 515.6607499999997,
+      "c503": 0
+     },
+     "pending": {
+      "count": 438,
+      "med_ms": 113.881,
+      "p95_ms": 505.15985,
+      "c503": 0
+     }
+    }
+   },
+   "shares": [],
+   "jobs": [],
+   "job_wait_s": 0,
+   "job_wait_capped": false,
+   "server_flow": {
+    "seconds": 198.0,
+    "samples": 88,
+    "cpu_busy_pct": 29.1,
+    "cpu_iowait_pct": 0.1,
+    "cpu_steal_pct": 14.8,
+    "java_cores": 0.331,
+    "sshd_cores": 0.072,
+    "caddy_cores": 0.002,
+    "mem_avail_min_mib": 157.6,
+    "swap_free_min_mib": 1934.7,
+    "swap_used_max_mib": 113.3,
+    "service_mem_max_mib": 454.4,
+    "java_rss_max_mib": 437.3,
+    "python_max": 0,
+    "pswpin": 52,
+    "pswpout": 71,
+    "pids": [
+     "1918866"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "server_all": {
+    "seconds": 198.0,
+    "samples": 88,
+    "cpu_busy_pct": 29.1,
+    "cpu_iowait_pct": 0.1,
+    "cpu_steal_pct": 14.8,
+    "java_cores": 0.331,
+    "sshd_cores": 0.072,
+    "caddy_cores": 0.002,
+    "mem_avail_min_mib": 157.6,
+    "swap_free_min_mib": 1934.7,
+    "swap_used_max_mib": 113.3,
+    "service_mem_max_mib": 454.4,
+    "java_rss_max_mib": 437.3,
+    "python_max": 0,
+    "pswpin": 52,
+    "pswpout": 71,
+    "pids": [
+     "1918866"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "rejected_503": {
+    "admission/interrupted": 0,
+    "admission/queue_full": 0,
+    "admission/wait_timeout": 0,
+    "heavy/gap/backfill_running": 0,
+    "heavy/gap/busy": 0,
+    "heavy/gap/executor_closed": 0,
+    "heavy/gap/wait_timeout": 0,
+    "heavy/photo/backfill_running": 0,
+    "heavy/photo/busy": 0,
+    "heavy/photo/executor_closed": 0,
+    "heavy/photo/wait_timeout": 0
+   },
+   "health_recovery": null,
+   "stop_condition": null,
+   "fails": [],
+   "passed": true
+  }
+ ],
+ "stopped": null,
+ "options": {
+  "segment": "A",
+  "stages": [
+   10,
+   50,
+   100
+  ],
+  "analyses": 0,
+  "cooldown_s": 30,
+  "stage_seconds": 180,
+  "alt_ratio": 0,
+  "google_cap": 1,
+  "gemini_cap": 150,
+  "platform": "darwin"
+ },
+ "precheck_at_start": {
+  "loadtest_users": "265",
+  "loadtest_t107_users": "215",
+  "jobs_in_progress": "0",
+  "drafts_in_progress": "0",
+  "cached_place_pool": "5",
+  "gemini_today_pt": "0",
+  "google_places_month": "578",
+  "google_nearby_month": "552",
+  "place_pool_photo_any_age": "5",
+  "now_kst": "2026-12-25 12:37:50.369727"
+ },
+ "trip_place_pool": {
+  "places": 5,
+  "photo_older_30d": 0
+ },
+ "idle_before": {
+  "seconds": 4.3,
+  "samples": 3,
+  "cpu_busy_pct": 5.5,
+  "cpu_iowait_pct": 0.0,
+  "cpu_steal_pct": 3.0,
+  "java_cores": 0.017,
+  "sshd_cores": 0.0,
+  "caddy_cores": 0.0,
+  "mem_avail_min_mib": 183.0,
+  "swap_free_min_mib": 1937.5,
+  "swap_used_max_mib": 110.5,
+  "service_mem_max_mib": 440.0,
+  "java_rss_max_mib": 430.6,
+  "python_max": 0,
+  "pswpin": 0,
+  "pswpout": 0,
+  "pids": [
+   "1918866"
+  ],
+  "restarts": [
+   "0"
+  ],
+  "inactive_samples": 0
+ },
+ "gemini_live": {
+  "calls": 0,
+  "attempts": 0,
+  "c429": 0,
+  "retried": 0,
+  "failed": 0
+ },
+ "google_live": {
+  "calls": 0,
+  "attempts": 0,
+  "failed": 0
+ },
+ "max_users_passed": 100,
+ "tunnel_closed_kst": "2026-12-25 12:49:11",
+ "ended_kst": "2026-12-25 12:49:41",
+ "gemini_total": {
+  "calls": 0,
+  "attempts": 0,
+  "c429": 0,
+  "retried": 0,
+  "failed": 0
+ },
+ "google_total": {
+  "calls": 0,
+  "attempts": 0,
+  "failed": 0
+ },
+ "external_calls": [],
+ "app_log_counts": {
+  "since_epoch": 1798169821,
+  "until_epoch": 1798170581,
+  "error": 0,
+  "warn": 0,
+  "server_busy": 0,
+  "heavy_reject": 0,
+  "gemini_429": 0,
+  "http_429": 0,
+  "oom": 0
+ }
+}
