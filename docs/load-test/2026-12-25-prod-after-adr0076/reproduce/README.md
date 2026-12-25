@@ -43,7 +43,7 @@ python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\run_prod_capacity.
 python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\run_prod_capacity.py precheck --env-file <운영 DB 환경 파일>
 ```
 
-마지막 줄이 `시작해도 됨`이어야 한다. 진행 중인 분석이나 남은 테스트 계정(`loadtest%`)이 있으면 `시작하지 않음`과 이유가 나오고 멈춘다. 오늘 Gemini 사용(`gemini_today_pt`)과 이번 달 Google 사용도 함께 본다.
+마지막 줄이 `시작해도 됨`이어야 한다. 진행 중인 분석이나 남은 이번 시험 계정(`loadtest-t107`)이 있으면 `시작하지 않음`과 이유가 나오고 멈춘다. 다른 시험 계정(2026-12-09 `loadtest` 50명)은 `loadtest_users`에 함께 세어 보여 주고 경고 한 줄만 낸다. 시작은 막지 않는다. 오늘 Gemini 사용(`gemini_today_pt`)과 이번 달 Google 사용도 함께 본다.
 
 ### 2. 테스트 계정 215명과 여행 넣기
 
@@ -51,7 +51,7 @@ python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\run_prod_capacity.
 python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\run_prod_capacity.py seed --env-file <운영 DB 환경 파일>
 ```
 
-`users 215`, `place_pool`(4 이상), `trips 200`이 나와야 한다. seed도 남은 테스트 계정이나 진행 중인 분석이 있으면 넣지 않고 멈춘다.
+`users 215`, `place_pool`(4 이상), `trips 200`이 나와야 한다. seed도 남은 이번 시험 계정이나 진행 중인 분석이 있으면 넣지 않고 멈춘다.
 
 ### 3. 구간 A (웹 10 → 50 → 100명)
 
@@ -85,7 +85,7 @@ python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\run_prod_capacity.
 python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\run_prod_capacity.py run --segment C --env-file <운영 DB 환경 파일> --ssh-key <키> --ssh-host <user@운영 서버> --public-base https://<운영 서버> --private <레포 밖 임시 폴더>
 ```
 
-첫 줄은 오늘 Gemini 사용(`gemini_today_pt`)을 보려는 것이다(테스트 계정이 있어 마지막 줄은 `시작하지 않음`으로 나온다. 정상이다). `run`은 진행 중인 분석 0건과 테스트 계정 215명만 있는지 다시 본다. 흐름 180초 뒤 분석이 끝날 때까지 최대 300초 기다려 약 8분 걸린다. 결과는 `raw-c\`다.
+첫 줄은 오늘 Gemini 사용(`gemini_today_pt`)을 보려는 것이다(테스트 계정이 있어 마지막 줄은 `시작하지 않음`으로 나온다. 정상이다). `run`은 진행 중인 분석 0건과 이번 시험 계정이 215명인지 다시 본다. 흐름 180초 뒤 분석이 끝날 때까지 최대 300초 기다려 약 8분 걸린다. 결과는 `raw-c\`다.
 
 ### 7. 정리와 확인
 
@@ -97,7 +97,7 @@ python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\run_prod_capacity.
 ```
 
 - `cleanup`은 `remaining_loadtest_t107_users 0`으로 끝나야 한다.
-- `verify-cleanup`은 읽기 전용 쿼리(`sql\verify_cleanup.sql`)로 남은 테스트 계정, 제목이 `lt107-trip`인 여행과 그 장소, 사용자가 없는 여행 멤버·분석 작업을 센다. 마지막 줄이 `지워짐(모두 0)`이어야 한다. `api_call_logs`는 사용량 기록이라 남긴다.
+- `verify-cleanup`은 읽기 전용 쿼리(`sql\verify_cleanup.sql`)로 남은 테스트 계정, 제목이 `lt107-trip`인 여행과 그 장소, 사용자가 없는 여행 멤버·분석 작업을 센다. 마지막 줄이 `지워짐(모두 0)`이어야 한다. `loadtest_users`는 다른 시험 계정까지 세므로 보여 주기만 하고 판정에서 뺀다. `api_call_logs`는 사용량 기록이라 남긴다.
 - 토큰 파일은 `run`이 끝날 때 지운다. `<레포 밖 임시 폴더>`가 비었는지 본다.
 
 ## 멈추기

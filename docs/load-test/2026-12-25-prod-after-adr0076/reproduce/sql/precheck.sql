@@ -1,5 +1,6 @@
 -- 시작 전 확인(읽기 전용): 남은 테스트 계정, 진행 중 작업, 사진·요약 캐시가 있는 장소 수, 오늘 외부 호출
 -- 12월 15일 precheck.sql에서 테스트 계정 키 이름만 loadtest-t107로 바꿨다.
+-- loadtest_users는 전체 시험 계정 수로 보여 주기만 한다. 시작 판단은 loadtest_t107_users로 한다.
 select 'loadtest_users' as k, count(*)::text as v from users where provider like 'loadtest%'
 union all select 'loadtest_t107_users', count(*)::text from users where provider = 'loadtest-t107'
 union all select 'jobs_in_progress', count(*)::text from processing_jobs where status in ('PENDING','PROCESSING')

@@ -57,10 +57,18 @@ check('Google 상한은 1', r.GOOGLE_MAX_CALLS == 1 and r.ALT_RATIO == 0)
 ready = {'jobs_in_progress': '0', 'loadtest_users': '0', 'loadtest_t107_users': '0', 'cached_place_pool': '4'}
 check('시드 전: 계정 0·분석 0·장소 4면 시작', r.precheck_verdict(ready, seeded=False) == [])
 check('시드 전: 진행 중 분석 1이면 시작 안 함', r.precheck_verdict({**ready, 'jobs_in_progress': '1'}, seeded=False))
-check('시드 전: 남은 테스트 계정이 있으면 시작 안 함', r.precheck_verdict({**ready, 'loadtest_users': '115'}, seeded=False))
+left_old = {**ready, 'loadtest_users': '50'}
+check('시드 전: 다른 시험 계정 50·t107 0이면 시작', r.precheck_verdict(left_old, seeded=False) == [])
+check('시드 전: 다른 시험 계정 50이면 경고 한 줄', len(r.precheck_warnings(left_old)) == 1 and '50명' in r.precheck_warnings(left_old)[0])
+check('시드 전: 다른 시험 계정이 없으면 경고 없음', r.precheck_warnings(ready) == [])
+check('시드 전: 남은 t107 계정이 있으면 시작 안 함', r.precheck_verdict({**left_old, 'loadtest_users': '51', 'loadtest_t107_users': '1'}, seeded=False))
 seeded = {**ready, 'loadtest_users': '215', 'loadtest_t107_users': '215'}
 check('run 시작: 시드 215명이면 시작', r.precheck_verdict(seeded, seeded=True) == [])
-check('run 시작: 다른 테스트 계정이 섞이면 시작 안 함', r.precheck_verdict({**seeded, 'loadtest_users': '330'}, seeded=True))
+check('run 시작: 다른 시험 계정 50이 남아 있어도 t107 215면 시작', r.precheck_verdict({**seeded, 'loadtest_users': '265'}, seeded=True) == [])
+check('run 시작: t107이 215가 아니면 시작 안 함', r.precheck_verdict({**seeded, 'loadtest_users': '264', 'loadtest_t107_users': '214'}, seeded=True))
+check('verify-cleanup은 전체 시험 계정 수를 판정에서 뺀다', 'loadtest_users' in r.VERIFY_CLEANUP_SHOW_ONLY
+      and 'loadtest_t107_users' not in r.VERIFY_CLEANUP_SHOW_ONLY)
+check('seed SQL은 이번 시험 계정만 검사', "provider = 'loadtest-t107') then raise" in r.prod_db.seed_sql() and "like 'loadtest%'" not in r.prod_db.seed_sql())
 check('run 시작: 장소 3곳이면 시작 안 함', r.precheck_verdict({**seeded, 'cached_place_pool': '3'}, seeded=True))
 # 버틴다 기준
 row = {'flow': flow(), 'server_all': {'pids': ['1'], 'restarts': ['0']}, 'shares': [], 'jobs': [], 'job_wait_capped': False, 'analyses': 0}

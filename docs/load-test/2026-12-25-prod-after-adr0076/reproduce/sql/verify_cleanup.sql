@@ -1,4 +1,5 @@
 -- cleanup 뒤 확인(읽기 전용): 테스트 계정과 그 계정에 딸린 행이 모두 0이어야 한다.
+-- loadtest_users는 다른 시험 계정까지 세므로 보여 주기만 한다(판정에서 뺀다).
 -- 사용자를 지우면 user_id로는 더 찾을 수 없으므로, 테스트가 남기는 이름(여행 제목 lt107-trip)으로도 본다.
 select 'loadtest_users' as k, count(*)::text as v from users where provider like 'loadtest%'
 union all select 'loadtest_t107_users', count(*)::text from users where provider = 'loadtest-t107'

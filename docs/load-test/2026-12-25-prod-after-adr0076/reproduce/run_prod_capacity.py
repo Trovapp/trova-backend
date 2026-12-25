@@ -175,17 +175,27 @@ def is_app_down(reason):
 
 
 def precheck_verdict(pre, seeded):
-    """시작 조건. seeded=False(시드 전): 남은 테스트 계정 0. seeded=True(run 시작): 이번 시드 215명만 있어야 한다."""
+    """시작 조건. seeded=False(시드 전): 이번 시험 계정(loadtest-t107) 0. seeded=True(run 시작): loadtest-t107이 215명이어야 한다.
+    다른 시험 계정(provider loadtest 등)은 12월 15일 도구처럼 시작을 막지 않는다. precheck_warnings가 알린다."""
     fails = []
     if pre.get('jobs_in_progress') != '0':
         fails.append(f'진행 중인 분석 {pre.get("jobs_in_progress")}건')
-    lt, lt107 = int(pre.get('loadtest_users') or -1), int(pre.get('loadtest_t107_users') or -1)
+    lt107 = int(pre.get('loadtest_t107_users') or -1)
     want = FLOW_USERS + SHARE_USERS if seeded else 0
-    if lt != want or lt107 != want:
-        fails.append(f'테스트 계정 {lt}명(그중 t107 {lt107}명), {want}명이어야 함' + ('' if seeded else '(먼저 cleanup)'))
+    if lt107 != want:
+        fails.append(f't107 테스트 계정 {lt107}명, {want}명이어야 함' + ('' if seeded else '(먼저 cleanup)'))
     if int(pre.get('cached_place_pool') or 0) < prod_db.MIN_PLACE_POOL:
         fails.append(f'캐시 있는 장소 {pre.get("cached_place_pool")}곳 < {prod_db.MIN_PLACE_POOL}')
     return fails
+
+
+VERIFY_CLEANUP_SHOW_ONLY = ('now_kst', 'jobs_in_progress', 'loadtest_users')
+
+
+def precheck_warnings(pre):
+    """시작은 막지 않는 알림. 이번 시험 계정이 아닌 테스트 계정이 남아 있으면 한 줄 낸다."""
+    other = int(pre.get('loadtest_users') or 0) - int(pre.get('loadtest_t107_users') or 0)
+    return [f'경고: 다른 시험 테스트 계정 {other}명이 남아 있음(지우지 않고 시작함)'] if other > 0 else []
 
 
 def judge(row):
@@ -801,6 +811,8 @@ class Run:
             self.meta['gate_b'] = check_gate_b(self.a)  # main에서 이미 통과했다. 기록만 남긴다
         pre = precheck_values(self.a.env_file)
         self.meta['precheck_at_start'] = pre
+        for w in precheck_warnings(pre):
+            log(w)
         fails = precheck_verdict(pre, seeded=True)
         if fails:  # 결과 폴더에 meta.json을 남기지 않는다(고친 뒤 같은 --out으로 다시 돌릴 수 있게)
             raise RuntimeError('시작 조건 아님: ' + '; '.join(fails))
@@ -1079,6 +1091,8 @@ def main():
         pre = precheck_values(a.env_file)
         for k, v in pre.items():
             print(f'{k} | {v}')
+        for w in precheck_warnings(pre):
+            print(w)
         fails = precheck_verdict(pre, seeded=False)
         print('시작해도 됨' if not fails else '시작하지 않음: ' + '; '.join(fails))
         return 0 if not fails else 1
@@ -1086,7 +1100,8 @@ def main():
         rows = query(a.env_file, (HERE / 'sql' / 'verify_cleanup.sql').read_text(encoding='utf-8'))
         for r in rows:
             print(' | '.join(r))
-        left = {r[0]: r[1] for r in rows if r[0] not in ('now_kst', 'jobs_in_progress')}
+        # loadtest_users는 다른 시험 계정(2026-12-09 loadtest 50명)까지 세므로 보여 주기만 하고 판정에서 뺀다.
+        left = {r[0]: r[1] for r in rows if r[0] not in VERIFY_CLEANUP_SHOW_ONLY}
         ok = all(v == '0' for v in left.values())
         print('지워짐(모두 0)' if ok else '남은 행 있음')
         return 0 if ok else 1

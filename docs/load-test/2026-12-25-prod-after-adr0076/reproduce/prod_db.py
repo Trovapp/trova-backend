@@ -5,7 +5,8 @@
 - Windows 노트북에서 돈다: psql 위치를 Windows 설치 경로에서도 찾고, SQL은 UTF-8 바이트로 넘기고 출력도 UTF-8로 읽는다.
 - 흐름 사용자 100명 → 200명(구간 B 200명이 사용자마다 다른 계정을 쓰게). 공유 사용자 15명은 그대로(번호 201~215).
 - provider를 loadtest-t91 → loadtest-t107로 바꿨다(12월 15일 측정과 섞이지 않게). 만드는 방법(여행 3일, 캐시 있는 장소만)은 같다.
-- seed는 남은 테스트 계정(loadtest%)이나 진행 중인 분석이 있으면 넣지 않고 멈춘다.
+- seed는 이번 시험 계정(loadtest-t107)이 남아 있거나 진행 중인 분석이 있으면 넣지 않고 멈춘다.
+  다른 시험 계정(2026-12-09 provider loadtest 50명 등)은 12월 15일 도구처럼 막지 않는다.
 
 usage: python prod_db.py <mode> <운영 DB 환경 파일>
   ro       표준 입력 SQL을 읽기 전용 트랜잭션으로 실행(monitoring/prod_readonly_psql.py와 같은 감싸기)
@@ -78,7 +79,7 @@ N_FROM = len(PREFIX) + 1
 
 SEED = f"""
 do $check$ begin
-  if exists (select 1 from users where provider like 'loadtest%') then raise exception 'loadtest users already exist'; end if;
+  if exists (select 1 from users where {LT}) then raise exception '{PROVIDER} users already exist'; end if;
   if exists (select 1 from processing_jobs where status in ('PENDING','PROCESSING')) then raise exception 'analysis jobs in progress'; end if;
 end $check$;
 insert into users (provider, provider_user_id, nickname, created_at)
