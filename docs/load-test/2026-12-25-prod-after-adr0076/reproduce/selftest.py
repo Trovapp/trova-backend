@@ -69,6 +69,8 @@ check('run 시작: t107이 215가 아니면 시작 안 함', r.precheck_verdict(
 check('verify-cleanup은 전체 시험 계정 수를 판정에서 뺀다', 'loadtest_users' in r.VERIFY_CLEANUP_SHOW_ONLY
       and 'loadtest_t107_users' not in r.VERIFY_CLEANUP_SHOW_ONLY)
 check('seed SQL은 이번 시험 계정만 검사', "provider = 'loadtest-t107') then raise" in r.prod_db.seed_sql() and "like 'loadtest%'" not in r.prod_db.seed_sql())
+check('cleanup SQL은 이번 시험 계정만 지움', "where provider = 'loadtest-t107'" in r.prod_db.CLEANUP
+      and 'like' not in r.prod_db.CLEANUP.lower() and r.prod_db.CLEANUP.count('provider') == 2)
 check('run 시작: 장소 3곳이면 시작 안 함', r.precheck_verdict({**seeded, 'cached_place_pool': '3'}, seeded=True))
 # 버틴다 기준
 row = {'flow': flow(), 'server_all': {'pids': ['1'], 'restarts': ['0']}, 'shares': [], 'jobs': [], 'job_wait_capped': False, 'analyses': 0}
@@ -134,6 +136,37 @@ if (r.BASELINE / 'server-samples.jsonl').exists():
         print(f'  {lab}: 요청별 홈 값 {"있음" if r.home_values(mm) else "없음"}, 홈 묶음 중앙값 {r.metric_val(mm, "lat_home", "med")}ms'
               f' p95 {r.metric_val(mm, "lat_home", "p(95)")}ms')
     check('12월 15일 2차 최저를 계산함', mn is not None)
+
+# 12월 9일 시험 계정 정리(cleanup_loadtest_1209.py): 범위는 provider = 'loadtest' 정확 일치만
+import re  # noqa: E402
+import cleanup_loadtest_1209 as c9  # noqa: E402
+
+c9_sqls = {'preview': c9.preview_sql(), 'cleanup': c9.cleanup_sql(), 'verify': c9.verify_sql()}
+for name, sql in c9_sqls.items():
+    providers = re.findall(r"provider\s*(?:=|<>|!=|like|ilike|in|~|similar)\s*[^\s;)]+", sql, re.IGNORECASE)
+    check(f'1209 {name}: provider 조건은 모두 정확 일치', providers and all(p == "provider = 'loadtest'" for p in providers))
+    check(f'1209 {name}: like·loadtest%·loadtest- 없음', not re.search(r'\blike\b', sql, re.IGNORECASE)
+          and 'loadtest%' not in sql and 'loadtest-' not in sql)
+check('1209 preview는 읽기 전용 검사를 통과', c9.check_sql(c9_sqls['preview']) is None)
+check('1209 verify는 읽기 전용 검사를 통과', c9.check_sql(c9_sqls['verify']) is None)
+check('1209 cleanup은 멈춤 조건마다 되돌림', all(f"raise exception 'loadtest stop: {k}'" in c9_sqls['cleanup'] for k, _ in c9.BLOCKERS)
+      and "raise exception 'loadtest users not as expected'" in c9_sqls['cleanup'])
+order = [t for t, _ in c9.DELETES]
+check('1209 지우는 순서: 참조하는 쪽이 먼저', order[-1] == 'users'
+      and order.index('trip_places') < order.index('itineraries') < order.index('trips')
+      and order.index('notifications') < order.index('itineraries') and order.index('trip_members') < order.index('trips')
+      and order.index('trip_replan_jobs') < order.index('trips') and order.index('draft_replay_keys') < order.index('trip_drafts')
+      and order.index('bookmarks') < order.index('bookmark_folders')
+      and order.index('saved_places') < order.index('processing_jobs') and order.index('video_analysis_results') < order.index('processing_jobs'))
+check('1209 preview는 지우는 표마다 센다', all(f"'delete_{t}'" in c9_sqls['preview'] for t in order))
+ok_rows = {**{f'guard_{k}_ok': '1' for k, _ in c9.GUARDS}, **{f'block_{k}': '0' for k, _ in c9.BLOCKERS}}
+check('1209 판정: 기대값이면 정리해도 됨', c9.preview_verdict(ok_rows) == [])
+check('1209 판정: 실제 사용자가 섞인 여행 1개면 멈춤', c9.preview_verdict({**ok_rows, 'block_trips_with_real_member': '1'}))
+check('1209 판정: 사용자 수가 50이 아니면 멈춤', c9.preview_verdict({**ok_rows, 'guard_users_ok': '0'}))
+check('1209 판정: 값을 못 읽으면 멈춤', c9.preview_verdict({}))
+check('1209 verify: 모두 0이면 지워짐', c9.verify_verdict(c9.parse('\n'.join(
+    f'{k}|0' for k in ['loadtest_users', 'orphan_itineraries', 'orphan_trip_places'] + [f'orphan_{t}' for t in c9.USER_TABLES]))) == [])
+check('1209 verify: 시험 계정 1명이 남으면 남음', c9.verify_verdict({'loadtest_users': '1'}))
 
 bad = [n for n, ok in checks if not ok]
 print(f'\n{len(checks) - len(bad)}/{len(checks)} 통과' + (': 실패 ' + ', '.join(bad) if bad else ''))

@@ -100,6 +100,21 @@ python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\run_prod_capacity.
 - `verify-cleanup`은 읽기 전용 쿼리(`sql\verify_cleanup.sql`)로 남은 테스트 계정, 제목이 `lt107-trip`인 여행과 그 장소, 사용자가 없는 여행 멤버·분석 작업을 센다. 마지막 줄이 `지워짐(모두 0)`이어야 한다. `loadtest_users`는 다른 시험 계정까지 세므로 보여 주기만 하고 판정에서 뺀다. `api_call_logs`는 사용량 기록이라 남긴다.
 - 토큰 파일은 `run`이 끝날 때 지운다. `<레포 밖 임시 폴더>`가 비었는지 본다.
 
+### 8. 12월 9일 시험 계정 정리 (측정과 무관한 사후 정리)
+
+2026-12-09에 만든 provider `loadtest` 사용자 50명과 그들이 멤버인 여행 100개를 지운다. 범위는 provider가 정확히 `loadtest`인 사용자와 딸린 행뿐이다(`loadtest-t91`, `loadtest-t107`은 건드리지 않는다). 운영 DB에 닿으므로 매니저만 친다.
+
+```powershell
+python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\cleanup_loadtest_1209.py preview <운영 DB 환경 파일>
+python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\cleanup_loadtest_1209.py cleanup <운영 DB 환경 파일>
+python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\cleanup_loadtest_1209.py verify <운영 DB 환경 파일>
+```
+
+- `preview`(읽기 전용): `guard_users_ok 1`, `guard_trips_ok 1`(사용자 50명, 여행 100개), `block_*`가 모두 0이고 마지막 줄이 `정리해도 됨`이어야 한다. `delete_<표>`는 그 표에서 지워질 행 수다. `block_*`는 실제 사용자가 멤버·소유자인 여행, 실제 사용자의 알림·재구성·초안이 그 여행을 참조하는 경우, 시험 계정의 작업·저장 장소를 실제 사용자 행이 참조하는 경우, 12월 9일이 아닌 날 만든 `loadtest` 계정, 분석 ID가 있는 분석 동의다. 하나라도 0이 아니면 `멈춤:`과 이유가 나오고 아무것도 지우지 않는다.
+- `cleanup`: 미리보기를 다시 돌려 통과일 때만 한 트랜잭션으로 지운다. DB 안에서도 같은 조건을 다시 보고 아니면 전부 되돌린다. `remaining_loadtest_users 0`으로 끝나야 한다.
+- `verify`(읽기 전용): 남은 `loadtest` 사용자와, 사용자·여행·일정이 없어진 행을 표마다 센다. 마지막 줄이 `지워짐(모두 0)`이어야 한다.
+- 지우는 순서(참조하는 쪽 → 참조되는 쪽, `prod_db.py` CLEANUP과 같은 방식): notifications → user_preference_signals → user_preferences → trip_replan_jobs → draft_replay_keys → trip_drafts → deferred_draft_requests → trip_places → itineraries → trip_activity → trip_share_links → trip_members → trips → bookmarks → bookmark_folders → saved_places → video_analysis_results → processing_jobs → user_consents → analytics_consents → share_keys → push_subscriptions → expo_push_tokens → users. `api_call_logs`·`admin_action_logs`는 사용량·감사 기록이라 남긴다.
+
 ## 멈추기
 
 - 측정 중 `Ctrl-C`: k6(다른 프로세스 묶음)를 끄고, 터널을 닫고, 토큰 파일을 지운 뒤 그때까지의 `meta.json`을 남긴다.
@@ -112,7 +127,8 @@ python docs\load-test\2026-12-25-prod-after-adr0076\reproduce\run_prod_capacity.
 | `run_prod_capacity.py` | 토큰(서버 안에서 생성), 터널, 서버 샘플러(2초), 구간 A·B·C 실행·판정·즉시 중단, 503 사유 카운터, 로그 수집, 표 |
 | `prod_db.py` | 운영 DB: psql 찾기(Windows), 읽기 전용 조회 감싸기, 테스트 계정 seed·ids·cleanup(`provider='loadtest-t107'`만) |
 | `flow.js` | 12월 15일 `flow.js`에 홈 요청별 기록과 상태 0 나누기만 더한 것(요청·비율·시간은 그대로) |
-| `selftest.py` | 운영에 닿지 않는 확인(가짜 값) |
+| `cleanup_loadtest_1209.py` | 12월 9일 시험 계정(provider `loadtest` 정확 일치) 미리보기·정리·확인 |
+| `selftest.py` | 운영에 닿지 않는 확인(가짜 값, 정리 SQL 범위 검사 포함) |
 | `sql/precheck.sql` | 시작 전 확인 쿼리 |
 | `sql/verify_cleanup.sql` | 정리 뒤 확인 쿼리 |
 
