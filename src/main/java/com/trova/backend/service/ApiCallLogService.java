@@ -3,6 +3,7 @@ package com.trova.backend.service;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.trova.backend.entity.ApiCallLog;
+import com.trova.backend.limits.GeminiDailyBudget;
 import com.trova.backend.shipandping.RequestIoTime;
 import com.trova.backend.repository.ApiCallLogJdbcRepository;
 import com.trova.backend.repository.ApiCallLogRepository;
@@ -12,6 +13,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -41,6 +43,8 @@ public class ApiCallLogService {
     private final ApiCallLogJdbcRepository apiCallLogJdbcRepository;
     private final MeterRegistry meterRegistry;
     private final ApiCallLogSeparateWriter separateWriter;
+    // 파이썬이 이미 보낸 Gemini 생성 호출을 서버 전체 하루 몫에 더한다(ADR 0079). null이면 더하지 않는다(단위 테스트).
+    private final GeminiDailyBudget geminiBudget;
 
     public ApiCallLogService(
             ApiCallLogRepository apiCallLogRepository,
@@ -48,10 +52,22 @@ public class ApiCallLogService {
             MeterRegistry meterRegistry,
             ApiCallLogSeparateWriter separateWriter
     ) {
+        this(apiCallLogRepository, apiCallLogJdbcRepository, meterRegistry, separateWriter, null);
+    }
+
+    @Autowired
+    public ApiCallLogService(
+            ApiCallLogRepository apiCallLogRepository,
+            ApiCallLogJdbcRepository apiCallLogJdbcRepository,
+            MeterRegistry meterRegistry,
+            ApiCallLogSeparateWriter separateWriter,
+            GeminiDailyBudget geminiBudget
+    ) {
         this.apiCallLogRepository = apiCallLogRepository;
         this.apiCallLogJdbcRepository = apiCallLogJdbcRepository;
         this.meterRegistry = meterRegistry;
         this.separateWriter = separateWriter;
+        this.geminiBudget = geminiBudget;
     }
 
     /**
@@ -210,6 +226,7 @@ public class ApiCallLogService {
             return;
         }
 
+        int geminiAttempts = 0;
         for (String line : stderrContent.split("\\R")) {
             if (!line.startsWith(MARKER_PREFIX)) {
                 continue;
@@ -218,12 +235,22 @@ public class ApiCallLogService {
             String json = line.substring(MARKER_PREFIX.length());
             try {
                 LogLinePayload payload = MAPPER.readValue(json, LogLinePayload.class);
+                if ("gemini".equals(payload.provider())) {
+                    geminiAttempts += payload.attempts() == null ? 1 : Math.max(1, payload.attempts());
+                }
                 record(
                         payload.provider(), payload.operation(), jobId, payload.latencyMs(), payload.success(),
                         payload.errorMessage(), payload.promptTokens(), payload.responseTokens(), payload.totalTokens(),
                         payload.attempts(), payload.waitedMs(), payload.tokenDetail());
             } catch (Exception e) {
                 log.warn("API 호출 로그 줄 파싱 실패, 건너뜁니다: {}", json, e);
+            }
+        }
+        if (geminiBudget != null && geminiAttempts > 0) {
+            try {
+                geminiBudget.recordAnalysis(geminiAttempts);
+            } catch (Exception e) {
+                log.warn("Gemini 하루 몫에 파이프라인 호출 {}회를 더하지 못함", geminiAttempts, e);
             }
         }
     }

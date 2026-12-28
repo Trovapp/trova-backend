@@ -8,6 +8,7 @@ import com.trova.backend.recommendation.AlternativeCandidate;
 import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.repository.ItineraryRepository;
+import com.trova.backend.service.AiUsageLimits;
 import com.trova.backend.service.ApiCallLogService;
 import com.trova.backend.service.CurrentUserService;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -75,7 +76,7 @@ class ConversationStreamContractTest {
         }).when(service).sendMessage(any(), any(), anyString(), any());
         streams = new ConversationStreams(service, meters, 3, 256);
         mvc = MockMvcBuilders.standaloneSetup(new ConversationController(users, sessions, service,
-                mock(TripPlaceRepository.class), trips, mock(ItineraryRepository.class), streams))
+                mock(TripPlaceRepository.class), trips, mock(ItineraryRepository.class), streams, mock(AiUsageLimits.class)))
                 .addFilters(new ConversationSseMvc()).build();
         state = sessions.create("s", 1L, 10L, 100L, null, null);
     }
@@ -276,7 +277,7 @@ class ConversationStreamContractTest {
         CurrentUserService users = mock(CurrentUserService.class);
         when(users.resolve(any())).thenReturn(user);
         mvc = MockMvcBuilders.standaloneSetup(new ConversationController(users, sessions, service,
-                mock(TripPlaceRepository.class), trips, mock(ItineraryRepository.class), streams))
+                mock(TripPlaceRepository.class), trips, mock(ItineraryRepository.class), streams, mock(AiUsageLimits.class)))
                 .addFilters(new ConversationSseMvc()).build();
         when(gemini.sendMessage(any(), any(), any())).thenReturn(new GeminiChatClient.ChatResult(null, "완료"));
         finish(stream());

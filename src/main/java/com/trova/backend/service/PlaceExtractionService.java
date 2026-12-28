@@ -7,6 +7,8 @@ import com.trova.backend.geocoding.KakaoGeocodingService;
 import com.trova.backend.geocoding.KakaoKeywordSearchResponse;
 import com.trova.backend.pipeline.AnalysisQualityMetrics;
 import com.trova.backend.pipeline.ExtractedPlace;
+import com.trova.backend.limits.GeminiDailyBudget;
+import com.trova.backend.pipeline.PipelineException;
 import com.trova.backend.pipeline.PipelineOutput;
 import com.trova.backend.pipeline.PipelineRunner;
 import com.trova.backend.pipeline.PipelineStageMetrics;
@@ -68,6 +70,8 @@ public class PlaceExtractionService {
     private final AnalysisReuseService analysisReuse;
     // 분석 품질 지표(T89). null이면 남기지 않는다(단위 테스트).
     private final AnalysisQualityMetrics qualityMetrics;
+    // 서버 전체 Gemini 하루 몫(ADR 0079). 분석은 전체 상한까지 쓴다. null이면 확인하지 않는다(단위 테스트).
+    private final GeminiDailyBudget geminiBudget;
 
     /** 재사용 없이(작업마다 분석) — 재사용과 상관없는 단위 테스트용. */
     PlaceExtractionService(
@@ -83,7 +87,8 @@ public class PlaceExtractionService {
             QueueWaitMetrics queueWaitMetrics
     ) {
         this(lifecycleService, pipelineRunner, kakaoGeocodingService, placeSelectionRunner, placeVerificationRunner,
-                foundPlaceNameStore, autoDraftService, geocodingTaskExecutor, stageMetrics, queueWaitMetrics, null, null);
+                foundPlaceNameStore, autoDraftService, geocodingTaskExecutor, stageMetrics, queueWaitMetrics, null, null,
+                null);
     }
 
     /** 재사용 없이, 품질 지표(T89)를 보는 단위 테스트용. */
@@ -102,7 +107,7 @@ public class PlaceExtractionService {
     ) {
         this(lifecycleService, pipelineRunner, kakaoGeocodingService, placeSelectionRunner, placeVerificationRunner,
                 foundPlaceNameStore, autoDraftService, geocodingTaskExecutor, stageMetrics, queueWaitMetrics, null,
-                qualityMetrics);
+                qualityMetrics, null);
     }
 
     @Autowired
@@ -118,8 +123,10 @@ public class PlaceExtractionService {
             PipelineStageMetrics stageMetrics,
             QueueWaitMetrics queueWaitMetrics,
             AnalysisReuseService analysisReuse,
-            AnalysisQualityMetrics qualityMetrics
+            AnalysisQualityMetrics qualityMetrics,
+            GeminiDailyBudget geminiBudget
     ) {
+        this.geminiBudget = geminiBudget;
         this.qualityMetrics = qualityMetrics;
         this.analysisReuse = analysisReuse;
         this.lifecycleService = lifecycleService;
@@ -239,6 +246,10 @@ public class PlaceExtractionService {
                 log.info("ProcessingJob {} 파이프라인 시작({}, 대기 {}ms): {}", jobId, path.tag(), waitMs, sourceUrl);
             }
 
+            if (geminiBudget != null && !geminiBudget.analysisHasRoom()) {
+                // 오늘 몫을 다 썼으면 영상을 받기 전에 멈춘다. 구글 하루 한도 소진(#63)과 같은 문구로 끝나게 표식을 붙인다.
+                throw new PipelineException(PipelineRunner.DAILY_QUOTA_MARKER + " 서버 하루 상한 도달");
+            }
             timing.stage(ProcessingStage.EXTRACTING);
             lifecycleService.updateStage(jobId, ProcessingStage.EXTRACTING);
             // 분석이 끝나기 전에 제목·찾은 장소 이름을 앱에 보여줄 수 있게 바로 반영한다(#51).
@@ -353,6 +364,10 @@ public class PlaceExtractionService {
             // 다시 해도 같은 실패면 합류해 기다리던 작업도 같은 문구로 끝낸다(#601). 하루 한도·속도 제한·시간 초과는 일시적이라 넣지 않는다.
             String terminal = null;
             if (message.contains(PipelineRunner.DAILY_QUOTA_MARKER)) {
+                if (geminiBudget != null) {
+                    // 구글이 소진을 알려 왔으면 남은 몫을 0으로 만들어 부가 기능과 다음 분석도 헛되이 부르지 않게 한다.
+                    geminiBudget.markExhausted();
+                }
                 lifecycleService.markAnalysisFailed(jobId, ProcessingJob.AI_QUOTA_MESSAGE);
             } else if (message.contains(PipelineRunner.SOURCE_RATE_LIMIT_MARKER)) {
                 // 인스타 속도 제한도 원인을 알려야 사용자가 무작정 다시 누르지 않는다(#65).

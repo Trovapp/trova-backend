@@ -1,0 +1,144 @@
+package com.trova.backend.service;
+
+import com.trova.backend.limits.GeminiDailyBudget;
+import com.trova.backend.limits.UsageCounter;
+import com.trova.backend.repository.PhotoApiUsageRepository;
+import com.trova.backend.service.DailyQuotaService.QuotaExceededException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+@SpringBootTest
+class AiUsageLimitsTest {
+
+    @Autowired
+    private PhotoApiUsageRepository usageRepository;
+
+    @Autowired
+    private UsageCounter counter;
+
+    private final GeminiDailyBudget budget = mock(GeminiDailyBudget.class);
+
+    @BeforeEach
+    void clean() {
+        usageRepository.deleteAll();
+        when(budget.extraHasRoom()).thenReturn(true);
+    }
+
+    private AiUsageLimits limits(int chatTurns, int drafts, String instant) {
+        return new AiUsageLimits(counter, budget, chatTurns, drafts, Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
+    }
+
+    @Test
+    void 대화는_딱_상한까지_쓰고_하나_넘으면_429_문장으로_막는다() {
+        AiUsageLimits limits = limits(3, 5, "2026-12-28T03:00:00Z");
+        limits.consumeChatTurn(1L);
+        limits.consumeChatTurn(1L);
+        limits.consumeChatTurn(1L);
+
+        assertThatThrownBy(() -> limits.consumeChatTurn(1L))
+                .isInstanceOf(QuotaExceededException.class)
+                .hasMessage("오늘 AI 대화를 3번 모두 사용했어요. 내일 다시 시도해주세요.");
+        // 다른 사용자는 따로 센다.
+        limits.consumeChatTurn(2L);
+    }
+
+    @Test
+    void 초안도_사용자별로_하루_상한을_센다() {
+        AiUsageLimits limits = limits(20, 2, "2026-12-28T03:00:00Z");
+        limits.consumeDraft(1L);
+        limits.consumeDraft(1L);
+
+        assertThatThrownBy(() -> limits.consumeDraft(1L))
+                .isInstanceOf(QuotaExceededException.class)
+                .hasMessage("오늘 일정 만들기를 2번 모두 사용했어요. 내일 다시 시도해주세요.");
+        // 대화 횟수와는 따로다.
+        limits.consumeChatTurn(1L);
+    }
+
+    @Test
+    void 한국_자정이_지나면_다시_쓸_수_있다() {
+        // UTC 14:59는 한국 23:59, 15:00은 다음 날 0시다.
+        limits(1, 1, "2026-12-28T14:59:00Z").consumeChatTurn(1L);
+        assertThatThrownBy(() -> limits(1, 1, "2026-12-28T14:59:30Z").consumeChatTurn(1L))
+                .isInstanceOf(QuotaExceededException.class);
+
+        limits(1, 1, "2026-12-28T15:00:00Z").consumeChatTurn(1L);
+    }
+
+    @Test
+    void 서버_몫이_바닥나면_사용자_횟수를_깎지_않고_다시_차는_시각을_알려_준다() {
+        when(budget.extraHasRoom()).thenReturn(false);
+        // 한국 12시: Gemini는 오늘 17시에 다시 찬다.
+        AiUsageLimits noon = limits(3, 5, "2026-12-28T03:00:00Z");
+        assertThatThrownBy(() -> noon.consumeChatTurn(1L))
+                .isInstanceOf(QuotaExceededException.class)
+                .hasMessage("오늘 AI 사용량이 모두 찼어요. 오늘 오후 5시 뒤에 다시 시도해주세요.");
+        // 한국 20시: 다음은 내일 17시다.
+        assertThatThrownBy(() -> limits(3, 5, "2026-12-28T11:00:00Z").consumeDraft(1L))
+                .hasMessage("오늘 AI 사용량이 모두 찼어요. 내일 오후 5시 뒤에 다시 시도해주세요.");
+        // 태평양 서머타임에는 16시에 찬다.
+        assertThatThrownBy(() -> limits(3, 5, "2026-07-01T03:00:00Z").consumeDraft(1L))
+                .hasMessage("오늘 AI 사용량이 모두 찼어요. 오늘 오후 4시 뒤에 다시 시도해주세요.");
+
+        assertThat(usageRepository.count()).isZero();
+    }
+
+    @Test
+    void 사용자_문장에는_대시를_쓰지_않는다() {
+        when(budget.extraHasRoom()).thenReturn(false);
+        String message = limits(1, 1, "2026-12-28T03:00:00Z").serverBusyMessage();
+        assertThat(message).doesNotContain("-", "—", "–");
+    }
+
+    @Test
+    void 같은_사용자가_동시에_보내도_상한을_넘지_않는다() throws Exception {
+        AiUsageLimits limits = limits(7, 5, "2026-12-28T03:00:00Z");
+        int threads = 30;
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Boolean>> results = new ArrayList<>();
+        try {
+            for (int i = 0; i < threads; i++) {
+                Callable<Boolean> task = () -> {
+                    start.await();
+                    try {
+                        limits.consumeChatTurn(9L);
+                        return true;
+                    } catch (QuotaExceededException e) {
+                        return false;
+                    }
+                };
+                results.add(pool.submit(task));
+            }
+            start.countDown();
+            int granted = 0;
+            for (Future<Boolean> result : results) {
+                if (result.get()) {
+                    granted++;
+                }
+            }
+            assertThat(granted).isEqualTo(7);
+            assertThat(counter.used("chat-u:2026-12-28:9")).isEqualTo(7);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+}

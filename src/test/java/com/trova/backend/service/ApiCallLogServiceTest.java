@@ -1,6 +1,7 @@
 package com.trova.backend.service;
 
 import com.trova.backend.entity.ApiCallLog;
+import com.trova.backend.limits.GeminiDailyBudget;
 import com.trova.backend.repository.ApiCallLogJdbcRepository;
 import com.trova.backend.repository.ApiCallLogRepository;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -39,6 +40,22 @@ class ApiCallLogServiceTest {
     @BeforeEach
     void setUp() {
         apiCallLogService = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository, new SimpleMeterRegistry(), separateWriter);
+    }
+
+    @Test
+    void 파이썬이_보낸_Gemini_시도_수를_서버_하루_몫에_더한다() {
+        GeminiDailyBudget budget = org.mockito.Mockito.mock(GeminiDailyBudget.class);
+        ApiCallLogService service = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository,
+                new SimpleMeterRegistry(), separateWriter, budget);
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","latencyMs":1,"success":true,"attempts":3}
+                TROVA_API_LOG:{"provider":"kakao","operation":"keyword_search","latencyMs":1,"success":true}
+                TROVA_API_LOG:{"provider":"gemini","operation":"select","latencyMs":1,"success":false}
+                """;
+
+        service.recordFromStderr(stderr, 1L);
+
+        verify(budget).recordAnalysis(4);
     }
 
     @Test

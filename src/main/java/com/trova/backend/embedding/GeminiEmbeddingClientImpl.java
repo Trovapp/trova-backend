@@ -1,7 +1,9 @@
 package com.trova.backend.embedding;
 
+import com.trova.backend.limits.GeminiDailyBudget;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -18,15 +20,32 @@ public class GeminiEmbeddingClientImpl implements GeminiEmbeddingClient {
 
     private final String apiKey;
     private final RestClient restClient;
+    // 임베딩 모델의 하루 몫(ADR 0079). 생성 모델과 구글 한도가 따로라 다른 줄로 센다. null이면 세지 않는다(단위 테스트).
+    private final GeminiDailyBudget budget;
 
+    GeminiEmbeddingClientImpl(String apiKey, RestClient.Builder restClientBuilder) {
+        this(apiKey, restClientBuilder, null);
+    }
+
+    @Autowired
     public GeminiEmbeddingClientImpl(
             @Value("${app.pipeline.gemini-api-key}") String apiKey,
-            RestClient.Builder restClientBuilder
+            RestClient.Builder restClientBuilder,
+            GeminiDailyBudget budget
     ) {
         this.apiKey = apiKey;
         this.restClient = restClientBuilder
                 .baseUrl("https://generativelanguage.googleapis.com")
                 .build();
+        this.budget = budget;
+    }
+
+    private boolean reserve(int texts) {
+        if (budget == null || budget.tryReserveEmbedding(texts)) {
+            return true;
+        }
+        log.warn("Gemini 임베딩 하루 몫이 남지 않아 건너뜀: {}개", texts);
+        return false;
     }
 
     private record EmbedRequest(String taskType, Content content, int output_dimensionality) {
@@ -58,6 +77,9 @@ public class GeminiEmbeddingClientImpl implements GeminiEmbeddingClient {
     public Optional<List<float[]>> embedBatch(List<String> texts) {
         if (texts.isEmpty()) {
             return Optional.of(List.of());
+        }
+        if (!reserve(texts.size())) {
+            return Optional.empty();
         }
         try {
             List<BatchEmbedRequest.BatchItem> items = texts.stream()
@@ -95,6 +117,9 @@ public class GeminiEmbeddingClientImpl implements GeminiEmbeddingClient {
 
     @Override
     public Optional<float[]> embed(String text) {
+        if (!reserve(1)) {
+            return Optional.empty();
+        }
         try {
             EmbedRequest request = new EmbedRequest(
                     "SEMANTIC_SIMILARITY",

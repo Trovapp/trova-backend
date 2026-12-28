@@ -16,6 +16,7 @@ import com.trova.backend.recommendation.AlternativeCandidate;
 import com.trova.backend.repository.ItineraryRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.repository.TripRepository;
+import com.trova.backend.service.AiUsageLimits;
 import com.trova.backend.service.CurrentUserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -35,6 +36,7 @@ public class ConversationController {
     private final TripPlaceRepository tripPlaceRepository;
     private final TripRepository tripRepository;
     private final ItineraryRepository itineraryRepository;
+    private final AiUsageLimits aiUsageLimits;
 
     public ConversationController(
             CurrentUserService currentUserService,
@@ -43,8 +45,10 @@ public class ConversationController {
             TripPlaceRepository tripPlaceRepository,
             TripRepository tripRepository,
             ItineraryRepository itineraryRepository,
-            ConversationStreams streams
+            ConversationStreams streams,
+            AiUsageLimits aiUsageLimits
     ) {
+        this.aiUsageLimits = aiUsageLimits;
         this.streams = streams;
         this.currentUserService = currentUserService;
         this.sessionStore = sessionStore;
@@ -90,6 +94,7 @@ public class ConversationController {
             return ResponseEntity.status(prepared.getStatusCode()).build();
         }
         ConversationState state = prepared.getBody();
+        consumeTurn(user, state);
 
         ConversationService.TurnResult result = conversationService.sendMessage(user, state, request.message());
         List<CandidateResponse> candidateResponses = result.candidates() == null
@@ -111,10 +116,19 @@ public class ConversationController {
         if (!prepared.getStatusCode().is2xxSuccessful()) {
             throw new org.springframework.web.server.ResponseStatusException(prepared.getStatusCode());
         }
+        // 스트림을 열기 전에 확인해야 한도 초과를 오류 이벤트가 아니라 429 본문으로 답한다.
+        consumeTurn(user, prepared.getBody());
         ConversationStreams.Pending pending = streams.prepare(user, prepared.getBody(), request.message(), servletRequest);
         servletRequest.setAttribute(ConversationStreams.PENDING, pending);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .header("X-Accel-Buffering", "no").header("X-Trace-Id", pending.traceId()).body(pending.emitter());
+    }
+
+    /** 사용자별 하루 대화 횟수와 서버 전체 AI 몫을 확인한다(ADR 0079). 세션 턴 상한에 닿은 요청은 Gemini를 부르지 않아 세지 않는다. */
+    private void consumeTurn(User user, ConversationState state) {
+        if (!ConversationService.turnLimitReached(state)) {
+            aiUsageLimits.consumeChatTurn(user.getId());
+        }
     }
 
     private ResponseEntity<ConversationState> prepareSession(User user, String sessionId, ConversationMessageRequest request) {

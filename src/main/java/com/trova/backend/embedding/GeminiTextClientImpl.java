@@ -1,10 +1,12 @@
 package com.trova.backend.embedding;
 
+import com.trova.backend.limits.GeminiDailyBudget;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -19,13 +21,25 @@ public class GeminiTextClientImpl implements GeminiTextClient {
     private static final Logger log = LoggerFactory.getLogger(GeminiTextClientImpl.class);
 
     private final ChatModel chatModel;
+    // 서버 전체 하루 몫(ADR 0079). null이면 세지 않는다(단위 테스트).
+    private final GeminiDailyBudget budget;
 
-    public GeminiTextClientImpl(ChatModel chatModel) {
+    GeminiTextClientImpl(ChatModel chatModel) {
+        this(chatModel, null);
+    }
+
+    @Autowired
+    public GeminiTextClientImpl(ChatModel chatModel, GeminiDailyBudget budget) {
         this.chatModel = chatModel;
+        this.budget = budget;
     }
 
     @Override
     public Optional<String> generate(String prompt) {
+        if (budget != null && !budget.tryReserveExtra(1)) {
+            log.warn("Gemini 하루 몫이 남지 않아 문장 생성을 건너뜀");
+            return Optional.empty();
+        }
         try {
             return text(chatModel.call(new Prompt(prompt)));
         } catch (Exception e) {

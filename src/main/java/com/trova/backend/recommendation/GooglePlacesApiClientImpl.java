@@ -2,6 +2,7 @@ package com.trova.backend.recommendation;
 
 import com.trova.backend.config.PooledHttpClient;
 import com.trova.backend.config.WarmableConnection;
+import com.trova.backend.service.DailyQuotaService.QuotaExceededException;
 import com.trova.backend.shipandping.RequestIoTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,7 +15,10 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.UnknownHostException;
 import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
@@ -46,24 +50,34 @@ public class GooglePlacesApiClientImpl implements GooglePlacesApiClient, Warmabl
 
     static final String BASE_URL = "https://places.googleapis.com";
 
+    static final String MONTHLY_CAP_MESSAGE = "이번 달 장소 검색 사용량이 모두 찼어요. 다음 달에 다시 시도해주세요.";
+
     private final RestClient restClient;
     private final HttpClient httpClient;
     private final String baseUrl;
+    // 서버 전체 월 상한(ADR 0079). null이면 세지 않는다(단위 테스트).
+    private final GooglePlacesMonthlyCap monthlyCap;
 
     // 연결을 다시 쓰는 JDK HttpClient(T85) — 예전 HttpURLConnection은 쉬는 연결을 5초만 둬 요청마다 TCP+TLS를 새로 맺었다.
     @Autowired
-    public GooglePlacesApiClientImpl(@Value("${app.google.places-api-key}") String apiKey) {
-        this(apiKey, BASE_URL, PooledHttpClient.create(CONNECT_TIMEOUT));
+    public GooglePlacesApiClientImpl(@Value("${app.google.places-api-key}") String apiKey, GooglePlacesMonthlyCap monthlyCap) {
+        this(apiKey, BASE_URL, PooledHttpClient.create(CONNECT_TIMEOUT), READ_TIMEOUT, monthlyCap);
     }
 
     /** 테스트에서 로컬 HTTPS 시험 서버를 가리킬 때 쓴다. */
     GooglePlacesApiClientImpl(String apiKey, String baseUrl, HttpClient httpClient) {
+        this(apiKey, baseUrl, httpClient, READ_TIMEOUT, null);
+    }
+
+    GooglePlacesApiClientImpl(String apiKey, String baseUrl, HttpClient httpClient, Duration readTimeout,
+                              GooglePlacesMonthlyCap monthlyCap) {
         this.httpClient = httpClient;
         this.baseUrl = baseUrl;
+        this.monthlyCap = monthlyCap;
         this.restClient = RestClient.builder()
                 .baseUrl(baseUrl)
                 .defaultHeader("X-Goog-Api-Key", apiKey)
-                .requestFactory(PooledHttpClient.requestFactory(httpClient, READ_TIMEOUT))
+                .requestFactory(PooledHttpClient.requestFactory(httpClient, readTimeout))
                 .build();
     }
 
@@ -131,13 +145,18 @@ public class GooglePlacesApiClientImpl implements GooglePlacesApiClient, Warmabl
         RuntimeException lastFailure = null;
 
         for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+            // 보내는 요청마다 한 번씩 잡는다. 다시 보낸 요청도 구글이 받으면 과금된다.
+            if (monthlyCap != null && !monthlyCap.tryReserve()) {
+                log.warn("Google Places 월 상한에 닿아 보내지 않음(앞선 시도 {}회)", attempt);
+                throw new QuotaExceededException(MONTHLY_CAP_MESSAGE);
+            }
             try {
                 return RequestIoTime.googlePlacesCall(call);
             } catch (HttpClientErrorException.TooManyRequests
                      | HttpServerErrorException
                      | ResourceAccessException e) {
                 lastFailure = e;
-                if (attempt == MAX_ATTEMPTS - 1) {
+                if (attempt == MAX_ATTEMPTS - 1 || !retryable(e)) {
                     break;
                 }
                 long delay = RETRY_BASE_DELAY_MILLIS * (attempt + 1);
@@ -148,6 +167,24 @@ public class GooglePlacesApiClientImpl implements GooglePlacesApiClient, Warmabl
         }
 
         throw lastFailure;
+    }
+
+    /**
+     * 다시 보내도 되는 실패인지. 429·5xx는 구글이 처리하지 않았다는 응답이라 다시 보낸다.
+     * 연결 오류는 연결을 맺지 못했을 때(연결 거부·연결 시간 초과·주소 찾기 실패)만 다시 보낸다. 요청이 나간 뒤의 읽기 시간 초과나
+     * 끊김은 구글이 이미 처리해 과금했을 수 있어 다시 보내지 않는다(같은 검색이 세 번 과금될 수 있었다).
+     */
+    static boolean retryable(RuntimeException e) {
+        if (!(e instanceof ResourceAccessException)) {
+            return true;
+        }
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof ConnectException || t instanceof HttpConnectTimeoutException
+                    || t instanceof UnknownHostException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private GooglePlacesNearbySearchResponse doSearchNearby(

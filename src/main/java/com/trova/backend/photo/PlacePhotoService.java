@@ -104,7 +104,7 @@ public class PlacePhotoService {
             HeavyWorkLimiter photoWorkLimiter,
             PhotoBackfillQueue backfill,
             @Qualifier("photoSearchExecutor") Executor searchExecutor,
-            @Value("${app.admin.dashboard.gemini-daily-limit:1000}") long geminiDailyLimit,
+            @Value("${app.admin.dashboard.gemini-daily-limit:${app.gemini.daily-limit:450}}") long geminiDailyLimit,
             @Value("${app.photos.kakao-found-ttl-days:30}") long foundTtlDays,
             @Value("${app.photos.kakao-none-ttl-days:3}") long noneTtlDays,
             @Value("${app.photos.kakao-retry-ttl-minutes:60}") long retryTtlMinutes,
