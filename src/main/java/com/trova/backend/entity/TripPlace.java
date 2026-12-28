@@ -74,6 +74,13 @@ public class TripPlace {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    // "예약했어요" 표시(예약 연결). 없으면 미예약. 체크한 사람은 역참조(FK 아님)라서 탈퇴해도 표시만 남는다.
+    @Column(name = "booked_at")
+    private LocalDateTime bookedAt;
+
+    @Column(name = "booked_by_user_id")
+    private Long bookedByUserId;
+
     protected TripPlace() {
     }
 
@@ -115,6 +122,19 @@ public class TripPlace {
     public LocalTime getVisitEndTime() { return visitEndTime; }
     public TransportMode getArrivalTransportMode() { return arrivalTransportMode; }
     public String getMemo() { return memo; }
+    public LocalDateTime getBookedAt() { return bookedAt; }
+    public Long getBookedByUserId() { return bookedByUserId; }
+    public boolean isBooked() { return bookedAt != null; }
+
+    public void markBooked(Long userId, LocalDateTime at) {
+        this.bookedAt = at;
+        this.bookedByUserId = userId;
+    }
+
+    public void clearBooking() {
+        this.bookedAt = null;
+        this.bookedByUserId = null;
+    }
 
     public void applySpace(String space) {
         this.space = space;
@@ -151,6 +171,8 @@ public class TripPlace {
         this.googlePlaceId = newPlace.getGooglePlaceId();
         this.savedPlaceId = null;
         this.memo = null;
+        // 예약 표시는 바꾸기 전 장소에 한 것이라 새 장소로 넘기지 않는다.
+        clearBooking();
     }
 
     public void applyDetails(

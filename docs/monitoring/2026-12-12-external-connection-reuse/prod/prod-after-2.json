@@ -1,0 +1,66 @@
+{
+  "label": "t85-prod-after-2",
+  "start": 1797050905,
+  "end": 1797051335,
+  "window": "430s",
+  "paths": {
+    "gap": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations",
+      "queries": {
+        "count_200": "sum(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\",status=\"200\"}[430s]))",
+        "count_all": "sum(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\"}[430s]))",
+        "count_by_status": "sum by (status)(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\"}[430s]))",
+        "mean_ms_200": "1000*sum(increase(http_server_requests_seconds_sum{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\",status=\"200\"}[430s]))/sum(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\",status=\"200\"}[430s]))",
+        "p50_ms_200": "1000*histogram_quantile(0.50,sum by (le)(increase(http_server_requests_seconds_bucket{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\",status=\"200\"}[430s])))",
+        "p95_ms_200": "1000*histogram_quantile(0.95,sum by (le)(increase(http_server_requests_seconds_bucket{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\",status=\"200\"}[430s])))",
+        "max_ms_200": "1000*max(max_over_time(http_server_requests_seconds_max{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\",status=\"200\"}[430s]))",
+        "sql_per_request": "sum(increase(trova_db_queries_per_request_sum{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\"}[430s]))/sum(increase(trova_db_queries_per_request_count{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\"}[430s]))",
+        "sql_requests": "sum(increase(trova_db_queries_per_request_count{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\"}[430s]))",
+        "sql_max": "max(max_over_time(trova_db_queries_per_request_max{job=\"trova-prod\",uri=\"/api/trips/{tripId}/days/{day}/gap-recommendations\"}[430s]))"
+      },
+      "values": {
+        "count_200": 25.08,
+        "count_all": 25.08,
+        "count_by_status": {
+          "200": 25.08
+        },
+        "mean_ms_200": 173.19,
+        "p50_ms_200": 155.57,
+        "p95_ms_200": 223.14,
+        "max_ms_200": null,
+        "sql_per_request": 2.0,
+        "sql_requests": 25.08,
+        "sql_max": 2.0
+      }
+    },
+    "alternatives": {
+      "uri": "/api/trip-places/{id}/alternatives",
+      "queries": {
+        "count_200": "sum(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\",status=\"200\"}[430s]))",
+        "count_all": "sum(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\"}[430s]))",
+        "count_by_status": "sum by (status)(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\"}[430s]))",
+        "mean_ms_200": "1000*sum(increase(http_server_requests_seconds_sum{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\",status=\"200\"}[430s]))/sum(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\",status=\"200\"}[430s]))",
+        "p50_ms_200": "1000*histogram_quantile(0.50,sum by (le)(increase(http_server_requests_seconds_bucket{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\",status=\"200\"}[430s])))",
+        "p95_ms_200": "1000*histogram_quantile(0.95,sum by (le)(increase(http_server_requests_seconds_bucket{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\",status=\"200\"}[430s])))",
+        "max_ms_200": "1000*max(max_over_time(http_server_requests_seconds_max{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\",status=\"200\"}[430s]))",
+        "sql_per_request": "sum(increase(trova_db_queries_per_request_sum{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\"}[430s]))/sum(increase(trova_db_queries_per_request_count{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\"}[430s]))",
+        "sql_requests": "sum(increase(trova_db_queries_per_request_count{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\"}[430s]))",
+        "sql_max": "max(max_over_time(trova_db_queries_per_request_max{job=\"trova-prod\",uri=\"/api/trip-places/{id}/alternatives\"}[430s]))"
+      },
+      "values": {
+        "count_200": 22.69,
+        "count_all": 22.69,
+        "count_by_status": {
+          "200": 22.69
+        },
+        "mean_ms_200": 195.58,
+        "p50_ms_200": 186.79,
+        "p95_ms_200": 362.39,
+        "max_ms_200": null,
+        "sql_per_request": 2.0,
+        "sql_requests": 22.69,
+        "sql_max": 2.0
+      }
+    }
+  }
+}

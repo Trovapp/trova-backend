@@ -158,6 +158,91 @@ class DraftGeneratorTest {
         List<DraftGenerator.Day> days = List.of(new DraftGenerator.Day(1, null, List.of(last)), new DraftGenerator.Day(2, null, List.of()));
 
         assertThat(DraftGenerator.lodging(days, List.of(far, near))).containsExactly("1일차 숙소: 가까운 숙소(영상 속 숙소)");
-        assertThat(DraftGenerator.lodging(days, List.of())).singleElement().asString().contains("숙소 미정");
+        assertThat(DraftGenerator.lodging(days, List.of()))
+                .containsExactly("1일차 숙소는 아직 정하지 않았어요. 마지막 장소(수로왕릉) 근처를 추천해요.");
+    }
+
+    @Test
+    void 숙소_안내를_버튼용_칸으로도_내고_lodging_문장과_같은_날_같은_숙소를_가리킨다() {
+        SavedPlace stay = place(7, "애월 호텔", "lodging", null);
+        lenient().when(stay.getRegion()).thenReturn("제주");
+        lenient().when(stay.getAddress()).thenReturn("제주특별자치도 제주시 애월읍");
+        lenient().when(stay.getLatitude()).thenReturn(33.46);
+        lenient().when(stay.getLongitude()).thenReturn(126.31);
+        SavedPlace lastPlace = place(1, "수로왕릉", "attraction", null);
+        lenient().when(lastPlace.getRegion()).thenReturn("김해");
+        DraftGenerator.Item last = new DraftGenerator.Item(1L, "수로왕릉", "attraction", LocalTime.of(10, 0), LocalTime.of(11, 0), 35.2, 128.9);
+        List<DraftGenerator.Day> days = List.of(new DraftGenerator.Day(1, null, List.of(last)),
+                new DraftGenerator.Day(2, null, List.of(last)), new DraftGenerator.Day(3, null, List.of()));
+
+        assertThat(DraftGenerator.lodgingHints(days, List.of(stay), java.util.Map.of(1L, lastPlace)))
+                .containsExactly(
+                        new DraftGenerator.LodgingHint(1, "VIDEO", null, "애월 호텔", 33.46, 126.31, "제주", true),
+                        new DraftGenerator.LodgingHint(2, "VIDEO", null, "애월 호텔", 33.46, 126.31, "제주", true));
+        // 마지막 날은 숙소가 없다. 미정이면 마지막 장소 좌표·지역이고 국내 판정은 좌표로 한다.
+        assertThat(DraftGenerator.lodgingHints(days, List.of(), java.util.Map.of(1L, lastPlace)))
+                .containsExactly(
+                        new DraftGenerator.LodgingHint(1, "UNDECIDED", "수로왕릉", null, 35.2, 128.9, "김해", true),
+                        new DraftGenerator.LodgingHint(2, "UNDECIDED", "수로왕릉", null, 35.2, 128.9, "김해", true));
+    }
+
+    @Test
+    void 숙소_장소_정보를_모르면_지역과_국내_여부가_null이다() {
+        DraftGenerator.Item last = new DraftGenerator.Item(9L, "어딘가", null, LocalTime.of(10, 0), LocalTime.of(11, 0), null, null);
+        List<DraftGenerator.Day> days = List.of(new DraftGenerator.Day(1, null, List.of(last)), new DraftGenerator.Day(2, null, List.of()));
+
+        assertThat(DraftGenerator.lodgingHints(days, List.of(), java.util.Map.of()))
+                .containsExactly(new DraftGenerator.LodgingHint(1, "UNDECIDED", "어딘가", null, null, null, null, null));
+    }
+
+    @Test
+    void 초안_JSON에_lodging_문장은_그대로_두고_lodgingHints를_더한다() throws Exception {
+        DraftGenerator.Draft draft = new DraftGenerator.Draft(List.of(), List.of(),
+                List.of("1일차 숙소: 애월 호텔(영상 속 숙소)"), List.of(),
+                List.of(new DraftGenerator.LodgingHint(1, "VIDEO", null, "애월 호텔", 33.46, 126.31, "제주", true),
+                        new DraftGenerator.LodgingHint(2, "UNDECIDED", "오설록", null, 33.3, 126.29, "서귀포", true)));
+
+        String json = DraftGenerator.toJson(draft);
+        com.fasterxml.jackson.databind.JsonNode root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(json);
+
+        assertThat(root.path("lodging").get(0).asText()).isEqualTo("1일차 숙소: 애월 호텔(영상 속 숙소)");
+        assertThat(root.path("lodgingHints").get(0).toString()).isEqualTo(
+                "{\"day\":1,\"kind\":\"VIDEO\",\"placeName\":\"애월 호텔\",\"latitude\":33.46,\"longitude\":126.31,"
+                        + "\"region\":\"제주\",\"domestic\":true}");
+        assertThat(root.path("lodgingHints").get(1).toString()).isEqualTo(
+                "{\"day\":2,\"kind\":\"UNDECIDED\",\"nearName\":\"오설록\",\"latitude\":33.3,\"longitude\":126.29,"
+                        + "\"region\":\"서귀포\",\"domestic\":true}");
+        assertThat(DraftGenerator.fromJson(json).lodgingHints()).isEqualTo(draft.lodgingHints());
+    }
+
+    @Test
+    void 예전에_저장한_초안_JSON은_lodgingHints가_빈_목록이다() {
+        String old = "{\"days\":[],\"excluded\":[],\"lodging\":[\"1일차 숙소는 아직 정하지 않았어요.\"],\"assumptions\":[]}";
+
+        DraftGenerator.Draft draft = DraftGenerator.fromJson(old);
+
+        assertThat(draft.lodging()).containsExactly("1일차 숙소는 아직 정하지 않았어요.");
+        assertThat(draft.lodgingHints()).isEmpty();
+    }
+
+    @Test
+    void 앱에_보이는_숙소_가정_제외_이유_문구에는_대시가_없다() {
+        String dashed = """
+                {"days":[{"day":1,"items":[{"placeId":1,"start":"10:00","end":"11:30"},{"placeId":2,"start":"12:00","end":"13:00"}]},
+                         {"day":2,"items":[]}],
+                 "excluded":[{"placeId":3,"reason":"동선에서 멀어요 — 이번 일정에서 뺐어요."}]}
+                """;
+        when(gemini.generateJson(anyString(), eq(DraftGenerator.OPERATION))).thenReturn(Optional.of(dashed));
+
+        DraftGenerator.Draft d = generator.generate(2, null, places, List.of()).draft().orElseThrow();
+
+        assertThat(d.excluded()).extracting(DraftGenerator.Excluded::reason)
+                .containsExactly("동선에서 멀어요, 이번 일정에서 뺐어요.");
+        assertThat(d.lodging()).containsExactly("1일차 숙소는 아직 정하지 않았어요. 마지막 장소(밀양돼지국밥) 근처를 추천해요.");
+        List<String> appTexts = new java.util.ArrayList<>(d.lodging());
+        appTexts.addAll(d.assumptions());
+        d.excluded().forEach(e -> appTexts.add(e.reason()));
+        assertThat(appTexts).allSatisfy(text -> assertThat(text).doesNotContain("—", "–", "--", " - "));
+        verify(gemini).generateJson(contains("reason에는 대시"), eq(DraftGenerator.OPERATION));
     }
 }

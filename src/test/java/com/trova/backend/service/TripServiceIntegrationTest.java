@@ -141,6 +141,32 @@ class TripServiceIntegrationTest {
     }
 
     @Test
+    void 영상_순서가_없는_장소도_같은_날_순서_값이_겹치지_않게_차례대로_담는다() {
+        // 순서 없는 장소에 0을 줘서 둘 이상이면 같은 값이 됐다(T104).
+        User user = newUser();
+        ProcessingJob job = processingJobRepository.save(
+                new ProcessingJob(user, "https://youtu.be/trip-order", SourcePlatform.YOUTUBE));
+        SavedPlace second = savedPlaceRepository.save(
+                new SavedPlace(job, user, "두번째", "부산", "cafe", 35.1, 129.0, 1, 2));
+        SavedPlace noOrderA = savedPlaceRepository.save(
+                new SavedPlace(job, user, "순서없음A", "부산", "cafe", 35.2, 129.1, 1, null));
+        SavedPlace first = savedPlaceRepository.save(
+                new SavedPlace(job, user, "첫번째", "부산", "cafe", 35.3, 129.2, 1, 1));
+        SavedPlace noOrderB = savedPlaceRepository.save(
+                new SavedPlace(job, user, "순서없음B", "부산", "cafe", 35.4, 129.3, 1, null));
+
+        Trip trip = tripService.confirmVideoPlacesIntoTrip(
+                user, "부산 여행", List.of(second, noOrderA, first, noOrderB), null);
+
+        List<TripPlace> places = tripPlaceRepository.findByItineraryOrderByVisitOrder(
+                itineraryRepository.findByTripOrderByDay(trip).get(0));
+        assertThat(places).extracting(TripPlace::getVisitOrder).containsExactly(1, 2, 3, 4);
+        assertThat(places.subList(0, 2)).extracting(TripPlace::getPlaceName).containsExactly("첫번째", "두번째");
+        assertThat(places.subList(2, 4)).extracting(TripPlace::getPlaceName)
+                .containsExactlyInAnyOrder("순서없음A", "순서없음B");
+    }
+
+    @Test
     void findExistingTripForSavedPlaces는_이미_확정된_Trip을_찾아낸다() {
         User user = newUser();
         ProcessingJob job = processingJobRepository.save(

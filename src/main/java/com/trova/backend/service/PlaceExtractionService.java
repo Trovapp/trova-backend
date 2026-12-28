@@ -5,6 +5,7 @@ import com.trova.backend.entity.ProcessingStage;
 import com.trova.backend.geocoding.GeocodingResult;
 import com.trova.backend.geocoding.KakaoGeocodingService;
 import com.trova.backend.geocoding.KakaoKeywordSearchResponse;
+import com.trova.backend.pipeline.AnalysisQualityMetrics;
 import com.trova.backend.pipeline.ExtractedPlace;
 import com.trova.backend.pipeline.PipelineOutput;
 import com.trova.backend.pipeline.PipelineRunner;
@@ -65,6 +66,8 @@ public class PlaceExtractionService {
     private final PipelineStageMetrics stageMetrics;
     private final QueueWaitMetrics queueWaitMetrics;
     private final AnalysisReuseService analysisReuse;
+    // 분석 품질 지표(T89). null이면 남기지 않는다(단위 테스트).
+    private final AnalysisQualityMetrics qualityMetrics;
 
     /** 재사용 없이(작업마다 분석) — 재사용과 상관없는 단위 테스트용. */
     PlaceExtractionService(
@@ -80,7 +83,26 @@ public class PlaceExtractionService {
             QueueWaitMetrics queueWaitMetrics
     ) {
         this(lifecycleService, pipelineRunner, kakaoGeocodingService, placeSelectionRunner, placeVerificationRunner,
-                foundPlaceNameStore, autoDraftService, geocodingTaskExecutor, stageMetrics, queueWaitMetrics, null);
+                foundPlaceNameStore, autoDraftService, geocodingTaskExecutor, stageMetrics, queueWaitMetrics, null, null);
+    }
+
+    /** 재사용 없이, 품질 지표(T89)를 보는 단위 테스트용. */
+    PlaceExtractionService(
+            ProcessingJobLifecycleService lifecycleService,
+            PipelineRunner pipelineRunner,
+            KakaoGeocodingService kakaoGeocodingService,
+            PlaceSelectionRunner placeSelectionRunner,
+            PlaceVerificationRunner placeVerificationRunner,
+            FoundPlaceNameStore foundPlaceNameStore,
+            AutoDraftService autoDraftService,
+            Executor geocodingTaskExecutor,
+            PipelineStageMetrics stageMetrics,
+            QueueWaitMetrics queueWaitMetrics,
+            AnalysisQualityMetrics qualityMetrics
+    ) {
+        this(lifecycleService, pipelineRunner, kakaoGeocodingService, placeSelectionRunner, placeVerificationRunner,
+                foundPlaceNameStore, autoDraftService, geocodingTaskExecutor, stageMetrics, queueWaitMetrics, null,
+                qualityMetrics);
     }
 
     @Autowired
@@ -95,8 +117,10 @@ public class PlaceExtractionService {
             @Qualifier("geocodingTaskExecutor") Executor geocodingTaskExecutor,
             PipelineStageMetrics stageMetrics,
             QueueWaitMetrics queueWaitMetrics,
-            AnalysisReuseService analysisReuse
+            AnalysisReuseService analysisReuse,
+            AnalysisQualityMetrics qualityMetrics
     ) {
+        this.qualityMetrics = qualityMetrics;
         this.analysisReuse = analysisReuse;
         this.lifecycleService = lifecycleService;
         this.pipelineRunner = pipelineRunner;
@@ -203,6 +227,9 @@ public class PlaceExtractionService {
                            boolean joinedBefore) {
         String sourceUrl = start.sourceUrl();
         PipelineStageMetrics.AnalysisTiming timing = stageMetrics.startAnalysis(jobId);
+        // 품질 지표(T89)에만 쓰는 값 — 실패해도 그때까지 안 것을 남긴다.
+        Integer candidateCount = null;
+        int nameMismatches = 0;
         try {
             if (joinedBefore) {
                 log.info("ProcessingJob {} 파이프라인 시작({}, 같은 영상 분석 합류 뒤 직접 분석): {}", jobId, path.tag(), sourceUrl);
@@ -224,6 +251,7 @@ public class PlaceExtractionService {
                 }
             });
             log.info("ProcessingJob {} 파이프라인 완료: {}개 장소 추출", jobId, output.places().size());
+            candidateCount = output.candidateCount();
             // 추출 시간 중 어디가 느린지(#194) — 받기·오디오·화면·Gemini를 로그 한 줄과 지표로.
             String stageLine = stageMetrics.record(jobId, output.timings());
             if (stageLine != null) {
@@ -245,6 +273,7 @@ public class PlaceExtractionService {
                 log.info("ProcessingJob {} 장소 0곳 — 장소 없음으로 실패 처리", jobId);
                 lifecycleService.markAnalysisFailed(jobId, ProcessingJob.NO_PLACES_MESSAGE);
                 timing.finish(PipelineStageMetrics.Outcome.NO_PLACES);
+                recordQuality(jobId, sourceUrl, AnalysisQualityMetrics.zeroOutcome(candidateCount), 0, candidateCount, 0);
                 return null;
             }
 
@@ -277,6 +306,8 @@ public class PlaceExtractionService {
                 geocodedList.add(geocoded);
             }
             log.info("ProcessingJob {} 지오코딩 {}곳: {}ms", jobId, extractedList.size(), System.currentTimeMillis() - geocodingStart);
+            // 재검토·검증 전, 카카오 1등이 모델이 낸 이름과 맞지 않은 곳(품질 지표 T89). 계산 실패는 0으로 둔다.
+            nameMismatches = AnalysisQualityMetrics.countNameMismatches(extractedList, geocodedList);
 
             timing.stage(ProcessingStage.SELECTING);
             lifecycleService.updateStage(jobId, ProcessingStage.SELECTING);
@@ -301,6 +332,8 @@ public class PlaceExtractionService {
                 return null;
             }
             timing.finish(PipelineStageMetrics.Outcome.SUCCESS);
+            recordQuality(jobId, sourceUrl, AnalysisQualityMetrics.Outcome.PLACES, extractedList.size(), candidateCount,
+                    nameMismatches);
             log.info("ProcessingJob {} DONE", jobId);
 
             // 공유만 해 두면 일정까지 짜 두게(#136). 실패해도 분석 결과는 이미 완료다.
@@ -313,6 +346,7 @@ public class PlaceExtractionService {
         } catch (Exception e) {
             // 실패 상태를 DB에 기록하는 복구 시간은 실패한 단계의 실행 시간과 분리한다.
             timing.finish(PipelineStageMetrics.Outcome.FAILURE);
+            recordQuality(jobId, sourceUrl, AnalysisQualityMetrics.failureOutcome(e), null, candidateCount, nameMismatches);
             log.error("ProcessingJob {} 처리 실패", jobId, e);
             // 하루 한도 소진은 앱이 원인과 다시 가능한 시점을 알려줄 수 있게 정해진 문구로 남긴다(#63).
             String message = e.getMessage() == null ? "" : e.getMessage();
@@ -342,6 +376,19 @@ public class PlaceExtractionService {
         } finally {
             timing.close();
             foundPlaceNameStore.clear(jobId);
+        }
+    }
+
+    /** 분석 한 건의 품질 지표(T89). 결과 저장을 건너뛴 작업(DISCARDED)과 재사용 작업은 분석 결과가 아니라 남기지 않는다. */
+    private void recordQuality(Long jobId, String sourceUrl, AnalysisQualityMetrics.Outcome outcome, Integer places,
+                               Integer candidates, int nameMismatches) {
+        if (qualityMetrics == null) {
+            return;
+        }
+        try {
+            qualityMetrics.record(jobId, AnalysisQualityMetrics.platform(sourceUrl), outcome, places, candidates, nameMismatches);
+        } catch (RuntimeException e) {
+            log.warn("ProcessingJob {} 분석 품질 지표 기록 실패", jobId, e);
         }
     }
 

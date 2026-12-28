@@ -15,9 +15,9 @@
 | 상태 | 의미 |
 | --- | --- |
 | 401 | 인증 필요 |
-| 403 | 비멤버, OWNER 전용 작업 또는 OWNER 나가기 |
-| 404 | 없는 대상 또는 무효 링크 |
-| 409 | 10명 상한 `{"code":"MEMBER_LIMIT"}` 또는 버전 충돌 `{"code":"VERSION_CONFLICT","latest":{...}}` |
+| 403 | 비멤버 `{"code":"TRIP_MEMBER_REQUIRED"}`, OWNER 전용 작업 `{"code":"TRIP_OWNER_REQUIRED"}`, OWNER 나가기 `{"code":"TRIP_OWNER_CANNOT_LEAVE"}`, 남의 예약 표시 풀기 `{"code":"BOOKING_UNMARK_FORBIDDEN"}` |
+| 404 | 없는 대상 또는 무효 링크. 편집 중에 여행이 삭제된 경우와 지워진 여행의 실시간 연결(표 발급·스트림)도 404 |
+| 409 | 10명 상한 `{"code":"MEMBER_LIMIT"}`, 버전 충돌 `{"code":"VERSION_CONFLICT","latest":{...}}`, 버전을 쓰지 않는 요청(멤버 내보내기·나가기, 공유 링크)이 동시 변경에 밀린 경우 `{"code":"CONCURRENT_UPDATE"}`. `CONCURRENT_UPDATE`는 아무것도 바뀌지 않았으니 같은 요청을 다시 보내면 된다 |
 | 429 | 공개 링크 요청 한도 초과. Retry-After 초 뒤 재시도 |
 
 여행 삭제 및 링크 해제·재발급은 OWNER 전용이다. 편집과 AI 요청은 EDITOR도 가능하고 한도는 요청한 사용자에게 적용한다.
@@ -51,7 +51,18 @@
 | rotate, EDITOR 또는 비멤버 | 403. 기본 JSON 오류 응답의 예시 필드 `{"status":403,"error":"Forbidden","path":"/api/trips/12/share-link/rotate"}` |
 | rotate, 없는 여행 | 404. 기본 JSON 오류 응답의 예시 필드 `{"status":404,"error":"Not Found","path":"/api/trips/12/share-link/rotate"}` |
 
-인증·권한·리소스 오류는 HTTP 상태로 처리한다. 편집 충돌은 `VERSION_CONFLICT`, 인원 상한은 `MEMBER_LIMIT` 코드로 구분한다.
+인증·권한·리소스 오류는 HTTP 상태로 처리한다. 편집 충돌은 `VERSION_CONFLICT`, 인원 상한은 `MEMBER_LIMIT`, 버전과 무관한 요청의 동시 변경 충돌은 `CONCURRENT_UPDATE` 코드로 구분한다.
+
+403은 본문의 `code`로 이유를 나눈다(2026-12-22, T100). 상태는 예전과 같은 403이라 `code`를 모르는 앱도 그대로 동작한다. 문구는 `message`에 함께 온다.
+
+| code | 언제 | 앱 처리 예 |
+| --- | --- | --- |
+| `TRIP_MEMBER_REQUIRED` | 멤버가 아닌 사람의 여행·장소·멤버·링크·실시간 알림 요청. 내보내졌거나 나간 뒤의 요청과 멤버가 아닌 사람의 OWNER 전용 작업 포함 | 여행을 목록에서 빼고 "이 여행에서 빠졌어요" |
+| `TRIP_OWNER_REQUIRED` | EDITOR가 여행 삭제, 링크 끄기·다시 켜기·재발급, 다른 멤버 내보내기 | 여행은 그대로 두고 "여행을 만든 사람만 할 수 있어요" |
+| `TRIP_OWNER_CANNOT_LEAVE` | OWNER가 자기 자신을 멤버에서 뺌 | 나가기 대신 삭제 안내 |
+| `BOOKING_UNMARK_FORBIDDEN` | 체크한 사람이나 OWNER가 아닌 멤버가 예약 표시를 풂 | `message`를 그대로 표시 |
+
+예약 표시와 나머지 편집이 겹칠 때의 규칙과 점검 결과는 [QA 기록](../qa/2026-12-22-collab-booking-server-exceptions.md)에 있다. 여러 사람이 같은 여행을 같은 순간에 편집할 때의 결과는 [동시 편집 QA 기록](../qa/2026-12-23-collab-concurrency.md)에 있다. 같은 여행의 편집은 장소가 달라도 동시에 하나만 성공하고 나머지는 409 `VERSION_CONFLICT`를 받는다. 동선 복원 `POST /api/trips/{id}/days/{day}/restore`는 없는 일차면 404, 그날 장소 목록이 달라졌으면 409 `CONFLICT`다.
 
 ## 앱 요청 예시
 
@@ -79,7 +90,7 @@ If-Match: "4"
 
 ## 실시간 변경 알림
 
-여행 상세 화면에서 `GET /api/trips/{id}/events`를 연다. 네이티브 앱은 Authorization Bearer 헤더를 사용한다. PWA는 같은 인증으로 `POST /api/trips/{id}/events/ticket`을 호출해 200 응답 `{"ticket":"…"}`을 받고, EventSource로 `/api/trips/{id}/events?ticket=…`를 연다. 표는 발급받은 여행에서 60초 동안 한 번 쓸 수 있다. 연결 시점에도 멤버여야 한다. 인증 실패·표 만료·재사용은 401, 멤버 제외는 403, 미사용 표(사용자당 8개) 또는 전체 연결 상한(256개) 초과는 429다. 같은 사용자의 연결이 3개라면 종료 중이 아닌 가장 오래된 연결에 `replaced` 종료 이벤트를 보낸 뒤 닫고 새 연결을 200으로 받는다. 같은 사용자가 최근 `app.trip-events.replacement-cooldown`(기본 `30s`) 안에 이미 교체했고 다시 3개 상한에 도달하면 기존 연결을 유지하고 새 연결은 429로 거절한다. 쿨다운이 지나면 다시 교체할 수 있으며 다른 사용자에게는 영향을 주지 않는다. 전체 상한에 도달해도 같은 사용자의 3개 슬롯 안에서 교체는 허용하되, 아직 끝나지 않은 writer가 512개에 도달하면 교체 요청도 429다. 세션으로 인증했다면 로그아웃하거나 세션이 무효가 된 뒤에는 발급받은 표를 쓸 수 없고 열린 연결도 다음 전송 전에 종료된다. 느린 연결의 송신 대기열이 차면 서버가 연결을 닫는다.
+여행 상세 화면에서 `GET /api/trips/{id}/events`를 연다. 네이티브 앱은 Authorization Bearer 헤더를 사용한다. PWA는 같은 인증으로 `POST /api/trips/{id}/events/ticket`을 호출해 200 응답 `{"ticket":"…"}`을 받고, EventSource로 `/api/trips/{id}/events?ticket=…`를 연다. 표는 발급받은 여행에서 60초 동안 한 번 쓸 수 있다. 연결 시점에도 멤버여야 한다. 인증 실패·표 만료·재사용은 401이다. 여행이 없으면(지워진 여행 포함) 404, 여행은 있는데 멤버가 아니면 403이다. 순서는 다른 여행 API와 같아 여행이 없으면 멤버 여부와 상관없이 404이고, 지우기 전에 받은 표로 열어도 404다(2026-12-22, T101). 403의 본문은 다른 여행 API처럼 `{"code":"TRIP_MEMBER_REQUIRED"}`이고, 표 발급 응답과 `Accept`에 `application/json`이나 `*/*`가 있는 스트림 요청에 실린다. EventSource처럼 `text/event-stream`만 받는 요청은 JSON 본문을 받을 수 없어 상태 코드(403 또는 404)만 온다. 앱(trova-app main)은 표 발급이나 스트림이 404이면 여행 상세를 다시 받는다. 그것도 404이면 삭제 안내를 보인 뒤 화면을 떠나고, 그 전까지는 1초부터 두 배씩 늘려 최대 30초 간격으로 다시 연결을 예약한다. 열린 스트림은 여행이 지워지면 `TRIP_DELETED` 변경 이벤트를 마지막으로 받고 끝난다. 다만 스트림을 여는 확인과 등록 사이에 여행이 지워지면 그 스트림은 삭제 이벤트를 받지 못하고 하트비트(25초 간격)가 닫는다. 지워진 여행은 첫 하트비트에서 한 번 더 기다리므로 늦으면 두 번째 하트비트, 최대 약 50초 뒤에 닫힌다. 미사용 표(사용자당 8개) 또는 전체 연결 상한(256개) 초과는 429다. 같은 사용자의 연결이 3개라면 종료 중이 아닌 가장 오래된 연결에 `replaced` 종료 이벤트를 보낸 뒤 닫고 새 연결을 200으로 받는다. 같은 사용자가 최근 `app.trip-events.replacement-cooldown`(기본 `30s`) 안에 이미 교체했고 다시 3개 상한에 도달하면 기존 연결을 유지하고 새 연결은 429로 거절한다. 쿨다운이 지나면 다시 교체할 수 있으며 다른 사용자에게는 영향을 주지 않는다. 전체 상한에 도달해도 같은 사용자의 3개 슬롯 안에서 교체는 허용하되, 아직 끝나지 않은 writer가 512개에 도달하면 교체 요청도 429다. 세션으로 인증했다면 로그아웃하거나 세션이 무효가 된 뒤에는 발급받은 표를 쓸 수 없고 열린 연결도 다음 전송 전에 종료된다. 느린 연결의 송신 대기열이 차면 서버가 연결을 닫는다.
 
 ```text
 event:ready

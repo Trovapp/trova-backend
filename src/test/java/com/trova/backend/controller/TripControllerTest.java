@@ -638,6 +638,31 @@ class TripControllerTest {
         assertThat(updated.getVisitOrder()).isEqualTo(1);
     }
 
+    @Test
+    void 예약했다고_표시한_장소를_교체하면_새_장소에는_예약_표시가_없다() throws Exception {
+        User me = userRepository.save(new User("google", "rep3", "교체유저3", null));
+        Trip t = trip(me, 1);
+        Itinerary day1 = itineraryRepository.findByTripAndDay(t, 1).orElseThrow();
+        TripPlace place = tripPlace(day1, "예약한 숙소", 37.5, 127.0, 1);
+        tripService.updateDetails(me, place.getId(), null, null, null, null, true);
+        assertThat(tripPlaceRepository.findById(place.getId()).orElseThrow().isBooked()).isTrue();
+        placeRepository.save(new Place("gp-new-booked", "새숙소", "lodging", 4.1, 20, null, 37.6, 127.1, "새 주소"));
+
+        mockMvc.perform(post("/api/trip-places/" + place.getId() + "/replace")
+                        .with(loginAs("rep3", "교체유저3"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"googlePlaceId\":\"gp-new-booked\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.placeName").value("새숙소"))
+                .andExpect(jsonPath("$.bookedAt").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.bookedByUserId").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.bookedByName").value(org.hamcrest.Matchers.nullValue()));
+
+        TripPlace updated = tripPlaceRepository.findById(place.getId()).orElseThrow();
+        assertThat(updated.isBooked()).isFalse();
+        assertThat(updated.getBookedByUserId()).isNull();
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     void 빈_시간이_있으면_추천_목록을_반환한다(boolean editor) throws Exception {

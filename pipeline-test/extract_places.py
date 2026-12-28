@@ -301,6 +301,10 @@ FILTER_TEXT_ONLY = os.environ.get("PIPELINE_FILTER_TEXT_ONLY") == "1"
 
 API_LOG_MARKER = "TROVA_API_LOG:"
 
+# 분석 품질 지표(T89): 1차 후보 수. 서버가 장소 0곳을 "1차 후보 없음"과 "후보는 있었으나 모두 빠짐"으로 나눈다.
+# run_pipeline.py가 결과 JSON의 candidateCount로 싣는다. 추출 동작에는 쓰지 않는다.
+EXTRACTION_STATS: dict[str, int] = {}
+
 
 def _log_api_call(
     operation: str, started_at: float, success: bool,
@@ -799,6 +803,7 @@ def extract_places(
         transcript, audio_path, frame_paths, model, api_key, video_uri=video_uri, post_description=post_description,
         photo_post=photo_post,
     )
+    EXTRACTION_STATS["candidates"] = len(candidates)
     emit_trace("collect", candidates=candidates, isPlaceContent=is_place_content,
                inputMode="youtube" if video_uri else "photo" if photo_post else "file",
                hasTranscript=bool(transcript), hasDescription=bool(post_description))

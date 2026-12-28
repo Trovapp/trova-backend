@@ -1,0 +1,57 @@
+01:28:07 r1-before 시작
+r1-before s1-u10: users=10 sse=6 sessions=39 reqs=657 p95=655ms ok=657 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=15
+r1-before s1-u100: users=100 sse=60 sessions=413 reqs=6731 p95=537ms ok=6731 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=143
+r1-before s1-u200: users=200 sse=120 sessions=842 reqs=13621 p95=672ms ok=13621 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=280
+r1-before s2-u20: users=20 reqs=140 p95=2224ms trip_p95=2231ms trip_detail_p95=145ms trip_detail_503=0 share_link_p95=2224ms share_link_503=0 bookmarks_p95=2209ms bookmarks_503=0 folders_p95=2209ms folders_503=0 gap_p95=3237ms gap_503=0 photo_p95=40ms ok=140 4xx=0 429=0 503=0 5xx=0 timeout=0 start_skew_p95=4ms
+r1-before s2-u50: users=50 reqs=350 p95=3911ms trip_p95=3923ms trip_detail_p95=1299ms trip_detail_503=0 share_link_p95=3725ms share_link_503=14 bookmarks_p95=3480ms bookmarks_503=17 folders_p95=3924ms folders_503=16 gap_p95=5029ms gap_503=21 photo_p95=388ms ok=282 4xx=0 429=0 503=68 5xx=0 timeout=0 start_skew_p95=12ms
+r1-before s2-u100: users=100 reqs=700 p95=3472ms trip_p95=3790ms trip_detail_p95=1613ms trip_detail_503=8 share_link_p95=4007ms share_link_503=62 bookmarks_p95=3558ms bookmarks_503=69 folders_p95=3832ms folders_503=65 gap_p95=4747ms gap_503=78 photo_p95=626ms ok=418 4xx=0 429=0 503=282 5xx=0 timeout=0 start_skew_p95=24ms
+01:44:55 r2-after 시작
+r2-after s1-u10: users=10 sse=6 sessions=45 reqs=702 p95=1052ms ok=702 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=15
+r2-after s1-u100: users=100 sse=60 sessions=431 reqs=6975 p95=1031ms ok=6975 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=138
+r2-after s1-u200: users=200 sse=120 sessions=841 reqs=13622 p95=1039ms ok=13622 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=258
+r2-after s2-u20: users=20 reqs=140 p95=2438ms trip_p95=2487ms trip_detail_p95=172ms trip_detail_503=0 share_link_p95=1233ms share_link_503=0 bookmarks_p95=1300ms bookmarks_503=0 folders_p95=1300ms folders_503=0 gap_p95=3435ms gap_503=0 photo_p95=51ms ok=140 4xx=0 429=0 503=0 5xx=0 timeout=0 start_skew_p95=6ms
+r2-after s2-u50: users=50 reqs=350 p95=2823ms trip_p95=2834ms trip_detail_p95=454ms trip_detail_503=1 share_link_p95=2818ms share_link_503=19 bookmarks_p95=2828ms bookmarks_503=18 folders_p95=2826ms folders_503=17 gap_p95=3806ms gap_503=26 photo_p95=288ms ok=269 4xx=0 429=0 503=81 5xx=0 timeout=0 start_skew_p95=10ms
+r2-after s2-u100: users=100 reqs=700 p95=4392ms trip_p95=4925ms trip_detail_p95=2209ms trip_detail_503=3 share_link_p95=4662ms share_link_503=60 bookmarks_p95=4643ms bookmarks_503=69 folders_p95=4380ms folders_503=72 gap_p95=5657ms gap_503=75 photo_p95=1914ms ok=421 4xx=0 429=0 503=279 5xx=0 timeout=0 start_skew_p95=17ms
+02:01:49 r3-after 시작
+r3-after s1-u10: users=10 sse=6 sessions=43 reqs=702 p95=1056ms ok=702 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=16
+r3-after s1-u100: users=100 sse=60 sessions=423 reqs=6891 p95=1033ms ok=6891 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=151
+r3-after s1-u200: users=200 sse=120 sessions=825 reqs=13540 p95=824ms ok=13540 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=269
+r3-after s2-u20: users=20 reqs=140 p95=2218ms trip_p95=2220ms trip_detail_p95=1133ms trip_detail_503=0 share_link_p95=2212ms share_link_503=0 bookmarks_p95=2212ms bookmarks_503=0 folders_p95=2212ms folders_503=0 gap_p95=3235ms gap_503=0 photo_p95=42ms ok=140 4xx=0 429=0 503=0 5xx=0 timeout=0 start_skew_p95=4ms
+r3-after s2-u50: users=50 reqs=350 p95=3305ms trip_p95=3321ms trip_detail_p95=1280ms trip_detail_503=0 share_link_p95=3316ms share_link_503=17 bookmarks_p95=2577ms bookmarks_503=23 folders_p95=2984ms folders_503=24 gap_p95=3581ms gap_503=25 photo_p95=191ms ok=261 4xx=0 429=0 503=89 5xx=0 timeout=0 start_skew_p95=14ms
+r3-after s2-u100: users=100 reqs=700 p95=3685ms trip_p95=3920ms trip_detail_p95=3471ms trip_detail_503=12 share_link_p95=3665ms share_link_503=71 bookmarks_p95=4651ms bookmarks_503=71 folders_p95=3479ms folders_503=77 gap_p95=5152ms gap_503=78 photo_p95=1795ms ok=391 4xx=0 429=0 503=309 5xx=0 timeout=0 start_skew_p95=20ms
+02:18:42 r4-before 시작
+r4-before s1-u10: users=10 sse=6 sessions=44 reqs=725 p95=1053ms ok=725 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=10
+r4-before s1-u100: users=100 sse=60 sessions=420 reqs=6768 p95=528ms ok=6768 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=140
+r4-before s1-u200: users=200 sse=120 sessions=840 reqs=13673 p95=607ms ok=13673 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=268
+r4-before s2-u20: users=20 reqs=140 p95=2330ms trip_p95=2335ms trip_detail_p95=40ms trip_detail_503=0 share_link_p95=1170ms share_link_503=0 bookmarks_p95=1176ms bookmarks_503=0 folders_p95=2165ms folders_503=0 gap_p95=3201ms gap_503=0 photo_p95=219ms ok=140 4xx=0 429=0 503=0 5xx=0 timeout=0 start_skew_p95=4ms
+r4-before s2-u50: users=50 reqs=350 p95=2956ms trip_p95=3336ms trip_detail_p95=2500ms trip_detail_503=0 share_link_p95=2966ms share_link_503=15 bookmarks_p95=2406ms bookmarks_503=23 folders_p95=2895ms folders_503=21 gap_p95=3440ms gap_503=26 photo_p95=110ms ok=265 4xx=0 429=0 503=85 5xx=0 timeout=0 start_skew_p95=18ms
+r4-before s2-u100: users=100 reqs=700 p95=4029ms trip_p95=4660ms trip_detail_p95=2810ms trip_detail_503=13 share_link_p95=4699ms share_link_503=66 bookmarks_p95=3412ms bookmarks_503=77 folders_p95=4046ms folders_503=72 gap_p95=4937ms gap_503=74 photo_p95=670ms ok=398 4xx=0 429=0 503=302 5xx=0 timeout=0 start_skew_p95=28ms
+02:35:35 r5-before 시작
+r5-before s1-u10: users=10 sse=6 sessions=39 reqs=661 p95=1043ms ok=661 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=11
+r5-before s1-u100: users=100 sse=60 sessions=433 reqs=6923 p95=1033ms ok=6923 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=143
+r5-before s1-u200: users=200 sse=120 sessions=852 reqs=13756 p95=876ms ok=13756 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=258
+r5-before s2-u20: users=20 reqs=140 p95=2391ms trip_p95=2394ms trip_detail_p95=1361ms trip_detail_503=0 share_link_p95=2222ms share_link_503=0 bookmarks_p95=1395ms bookmarks_503=0 folders_p95=2231ms folders_503=0 gap_p95=3204ms gap_503=0 photo_p95=201ms ok=140 4xx=0 429=0 503=0 5xx=0 timeout=0 start_skew_p95=4ms
+r5-before s2-u50: users=50 reqs=350 p95=2338ms trip_p95=2347ms trip_detail_p95=1212ms trip_detail_503=0 share_link_p95=2297ms share_link_503=21 bookmarks_p95=2444ms bookmarks_503=17 folders_p95=2333ms folders_503=22 gap_p95=3523ms gap_503=27 photo_p95=430ms ok=263 4xx=0 429=0 503=87 5xx=0 timeout=0 start_skew_p95=11ms
+r5-before s2-u100: users=100 reqs=700 p95=4835ms trip_p95=5251ms trip_detail_p95=2622ms trip_detail_503=8 share_link_p95=5251ms share_link_503=65 bookmarks_p95=4884ms bookmarks_503=68 folders_p95=5262ms folders_503=71 gap_p95=6016ms gap_503=68 photo_p95=482ms ok=420 4xx=0 429=0 503=280 5xx=0 timeout=0 start_skew_p95=11ms
+02:52:29 r6-after 시작
+r6-after s1-u10: users=10 sse=6 sessions=47 reqs=740 p95=584ms ok=740 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=11
+r6-after s1-u100: users=100 sse=60 sessions=414 reqs=6759 p95=1029ms ok=6759 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=141
+r6-after s1-u200: users=200 sse=120 sessions=824 reqs=13578 p95=701ms ok=13578 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=273
+r6-after s2-u20: users=20 reqs=140 p95=2267ms trip_p95=2269ms trip_detail_p95=152ms trip_detail_503=0 share_link_p95=1245ms share_link_503=0 bookmarks_p95=2259ms bookmarks_503=0 folders_p95=2259ms folders_503=0 gap_p95=3283ms gap_503=0 photo_p95=186ms ok=140 4xx=0 429=0 503=0 5xx=0 timeout=0 start_skew_p95=3ms
+r6-after s2-u50: users=50 reqs=350 p95=2378ms trip_p95=3163ms trip_detail_p95=1150ms trip_detail_503=3 share_link_p95=2302ms share_link_503=20 bookmarks_p95=2803ms bookmarks_503=18 folders_p95=2373ms folders_503=22 gap_p95=3569ms gap_503=24 photo_p95=169ms ok=263 4xx=0 429=0 503=87 5xx=0 timeout=0 start_skew_p95=11ms
+r6-after s2-u100: users=100 reqs=700 p95=4575ms trip_p95=5300ms trip_detail_p95=2783ms trip_detail_503=2 share_link_p95=4415ms share_link_503=66 bookmarks_p95=5300ms bookmarks_503=67 folders_p95=5303ms folders_503=67 gap_p95=5906ms gap_503=72 photo_p95=1062ms ok=426 4xx=0 429=0 503=274 5xx=0 timeout=0 start_skew_p95=22ms
+03:09:23 r7-after 시작
+r7-after s1-u10: users=10 sse=6 sessions=46 reqs=730 p95=1046ms ok=730 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=14
+r7-after s1-u100: users=100 sse=60 sessions=425 reqs=6902 p95=1031ms ok=6902 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=135
+r7-after s1-u200: users=200 sse=120 sessions=842 reqs=13678 p95=739ms ok=13678 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=269
+r7-after s2-u20: users=20 reqs=140 p95=2242ms trip_p95=2247ms trip_detail_p95=142ms trip_detail_503=0 share_link_p95=1272ms share_link_503=0 bookmarks_p95=1176ms bookmarks_503=0 folders_p95=2240ms folders_503=0 gap_p95=3200ms gap_503=0 photo_p95=71ms ok=140 4xx=0 429=0 503=0 5xx=0 timeout=0 start_skew_p95=3ms
+r7-after s2-u50: users=50 reqs=350 p95=2900ms trip_p95=3368ms trip_detail_p95=1430ms trip_detail_503=0 share_link_p95=2845ms share_link_503=18 bookmarks_p95=3367ms bookmarks_503=16 folders_p95=3156ms folders_503=20 gap_p95=3774ms gap_503=25 photo_p95=250ms ok=271 4xx=0 429=0 503=79 5xx=0 timeout=0 start_skew_p95=12ms
+r7-after s2-u100: users=100 reqs=700 p95=3657ms trip_p95=3918ms trip_detail_p95=2788ms trip_detail_503=5 share_link_p95=3920ms share_link_503=72 bookmarks_p95=3915ms bookmarks_503=73 folders_p95=3919ms folders_503=73 gap_p95=4776ms gap_503=74 photo_p95=725ms ok=403 4xx=0 429=0 503=297 5xx=0 timeout=0 start_skew_p95=21ms
+03:26:17 r8-before 시작
+r8-before s1-u10: users=10 sse=6 sessions=40 reqs=677 p95=1057ms ok=677 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=12
+r8-before s1-u100: users=100 sse=60 sessions=413 reqs=6697 p95=1034ms ok=6697 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=135
+r8-before s1-u200: users=200 sse=120 sessions=834 reqs=13700 p95=770ms ok=13700 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=262
+r8-before s2-u20: users=20 reqs=140 p95=2664ms trip_p95=2674ms trip_detail_p95=474ms trip_detail_503=0 share_link_p95=1510ms share_link_503=0 bookmarks_p95=2651ms bookmarks_503=0 folders_p95=2662ms folders_503=0 gap_p95=3718ms gap_503=0 photo_p95=172ms ok=140 4xx=0 429=0 503=0 5xx=0 timeout=0 start_skew_p95=3ms
+r8-before s2-u50: users=50 reqs=350 p95=2748ms trip_p95=2898ms trip_detail_p95=1616ms trip_detail_503=3 share_link_p95=2876ms share_link_503=16 bookmarks_p95=2833ms bookmarks_503=22 folders_p95=2705ms folders_503=26 gap_p95=3960ms gap_503=28 photo_p95=249ms ok=255 4xx=0 429=0 503=95 5xx=0 timeout=0 start_skew_p95=4ms
+r8-before s2-u100: users=100 reqs=700 p95=4753ms trip_p95=5463ms trip_detail_p95=2876ms trip_detail_503=1 share_link_p95=4294ms share_link_503=70 bookmarks_p95=5639ms bookmarks_503=63 folders_p95=4756ms folders_503=74 gap_p95=6717ms gap_503=66 photo_p95=1383ms ok=426 4xx=0 429=0 503=274 5xx=0 timeout=0 start_skew_p95=20ms
+03:43:13 ABBA 끝

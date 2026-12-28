@@ -64,7 +64,7 @@ public class TripMembershipService {
         Trip trip = trips.lockById(id).orElseThrow(TripMembershipService::missing);
         TripAccess.requireMember(trip, actor);
         if (!actor.getId().equals(userId)) TripAccess.requireOwner(trip, actor);
-        if (trip.getUser().getId().equals(userId)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        if (trip.getUser().getId().equals(userId)) throw new TripAccess.Denied(TripAccess.OWNER_CANNOT_LEAVE);
         if (!trip.getMembers().removeIf(m -> m.getUser().getId().equals(userId))) throw missing();
         changes.record(trip, actor, "MEMBER_REMOVED", "여행 멤버가 변경됐어요");
     }

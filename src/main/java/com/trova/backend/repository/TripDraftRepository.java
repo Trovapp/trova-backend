@@ -22,10 +22,16 @@ public interface TripDraftRepository extends JpaRepository<TripDraft, Long> {
     @Query("select d from TripDraft d where d.id = :id")
     Optional<TripDraft> findByIdForUpdate(@Param("id") Long id);
 
+    /** 자동 초안 줄 세우기(T90)가 앞서 보낸 초안이 아직 만드는 중인지 볼 때 쓴다. 상태만 읽는다. */
+    @Query("select d.status from TripDraft d where d.id = :id")
+    Optional<TripDraftStatus> findStatusById(@Param("id") Long id);
+
     @Modifying
     @Query("update TripDraft d set d.status = FAILED, d.errorMessage = :message, d.updatedAt = :now "
-            + "where d.status in :statuses and d.updatedAt < :threshold")
-    int failStale(List<TripDraftStatus> statuses, LocalDateTime threshold, LocalDateTime now, String message);
+            + "where d.status in :statuses and d.updatedAt < :threshold "
+            + "and not (d.status = PENDING and d.id in :queuedPending)")
+    int failStale(List<TripDraftStatus> statuses, LocalDateTime threshold, LocalDateTime now, String message,
+                  List<Long> queuedPending);
 
     // 답변 후 다시 PROCESSING이 되어도 이전 회차의 결과는 기록하지 않는다.
     @Modifying

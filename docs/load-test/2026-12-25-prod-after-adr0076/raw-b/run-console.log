@@ -1,0 +1,77 @@
+12월 15일 2차 남은 메모리 최저 123.5MiB (단계별 {'stage-u100': 123.5, 'stage-u50': 142.6, 'stage-u75': 131.4})
+구간 B를 돌려도 됨
+[12:53:20] 경고: 다른 시험 테스트 계정 50명이 남아 있음(지우지 않고 시작함)
+[12:53:31] 구간 b-u200: 사용자 200명 180초, 분석 0개, 터널
+[12:56:54]   b-u200: 요청 11546 성공 3706 429 0 503 7829 5xx 0 응답없음 11 p95 11189ms | 503 사유 {'admission/interrupted': 0, 'admission/queue_full': 6866, 'admission/wait_timeout': 404, 'heavy/gap/backfill_running': 0, 'heavy/gap/busy': 550, 'heavy/gap/executor_closed': 0, 'heavy/gap/wait_timeout': 0, 'heavy/photo/backfill_running': 0, 'heavy/photo/busy': 0, 'heavy/photo/executor_closed': 0, 'heavy/photo/wait_timeout': 9} | 공유 [] 작업 [] | CPU 84.3% 남은 메모리 최저 136.7MiB → 통과
+# T107 결과 요약(자동 생성): raw-b
+
+- 구간 B, 시작 2026-12-25 12:53:20 / 끝 2026-12-25 12:57:24 (KST)
+- 버틴 최대 사용자: 200명
+- 멈춘 이유: 없음(마지막 단계까지 통과)
+- Gemini(시작 뒤): {'calls': 0, 'attempts': 0, 'c429': 0, 'retried': 0, 'failed': 0}
+- Google 장소(시작 뒤): {'calls': 0, 'attempts': 0, 'failed': 0}
+- 시작 때 확인값: {'loadtest_users': '265', 'loadtest_t107_users': '215', 'jobs_in_progress': '0', 'drafts_in_progress': '0', 'cached_place_pool': '5', 'gemini_today_pt': '0', 'google_places_month': '578', 'google_nearby_month': '552', 'place_pool_photo_any_age': '5', 'now_kst': '2026-12-25 12:53:20.521173'}
+- 실행 옵션: {'segment': 'B', 'stages': [200], 'analyses': 0, 'cooldown_s': 0, 'stage_seconds': 180, 'alt_ratio': 0, 'google_cap': 1, 'gemini_cap': 150, 'platform': 'darwin'}
+- 여행 장소: {'places': 5, 'photo_older_30d': 0}
+
+## 단계별 전체(흐름 요청, SSE 제외)
+
+| 단계 | 판정 | 요청 | p50 초 | p95 초 | p99 초 | 오류율 | 5xx | 응답 없음(시간 초과/연결 등) | 503 | 429 | 4xx | 남은 메모리 최저 MiB | 12월 15일 2차 p95 초 | 12월 15일 2차 오류율 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| b-u200 | 통과 | 11546 | 1.68 | 11.19 | 14.63 | 69.07% | 0 | 11 (11/None) | 7829 | 0 | 0 | 136.7 | - | - |
+
+12월 15일 2차 전체: 50명 p95 0.49초 오류율 0.00%, 75명 p95 0.52초 오류율 0.08%, 100명 p95 1.31초 오류율 0.00%. 비교는 50명·100명만 한다(75명은 이번에 돌리지 않음).
+
+## 홈 화면 요청 8개(요청별 중앙값 / p95, 초)
+
+| 요청 | 200명 |
+|---|---|
+| `GET /api/auth/me` | 1.54 / 11.36 (887건) |
+| `GET /api/me/analytics-consent` | 1.59 / 11.63 (887건) |
+| `GET /api/notifications` | 1.59 / 11.70 (887건) |
+| `GET /api/bookmarks` | 1.51 / 11.06 (887건) |
+| `GET /api/trips` | 1.53 / 11.00 (887건) |
+| `GET /api/trip-drafts/auto` | 1.49 / 11.48 (887건) |
+| `GET /api/places` | 1.36 / 11.02 (887건) |
+| `GET /api/places/pending` | 1.32 / 10.95 (887건) |
+
+- 12월 15일 원본에 요청별 값 없음(k6 요약에 홈 8개를 묶은 `lat_home`만 있다). 그래서 요청별 비교 칸은 없고 아래 묶음 값만 나란히 둔다.
+
+홈 8개를 묶은 값(`lat_home`, 중앙값 / p95, 초):
+
+| | 200명 | 12월 15일 50명 | 12월 15일 75명 | 12월 15일 100명 |
+|---|---|---|---|---|
+| 홈 묶음 | 1.50 / 11.27 | 0.16 / 0.39 | 0.15 / 0.38 | 0.24 / 1.20 |
+
+## 503 거절 사유별
+
+사유는 응답 본문에 없다(본문 code는 언제나 `SERVER_BUSY`). 서버 지표 카운터를 구간 앞뒤로 읽은 차이다. 카운터는 실제 사용자 거절도 함께 센다.
+
+| 단계 | k6가 받은 503 | 503 난 요청 종류 | 대기 줄 가득(queue_full) | 대기 시간 초과(wait_timeout) | 대기 중 끊김(interrupted) | 무거운 경로(lane/reason) | 서버 합계 | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| b-u200 | 7829 | home 5045, trip 2663, photo 9, memo 52, order 18, gap 42 | 6866 | 404 | 0 | gap/busy 550, photo/wait_timeout 9 | 7829 |  |
+
+## 구간 B(200명) 판단용 남은 메모리
+
+- 12월 15일 2차 최저(원본 샘플 직접 계산, 단계 동안): 123.5MiB, 단계별 {'stage-u100': 123.5, 'stage-u50': 142.6, 'stage-u75': 131.4}
+
+## 실패·중단 사유
+
+
+## 단계별 요청 종류(p95 초 / 수 / 503 / 429 / 응답 없음)
+
+- b-u200: home 11.27/7096/5045/0/0, trip 11.22/3605/2663/0/0, place_detail 10.21/341/0/0/0, photo 8.85/341/9/0/11, memo 11.60/84/52/0/0, order 14.13/35/18/0/0, gap 5.88/44/42/0/0
+
+## 서버 지표(구간 전체)
+
+| 단계 | 서버 CPU % | steal % | java 코어 | sshd 코어 | java RSS 최대 MiB | swap 최대 MiB | 분석 파이썬 최대 | 분석 결과 |
+|---|---|---|---|---|---|---|---|---|
+| b-u200 | 84.3 | 62.1 | 1.014 | 0.241 | 460.5 | 130.6 | 0 | - |
+
+## 외부 호출(api_call_logs, 시작 뒤)
+
+| provider | operation | 호출 | 시도 | 실패 |
+|---|---|---|---|---|
+
+앱 로그 건수: {'since_epoch': 1798170752, 'until_epoch': 1798171045, 'error': 0, 'warn': 1, 'server_busy': 7820, 'heavy_reject': 0, 'gemini_429': 0, 'http_429': 0, 'oom': 0}
+

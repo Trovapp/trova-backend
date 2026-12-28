@@ -81,12 +81,13 @@ class ShareJobKafkaRoundTripTest {
 
         @Bean
         KafkaShareJobQueue shareJobQueue(KafkaTemplate<String, String> kafkaTemplate, PlaceExtractionService extraction) {
-            return new KafkaShareJobQueue(kafkaTemplate, extraction, new SimpleMeterRegistry(), Clock.systemUTC());
+            return new KafkaShareJobQueue(kafkaTemplate, extraction, new SimpleMeterRegistry(), Clock.systemUTC(),
+                    QueueTestSupport.queuedJobs());
         }
 
         @Bean
         ShareJobListener shareJobListener(ProcessingJobRepository repository, PlaceExtractionService extraction) {
-            return new ShareJobListener(extraction);
+            return new ShareJobListener(extraction, QueueTestSupport.queuedJobs());
         }
     }
 

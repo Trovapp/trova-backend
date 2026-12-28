@@ -258,7 +258,7 @@ public class TripPlannerService {
                 processing.finish(draftId, draft);
                 return;
             }
-            DraftGenerator.Draft plan = withLodging(outcome.draft().get(), lodging);
+            DraftGenerator.Draft plan = withLodging(outcome.draft().get(), lodging, visits);
             if (draft.isAutoCreated()) {
                 plan = withAutoDraftNotes(plan);
             }
@@ -306,7 +306,7 @@ public class TripPlannerService {
         List<String> notes = plan.assumptions().stream()
                 .map(note -> note.startsWith(DraftGenerator.NO_HOURS_NOTE_PREFIX) ? AUTO_HOURS_NOTE : note)
                 .toList();
-        return new DraftGenerator.Draft(plan.days(), plan.excluded(), plan.lodging(), notes);
+        return new DraftGenerator.Draft(plan.days(), plan.excluded(), plan.lodging(), notes, plan.lodgingHints());
     }
 
     /**
@@ -332,12 +332,20 @@ public class TripPlannerService {
 
     /** 숙소 안내를 최종 동선 기준으로 다시 만든다. 당일 일정이면 영상 속 숙소는 뺀 장소로 알린다. */
     static DraftGenerator.Draft withLodging(DraftGenerator.Draft plan, List<SavedPlace> lodging) {
+        return withLodging(plan, lodging, List.of());
+    }
+
+    /** visits: 일정에 든 장소. 숙소 미정 안내의 지역·국내 판정에 마지막 장소의 주소를 쓴다. */
+    static DraftGenerator.Draft withLodging(DraftGenerator.Draft plan, List<SavedPlace> lodging, List<SavedPlace> visits) {
         List<DraftGenerator.Excluded> excluded = new ArrayList<>(plan.excluded());
         if (plan.days().size() == 1) {
             lodging.forEach(p -> excluded.add(new DraftGenerator.Excluded(p.getId(), p.getPlaceName(),
                     "당일 일정이라 숙소는 넣지 않았어요.")));
         }
-        return new DraftGenerator.Draft(plan.days(), excluded, DraftGenerator.lodging(plan.days(), lodging), plan.assumptions());
+        Map<Long, SavedPlace> byId = new HashMap<>();
+        visits.forEach(p -> byId.put(p.getId(), p));
+        return new DraftGenerator.Draft(plan.days(), excluded, DraftGenerator.lodging(plan.days(), lodging),
+                plan.assumptions(), DraftGenerator.lodgingHints(plan.days(), lodging, byId));
     }
 
     static String summaryJson(PlanPlaceGatherer.Gathered gathered, int hoursCalls) {

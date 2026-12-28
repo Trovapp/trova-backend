@@ -126,6 +126,8 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.GET, "/api/_test/fail", "/api/_test/slow").permitAll()
                             .requestMatchers(HttpMethod.GET, "/api/trips/*/events").permitAll()
                             .requestMatchers(HttpMethod.GET, "/api/public/trips/*").permitAll()
+                            // 예약 연결 업체 목록. 공개 설정값뿐이라 로그인 전 화면에서도 읽는다.
+                            .requestMatchers(HttpMethod.GET, "/api/booking-links").permitAll()
                             // 인증 없이 열어두되, 실제로 노출되는 엔드포인트는 application.yml의
                             // management.endpoints.web.exposure.include가 정한다 — 기본은 health만이고
                             // prometheus는 로컬에서 ACTUATOR_EXPOSE로 켤 때만 노출된다(#27).

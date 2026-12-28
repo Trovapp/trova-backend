@@ -5,6 +5,7 @@ import com.trova.backend.entity.ProcessingJob;
 import com.trova.backend.entity.ProcessingStage;
 import com.trova.backend.entity.SavedPlace;
 import com.trova.backend.entity.User;
+import com.trova.backend.photo.KoreaRegion;
 import com.trova.backend.repository.ProcessingJobRepository;
 import com.trova.backend.repository.SavedPlaceRepository;
 import com.trova.backend.repository.SavedPlaceListRow;
@@ -79,8 +80,14 @@ public class PlacesController {
             // 영상에서 말한 내용(#104). 없으면 빈 배열.
             List<String> videoNotes,
             // 다른 지점일 수 있을 때 영상 근처의 같은 가게 지점 이름(#414). 없으면 null.
-            String nearbyBranchName
+            String nearbyBranchName,
+            // 국내면 true, 해외면 false, 주소·좌표가 없어 모르면 null(예약 연결 업체 고르기).
+            Boolean domestic
     ) {
+        static Boolean domestic(String address, String roadAddress, Double latitude, Double longitude) {
+            return KoreaRegion.domesticOrNull(address != null ? address : roadAddress, latitude, longitude);
+        }
+
         public String getAddressSource() {
             return address == null && roadAddress == null ? null : "ANALYSIS_RESULT";
         }
@@ -93,7 +100,8 @@ public class PlacesController {
                     place.latitude(), place.longitude(), place.sourceUrl(), place.title(),
                     place.sourcePlatform().name(), place.createdAt().toString(), place.dayNumber(), place.orderInDay(),
                     place.phone(), place.address(), place.roadAddress(), place.kakaoCategoryName(), place.kakaoPlaceUrl(),
-                    place.videoNoteLines(), place.nearbyBranchName()
+                    place.videoNoteLines(), place.nearbyBranchName(),
+                    domestic(place.address(), place.roadAddress(), place.latitude(), place.longitude())
             );
         }
 
@@ -106,7 +114,8 @@ public class PlacesController {
                     place.getDayNumber(), place.getOrderInDay(),
                     place.getPhone(), place.getAddress(), place.getRoadAddress(),
                     place.getKakaoCategoryName(), place.getKakaoPlaceUrl(),
-                    place.getVideoNotes(), place.getNearbyBranchName()
+                    place.getVideoNotes(), place.getNearbyBranchName(),
+                    domestic(place.getAddress(), place.getRoadAddress(), place.getLatitude(), place.getLongitude())
             );
         }
     }

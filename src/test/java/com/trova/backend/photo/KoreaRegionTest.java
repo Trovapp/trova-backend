@@ -84,6 +84,16 @@ class KoreaRegionTest {
         assertThat(KoreaRegion.isDomestic("  ", null, 126.9)).isFalse();
     }
 
+    @Test
+    void 예약_연결용_판정은_주소도_좌표도_없으면_null() {
+        assertThat(KoreaRegion.domesticOrNull(null, null, null)).isNull();
+        assertThat(KoreaRegion.domesticOrNull("Somewhere 12", null, null)).isNull();
+        assertThat(KoreaRegion.domesticOrNull("제주특별자치도 제주시", null, null)).isTrue();
+        assertThat(KoreaRegion.domesticOrNull("日本、〒817-0021 長崎県対馬市厳原町", null, null)).isFalse();
+        assertThat(KoreaRegion.domesticOrNull(null, 33.4996, 126.5312)).isTrue();
+        assertThat(KoreaRegion.domesticOrNull(null, 35.6762, 139.6503)).isFalse();
+    }
+
     private static boolean inNaiveBox(double lat, double lng) {
         return lat >= 33 && lat <= 39 && lng >= 124 && lng <= 132;
     }

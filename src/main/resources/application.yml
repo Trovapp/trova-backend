@@ -8,6 +8,9 @@ server:
   tomcat:
     remoteip:
       host-header: X-Forwarded-Host
+    # 요청 사이에 쉬는 연결을 닫기까지의 시간(T95, ADR 0077). Tomcat 기본은 연결 대기 시간과 같은 60초라
+    # 200명 부하에서 열린 연결이 1,471개까지 남아 연결 버퍼만 23MiB였다. 앱 폴링(5초)보다 넉넉한 20초로 줄인다.
+    keep-alive-timeout: ${SERVER_TOMCAT_KEEP_ALIVE_TIMEOUT:20s}
   servlet:
     session:
       cookie:
@@ -101,6 +104,14 @@ management:
         http.server.requests: true
 
 app:
+  # Tomcat 연결마다 잡는 읽기·쓰기 버퍼 크기(T95, ADR 0077, TomcatConnectionMemoryConfig). 8192면 Tomcat 기본으로 돌아간다.
+  tomcat:
+    socket-buffer-bytes: ${APP_TOMCAT_SOCKET_BUFFER_BYTES:4096}
+  # 예약 연결 제휴 번호(GET /api/booking-links). 사용자가 누르는 주소에 그대로 보이는 값이라 비밀값은 아니다.
+  # 기본은 빈 값이고 비어 있으면 affiliateId: null(일반 링크)로 내려 간다. 실제 번호는 저장소에 넣지 않는다.
+  booking:
+    booking-aid: ${APP_BOOKING_BOOKING_AID:}
+    klook-aid: ${APP_BOOKING_KLOOK_AID:}
   analytics:
     notice-ready: ${APP_ANALYTICS_NOTICE_READY:false}
     # 삭제 작업은 DB 대기열에만 기록한다. 실제 삭제 연동은 별도 운영 검증 후 활성화한다.
@@ -138,6 +149,9 @@ app:
   # 영상 분석이 끝나면 일정 초안을 자동으로 만들지(#136). 문제가 생기면 끌 수 있게 설정으로 둔다.
   auto-draft:
     enabled: ${AUTO_DRAFT_ENABLED:true}
+    # 영상 분석이 도는 동안 자동 초안을 잡아 뒀다가 하나씩 보낸다(T90, ADR 0074). 끄면 예전처럼 바로 보낸다.
+    pacing:
+      enabled: ${AUTO_DRAFT_PACING_ENABLED:true}
   # 다른 사용자가 같은 영상을 공유하면 분석은 한 번만(#601, ADR 0067) — 진행 중이면 합류, 최근 성공 결과는 이 기간 재사용.
   analysis-reuse:
     enabled: ${ANALYSIS_REUSE_ENABLED:true}
@@ -239,6 +253,27 @@ app:
     # 대기 100: 400은 성공은 늘지만 홈 p95 14~16초·Full GC 16~17번으로 돌아가, 빨리 거절하고 앱이 Retry-After 뒤 다시 시도한다(T69 수정 2)
     max-queue: ${APP_ADMISSION_MAX_QUEUE:100}
     retry-after-seconds: ${APP_ADMISSION_RETRY_AFTER_SECONDS:5}
+  # 빈 시간 추천 몰림 해결(T92, ADR 0075). 셋 모두 따로 끌 수 있다(전후 측정·되돌리기).
+  gap-recommendations:
+    # 같은 Google 근처 검색(좌표·반경·종류가 모두 같음)이 진행 중이면 합류한다. 끝나면 바로 지운다(결과 보관 없음, Google 약관).
+    coalesce:
+      enabled: ${APP_GAP_COALESCE_ENABLED:true}
+    # 한 요청의 빈 시간 검색을 동시에 보낸다. max-concurrent는 서버 전체 동시 Google 근처 검색 상한(실행기 스레드 수) —
+    # 예전 최대(공용 자리 8 × 차례 검색 1)와 같게 둔다. 하루 한도는 여전히 검색마다 직전에 차감한다(ADR 0057).
+    # max-queue: 실행기 줄 상한. 넘치면 Google을 부르지 않고 그 빈 시간은 빈 후보로 끝낸다(T92 수정 1, 몰릴 때 작업이 쌓이지 않게).
+    # wait-ms: 요청 하나가 검색 결과를 기다리는 상한. 넘기면 빈 후보로 답하고 줄에 남은 검색은 취소한다.
+    parallel:
+      enabled: ${APP_GAP_PARALLEL_ENABLED:true}
+      max-concurrent: ${APP_GAP_PARALLEL_MAX_CONCURRENT:8}
+      max-queue: ${APP_GAP_PARALLEL_MAX_QUEUE:16}
+      wait-ms: ${APP_GAP_PARALLEL_WAIT_MS:8000}
+    # 공용 입장 자리(admission 8) 중 빈 시간 추천이 쓸 수 있는 몫. 칸을 먼저 잡고 공용 자리를 잡으므로 합은 8을 넘지 않는다(T92 수정 1).
+    # 칸이 차면 wait-ms까지 기다린 뒤 503 + Retry-After(admission과 같은 값). 공용 자리 - 1보다 크게 줘도 그 값으로 줄인다.
+    # admission이 꺼져 있으면 이 칸도 쓰지 않는다.
+    lane:
+      enabled: ${APP_GAP_LANE_ENABLED:true}
+      max-concurrent: ${APP_GAP_LANE_MAX_CONCURRENT:3}
+      wait-ms: ${APP_GAP_LANE_WAIT_MS:1000}
   # 무거운 요청의 동시 처리 상한(#593, ADR 0066). 넘치면 wait-ms만 기다린 뒤 503 + Retry-After로 바로 거절한다.
   heavy-limits:
     retry-after-seconds: ${APP_HEAVY_RETRY_AFTER_SECONDS:30}

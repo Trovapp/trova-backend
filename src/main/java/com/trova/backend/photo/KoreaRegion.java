@@ -50,6 +50,21 @@ public final class KoreaRegion {
         return insidePolygon(latitude, longitude);
     }
 
+    /**
+     * 응답의 domestic 칸(예약 연결). isDomestic과 같은 규칙이지만 주소도 좌표도 없어 판정할 수 없으면 null이다.
+     * isDomestic은 모르면 해외(false)로 보는데, 앱이 해외 업체를 잘못 띄우지 않게 모름을 따로 내려 준다.
+     */
+    public static Boolean domesticOrNull(String address, Double latitude, Double longitude) {
+        Boolean byAddress = byAddress(address);
+        if (byAddress != null) {
+            return byAddress;
+        }
+        if (latitude == null || longitude == null) {
+            return null;
+        }
+        return insidePolygon(latitude, longitude);
+    }
+
     /** 주소로 정할 수 있으면 참·거짓, 아니면 null. */
     static Boolean byAddress(String address) {
         if (address == null || address.isBlank()) {

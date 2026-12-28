@@ -5,6 +5,7 @@ import com.trova.backend.entity.TripDraftStatus;
 import com.trova.backend.repository.ProcessingJobRepository;
 import com.trova.backend.repository.TripDraftRepository;
 import com.trova.backend.repository.TripReplanJobRepository;
+import com.trova.backend.service.AutoDraftPacer;
 import com.trova.backend.service.PlaceExtractionService;
 import com.trova.backend.service.StuckJobRequeueService;
 import com.trova.backend.service.TripPlannerService;
@@ -29,9 +30,12 @@ import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -93,33 +97,41 @@ class StuckJobRequeueKafkaRoundTripTest {
         }
 
         @Bean
-        KafkaShareJobQueue shareJobQueue(KafkaTemplate<String, String> kafkaTemplate, PlaceExtractionService extraction) {
-            return new KafkaShareJobQueue(kafkaTemplate, extraction, new SimpleMeterRegistry(), Clock.systemUTC());
+        QueuedJobs queuedJobs() {
+            return QueueTestSupport.queuedJobs();
         }
 
         @Bean
-        KafkaDraftJobQueue draftJobQueue(KafkaTemplate<String, String> kafkaTemplate, TripPlannerService planner) {
-            return new KafkaDraftJobQueue(kafkaTemplate, planner, new SimpleMeterRegistry(), Clock.systemUTC());
+        KafkaShareJobQueue shareJobQueue(KafkaTemplate<String, String> kafkaTemplate, PlaceExtractionService extraction,
+                                         QueuedJobs queuedJobs) {
+            return new KafkaShareJobQueue(kafkaTemplate, extraction, new SimpleMeterRegistry(), Clock.systemUTC(), queuedJobs);
         }
 
         @Bean
-        KafkaReplanJobQueue replanJobQueue(KafkaTemplate<String, String> kafkaTemplate, TripReplanJobService replan) {
-            return new KafkaReplanJobQueue(kafkaTemplate, replan, new SimpleMeterRegistry(), Clock.systemUTC());
+        KafkaDraftJobQueue draftJobQueue(KafkaTemplate<String, String> kafkaTemplate, TripPlannerService planner,
+                                         QueuedJobs queuedJobs) {
+            return new KafkaDraftJobQueue(kafkaTemplate, planner, new SimpleMeterRegistry(), Clock.systemUTC(), queuedJobs);
         }
 
         @Bean
-        ShareJobListener shareJobListener(PlaceExtractionService extraction) {
-            return new ShareJobListener(extraction);
+        KafkaReplanJobQueue replanJobQueue(KafkaTemplate<String, String> kafkaTemplate, TripReplanJobService replan,
+                                           QueuedJobs queuedJobs) {
+            return new KafkaReplanJobQueue(kafkaTemplate, replan, new SimpleMeterRegistry(), Clock.systemUTC(), queuedJobs);
         }
 
         @Bean
-        DraftJobListener draftJobListener(TripPlannerService planner) {
-            return new DraftJobListener(planner);
+        ShareJobListener shareJobListener(PlaceExtractionService extraction, QueuedJobs queuedJobs) {
+            return new ShareJobListener(extraction, queuedJobs);
         }
 
         @Bean
-        ReplanJobListener replanJobListener(TripReplanJobService replan) {
-            return new ReplanJobListener(replan);
+        DraftJobListener draftJobListener(TripPlannerService planner, QueuedJobs queuedJobs) {
+            return new DraftJobListener(planner, queuedJobs);
+        }
+
+        @Bean
+        ReplanJobListener replanJobListener(TripReplanJobService replan, QueuedJobs queuedJobs) {
+            return new ReplanJobListener(replan, queuedJobs);
         }
 
         // 저장은 됐지만 대기열에 없는 작업: 영상 분석은 PENDING, 초안은 PROCESSING, 재구성은 PENDING으로 멈춰 있다.
@@ -151,10 +163,10 @@ class StuckJobRequeueKafkaRoundTripTest {
         StuckJobRequeueService stuckJobRequeueService(
                 ProcessingJobRepository processingJobRepository, TripDraftRepository tripDraftRepository,
                 TripReplanJobRepository tripReplanJobRepository, KafkaShareJobQueue shareJobQueue,
-                KafkaDraftJobQueue draftJobQueue, KafkaReplanJobQueue replanJobQueue
+                KafkaDraftJobQueue draftJobQueue, KafkaReplanJobQueue replanJobQueue, QueuedJobs queuedJobs
         ) {
             return new StuckJobRequeueService(processingJobRepository, tripDraftRepository, tripReplanJobRepository,
-                    shareJobQueue, draftJobQueue, replanJobQueue, new SimpleMeterRegistry());
+                    shareJobQueue, draftJobQueue, replanJobQueue, mock(AutoDraftPacer.class), queuedJobs, new SimpleMeterRegistry());
         }
     }
 
@@ -184,6 +196,13 @@ class StuckJobRequeueKafkaRoundTripTest {
             verify(extraction, never()).process(SHARE_JOB);
             verify(planner, never()).process(DRAFT);
             verify(replan, never()).process(REPLAN_JOB);
+            // 리스너가 처리를 마치면 줄에서 빠진 것으로 본다.
+            QueuedJobs queuedJobs = context.getBean(QueuedJobs.class);
+            await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
+                assertThat(queuedJobs.isQueued(QueuedJobs.Kind.SHARE, SHARE_JOB)).isFalse();
+                assertThat(queuedJobs.isQueued(QueuedJobs.Kind.DRAFT, DRAFT)).isFalse();
+                assertThat(queuedJobs.isQueued(QueuedJobs.Kind.REPLAN, REPLAN_JOB)).isFalse();
+            });
         }
     }
 }

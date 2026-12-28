@@ -36,7 +36,7 @@ public class TripShareLinkService {
         this.webAppUrl = webAppUrl.replaceAll("/+$", "");
     }
 
-    @Transactional(readOnly = true)
+    // 한 줄 조회라 트랜잭션을 걸지 않는다(ADR 0076). 쓰기 쪽(createOrGet·revoke·rotate)은 여행 잠금 뒤 다시 읽는다.
     public Optional<TripShareLink> getActive(Trip trip) {
         return repository.findFirstByTripAndRevokedAtIsNullOrderByCreatedAtAsc(trip);
     }
