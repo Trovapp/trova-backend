@@ -1,0 +1,7 @@
+# 비밀값(키)은 커밋하지 않는다 — 예시 파일(reproduce/secrets.env.example)만 커밋.
+reproduce/secrets.env
+# 관문 누적 장부(ledger.json)·요청 기록. 실험이 끝나면 숫자는 README·raw 결과에 옮긴다.
+state/
+# 버린 시도
+raw/attempts/
+__pycache__/

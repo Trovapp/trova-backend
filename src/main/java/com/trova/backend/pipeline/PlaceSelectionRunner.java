@@ -23,7 +23,6 @@ public class PlaceSelectionRunner {
 
     private static final Logger log = LoggerFactory.getLogger(PlaceSelectionRunner.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();
-    private static final long TIMEOUT_MINUTES = 2;
 
     public record CandidateOption(
             Integer candidateIndex, String placeName, String addressName,
@@ -47,9 +46,11 @@ public class PlaceSelectionRunner {
             @Value("${app.pipeline.select-script-path}") String scriptPath,
             @Value("${app.pipeline.work-dir}") String workDirBase,
             @Value("${app.pipeline.gemini-api-key}") String geminiApiKey,
-            ApiCallLogService apiCallLogService
+            ApiCallLogService apiCallLogService,
+            // 재검토 제한 시간(#625). 넘으면 PlaceExtractionService가 재검토만 건너뛰고 카카오 결과로 저장한다.
+            @Value("${app.pipeline.select-timeout-seconds:60}") long timeoutSeconds
     ) {
-        this(scriptPath, workDirBase, geminiApiKey, apiCallLogService, Duration.ofMinutes(TIMEOUT_MINUTES));
+        this(scriptPath, workDirBase, geminiApiKey, apiCallLogService, Duration.ofSeconds(timeoutSeconds));
     }
 
     PlaceSelectionRunner(String scriptPath, String workDirBase, String geminiApiKey,

@@ -1,0 +1,13 @@
+2026-12-15T02:27:44.328+09:00  INFO 1669303 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 375 초안 완료: 영상 1개, 장소 1곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+2026-12-15T02:31:15.461+09:00  WARN 1669303 --- [   geocoding-20] c.t.b.geocoding.KakaoGeocodingService    : 이름 불일치 — 맞는 이름이 없어 카카오 1등을 그대로 씁니다(jobId=6446, 검색 이름=명월카페, 카카오 이름=김해한옥체험관 복합문화공간 명월, 후보=[명월카페])
+2026-12-15T02:31:24.684+09:00  INFO 1669303 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 376 초안 완료: 영상 1개, 장소 6곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+2026-12-15T02:31:38.508+09:00  INFO 1669303 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 377 초안 완료: 영상 1개, 장소 2곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+2026-12-15T02:35:22.344+09:00  INFO 1669303 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 378 초안 완료: 영상 1개, 장소 6곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+2026-12-15T02:35:27.932+09:00  INFO 1669303 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 379 초안 완료: 영상 1개, 장소 1곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+2026-12-15T02:35:37.525+09:00  INFO 1669303 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 380 초안 완료: 영상 1개, 장소 7곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+2026-12-15T02:39:12.718+09:00  WARN 1669303 --- [   geocoding-36] c.t.b.geocoding.KakaoGeocodingService    : 이름 불일치 — 맞는 이름이 없어 카카오 1등을 그대로 씁니다(jobId=6453, 검색 이름=안산다문화음식거리, 카카오 이름=컴포즈커피 안산다문화거리점, 후보=[안산다문화음식거리])
+2026-12-15T02:39:24.763+09:00 ERROR 1669303 --- [ntainer#3-1-C-1] c.trova.backend.pipeline.PipelineRunner  : ProcessingJob 6451 파이프라인 실행 실패(exit=1): [pipeline] 인스타그램 받는 중(영상 + 게시물 정보): https://www.instagram.com/reel/DGnDPoIycOI/
+2026-12-15T02:39:24.890+09:00 ERROR 1669303 --- [ntainer#3-1-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 6451 처리 실패
+2026-12-15T02:39:50.514+09:00 ERROR 1669303 --- [ntainer#3-1-C-1] c.trova.backend.pipeline.PipelineRunner  : ProcessingJob 6452 파이프라인 실행 실패(exit=1): [pipeline] 인스타그램 받는 중(영상 + 게시물 정보): https://www.instagram.com/reel/DWksnFLCR_J/
+2026-12-15T02:39:50.517+09:00 ERROR 1669303 --- [ntainer#3-1-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 6452 처리 실패
+2026-12-15T02:39:57.356+09:00  INFO 1669303 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 381 초안 완료: 영상 1개, 장소 6곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건

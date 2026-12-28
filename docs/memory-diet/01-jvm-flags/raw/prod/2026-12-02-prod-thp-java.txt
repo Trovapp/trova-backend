@@ -1,0 +1,37 @@
+# 운영 읽기(1단계 A) — 2026-12-02 10:18 UTC, SSH 읽기 명령만(설정 변경·재시작 없음)
+# 명령: cat /sys/kernel/mm/transparent_hugepage/{enabled,defrag,khugepaged/defrag}; java -version; uname -r;
+#       ps -o pid,rss,nlwp,etime,cmd -p <java pid>; sudo grep ... /proc/<pid>/smaps_rollup; grep ... /proc/meminfo; nproc; ldd --version;
+#       sudo cat /proc/<pid>/environ | grep -E '^MALLOC|^GLIBC'
+
+## date
+Wed Dec  2 10:18:04 UTC 2026
+## /sys/kernel/mm/transparent_hugepage/enabled
+always [madvise] never
+## /sys/kernel/mm/transparent_hugepage/defrag
+always defer defer+madvise [madvise] never
+## /sys/kernel/mm/transparent_hugepage/khugepaged/defrag
+1
+## java -version
+openjdk version "21.0.12" 2026-07-21 LTS
+OpenJDK Runtime Environment Temurin-21.0.12+8 (build 21.0.12+8-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.12+8 (build 21.0.12+8-LTS, mixed mode, sharing)
+## uname -r
+6.8.0-1062-oracle
+## ps (java)
+    PID   RSS NLWP     ELAPSED CMD
+1292772 533524  87    21:32:21 /usr/bin/java -Xmx144m -Xss256k -XX:+ExitOnOutOfMemoryError -XX:+UseG1GC -Xlog:gc*=info,gc+cpu=info,safepoint=info:file=/opt/trova-backend/gc-logs/gc.log:time,uptime,level,tags:filecount=5,filesize=10m -jar /opt/trova-backend/app.jar
+## smaps_rollup (java)
+Rss:              533524 kB
+Anonymous:        531176 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+## /proc/meminfo
+MemAvailable:     130296 kB
+AnonHugePages:         0 kB
+## nproc
+2
+## ldd --version
+ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35
+## java environ MALLOC_*/GLIBC_*
+malloc_env none

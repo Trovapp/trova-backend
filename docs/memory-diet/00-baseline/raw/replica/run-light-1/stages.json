@@ -1,0 +1,1614 @@
+[
+ {
+  "label": "light-rep1-vu10",
+  "vus": 10,
+  "t0": 1796200544.468183,
+  "t1": 1796200642.77874,
+  "requests": 319,
+  "rps": 4.700911615690805,
+  "p50_ms": 598.115042,
+  "p95_ms": 2810.9834804999987,
+  "p99_ms": 6871.616093819997,
+  "max_ms": 9292.301046,
+  "over_30s": 0,
+  "retry_after": 0,
+  "status_500": 0,
+  "ok": 319,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 0,
+  "by_name": {
+   "detail": {
+    "p95_ms": 2152.477751,
+    "count": 0,
+    "ok": 144,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trips": {
+    "p95_ms": 2612.7031594499977,
+    "count": 0,
+    "ok": 72,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "places": {
+    "p95_ms": 1297.049865249998,
+    "count": 0,
+    "ok": 56,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "memo": {
+    "p95_ms": 7347.081187099999,
+    "count": 0,
+    "ok": 47,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "photo": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 117.70491790771484
+    }
+   ],
+   "heap_committed_max_mib": [
+    {
+     "labels": {},
+     "value": 144.0
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeHeap 'non-nmethods'"
+     },
+     "value": 2.4375
+    },
+    {
+     "labels": {
+      "id": "CodeHeap 'non-profiled nmethods'"
+     },
+     "value": 9.4375
+    },
+    {
+     "labels": {
+      "id": "CodeHeap 'profiled nmethods'"
+     },
+     "value": 32.9375
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 18.9375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 142.0
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 63.0
+    }
+   ],
+   "threads_peak": [
+    {
+     "labels": {},
+     "value": 63.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.399
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 1.9717074211354355
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 5.22652729260553
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 3.0
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 1.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_acquire_max_s": [
+    {
+     "labels": {},
+     "value": 0.894488834
+    }
+   ],
+   "executor_queued_max_by_name": [
+    {
+     "labels": {
+      "name": "geocodingTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pipelineTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "planTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pushTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "replanTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "taskScheduler"
+     },
+     "value": 11.0
+    },
+    {
+     "labels": {
+      "name": "tripEventExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripKafkaSender"
+     },
+     "value": 4.0
+    },
+    {
+     "labels": {
+      "name": "tripPushExecutor"
+     },
+     "value": 0.0
+    }
+   ],
+   "executor_active_max_by_name": [
+    {
+     "labels": {
+      "name": "geocodingTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pipelineTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "planTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pushTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "replanTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "taskScheduler"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "name": "tripEventExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripKafkaSender"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "name": "tripPushExecutor"
+     },
+     "value": 0.0
+    }
+   ],
+   "kafka_lag_max_by_topic": [
+    {
+     "labels": {
+      "topic": "trova.draft-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_draft-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.replan-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_replan-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.share-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_share-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.trip-events"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_trip-events"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9944444444444445
+    }
+   ]
+  },
+  "nmt_total_mib": 458.6064453125,
+  "rss": "649852 kB",
+  "threads": "76",
+  "cgroup_mib": 693.15234375,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 658.4,
+  "pids_max": 89,
+  "bad_ratio": 0.0
+ },
+ {
+  "label": "light-rep1-vu25",
+  "vus": 25,
+  "t0": 1796200662.928511,
+  "t1": 1796200758.081753,
+  "requests": 450,
+  "rps": 6.046222816372506,
+  "p50_ms": 1891.334272,
+  "p95_ms": 12311.645018449995,
+  "p99_ms": 16351.448229999998,
+  "max_ms": 20694.143787,
+  "over_30s": 0,
+  "retry_after": 0,
+  "status_500": 0,
+  "ok": 450,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 0,
+  "by_name": {
+   "detail": {
+    "p95_ms": 12339.414612499999,
+    "count": 0,
+    "ok": 207,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trips": {
+    "p95_ms": 5410.220043999999,
+    "count": 0,
+    "ok": 87,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "places": {
+    "p95_ms": 4457.372212549967,
+    "count": 0,
+    "ok": 80,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "memo": {
+    "p95_ms": 16167.181159999998,
+    "count": 0,
+    "ok": 76,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "photo": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 79.1460189819336
+    }
+   ],
+   "heap_committed_max_mib": [
+    {
+     "labels": {},
+     "value": 144.0
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeHeap 'non-nmethods'"
+     },
+     "value": 2.4375
+    },
+    {
+     "labels": {
+      "id": "CodeHeap 'non-profiled nmethods'"
+     },
+     "value": 9.5
+    },
+    {
+     "labels": {
+      "id": "CodeHeap 'profiled nmethods'"
+     },
+     "value": 32.9375
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 18.9375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 142.3125
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 79.0
+    }
+   ],
+   "threads_peak": [
+    {
+     "labels": {},
+     "value": 79.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 0.905
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 5.195728113916961
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 13.932961787685663
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 6.0
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 3.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_acquire_max_s": [
+    {
+     "labels": {},
+     "value": 3.194624876
+    }
+   ],
+   "executor_queued_max_by_name": [
+    {
+     "labels": {
+      "name": "geocodingTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pipelineTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "planTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pushTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "replanTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "taskScheduler"
+     },
+     "value": 11.0
+    },
+    {
+     "labels": {
+      "name": "tripEventExecutor"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "name": "tripKafkaSender"
+     },
+     "value": 3.0
+    },
+    {
+     "labels": {
+      "name": "tripPushExecutor"
+     },
+     "value": 0.0
+    }
+   ],
+   "executor_active_max_by_name": [
+    {
+     "labels": {
+      "name": "geocodingTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pipelineTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "planTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pushTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "replanTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "taskScheduler"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "name": "tripEventExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripKafkaSender"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "name": "tripPushExecutor"
+     },
+     "value": 1.0
+    }
+   ],
+   "kafka_lag_max_by_topic": [
+    {
+     "labels": {
+      "topic": "trova.draft-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_draft-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.replan-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_replan-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.share-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_share-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.trip-events"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "topic": "trova_trip-events"
+     },
+     "value": 1.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9989189189189189
+    }
+   ]
+  },
+  "nmt_total_mib": 474.30078125,
+  "rss": "660576 kB",
+  "threads": "91",
+  "cgroup_mib": 702.0625,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 666.6,
+  "pids_max": 105,
+  "bad_ratio": 0.0
+ },
+ {
+  "label": "light-rep1-vu50",
+  "vus": 50,
+  "t0": 1796200778.202754,
+  "t1": 1796200876.192062,
+  "requests": 481,
+  "rps": 6.862798807126295,
+  "p50_ms": 5298.907002,
+  "p95_ms": 12099.18859,
+  "p99_ms": 14761.783432,
+  "max_ms": 20393.874677,
+  "over_30s": 0,
+  "retry_after": 0,
+  "status_500": 0,
+  "ok": 481,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 0,
+  "by_name": {
+   "detail": {
+    "p95_ms": 11097.9649214,
+    "count": 0,
+    "ok": 229,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trips": {
+    "p95_ms": 12049.5953636,
+    "count": 0,
+    "ok": 89,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "places": {
+    "p95_ms": 7687.1576742,
+    "count": 0,
+    "ok": 83,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "memo": {
+    "p95_ms": 14752.076421599997,
+    "count": 0,
+    "ok": 80,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "photo": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 88.90092468261719
+    }
+   ],
+   "heap_committed_max_mib": [
+    {
+     "labels": {},
+     "value": 144.0
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeHeap 'non-nmethods'"
+     },
+     "value": 2.4375
+    },
+    {
+     "labels": {
+      "id": "CodeHeap 'non-profiled nmethods'"
+     },
+     "value": 9.5
+    },
+    {
+     "labels": {
+      "id": "CodeHeap 'profiled nmethods'"
+     },
+     "value": 32.9375
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 18.9375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 142.5625
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 104.0
+    }
+   ],
+   "threads_peak": [
+    {
+     "labels": {},
+     "value": 104.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 0.998
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 5.200000000000003
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 12.0
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 10.0
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 16.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_acquire_max_s": [
+    {
+     "labels": {},
+     "value": 10.495017797
+    }
+   ],
+   "executor_queued_max_by_name": [
+    {
+     "labels": {
+      "name": "geocodingTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pipelineTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "planTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pushTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "replanTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "taskScheduler"
+     },
+     "value": 11.0
+    },
+    {
+     "labels": {
+      "name": "tripEventExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripKafkaSender"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripPushExecutor"
+     },
+     "value": 0.0
+    }
+   ],
+   "executor_active_max_by_name": [
+    {
+     "labels": {
+      "name": "geocodingTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pipelineTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "planTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pushTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "replanTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "taskScheduler"
+     },
+     "value": 1.0
+    },
+    {
+     "labels": {
+      "name": "tripEventExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripKafkaSender"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripPushExecutor"
+     },
+     "value": 0.0
+    }
+   ],
+   "kafka_lag_max_by_topic": [
+    {
+     "labels": {
+      "topic": "trova.draft-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_draft-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.replan-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_replan-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.share-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_share-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.trip-events"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_trip-events"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 1.0
+    }
+   ]
+  },
+  "nmt_total_mib": 466.4638671875,
+  "rss": "666300 kB",
+  "threads": "116",
+  "cgroup_mib": 710.62109375,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 672.6,
+  "pids_max": 130,
+  "bad_ratio": 0.0
+ },
+ {
+  "label": "light-rep1-vu100",
+  "vus": 100,
+  "t0": 1796200896.310505,
+  "t1": 1796201011.288002,
+  "requests": 417,
+  "rps": 4.245676409746869,
+  "p50_ms": 13704.51634,
+  "p95_ms": 35998.6849944,
+  "p99_ms": 59906.698214439995,
+  "max_ms": 60005.416875,
+  "over_30s": 42,
+  "retry_after": 0,
+  "status_500": 0,
+  "ok": 411,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 6,
+  "by_name": {
+   "detail": {
+    "p95_ms": 34827.596306499996,
+    "count": 0,
+    "ok": 200,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 4
+   },
+   "trips": {
+    "p95_ms": 37204.36308699998,
+    "count": 0,
+    "ok": 73,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "places": {
+    "p95_ms": 36206.865795,
+    "count": 0,
+    "ok": 60,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 1
+   },
+   "memo": {
+    "p95_ms": 36290.19363229999,
+    "count": 0,
+    "ok": 78,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 1
+   },
+   "photo": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 104.02754974365234
+    }
+   ],
+   "heap_committed_max_mib": [
+    {
+     "labels": {},
+     "value": 144.0
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeHeap 'non-nmethods'"
+     },
+     "value": 2.4375
+    },
+    {
+     "labels": {
+      "id": "CodeHeap 'non-profiled nmethods'"
+     },
+     "value": 9.5
+    },
+    {
+     "labels": {
+      "id": "CodeHeap 'profiled nmethods'"
+     },
+     "value": 32.9375
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 18.9375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 143.4375
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 153.0
+    }
+   ],
+   "threads_peak": [
+    {
+     "labels": {},
+     "value": 154.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.297
+    }
+   ],
+   "gc_pause_total_s": [],
+   "gc_count": [],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [],
+   "hikari_acquire_max_s": [
+    {
+     "labels": {},
+     "value": 30.698252139
+    }
+   ],
+   "executor_queued_max_by_name": [
+    {
+     "labels": {
+      "name": "geocodingTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pipelineTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "planTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pushTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "replanTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "taskScheduler"
+     },
+     "value": 11.0
+    },
+    {
+     "labels": {
+      "name": "tripEventExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripKafkaSender"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripPushExecutor"
+     },
+     "value": 0.0
+    }
+   ],
+   "executor_active_max_by_name": [
+    {
+     "labels": {
+      "name": "geocodingTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pipelineTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "planTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "pushTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "replanTaskExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "taskScheduler"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripEventExecutor"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripKafkaSender"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "name": "tripPushExecutor"
+     },
+     "value": 0.0
+    }
+   ],
+   "kafka_lag_max_by_topic": [
+    {
+     "labels": {
+      "topic": "trova.draft-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_draft-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.replan-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_replan-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.share-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_share-jobs"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova.trip-events"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "topic": "trova_trip-events"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.7891156462585034
+    }
+   ]
+  },
+  "nmt_total_mib": 492.4921875,
+  "rss": "688696 kB",
+  "threads": "166",
+  "cgroup_mib": 728.015625,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 677.4,
+  "pids_max": 180,
+  "bad_ratio": 0.014388489208633094
+ },
+ {
+  "label": "light-rep1-vu150",
+  "vus": 150,
+  "t0": 1796201031.417404,
+  "t1": 1796201154.418124,
+  "requests": 403,
+  "rps": 3.5016778230247083,
+  "p50_ms": 26446.89629,
+  "p95_ms": 60003.9931791,
+  "p99_ms": 60006.2357825,
+  "max_ms": 60008.685791,
+  "over_30s": 184,
+  "retry_after": 0,
+  "status_500": 39,
+  "ok": 299,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 39,
+  "timeout": 65,
+  "by_name": {
+   "detail": {
+    "p95_ms": 60003.531979,
+    "count": 0,
+    "ok": 142,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 18,
+    "timeout": 16
+   },
+   "trips": {
+    "p95_ms": 60004.74534605,
+    "count": 0,
+    "ok": 46,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 1,
+    "timeout": 27
+   },
+   "places": {
+    "p95_ms": 60004.1811792,
+    "count": 0,
+    "ok": 66,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 4,
+    "timeout": 10
+   },
+   "memo": {
+    "p95_ms": 60003.3026254,
+    "count": 0,
+    "ok": 45,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 16,
+    "timeout": 12
+   },
+   "photo": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 98.37212371826172
+    }
+   ],
+   "heap_committed_max_mib": [
+    {
+     "labels": {},
+     "value": 144.0
+    }
+   ],
+   "nonheap_committed_mib_by_id": [],
+   "threads_live_max": [],
+   "threads_peak": [],
+   "gc_pause_max_s": [],
+   "gc_pause_total_s": [],
+   "gc_count": [],
+   "hikari_active_max": [],
+   "hikari_pending_max": [],
+   "hikari_timeouts": [],
+   "hikari_acquire_max_s": [],
+   "executor_queued_max_by_name": [],
+   "executor_active_max_by_name": [],
+   "kafka_lag_max_by_topic": [],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": []
+  },
+  "nmt_total_mib": 485.890625,
+  "rss": "681336 kB",
+  "threads": "217",
+  "cgroup_mib": 721.91015625,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 681.3,
+  "pids_max": 231,
+  "bad_ratio": 0.25806451612903225
+ }
+]

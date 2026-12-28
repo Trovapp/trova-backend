@@ -1,0 +1,207 @@
+{
+ "group": "analysis",
+ "rep": 1,
+ "started": 1796295909.446671,
+ "jar_info": "main 57611a33(src = 4e28c556) sha256:c123f1c367134aca",
+ "app_memory": "764m",
+ "thp_mode": "off",
+ "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1",
+ "cooldown_s": 20,
+ "wait_cap_s": 600,
+ "startup_s_1cpu": 12.755011081695557,
+ "vm_flags_check": {
+  "UseG1GC": false,
+  "UseSerialGC": true,
+  "ReservedCodeCacheSize": true,
+  "MaxMetaspaceSize": true,
+  "TieredStopAtLevel": true
+ },
+ "app_limits": "801112064 801112064 1000000000",
+ "warmup_share": [
+  26.45771598815918,
+  {
+   "DONE": 1
+  },
+  false
+ ],
+ "cpus_after_warmup": "125000000",
+ "final_state": {
+  "Status": "running",
+  "Running": true,
+  "Paused": false,
+  "Restarting": false,
+  "OOMKilled": false,
+  "Dead": false,
+  "Pid": 24324,
+  "ExitCode": 0,
+  "Error": "",
+  "StartedAt": "2026-12-03T11:05:14.159331885Z",
+  "FinishedAt": "0001-01-01T00:00:00Z"
+ },
+ "log_counts": {
+  "OutOfMemoryError": 0,
+  "Terminating due to": 0,
+  "Connection is not available": 0,
+  "TaskRejectedException": 0,
+  "RejectedExecutionException": 0,
+  "AsyncRequestTimeoutException": 0,
+  "SocketTimeoutException": 0,
+  "API 오류 status=5": 23,
+  "HikariPool": 4,
+  "Killed": 0,
+  "CodeCache is full": 0,
+  "Metaspace": 1,
+  "thp_off_exec": 1,
+  "Picked up JDK_JAVA_OPTIONS": 1
+ },
+ "fake_external_calls": {
+  "png_bytes_full": 501395,
+  "png_bytes_thumb": 34593,
+  "google_places": 230,
+  "kakao_keyword": 142,
+  "kakao_image_search": 14,
+  "image_full": 111,
+  "gemini_generate": 13
+ },
+ "log_jobs": {
+  "waits": {
+   "1": {
+    "path": "kafka",
+    "queue_wait_ms": 45
+   },
+   "2": {
+    "path": "kafka",
+    "queue_wait_ms": 307
+   },
+   "3": {
+    "path": "kafka",
+    "queue_wait_ms": 496
+   },
+   "4": {
+    "path": "kafka",
+    "queue_wait_ms": 27499
+   },
+   "5": {
+    "path": "kafka",
+    "queue_wait_ms": 704
+   },
+   "7": {
+    "path": "kafka",
+    "queue_wait_ms": 393
+   },
+   "6": {
+    "path": "kafka",
+    "queue_wait_ms": 30810
+   },
+   "10": {
+    "path": "kafka",
+    "queue_wait_ms": 302
+   },
+   "8": {
+    "path": "kafka",
+    "queue_wait_ms": 401
+   },
+   "9": {
+    "path": "kafka",
+    "queue_wait_ms": 32510
+   },
+   "11": {
+    "path": "kafka",
+    "queue_wait_ms": 57203
+   },
+   "12": {
+    "path": "kafka",
+    "queue_wait_ms": 85102
+   },
+   "15": {
+    "path": "kafka",
+    "queue_wait_ms": 1497
+   },
+   "14": {
+    "path": "kafka",
+    "queue_wait_ms": 1494
+   },
+   "18": {
+    "path": "kafka",
+    "queue_wait_ms": 30506
+   },
+   "16": {
+    "path": "kafka",
+    "queue_wait_ms": 31799
+   },
+   "19": {
+    "path": "kafka",
+    "queue_wait_ms": 61095
+   },
+   "17": {
+    "path": "kafka",
+    "queue_wait_ms": 61497
+   },
+   "13": {
+    "path": "kafka",
+    "queue_wait_ms": 90399
+   },
+   "20": {
+    "path": "kafka",
+    "queue_wait_ms": 117997
+   },
+   "21": {
+    "path": "kafka",
+    "queue_wait_ms": 406
+   },
+   "25": {
+    "path": "kafka",
+    "queue_wait_ms": 900
+   },
+   "26": {
+    "path": "kafka",
+    "queue_wait_ms": 903
+   },
+   "22": {
+    "path": "kafka",
+    "queue_wait_ms": 29501
+   },
+   "23": {
+    "path": "kafka",
+    "queue_wait_ms": 29698
+   },
+   "24": {
+    "path": "kafka",
+    "queue_wait_ms": 58708
+   },
+   "27": {
+    "path": "kafka",
+    "queue_wait_ms": 1295
+   },
+   "28": {
+    "path": "kafka",
+    "queue_wait_ms": 1396
+   },
+   "29": {
+    "path": "kafka",
+    "queue_wait_ms": 35603
+   },
+   "30": {
+    "path": "kafka",
+    "queue_wait_ms": 67694
+   },
+   "31": {
+    "path": "kafka",
+    "queue_wait_ms": 96602
+   },
+   "32": {
+    "path": "kafka",
+    "queue_wait_ms": 37995
+   }
+  },
+  "counts": {
+   "duplicate_skip": 0,
+   "kafka_fallback": 0,
+   "download_slot_wait": 5,
+   "pipeline_timeout": 0,
+   "pipeline_fail": 0,
+   "conflict_409_log": 0
+  }
+ },
+ "finished": 1796297215.3342578
+}

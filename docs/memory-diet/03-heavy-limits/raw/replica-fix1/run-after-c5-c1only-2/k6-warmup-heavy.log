@@ -1,0 +1,6 @@
+time="2026-12-03T11:17:04+09:00" level=warning msg="No services to build"
+time="2026-12-03T11:17:04+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-t56-k6-run-104e6533c022 Creating 
+ Container trova-memdiet-t56-k6-run-104e6533c022 Created 
+time="2026-12-03T02:17:51Z" level=warning msg="Request Failed" error="request timeout"
+after-c5-c1only-rep2-warmup-heavy: users=3 sse=2 sessions=5 reqs=89 p95=5104ms ok=89 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=1

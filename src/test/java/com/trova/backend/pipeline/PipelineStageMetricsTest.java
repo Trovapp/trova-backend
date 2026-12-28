@@ -127,6 +127,25 @@ class PipelineStageMetricsTest {
     }
 
     @Test
+    void 단계별_CPU를_파이썬과_자식_합으로_로그_끝에_붙인다() {
+        // T87: 분석 CPU를 단계로 나누려면 단계별 값이 로그에 있어야 한다(T83 원자료에는 합계만 있었다).
+        Map<String, Long> resources = new LinkedHashMap<>();
+        resources.put("childCpuUserMs", 1800L);
+        resources.put("childCpuSystemMs", 200L);
+        resources.put("geminiCpuMs", 40L);
+        resources.put("geminiChildCpuMs", 0L);
+        resources.put("framesCpuMs", 3L);
+        resources.put("framesChildCpuMs", 300L);
+        resources.put("downloadCpuMs", 20L);
+        resources.put("downloadChildCpuMs", 1500L);
+        resources.put("audioChildCpuMs", 80L);
+        resources.put("unknownCpuMs", 999L);
+
+        assertThat(metrics.recordResources(3L, resources))
+                .isEqualTo("자식 CPU 2000ms · 단계 CPU download 1520ms · audio 80ms · frames 303ms · gemini 40ms");
+    }
+
+    @Test
     void 자원_값이_없거나_음수면_건너뛴다() {
         assertThat(metrics.recordResources(1L, Map.of())).isNull();
         // 유튜브 링크 직접 분석은 자식 프로세스가 없어 0 — 자식 최대 메모리는 남기지 않는다.

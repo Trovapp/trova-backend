@@ -1,5 +1,7 @@
 package com.trova.backend.repository;
 
+import com.trova.backend.config.RequestDbQueryMetrics;
+import com.trova.backend.shipandping.RequestIoTime;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -30,6 +32,12 @@ public class PlaceEmbeddingJdbcRepository {
         List<Object[]> args = embeddingLiteralsByPlaceId.entrySet().stream()
                 .map(e -> new Object[]{e.getValue(), e.getKey()})
                 .toList();
-        jdbcTemplate.batchUpdate(UPDATE_SQL, args);
+        RequestDbQueryMetrics.recordJdbcStatements(args.size());
+        RequestIoTime timer = RequestIoTime.startDirectJdbc();
+        try {
+            jdbcTemplate.batchUpdate(UPDATE_SQL, args);
+        } finally {
+            timer.jdbcExecuteStatementEnd();
+        }
     }
 }

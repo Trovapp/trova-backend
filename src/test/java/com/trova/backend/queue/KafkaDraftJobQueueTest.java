@@ -47,7 +47,8 @@ class KafkaDraftJobQueueTest {
             return now.get();
         }
     };
-    private final KafkaDraftJobQueue queue = new KafkaDraftJobQueue(kafkaTemplate, planner, meters, clock);
+    private final QueuedJobs queuedJobs = QueueTestSupport.queuedJobs();
+    private final KafkaDraftJobQueue queue = new KafkaDraftJobQueue(kafkaTemplate, planner, meters, clock, queuedJobs);
 
     private void brokerAccepts(String id) {
         when(kafkaTemplate.send(KafkaDraftJobQueue.TOPIC, id, id))
@@ -72,6 +73,7 @@ class KafkaDraftJobQueueTest {
         verify(kafkaTemplate).send(KafkaDraftJobQueue.TOPIC, "9", "9");
         verify(planner, never()).process(anyLong());
         assertThat(fallbacks()).isZero();
+        assertThat(queuedJobs.isQueued(QueuedJobs.Kind.DRAFT, 9L)).isTrue();
     }
 
     @Test
@@ -97,5 +99,6 @@ class KafkaDraftJobQueueTest {
         doThrow(new TaskRejectedException("full")).when(planner).process(9L);
 
         assertThatThrownBy(() -> queue.enqueue(9L)).isInstanceOf(TaskRejectedException.class);
+        assertThat(queuedJobs.isQueued(QueuedJobs.Kind.DRAFT, 9L)).isFalse();
     }
 }

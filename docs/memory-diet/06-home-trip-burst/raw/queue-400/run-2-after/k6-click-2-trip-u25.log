@@ -1,0 +1,4 @@
+ Container trova-memdiet-t69-k6-run-8ceae04e9637 Creating 
+ Container trova-memdiet-t69-k6-run-8ceae04e9637 Created 
+time="2026-12-05T11:53:10Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trips\": request timeout"
+click-2-trip-u25: mode=click case=trip n=25 reqs=125 p95=11868ms max=14890ms ok=123 409=0 503=2 5xx=0 timeout=0 probe_p95=8ms

@@ -1,0 +1,250 @@
+[
+ {
+  "label": "c2-arena2-rep1-u10",
+  "users": 10,
+  "t0": 1796208185.069891,
+  "t1": 1796208334.851739,
+  "requests": 0,
+  "p50_ms": 5885.1969195,
+  "p95_ms": 30002.00372085,
+  "p99_ms": 30005.46777042,
+  "max_ms": 30007.808541,
+  "over_30s": 16,
+  "retry_after": 0,
+  "sessions": 14,
+  "sse_held": 10,
+  "sse_bad": {
+   "ok": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0
+  },
+  "ok": 166,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 34,
+  "by_step": {
+   "home": {
+    "p95_ms": 10820.3053303,
+    "count": 0,
+    "ok": 112,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trip": {
+    "p95_ms": 30003.1813186,
+    "count": 0,
+    "ok": 42,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 8
+   },
+   "place_detail": {
+    "p95_ms": 30005.6058746,
+    "count": 0,
+    "ok": 8,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 9
+   },
+   "photo": {
+    "p95_ms": 10004.5688548,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 17
+   },
+   "memo": {
+    "p95_ms": 25682.2407026,
+    "count": 0,
+    "ok": 3,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "order": {
+    "p95_ms": 2781.756612,
+    "count": 0,
+    "ok": 1,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "gap": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "alternatives": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "pending": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 117.34666442871094
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeHeap 'non-nmethods'"
+     },
+     "value": 2.4375
+    },
+    {
+     "labels": {
+      "id": "CodeHeap 'non-profiled nmethods'"
+     },
+     "value": 8.75
+    },
+    {
+     "labels": {
+      "id": "CodeHeap 'profiled nmethods'"
+     },
+     "value": 27.5625
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 19.25
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 144.8125
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 93.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.294
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 13.176502833438276
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 24.28238082891959
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9967213114754099
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.8684614402667492
+    }
+   ]
+  },
+  "rss": "499732 kB",
+  "nmt_total_mib": 465.28515625,
+  "threads": "108",
+  "cgroup_mib": 544.91796875,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 498.4,
+  "cpu_pct_avg": 12.551666666666668,
+  "pids_max": 120,
+  "bad_ratio": 1.0
+ }
+]

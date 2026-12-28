@@ -6,15 +6,19 @@ import com.trova.backend.entity.ApiCallLog;
 import com.trova.backend.service.ApiCallLogService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.content.Media;
 import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.ai.google.genai.metadata.GoogleGenAiUsage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.util.MimeTypeUtils;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
@@ -64,6 +68,19 @@ public class GeminiJsonClientImpl implements GeminiJsonClient {
 
     @Override
     public Optional<String> generateJson(String prompt, String operation) {
+        return call(new Prompt(prompt, JSON_OPTIONS), operation);
+    }
+
+    @Override
+    public Optional<String> generateJson(String prompt, List<byte[]> jpegImages, String operation) {
+        List<Media> media = jpegImages.stream()
+                .map(bytes -> Media.builder().mimeType(MimeTypeUtils.IMAGE_JPEG).data(bytes).build())
+                .toList();
+        UserMessage message = UserMessage.builder().text(prompt).media(media).build();
+        return call(new Prompt(message, JSON_OPTIONS), operation);
+    }
+
+    private Optional<String> call(Prompt prompt, String operation) {
         long start = System.currentTimeMillis();
         String lastError = null;
         int attempts = 0;
@@ -72,7 +89,7 @@ public class GeminiJsonClientImpl implements GeminiJsonClient {
             ChatResponse response;
             attempts++;
             try {
-                response = chatModel.call(new Prompt(prompt, JSON_OPTIONS));
+                response = chatModel.call(prompt);
             } catch (Exception error) {
                 Integer status = statusCode(error);
                 lastError = status != null ? "Gemini " + status : error.getClass().getSimpleName() + ": " + error.getMessage();

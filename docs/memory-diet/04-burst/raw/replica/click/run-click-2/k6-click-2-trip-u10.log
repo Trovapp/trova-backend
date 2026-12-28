@@ -1,0 +1,5 @@
+time="2026-12-03T21:55:11+09:00" level=warning msg="No services to build"
+time="2026-12-03T21:55:11+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-t59-k6-run-d4c6209de600 Creating 
+ Container trova-memdiet-t59-k6-run-d4c6209de600 Created 
+click-2-trip-u10: mode=click case=trip n=10 reqs=50 p95=20572ms max=21032ms ok=50 409=0 503=0 5xx=0 timeout=0 probe_p95=1175ms

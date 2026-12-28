@@ -10,6 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -29,6 +32,9 @@ class TripServiceIntegrationTest {
 
     @Autowired
     private TripService tripService;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     private ProcessingJobRepository processingJobRepository;
@@ -135,6 +141,32 @@ class TripServiceIntegrationTest {
     }
 
     @Test
+    void 영상_순서가_없는_장소도_같은_날_순서_값이_겹치지_않게_차례대로_담는다() {
+        // 순서 없는 장소에 0을 줘서 둘 이상이면 같은 값이 됐다(T104).
+        User user = newUser();
+        ProcessingJob job = processingJobRepository.save(
+                new ProcessingJob(user, "https://youtu.be/trip-order", SourcePlatform.YOUTUBE));
+        SavedPlace second = savedPlaceRepository.save(
+                new SavedPlace(job, user, "두번째", "부산", "cafe", 35.1, 129.0, 1, 2));
+        SavedPlace noOrderA = savedPlaceRepository.save(
+                new SavedPlace(job, user, "순서없음A", "부산", "cafe", 35.2, 129.1, 1, null));
+        SavedPlace first = savedPlaceRepository.save(
+                new SavedPlace(job, user, "첫번째", "부산", "cafe", 35.3, 129.2, 1, 1));
+        SavedPlace noOrderB = savedPlaceRepository.save(
+                new SavedPlace(job, user, "순서없음B", "부산", "cafe", 35.4, 129.3, 1, null));
+
+        Trip trip = tripService.confirmVideoPlacesIntoTrip(
+                user, "부산 여행", List.of(second, noOrderA, first, noOrderB), null);
+
+        List<TripPlace> places = tripPlaceRepository.findByItineraryOrderByVisitOrder(
+                itineraryRepository.findByTripOrderByDay(trip).get(0));
+        assertThat(places).extracting(TripPlace::getVisitOrder).containsExactly(1, 2, 3, 4);
+        assertThat(places.subList(0, 2)).extracting(TripPlace::getPlaceName).containsExactly("첫번째", "두번째");
+        assertThat(places.subList(2, 4)).extracting(TripPlace::getPlaceName)
+                .containsExactlyInAnyOrder("순서없음A", "순서없음B");
+    }
+
+    @Test
     void findExistingTripForSavedPlaces는_이미_확정된_Trip을_찾아낸다() {
         User user = newUser();
         ProcessingJob job = processingJobRepository.save(
@@ -142,11 +174,11 @@ class TripServiceIntegrationTest {
         SavedPlace place = savedPlaceRepository.save(
                 new SavedPlace(job, user, "장소", "부산", "cafe", 35.1, 129.0, 1, 1));
 
-        assertThat(tripService.findExistingTripForSavedPlaces(List.of(place))).isEmpty();
+        assertThat(tripService.findExistingTripForSavedPlaces(user, List.of(place))).isEmpty();
 
         Trip trip = tripService.confirmVideoPlacesIntoTrip(user, "부산 여행", List.of(place), null);
 
-        Optional<Trip> found = tripService.findExistingTripForSavedPlaces(List.of(place));
+        Optional<Trip> found = tripService.findExistingTripForSavedPlaces(user, List.of(place));
         assertThat(found).isPresent();
         assertThat(found.get().getId()).isEqualTo(trip.getId());
     }
@@ -187,7 +219,7 @@ class TripServiceIntegrationTest {
 
     @Test
     void findExistingTripForSavedPlaces는_빈_리스트면_아무것도_찾지_않는다() {
-        assertThat(tripService.findExistingTripForSavedPlaces(List.of())).isEmpty();
+        assertThat(tripService.findExistingTripForSavedPlaces(newUser(), List.of())).isEmpty();
     }
 
     @Test
@@ -367,8 +399,10 @@ class TripServiceIntegrationTest {
         User stranger = userRepository.save(new User("google", "trip-service-integration-stranger-2", "다른유저", null));
 
         try {
-            Optional<TripPlace> result = tripService.addPlaceToDay(stranger, trip.getId(), 1, "trip-place-test-ownership");
-            assertThat(result).isEmpty();
+            org.assertj.core.api.Assertions.assertThatExceptionOfType(
+                    org.springframework.web.server.ResponseStatusException.class)
+                    .isThrownBy(() -> tripService.addPlaceToDay(stranger, trip.getId(), 1, "trip-place-test-ownership"))
+                    .satisfies(error -> assertThat(error.getStatusCode().value()).isEqualTo(403));
         } finally {
             userRepository.delete(stranger);
         }
@@ -457,12 +491,44 @@ class TripServiceIntegrationTest {
         Place resolved = tripService.resolveDetailsPlace(user, videoPlace.getId()).orElseThrow();
 
         assertThat(resolved.getGooglePlaceId()).isEqualTo("trip-place-test-signal-video-match");
+        TripPlace afterRead = tripPlaceRepository.findById(videoPlace.getId()).orElseThrow();
+        assertThat(afterRead.getGooglePlaceId()).isEqualTo(resolved.getGooglePlaceId());
+        assertThat(afterRead.getVersion()).isEqualTo(videoPlace.getVersion());
+        assertThat(tripRepository.findById(trip.getId()).orElseThrow().getVersion()).isEqualTo(trip.getVersion());
         List<UserPreferenceSignal> signals = userPreferenceSignalRepository.findAll().stream()
                 .filter(s -> s.getUser().getId().equals(user.getId()))
                 .toList();
         assertThat(signals).hasSize(1);
         assertThat(signals.get(0).getSignalType()).isEqualTo(SignalType.VIDEO_PLACE_MATCHED);
         assertThat(signals.get(0).getPlace().getGooglePlaceId()).isEqualTo("trip-place-test-signal-video-match");
+    }
+
+    @Test
+    void 상세_조회_전에_장소를_읽은_편집도_카탈로그_연결과_메모를_함께_보존한다() {
+        User user = newUser();
+        LocalDate date = LocalDate.of(2026, 11, 1);
+        Trip trip = tripService.createTrip(user, "제주", date, date);
+        Itinerary day = itineraryRepository.findByTripAndDay(trip, 1).orElseThrow();
+        TripPlace place = tripPlaceRepository.save(new TripPlace(day, "섬카페", "제주", "cafe",
+                33.5, 126.9, null, null, 1, PlaceSource.VIDEO, 42L));
+        String googleId = "concurrent-metadata";
+        when(googlePlacesApiClient.searchText("제주 섬카페")).thenReturn(new GooglePlacesNearbySearchResponse(
+                List.of(rawPlace(googleId, "섬카페", 33.5, 126.9, "제주"))));
+
+        TransactionTemplate reader = new TransactionTemplate(transactionManager);
+        reader.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        new TransactionTemplate(transactionManager).executeWithoutResult(edit -> {
+            TripPlace opened = tripPlaceRepository.findById(place.getId()).orElseThrow();
+            assertThat(opened.getGooglePlaceId()).isNull();
+            reader.executeWithoutResult(detail ->
+                    assertThat(tripService.resolveDetailsPlace(user, place.getId())).isPresent());
+            tripService.updateDetails(user, opened.getId(), null, null, null, "오후 방문").orElseThrow();
+        });
+
+        TripPlace saved = tripPlaceRepository.findById(place.getId()).orElseThrow();
+        assertThat(saved.getGooglePlaceId()).isEqualTo(googleId);
+        assertThat(saved.getMemo()).isEqualTo("오후 방문");
+        assertThat(saved.getVersion()).isEqualTo(place.getVersion() + 1);
     }
 
     private static GooglePlacesNearbySearchResponse.Place rawPlace(String id, String name, double lat, double lng, String address) {
@@ -782,9 +848,10 @@ class TripServiceIntegrationTest {
         User stranger = userRepository.save(new User("google", "trip-service-integration-stranger", "다른유저", null));
 
         try {
-            Optional<TripPlace> result =
-                    tripService.updateDetails(stranger, place.getId(), null, null, TransportMode.WALK, null);
-            assertThat(result).isEmpty();
+            org.assertj.core.api.Assertions.assertThatExceptionOfType(
+                    org.springframework.web.server.ResponseStatusException.class)
+                    .isThrownBy(() -> tripService.updateDetails(stranger, place.getId(), null, null, TransportMode.WALK, null))
+                    .satisfies(error -> assertThat(error.getStatusCode().value()).isEqualTo(403));
         } finally {
             userRepository.delete(stranger);
         }

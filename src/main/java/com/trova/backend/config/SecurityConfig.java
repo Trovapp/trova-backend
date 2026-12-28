@@ -1,5 +1,7 @@
 package com.trova.backend.config;
 
+import com.trova.backend.controller.ApiErrors;
+import com.trova.backend.limits.ApiAdmissionFilter;
 import com.trova.backend.security.CustomOAuth2UserService;
 import com.trova.backend.security.JwtAuthenticationFilter;
 import com.trova.backend.security.JwtSkippingSecurityContextRepository;
@@ -18,14 +20,20 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import com.trova.backend.service.TripChanges;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.DefaultCorsProcessor;
+import org.springframework.web.filter.CorsFilter;
+import org.springframework.http.server.ServerHttpResponse;
+import org.springframework.http.server.ServletServerHttpResponse;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 @Configuration
 public class SecurityConfig {
@@ -36,6 +44,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final MobileLoginFlagFilter mobileLoginFlagFilter;
     private final ShareKeyAuthenticationFilter shareKeyAuthenticationFilter;
+    private final ApiAdmissionFilter apiAdmissionFilter;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -44,9 +53,12 @@ public class SecurityConfig {
     @Value("${app.admin-web-url:}")
     private String adminWebUrl;
 
-    // PWA 웹앱(Cloudflare Pages, #165). 비어 있으면 CORS에 더하지 않는다.
+    // 공유 링크와 로그인 콜백에 쓰는 PWA 주소.
     @Value("${app.web-app-url:}")
     private String webAppUrl;
+
+    @Value("${app.web-app-legacy-origin:}")
+    private String webAppLegacyOrigin;
 
     // API 문서(#149)를 켰을 때만 문서 경로를 로그인 없이 연다. 꺼져 있으면 다른 경로와 똑같이 로그인이 필요하다.
     @Value("${springdoc.api-docs.enabled:false}")
@@ -57,7 +69,9 @@ public class SecurityConfig {
                            OAuth2LoginFailureHandler oAuth2LoginFailureHandler,
                            JwtAuthenticationFilter jwtAuthenticationFilter,
                            MobileLoginFlagFilter mobileLoginFlagFilter,
-                           ShareKeyAuthenticationFilter shareKeyAuthenticationFilter) {
+                           ShareKeyAuthenticationFilter shareKeyAuthenticationFilter,
+                           ApiAdmissionFilter apiAdmissionFilter) {
+        this.apiAdmissionFilter = apiAdmissionFilter;
         this.customOAuth2UserService = customOAuth2UserService;
         this.oAuth2LoginSuccessHandler = oAuth2LoginSuccessHandler;
         this.oAuth2LoginFailureHandler = oAuth2LoginFailureHandler;
@@ -68,6 +82,14 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        CorsFilter corsFilter = new CorsFilter(corsConfigurationSource());
+        corsFilter.setCorsProcessor(new DefaultCorsProcessor() {
+            @Override
+            protected void rejectRequest(ServerHttpResponse response) throws IOException {
+                ApiErrors.write(((ServletServerHttpResponse) response).getServletResponse(), 403,
+                        Map.of("error", "Invalid CORS request"));
+            }
+        });
         http
                 // 세션 쿠키 기반 API + 별도 origin 프론트 조합이라 CSRF는 비활성화한 상태다.
                 // 단, CSRF 설정자가 없으면 LogoutConfigurer가 로그아웃 매처를 POST뿐 아니라
@@ -83,7 +105,11 @@ public class SecurityConfig {
                 // 상황(임베드/크로스사이트 쿠키 요구 등)이 생기면 이 판단은 무효이므로
                 // 그때 반드시 다시 검토할 것.
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .cors(cors -> cors.disable())
+                .addFilterAt(corsFilter, CorsFilter.class)
+                // API 동시 처리 상한(ADR 0070) — CORS 뒤라 503에도 CORS 머리가 붙고 사전 요청은 여기까지 오지 않는다.
+                // IP 한도(IpRateLimitFilter)는 이 체인보다 앞에서 먼저 돈다. 인증 필터보다는 앞이다.
+                .addFilterAfter(apiAdmissionFilter, CorsFilter.class)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 // 세션은 웹 프론트의 OAuth2 로그인에만 쓴다 — 앱(JWT) 요청과 비로그인 API 요청이 요청마다 세션을
                 // 만들어 메모리에 쌓이던 문제(#45). 로그인 성공 후엔 항상 프론트로 보내므로 "돌아갈 요청" 저장도 필요 없다.
@@ -97,6 +123,11 @@ public class SecurityConfig {
                             // 관리자 웹 1회용 코드 교환 — 코드 자체가 인증이다(AdminWebLoginService, #163).
                             .requestMatchers(HttpMethod.POST, "/api/auth/exchange").permitAll()
                             .requestMatchers(HttpMethod.POST, "/api/auth/web-exchange").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/_test/fail", "/api/_test/slow").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/trips/*/events").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/public/trips/*").permitAll()
+                            // 예약 연결 업체 목록. 공개 설정값뿐이라 로그인 전 화면에서도 읽는다.
+                            .requestMatchers(HttpMethod.GET, "/api/booking-links").permitAll()
                             // 인증 없이 열어두되, 실제로 노출되는 엔드포인트는 application.yml의
                             // management.endpoints.web.exposure.include가 정한다 — 기본은 health만이고
                             // prometheus는 로컬에서 ACTUATOR_EXPOSE로 켤 때만 노출된다(#27).
@@ -119,7 +150,7 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(exception -> exception
                         .defaultAuthenticationEntryPointFor(
-                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                                (request, response, cause) -> ApiErrors.write(response, 401, Map.of()),
                                 PathPatternRequestMatcher.pathPattern("/api/**")
                         )
                 )
@@ -152,6 +183,15 @@ public class SecurityConfig {
         return registration;
     }
 
+    // 입장 필터도 시큐리티 체인 안(CorsFilter 뒤)에서만 돌게 서블릿 필터 자동 등록을 끈다 — 켜 두면 체인 앞에서 먼저 돌아
+    // IP 한도·CORS보다 앞서게 된다(PR #621 검수 M2·M3).
+    @Bean
+    public FilterRegistrationBean<ApiAdmissionFilter> apiAdmissionFilterRegistration(ApiAdmissionFilter filter) {
+        FilterRegistrationBean<ApiAdmissionFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
     @Bean
     public FilterRegistrationBean<MobileLoginFlagFilter> mobileLoginFlagFilterRegistration(
             MobileLoginFlagFilter filter) {
@@ -165,7 +205,11 @@ public class SecurityConfig {
         String adminOrigin = origin(adminWebUrl);
         String webAppOrigin = origin(webAppUrl);
         CorsConfiguration adminWeb = adminOrigin == null ? null : corsFor(adminOrigin, false);
+        String legacyOrigin = origin(webAppLegacyOrigin);
         CorsConfiguration webApp = webAppOrigin == null ? null : corsFor(webAppOrigin, false);
+        if (webApp != null && legacyOrigin != null) {
+            webApp.addAllowedOrigin(legacyOrigin);
+        }
         // 요청을 보낸 주소(Origin)로 설정을 고른다. 쿠키를 싣는 일반 API는 frontendUrl 하나만이라는 CSRF 판단 전제를 지키고,
         // Bearer 토큰만 쓰는 관리자 웹(#163)과 PWA 웹앱(#165)은 쿠키 없이 연다. 관리자 웹은 관리자 API와 교환에만,
         // 웹앱은 관리자 API를 뺀 /api 전체에. 그 밖의 경우는 기본 설정(frontendUrl만 허용)이 다른 주소를 막는다.
@@ -176,7 +220,8 @@ public class SecurityConfig {
                     && (path.startsWith("/api/admin/") || path.equals("/api/auth/exchange"))) {
                 return adminWeb;
             }
-            if (webApp != null && webAppOrigin.equals(origin) && path.startsWith("/api/") && !path.startsWith("/api/admin/")) {
+            if (webApp != null && webApp.getAllowedOrigins().contains(origin)
+                    && path.startsWith("/api/") && !path.startsWith("/api/admin/")) {
                 return webApp;
             }
             return cookieWeb;
@@ -188,6 +233,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of(origin));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
         configuration.setAllowedHeaders(List.of("*"));
+        configuration.setExposedHeaders(List.of(TripChanges.VERSION_HEADER, "Retry-After"));
         configuration.setAllowCredentials(credentials);
         return configuration;
     }

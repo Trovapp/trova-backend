@@ -1,0 +1,14 @@
+23:33:19 [run_mac] 시작: s2, 서버 http://172.30.1.43:18080, 결과 /private/tmp/claude-501/s/757237936042/scratchpad/t89-out/b-fake-lat0-s2
+23:33:20 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 18.6 p95 46.1 최대 50.0
+time_total p50 31.4 p95 60.3 최대 71.7
+23:34:16 [run_mac] ping 실패(ICMP 차단일 수 있음), latency.txt를 쓴다
+23:34:16 [run_mac] S2 20명 동시
+s2-u20: users=20 reqs=140 p95=2180ms trip_p95=2238ms photo_p95=118ms ok=140 4xx=0 429=0 503=0 5xx=0 timeout=0 start_skew_p95=11ms
+23:34:59 [run_mac] S2 50명 동시
+s2-u50: users=50 reqs=350 p95=2368ms trip_p95=2787ms photo_p95=179ms ok=270 4xx=0 429=0 503=80 5xx=0 timeout=0 start_skew_p95=15ms
+23:35:43 [run_mac] S2 100명 동시
+s2-u100: users=100 reqs=700 p95=2486ms trip_p95=2735ms photo_p95=537ms ok=404 4xx=0 429=0 503=296 5xx=0 timeout=0 start_skew_p95=21ms
+23:36:28 [run_mac] 끝
+23:36:28 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 60 (넘은 구간 결과는 믿지 않는다)

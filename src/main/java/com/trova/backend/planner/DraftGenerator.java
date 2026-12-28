@@ -3,6 +3,8 @@ package com.trova.backend.planner;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.trova.backend.entity.SavedPlace;
+import com.trova.backend.photo.KoreaRegion;
+import com.trova.backend.service.AiTextSanitizer;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -48,7 +50,26 @@ public class DraftGenerator {
     public record Excluded(Long placeId, String name, String reason) {
     }
 
-    public record Draft(List<Day> days, List<Excluded> excluded, List<String> lodging, List<String> assumptions) {
+    /**
+     * 숙소 안내 한 줄을 앱 버튼용으로 쪼갠 것(예약 연결). lodging 문자열과 같은 날·같은 숙소를 가리킨다.
+     * kind: UNDECIDED(아직 안 정함, nearName 근처) 또는 VIDEO(영상 속 숙소, placeName). 체크인 날짜는 앱이 startDate와 day로 계산한다.
+     */
+    public record LodgingHint(int day, String kind, String nearName, String placeName,
+                              Double latitude, Double longitude, String region, Boolean domestic) {
+        public static final String UNDECIDED = "UNDECIDED";
+        public static final String VIDEO = "VIDEO";
+    }
+
+    /** lodging은 예전 앱이 그대로 보여 주는 문장, lodgingHints는 새 앱의 숙소 찾기 버튼용이다(둘 다 같이 만든다). */
+    public record Draft(List<Day> days, List<Excluded> excluded, List<String> lodging, List<String> assumptions,
+                        List<LodgingHint> lodgingHints) {
+        public Draft {
+            lodgingHints = lodgingHints == null ? List.of() : List.copyOf(lodgingHints);
+        }
+
+        public Draft(List<Day> days, List<Excluded> excluded, List<String> lodging, List<String> assumptions) {
+            this(days, excluded, lodging, assumptions, List.of());
+        }
     }
 
     public record Result(Optional<Draft> draft, int geminiCalls, String failure) {
@@ -148,6 +169,7 @@ public class DraftGenerator {
                 - 같은 날 연달아 가는 두 장소는 직선 30km 안이어야 합니다. 다른 장소들과 멀리 떨어진 곳은 excluded로 빼세요.
                 - 공항·기차역·터미널처럼 지나가는 곳은 일정에 넣지 말고 excluded로 빼세요.
                 - excluded의 reason은 사용자에게 그대로 보여줄 존댓말 한 문장입니다(예: "다른 장소들과 40km 넘게 떨어져 있어 이번 일정에서 뺐어요.").
+                  reason에는 대시(—, –, -), 글머리 기호, 따옴표, 화살표·별표 같은 기호를 넣지 말고 자연스러운 문장으로 쓰세요.
                 %s- 모든 장소는 days나 excluded 중 정확히 한 곳에 한 번만 나와야 합니다.
 
                 장소 목록:
@@ -232,7 +254,8 @@ public class DraftGenerator {
             if (!seen.add(id)) {
                 return new Parsed(null, "placeId " + id + "가 두 번 나옴");
             }
-            excluded.add(new Excluded(id, p.getPlaceName(), ex.path("reason").asText("")));
+            // reason은 앱에 그대로 보이므로 다른 AI 문장처럼 대시·글머리·따옴표를 정리한다(#53).
+            excluded.add(new Excluded(id, p.getPlaceName(), AiTextSanitizer.clean(ex.path("reason").asText(""))));
         }
         List<Long> missing = byId.keySet().stream().filter(id -> !seen.contains(id)).sorted().toList();
         if (!missing.isEmpty()) {
@@ -243,7 +266,8 @@ public class DraftGenerator {
             items.sort((a, b) -> a.start().compareTo(b.start()));
             dayList.add(new Day(dayNo, startDate == null ? null : startDate.plusDays(dayNo - 1), items));
         }
-        return new Parsed(new Draft(dayList, excluded, lodging(dayList, List.of()), assumptions(startDate, places)), null);
+        return new Parsed(new Draft(dayList, excluded, lodging(dayList, List.of()), assumptions(startDate, places),
+                lodgingHints(dayList, List.of(), byId)), null);
     }
 
     public static String toJson(Draft draft) {
@@ -287,6 +311,23 @@ public class DraftGenerator {
         root.put("days", days);
         root.put("excluded", excluded);
         root.put("lodging", draft.lodging());
+        List<Map<String, Object>> hints = new ArrayList<>();
+        for (LodgingHint h : draft.lodgingHints()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("day", h.day());
+            m.put("kind", h.kind());
+            if (LodgingHint.VIDEO.equals(h.kind())) {
+                m.put("placeName", h.placeName());
+            } else {
+                m.put("nearName", h.nearName());
+            }
+            m.put("latitude", h.latitude());
+            m.put("longitude", h.longitude());
+            m.put("region", h.region());
+            m.put("domestic", h.domestic());
+            hints.add(m);
+        }
+        root.put("lodgingHints", hints);
         root.put("assumptions", draft.assumptions());
         root.put("fixes", fixes);
         root.put("problems", problems);
@@ -318,10 +359,24 @@ public class DraftGenerator {
             for (JsonNode e : root.path("excluded")) {
                 excluded.add(new Excluded(e.path("placeId").asLong(), e.path("name").asText(null), e.path("reason").asText("")));
             }
-            return new Draft(days, excluded, strings(root.path("lodging")), strings(root.path("assumptions")));
+            List<LodgingHint> hints = new ArrayList<>();
+            // 예전에 저장한 초안에는 이 칸이 없다(빈 목록).
+            for (JsonNode h : root.path("lodgingHints")) {
+                hints.add(new LodgingHint(h.path("day").asInt(), h.path("kind").asText(null),
+                        textOrNull(h.path("nearName")), textOrNull(h.path("placeName")),
+                        h.path("latitude").isNumber() ? h.path("latitude").asDouble() : null,
+                        h.path("longitude").isNumber() ? h.path("longitude").asDouble() : null,
+                        textOrNull(h.path("region")),
+                        h.path("domestic").isBoolean() ? h.path("domestic").asBoolean() : null));
+            }
+            return new Draft(days, excluded, strings(root.path("lodging")), strings(root.path("assumptions")), hints);
         } catch (Exception e) {
             throw new IllegalStateException("초안 JSON 읽기 실패", e);
         }
+    }
+
+    private static String textOrNull(JsonNode node) {
+        return node.isTextual() ? node.asText() : null;
     }
 
     private static List<String> strings(JsonNode array) {
@@ -351,10 +406,42 @@ public class DraftGenerator {
             if (stay.isPresent()) {
                 notes.add(days.get(i).day() + "일차 숙소: " + stay.get().getPlaceName() + "(영상 속 숙소)");
             } else if (last != null) {
-                notes.add(days.get(i).day() + "일차 숙소 미정 — 마지막 장소(" + last.name() + ") 근처를 추천해요.");
+                notes.add(days.get(i).day() + "일차 숙소는 아직 정하지 않았어요. 마지막 장소(" + last.name() + ") 근처를 추천해요.");
             }
         }
         return notes;
+    }
+
+    /**
+     * lodging과 같은 규칙으로 고른 숙소 안내를 버튼용 칸으로 낸다(예약 연결). places: placeId로 마지막 장소의 지역·주소를 찾는다.
+     * 미정이면 마지막 장소 좌표·지역, 영상 속 숙소면 그 숙소의 좌표·지역이다. domestic은 photo/KoreaRegion 판정(모르면 null).
+     */
+    public static List<LodgingHint> lodgingHints(List<Day> days, List<SavedPlace> lodgingPlaces,
+                                                 Map<Long, SavedPlace> places) {
+        List<LodgingHint> hints = new ArrayList<>();
+        for (int i = 0; i < days.size() - 1; i++) {
+            List<Item> items = days.get(i).items();
+            Item last = items.isEmpty() ? null : items.get(items.size() - 1);
+            Optional<SavedPlace> stay = nearestLodging(last, lodgingPlaces);
+            int day = days.get(i).day();
+            if (stay.isPresent()) {
+                SavedPlace p = stay.get();
+                hints.add(new LodgingHint(day, LodgingHint.VIDEO, null, p.getPlaceName(),
+                        p.getLatitude(), p.getLongitude(), p.getRegion(), domestic(p, p.getLatitude(), p.getLongitude())));
+            } else if (last != null) {
+                SavedPlace near = places.get(last.placeId());
+                hints.add(new LodgingHint(day, LodgingHint.UNDECIDED, last.name(), null,
+                        last.latitude(), last.longitude(), near == null ? null : near.getRegion(),
+                        domestic(near, last.latitude(), last.longitude())));
+            }
+        }
+        return hints;
+    }
+
+    private static Boolean domestic(SavedPlace place, Double latitude, Double longitude) {
+        String address = place == null ? null
+                : place.getAddress() != null ? place.getAddress() : place.getRoadAddress();
+        return KoreaRegion.domesticOrNull(address, latitude, longitude);
     }
 
     private static Optional<SavedPlace> nearestLodging(Item last, List<SavedPlace> lodgingPlaces) {

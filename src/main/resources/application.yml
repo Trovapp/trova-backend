@@ -5,6 +5,12 @@ server:
   # 운영 서버는 Caddy가 https를 받아 http로 넘긴다. X-Forwarded-Proto를 읽어야 OAuth 돌아올 주소가 https로 만들어진다(#67).
   # 앱은 127.0.0.1에서만 받으므로 Tomcat 기본 신뢰 범위(내부 주소)로 충분하다.
   forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      host-header: X-Forwarded-Host
+    # 요청 사이에 쉬는 연결을 닫기까지의 시간(T95, ADR 0077). Tomcat 기본은 연결 대기 시간과 같은 60초라
+    # 200명 부하에서 열린 연결이 1,471개까지 남아 연결 버퍼만 23MiB였다. 앱 폴링(5초)보다 넉넉한 20초로 줄인다.
+    keep-alive-timeout: ${SERVER_TOMCAT_KEEP_ALIVE_TIMEOUT:20s}
   servlet:
     session:
       cookie:
@@ -98,7 +104,29 @@ management:
         http.server.requests: true
 
 app:
+  # Tomcat 연결마다 잡는 읽기·쓰기 버퍼 크기(T95, ADR 0077, TomcatConnectionMemoryConfig). 8192면 Tomcat 기본으로 돌아간다.
+  tomcat:
+    socket-buffer-bytes: ${APP_TOMCAT_SOCKET_BUFFER_BYTES:4096}
+  # 예약 연결 제휴 번호(GET /api/booking-links). 사용자가 누르는 주소에 그대로 보이는 값이라 비밀값은 아니다.
+  # 기본은 빈 값이고 비어 있으면 affiliateId: null(일반 링크)로 내려 간다. 실제 번호는 저장소에 넣지 않는다.
+  booking:
+    booking-aid: ${APP_BOOKING_BOOKING_AID:}
+    klook-aid: ${APP_BOOKING_KLOOK_AID:}
+  analytics:
+    notice-ready: ${APP_ANALYTICS_NOTICE_READY:false}
+    # 삭제 작업은 DB 대기열에만 기록한다. 실제 삭제 연동은 별도 운영 검증 후 활성화한다.
+    # 값은 저장소에 넣지 않는다. 키가 없어도 대기 작업을 성공 처리하거나 버리지 않는다.
+    posthog-personal-api-key: ${POSTHOG_PERSONAL_API_KEY:}
+  alternatives:
+    gemini-explanation-enabled: ${ALTERNATIVES_GEMINI_EXPLANATION_ENABLED:false}
+  consent:
+    # 개인정보처리방침·약관 개정일과 맞출 것
+    terms-version: ${APP_CONSENT_TERMS_VERSION:2026-10-14}
+    privacy-version: ${APP_CONSENT_PRIVACY_VERSION:2026-10-14}
   metrics:
+    # P4(RequestDbQueryMetrics): 동기 API 요청의 SQL 제출 횟수(Hibernate + 직접 JDBC batch). SQL·원시 URL은 보관하지 않는다.
+    db-queries:
+      enabled: ${APP_METRICS_DB_QUERIES_ENABLED:true}
     # 운영 지표를 서버가 직접 Grafana Cloud(OTLP)로 보낸다(#358, ADR 0039, OtlpMetricsConfig). 운영 환경 파일에서만 켠다.
     # url은 Grafana Cloud OTLP 주소(…/otlp/v1/metrics), authorization은 "Basic base64(인스턴스ID:토큰)" — 레포에 넣지 않는다.
     otlp:
@@ -107,6 +135,8 @@ app:
       authorization: ${APP_METRICS_OTLP_AUTHORIZATION:}
       service-name: trova-prod
   # 영상 분석 작업 대기열(#244, ADR 0021). async(기본) = 서버 안 @Async, kafka = Kafka 토픽 trova.share-jobs.
+  trip-events:
+    type: ${APP_TRIP_EVENTS_TYPE:memory}
   queue:
     type: ${APP_QUEUE_TYPE:async}
     kafka:
@@ -119,6 +149,13 @@ app:
   # 영상 분석이 끝나면 일정 초안을 자동으로 만들지(#136). 문제가 생기면 끌 수 있게 설정으로 둔다.
   auto-draft:
     enabled: ${AUTO_DRAFT_ENABLED:true}
+    # 영상 분석이 도는 동안 자동 초안을 잡아 뒀다가 하나씩 보낸다(T90, ADR 0074). 끄면 예전처럼 바로 보낸다.
+    pacing:
+      enabled: ${AUTO_DRAFT_PACING_ENABLED:true}
+  # 다른 사용자가 같은 영상을 공유하면 분석은 한 번만(#601, ADR 0067) — 진행 중이면 합류, 최근 성공 결과는 이 기간 재사용.
+  analysis-reuse:
+    enabled: ${ANALYSIS_REUSE_ENABLED:true}
+    window-days: ${ANALYSIS_REUSE_WINDOW_DAYS:7}
   # 사용자별 호출 한도(#33) — 넘으면 429. 링크 공유는 최근 7일 창에서 실패하지 않은 작업만 센다(#431), 장소 API는 한국 시간 하루 기준.
   # Gemini 무료 한도는 전체 사용자 공유, Google Places는 무료 크레딧 초과 시 과금이라 한 사용자가 소진하지 못하게 막는다.
   quota:
@@ -135,14 +172,41 @@ app:
     rate-limit:
       exchange-per-minute: ${ADMIN_EXCHANGE_PER_MINUTE:10}
       admin-api-per-minute: ${ADMIN_API_PER_MINUTE:120}
+  # 관리자 웹 지표(#609, ADR 0069) — 서버가 관리자 인증 뒤에서 PostHog·Grafana Cloud Prometheus를 대신 조회한다.
+  # 읽기 전용 키만 넣는다(값은 운영 환경 파일에만). 비어 있으면 그 부분만 "연결 안 됨"으로 답하고 서버는 그대로 뜬다.
+  admin-analytics:
+    timeout-ms: ${ADMIN_ANALYTICS_TIMEOUT_MS:10000}
+    posthog:
+      # PostHog 개인 API 키(범위: query:read만). 분석 삭제용 POSTHOG_PERSONAL_API_KEY(쓰기)와 따로 둔다.
+      api-key: ${POSTHOG_QUERY_API_KEY:}
+      project-id: ${POSTHOG_PROJECT_ID:}
+      # 비우면 https://eu.posthog.com
+      host: ${POSTHOG_HOST:}
+      # QA 기기 distinct_id(쉼표 구분, 선택) — 실제 사용자 지표에서 빼고 따로 센다.
+      qa-distinct-ids: ${TROVA_QA_DISTINCT_IDS:}
+      # PostHog 쿼리 API의 프로젝트당 동시 실행 한도(3개)에 맞춰 이 서버가 동시에 보내는 쿼리 수. 나머지는 서버 안에서 기다린다.
+      max-concurrent-queries: ${POSTHOG_MAX_CONCURRENT_QUERIES:3}
+    grafana:
+      # Grafana Cloud Prometheus 조회 주소(…/api/prom), 인스턴스 ID(숫자), 읽기 토큰(metrics:read).
+      # 지표 보내기용 APP_METRICS_OTLP_*(쓰기)와 따로 둔다.
+      prom-url: ${GRAFANA_PROM_URL:}
+      prom-user: ${GRAFANA_PROM_USER:}
+      prom-token: ${GRAFANA_PROM_TOKEN:}
   # 관리자 웹 주소(Cloudflare Pages, 예: https://trova-admin.pages.dev) — 로그인 뒤 돌아갈 주소·CORS에 이 하나만 허용(#163).
   # 비워두면 관리자 웹 로그인은 꺼진다.
   admin-web-url: ${APP_ADMIN_WEB_URL:}
-  # PWA 웹앱 주소(Cloudflare Pages) — 로그인 뒤 돌아갈 주소·CORS(쿠키 없이 /api 전체)(#165, ADR 0013). 비워두면 웹앱 로그인은 꺼진다.
+  # PWA 웹앱 주소 — 로그인 뒤 돌아갈 주소·CORS(쿠키 없이 /api 전체)(#165, ADR 0013). 비워두면 웹앱 로그인은 꺼진다.
   web-app-url: ${APP_WEB_APP_URL:}
+  # 주소 이전 기간에 일반 API를 호출할 수 있는 옛 PWA 출처 한 곳.
+  web-app-legacy-origin: ${APP_WEB_APP_LEGACY_ORIGIN:}
   # iOS 단축어 공유 전용 키의 키당 분당 요청 수(#165) — 감으로 정함, 실측 아님.
   share-key:
     per-minute: ${SHARE_KEY_PER_MINUTE:10}
+  share-link:
+    # 읽기 전용 여행 공유 링크의 공개 조회 IP당 분당 한도(#444) — 감으로 정함, 실측 아님. 같은 NAT 뒤 여러 명이 열면 429가 날 수 있어 운영 지표 보고 조정.
+    public-per-minute: ${APP_SHARE_LINK_PUBLIC_PER_MINUTE:60}
+    # 사용자당 한국 시간 하루 여행 복사 한도(#446) — 감으로 정함, 실측 아님.
+    copy-per-day: ${APP_SHARE_LINK_COPY_PER_DAY:20}
   # PWA 웹 푸시(ADR 0016). 공개·비공개 키가 비면 알림만 꺼진다(로컬·테스트 기본).
   # 공개 키: 비압축 EC 공개 키 base64url, 비공개 키: PKCS8 DER base64 한 줄. 만드는 법은 docs/superpowers/plans/2026-10-14-web-push.md Task D1.
   push:
@@ -158,6 +222,9 @@ app:
     itinerary-script-path: ${ITINERARY_SCRIPT_PATH:pipeline-test/generate_itinerary.py}
     verify-script-path: ${VERIFY_SCRIPT_PATH:pipeline-test/verify_places.py}
     select-script-path: ${SELECT_SCRIPT_PATH:pipeline-test/select_place_match.py}
+    # 카카오 후보 재검토(Gemini 1회) 제한 시간(초). 넘거나 실패하면 재검토만 건너뛰고 카카오 결과로 저장한다(#625).
+    # 앱 실측(2026-12-08) 성공한 재검토는 0.1~40.5초, 시간 초과 1건은 120초를 다 쓰고 작업을 실패시켰다.
+    select-timeout-seconds: ${SELECT_TIMEOUT_SECONDS:60}
     tag-places-script-path: ${TAG_PLACES_SCRIPT_PATH:pipeline-test/tag_places.py}
     summarize-reviews-script-path: ${SUMMARIZE_REVIEWS_SCRIPT_PATH:pipeline-test/summarize_reviews.py}
     work-dir: ${PIPELINE_WORK_DIR:pipeline-test/work}
@@ -166,6 +233,73 @@ app:
     # 서버가 영상을 내려받는 분석(인스타그램)의 동시 실행 수, 0이면 제한 없음(#345). 몰아 받으면 CPU와 인스타그램 차단이 함께 늘었다.
     download-concurrency: ${PIPELINE_DOWNLOAD_CONCURRENCY:1}
     gemini-api-key: ${GEMINI_API_KEY:}
+  # 장소 상세 사진(T51, ADR 0065). 구글 사진 파일 요청은 월 무료 1,000회 중 900회까지, 국내 카카오 결과는 링크만 저장해 재사용한다.
+  photos:
+    google-monthly-cap: ${APP_PHOTOS_GOOGLE_MONTHLY_CAP:900}
+    kakao-found-ttl-days: ${APP_PHOTOS_KAKAO_FOUND_TTL_DAYS:30}
+    kakao-none-ttl-days: ${APP_PHOTOS_KAKAO_NONE_TTL_DAYS:3}
+    kakao-retry-ttl-minutes: ${APP_PHOTOS_KAKAO_RETRY_TTL_MINUTES:60}
+    # 사진 조회 중 외부 호출(국내 새 검색·해외 사진 파일)이 일어나는 요청의 사용자별 하루 상한(한국 날짜)
+    user-daily-limit: ${APP_PHOTOS_USER_DAILY_LIMIT:20}
+    # Gemini 하루 한도(영상 분석과 공유) 중 사진 고르기가 쓸 수 있는 몫(태평양 자정 리셋)
+    gemini-daily-share: ${APP_PHOTOS_GEMINI_DAILY_SHARE:200}
+  # API 요청 동시 처리 상한(#619, ADR 0070). /api/** 를 동시에 max-concurrent개만 처리하고(DB 연결 10보다 작게),
+  # 나머지는 먼저 온 순서로 max-wait-ms까지 기다린다. 기다리는 요청이 max-queue를 넘거나 기다림이 끝나면 503 + Retry-After.
+  # SSE·장소 사진(ADR 0066)은 묶지 않는다. 끄려면 APP_ADMISSION_ENABLED=false.
+  admission:
+    enabled: ${APP_ADMISSION_ENABLED:true}
+    max-concurrent: ${APP_ADMISSION_MAX_CONCURRENT:8}
+    max-wait-ms: ${APP_ADMISSION_MAX_WAIT_MS:10000}
+    # 대기 100: 400은 성공은 늘지만 홈 p95 14~16초·Full GC 16~17번으로 돌아가, 빨리 거절하고 앱이 Retry-After 뒤 다시 시도한다(T69 수정 2)
+    max-queue: ${APP_ADMISSION_MAX_QUEUE:100}
+    retry-after-seconds: ${APP_ADMISSION_RETRY_AFTER_SECONDS:5}
+  # 빈 시간 추천 몰림 해결(T92, ADR 0075). 셋 모두 따로 끌 수 있다(전후 측정·되돌리기).
+  gap-recommendations:
+    # 같은 Google 근처 검색(좌표·반경·종류가 모두 같음)이 진행 중이면 합류한다. 끝나면 바로 지운다(결과 보관 없음, Google 약관).
+    coalesce:
+      enabled: ${APP_GAP_COALESCE_ENABLED:true}
+    # 한 요청의 빈 시간 검색을 동시에 보낸다. max-concurrent는 서버 전체 동시 Google 근처 검색 상한(실행기 스레드 수) —
+    # 예전 최대(공용 자리 8 × 차례 검색 1)와 같게 둔다. 하루 한도는 여전히 검색마다 직전에 차감한다(ADR 0057).
+    # max-queue: 실행기 줄 상한. 넘치면 Google을 부르지 않고 그 빈 시간은 빈 후보로 끝낸다(T92 수정 1, 몰릴 때 작업이 쌓이지 않게).
+    # wait-ms: 요청 하나가 검색 결과를 기다리는 상한. 넘기면 빈 후보로 답하고 줄에 남은 검색은 취소한다.
+    parallel:
+      enabled: ${APP_GAP_PARALLEL_ENABLED:true}
+      max-concurrent: ${APP_GAP_PARALLEL_MAX_CONCURRENT:8}
+      max-queue: ${APP_GAP_PARALLEL_MAX_QUEUE:16}
+      wait-ms: ${APP_GAP_PARALLEL_WAIT_MS:8000}
+    # 공용 입장 자리(admission 8) 중 빈 시간 추천이 쓸 수 있는 몫. 칸을 먼저 잡고 공용 자리를 잡으므로 합은 8을 넘지 않는다(T92 수정 1).
+    # 칸이 차면 wait-ms까지 기다린 뒤 503 + Retry-After(admission과 같은 값). 공용 자리 - 1보다 크게 줘도 그 값으로 줄인다.
+    # admission이 꺼져 있으면 이 칸도 쓰지 않는다.
+    lane:
+      enabled: ${APP_GAP_LANE_ENABLED:true}
+      max-concurrent: ${APP_GAP_LANE_MAX_CONCURRENT:3}
+      wait-ms: ${APP_GAP_LANE_WAIT_MS:1000}
+  # 무거운 요청의 동시 처리 상한(#593, ADR 0066). 넘치면 wait-ms만 기다린 뒤 503 + Retry-After로 바로 거절한다.
+  heavy-limits:
+    retry-after-seconds: ${APP_HEAVY_RETRY_AFTER_SECONDS:30}
+    photo:
+      # 장소 사진의 새 검색(카카오 이미지 최대 12장 받기·줄이기 + Gemini). 저장된 사진을 돌려주는 요청은 세지 않는다.
+      max-concurrent: ${APP_HEAVY_PHOTO_MAX_CONCURRENT:2}
+      wait-ms: ${APP_HEAVY_PHOTO_WAIT_MS:50}
+      # 새 검색(자기 것이든 같은 장소 남의 것이든)을 요청이 기다리는 최대 시간. 넘으면 503 + Retry-After, 검색은 뒤에서 끝까지 돌아
+      # 저장한다(#603). 앱 시간 초과(10초)보다 충분히 짧게 — 복제 재측정에서 5초여도 503 응답 p95가 7~9초(CPU 앞 줄)라 2초.
+      request-wait-ms: ${APP_HEAVY_PHOTO_REQUEST_WAIT_MS:2000}
+      # 위 마감으로 준 503의 Retry-After(초). 검색은 계속 돌아 곧 저장되므로 자리 없음 거절(retry-after-seconds)보다 짧게.
+      wait-retry-after-seconds: ${APP_HEAVY_PHOTO_WAIT_RETRY_AFTER_SECONDS:8}
+      # 거절한 새 검색을 뒤에서 해 두는 대기열 상한(기다림 + 처리 중). 0이면 끔.
+      backfill-capacity: ${APP_HEAVY_PHOTO_BACKFILL_CAPACITY:4}
+      # 남은 메모리 기준(T83, docs/memory-diet/07-memory-aware-limits/design.md). max-concurrent까지는 늘 주고, 그 위 hard-max까지는
+      # 남은 메모리(cgroup 상한 − 사용 + inactive_file, 상한 없으면 MemAvailable)가 min-free-mib 이상이고 PSI some avg10이
+      # 메모리 max-memory-pressure·CPU max-cpu-pressure 이하일 때만. JVM 힙(old 세대 상한 − 사용)도 min-heap-free-mib 이상이어야
+      # 한다(-Xmx144m에서 Tenured 96MiB, 2차 ABBA 사진 4곳 동시에도 여유 최저 23.9MiB). 값을 못 읽으면 max-concurrent 고정.
+      # false면 T83 전과 같음. 기본값과 운영 반영 근거는 ADR 0066 "남은 메모리 기준 더 준 자리".
+      memory-aware:
+        enabled: ${APP_HEAVY_PHOTO_MEMORY_AWARE:true}
+        hard-max: ${APP_HEAVY_PHOTO_HARD_MAX:4}
+        min-free-mib: ${APP_HEAVY_PHOTO_MIN_FREE_MIB:200}
+        min-heap-free-mib: ${APP_HEAVY_PHOTO_MIN_HEAP_FREE_MIB:16}
+        max-memory-pressure: ${APP_HEAVY_PHOTO_MAX_MEMORY_PRESSURE:1.0}
+        max-cpu-pressure: ${APP_HEAVY_PHOTO_MAX_CPU_PRESSURE:50.0}
   kakao:
     rest-api-key: ${KAKAO_REST_API_KEY:}
   google:

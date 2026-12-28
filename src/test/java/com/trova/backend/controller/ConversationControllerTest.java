@@ -6,6 +6,7 @@ import com.trova.backend.entity.Itinerary;
 import com.trova.backend.entity.Place;
 import com.trova.backend.entity.PlaceSource;
 import com.trova.backend.entity.Trip;
+import com.trova.backend.entity.TripMember;
 import com.trova.backend.entity.TripPlace;
 import com.trova.backend.entity.User;
 import com.trova.backend.recommendation.GooglePlacesApiClient;
@@ -101,6 +102,63 @@ class ConversationControllerTest {
     }
 
     @Test
+    void 스트림도_인증과_입력과_세션_소유권과_여행_멤버십을_검사한다() throws Exception {
+        String stream = "/api/conversations/auth-stream/messages/stream";
+        mockMvc.perform(post(stream).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"안녕\"}")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(stream).with(loginAs("conv1", "대화유저")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"\"}")).andExpect(status().isBadRequest());
+        mockMvc.perform(post(stream).with(loginAs("conv1", "대화유저")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"안녕\"}")).andExpect(status().isBadRequest());
+        when(geminiChatClient.sendMessage(any(), any(), any()))
+                .thenReturn(new GeminiChatClient.ChatResult(null, "반가워요"));
+        User editor = userRepository.save(new User("google", "stream-editor", "편집자", null));
+        trip.getMembers().add(new TripMember(editor, TripMember.Role.EDITOR));
+        tripRepository.saveAndFlush(trip);
+        mockMvc.perform(post("/api/conversations/auth-stream/messages")
+                        .with(loginAs("stream-editor", "편집자")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"hello\",\"tripId\":%d,\"tripPlaceId\":%d}"
+                                .formatted(trip.getId(), place.getId()))).andExpect(status().isOk());
+        mockMvc.perform(post(stream).with(loginAs("conv1", "대화유저")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"안녕\"}")).andExpect(status().isNotFound());
+        trip.getMembers().clear();
+        tripRepository.saveAndFlush(trip);
+        mockMvc.perform(post(stream).with(loginAs("stream-editor", "편집자")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"안녕\"}")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void 빈_시간_대화는_앞_장소가_해당_여행의_같은_일차인지_검사한다() throws Exception {
+        Trip another = tripRepository.save(new Trip(me, "두 번째 여행", null, null));
+        itineraryRepository.save(new Itinerary(another, 1, null));
+        itineraryRepository.save(new Itinerary(trip, 2, null));
+        for (String context : List.of("\"tripId\":" + another.getId() + ",\"day\":1",
+                "\"tripId\":" + trip.getId() + ",\"day\":2")) {
+            mockMvc.perform(post("/api/conversations/gap-validation/messages").with(loginAs("conv1", "대화유저"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"message\":\"안녕\"," + context + ",\"gapBeforePlaceId\":" + place.getId() + "}"))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    @Test
+    void 편집자는_대화할_수_있고_나가면_열린_대화도_차단된다() throws Exception {
+        User editor = userRepository.save(new User("google", "conversation-editor", "편집자", null));
+        trip.getMembers().add(new TripMember(editor, TripMember.Role.EDITOR));
+        tripRepository.saveAndFlush(trip);
+        when(geminiChatClient.sendMessage(any(), any(), any()))
+                .thenReturn(new GeminiChatClient.ChatResult(null, "반가워요"));
+        String path = "/api/conversations/shared-session/messages";
+        mockMvc.perform(post(path).with(loginAs("conversation-editor", "편집자")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"hello\",\"tripId\":%d,\"tripPlaceId\":%d}".formatted(trip.getId(), place.getId())))
+                .andExpect(status().isOk());
+        trip.getMembers().removeIf(member -> member.getUser().getId().equals(editor.getId()));
+        tripRepository.saveAndFlush(trip);
+        mockMvc.perform(post(path).with(loginAs("conversation-editor", "편집자")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"hello\"}")).andExpect(status().isForbidden());
+    }
+
+    @Test
     void 첫_메시지로_세션이_생성되고_텍스트만_오면_답변만_온다() throws Exception {
         when(geminiChatClient.sendMessage(any(), any(), any()))
                 .thenReturn(new GeminiChatClient.ChatResult(null, "안녕하세요! 뭘 도와드릴까요?"));
@@ -126,7 +184,7 @@ class ConversationControllerTest {
     }
 
     @Test
-    void 소유하지_않은_tripPlaceId면_404() throws Exception {
+    void 소유하지_않은_tripPlaceId면_403() throws Exception {
         User other = userRepository.save(new User("google", "other", "다른유저", null));
         Trip otherTrip = tripRepository.save(new Trip(other, "다른 여행", LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 1)));
         Itinerary otherItinerary = itineraryRepository.save(new Itinerary(otherTrip, 1, LocalDate.of(2026, 2, 1)));
@@ -138,7 +196,7 @@ class ConversationControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\"안녕\",\"tripId\":%d,\"tripPlaceId\":%d}"
                                 .formatted(otherTrip.getId(), otherPlace.getId())))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -239,13 +297,17 @@ class ConversationControllerTest {
 
     @Test
     void functionCall이_오면_실제_AlternativeFinderService_경로로_candidates가_응답에_담긴다() throws Exception {
+        when(placeEmbeddingService.ensureEmbeddingsWithWork(any(), any())).thenAnswer(inv -> {
+            ((Runnable) inv.getArgument(1)).run();
+            return new PlaceEmbeddingService.EmbeddingStats(0, 0);
+        });
         var raw = new GooglePlacesNearbySearchResponse.Place(
                 "gp-conv-1", new GooglePlacesNearbySearchResponse.Place.DisplayName("대안카페"),
                 List.of("cafe"), 4.3, 50, "PRICE_LEVEL_MODERATE",
                 new GooglePlacesNearbySearchResponse.Place.Location(37.581, 126.971), "서울 어딘가");
         when(googlePlacesApiClient.searchNearby(anyDouble(), anyDouble(), anyDouble(), any()))
                 .thenReturn(new GooglePlacesNearbySearchResponse(List.of(raw)));
-        when(personalizationService.retrieveAndScore(any(), any()))
+        when(personalizationService.retrieveAndScoreForUserId(any(), any()))
                 .thenReturn(new PersonalizationService.PersonalizationResult(0.0, List.of()));
 
         var functionCall = new GeminiChatClient.FunctionCall("find_alternatives", Map.of(), "sig");

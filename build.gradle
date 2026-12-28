@@ -25,6 +25,7 @@ dependencyManagement {
 }
 
 dependencies {
+	implementation 'com.github.ben-manes.caffeine:caffeine'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'
@@ -54,13 +55,54 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-kafka-test'
+	// pgvector SQL을 실제 PostgreSQL+pgvector 컨테이너에서 확인(#482). Docker가 없으면 그 테스트만 건너뛴다. 버전은 Spring Boot가 관리.
+	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+	testImplementation 'org.testcontainers:testcontainers-postgresql'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testRuntimeOnly 'com.h2database:h2'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
+	environment 'PYTHONUTF8', '1'
+	// 운영 셸에서 테스트해도 실제 요청 수집기는 비활성이다.
+	environment 'SHIP_AND_PING_KEY', ''
+	// 관리자 웹 지표(ADR 0069): 셸에 키가 있어도 테스트가 실제 PostHog·Grafana를 부르지 않게 비운다.
+	environment 'POSTHOG_QUERY_API_KEY', ''
+	environment 'POSTHOG_PROJECT_ID', ''
+	environment 'POSTHOG_HOST', ''
+	environment 'GRAFANA_PROM_URL', ''
+	environment 'GRAFANA_PROM_USER', ''
+	environment 'GRAFANA_PROM_TOKEN', ''
+	environment 'TROVA_QA_DISTINCT_IDS', ''
+	// 시간 제한은 빈 값이면 숫자 변환에 실패하므로 기본값을 그대로 넣는다.
+	environment 'ADMIN_ANALYTICS_TIMEOUT_MS', '10000'
+	// 테스트 설정의 기본 H2를 컨텍스트마다 다른 메모리 DB로 나눴다(#482). 캐시된 컨텍스트(최대 32개)가 각자 데이터를 들고 있어
+	// Gradle 기본 512MiB에서는 뒤쪽 내장 Kafka 테스트가 OutOfMemoryError로 시작하지 못했다(로컬 전체 실행 2회).
+	maxHeapSize = '1g'
 	if (System.getenv('TROVA_RUN_PROCESS_RECOVERY') == '1') {
 		systemProperty 'trova.test.runtime.classpath', sourceSets.test.runtimeClasspath.asPath
+	}
+}
+
+String buildCommit() {
+	try {
+		def git = providers.exec {
+			commandLine 'git', 'rev-parse', '--short=7', 'HEAD'
+			workingDir projectDir
+			ignoreExitValue = true
+		}
+		return git.result.get().exitValue == 0 ? git.standardOutput.asText.get().trim().take(7) : 'unknown'
+	} catch (GradleException ignored) {
+		// Git may be unavailable when building from a source archive.
+		return 'unknown'
+	}
+}
+
+springBoot {
+	buildInfo {
+		properties {
+			additional = [commit: buildCommit()]
+		}
 	}
 }

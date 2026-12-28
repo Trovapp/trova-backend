@@ -1,0 +1,46 @@
+Sort  (cost=8399.92..8400.17 rows=100 width=24) (actual time=76.458..76.463 rows=100 loops=1)
+  Output: c.id, (('1'::double precision - (p.embedding <=> c.ev))), ((p.embedding <=> c.ev))
+  Sort Key: c.id, ((p.embedding <=> c.ev))
+  Sort Method: quicksort  Memory: 28kB
+  Buffers: shared hit=124224
+  CTE c
+    ->  Index Scan using places_pkey on public.places  (cost=0.28..45.13 rows=20 width=40) (actual time=0.087..1.443 rows=20 loops=1)
+          Output: places.id, ((places.embedding)::text)::vector
+          Index Cond: (places.id = ANY ('{5236,5237,5238,5239,5240,5241,5242,5243,5244,5245,5246,5247,5248,5249,5250,5251,5252,5253,5254,5255}'::bigint[]))
+          Filter: (places.embedding IS NOT NULL)
+          Buffers: shared hit=64
+  ->  Nested Loop  (cost=417.49..8351.47 rows=100 width=24) (actual time=7.040..76.442 rows=100 loops=1)
+        Output: c.id, (('1'::double precision - (p.embedding <=> c.ev))), ((p.embedding <=> c.ev))
+        Buffers: shared hit=124224
+        ->  CTE Scan on c  (cost=0.00..0.40 rows=20 width=40) (actual time=0.090..1.470 rows=20 loops=1)
+              Output: c.id, c.ev
+              Buffers: shared hit=64
+        ->  Limit  (cost=417.49..417.50 rows=5 width=16) (actual time=3.746..3.747 rows=5 loops=20)
+              Output: (('1'::double precision - (p.embedding <=> c.ev))), ((p.embedding <=> c.ev))
+              Buffers: shared hit=124160
+              ->  Sort  (cost=417.49..419.99 rows=1000 width=16) (actual time=3.746..3.746 rows=5 loops=20)
+                    Output: (('1'::double precision - (p.embedding <=> c.ev))), ((p.embedding <=> c.ev))
+                    Sort Key: ((p.embedding <=> c.ev))
+                    Sort Method: top-N heapsort  Memory: 25kB
+                    Buffers: shared hit=124160
+                    ->  Hash Join  (cost=105.12..400.88 rows=1000 width=16) (actual time=0.558..3.647 rows=1000 loops=20)
+                          Output: ('1'::double precision - (p.embedding <=> c.ev)), (p.embedding <=> c.ev)
+                          Hash Cond: (p.id = s.place_id)
+                          Buffers: shared hit=124160
+                          ->  Seq Scan on public.places p  (cost=0.00..258.55 rows=5255 width=26) (actual time=0.001..0.435 rows=5255 loops=20)
+                                Output: p.latitude, p.longitude, p.rating, p.user_rating_count, p.id, p.last_synced_at, p.phone_checked_at, p.review_summary_generated_at, p.space_tagged_at, p.address, p.category, p.google_place_id, p.mood, p.name, p.phone, p.price_level, p.review_summary, p.space, p.embedding
+                                Filter: (p.embedding IS NOT NULL)
+                                Buffers: shared hit=4120
+                          ->  Hash  (cost=92.62..92.62 rows=1000 width=8) (actual time=0.219..0.220 rows=1000 loops=1)
+                                Output: s.place_id
+                                Buckets: 1024  Batches: 1  Memory Usage: 48kB
+                                Buffers: shared hit=40
+                                ->  Seq Scan on public.user_preference_signals s  (cost=0.00..92.62 rows=1000 width=8) (actual time=0.100..0.158 rows=1000 loops=1)
+                                      Output: s.place_id
+                                      Filter: (s.user_id = 5)
+                                      Rows Removed by Filter: 3210
+                                      Buffers: shared hit=40
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.193 ms
+Execution Time: 76.493 ms

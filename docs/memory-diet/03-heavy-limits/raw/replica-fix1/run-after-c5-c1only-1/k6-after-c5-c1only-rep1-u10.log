@@ -1,0 +1,22 @@
+time="2026-12-03T11:00:42+09:00" level=warning msg="No services to build"
+time="2026-12-03T11:00:42+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-t56-k6-run-ba0f54f74ab9 Creating 
+ Container trova-memdiet-t56-k6-run-ba0f54f74ab9 Created 
+time="2026-12-03T02:01:04Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T02:01:20Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/201/photos\": request timeout"
+time="2026-12-03T02:01:21Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T02:01:24Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/127/photos\": request timeout"
+time="2026-12-03T02:01:34Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/183/photos\": request timeout"
+time="2026-12-03T02:01:39Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/109/photos\": request timeout"
+time="2026-12-03T02:01:39Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/272/photos\": request timeout"
+time="2026-12-03T02:01:40Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/127/photos\": request timeout"
+time="2026-12-03T02:01:51Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T02:01:53Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/201/photos\": request timeout"
+time="2026-12-03T02:02:02Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T02:02:15Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T02:02:21Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T02:02:30Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/110/photos\": request timeout"
+time="2026-12-03T02:02:33Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T02:02:39Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-03T02:02:42Z" level=warning msg="Request Failed" error="request timeout"
+after-c5-c1only-rep1-u10: users=10 sse=6 sessions=22 reqs=316 p95=7903ms ok=289 4xx=0 429=0 503=19 5xx=0 timeout=8 sse_held=9

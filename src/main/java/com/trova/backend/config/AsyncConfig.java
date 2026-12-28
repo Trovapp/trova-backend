@@ -1,5 +1,6 @@
 package com.trova.backend.config;
 
+import com.trova.backend.queue.QueuedJobs;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -10,6 +11,33 @@ import java.util.concurrent.ThreadPoolExecutor;
 @Configuration
 public class AsyncConfig {
 
+    @Bean("tripEventExecutor")
+    public Executor tripEventExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(4);
+        executor.setQueueCapacity(256);
+        executor.setThreadNamePrefix("trip-event-");
+        applyGracefulShutdown(executor);
+        return executor;
+    }
+
+    @Bean("tripKafkaSender")
+    public Executor tripKafkaSender() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(1);
+        executor.setQueueCapacity(256);
+        executor.setThreadNamePrefix("trip-kafka-");
+        applyGracefulShutdown(executor);
+        return executor;
+    }
+
+    @Bean("tripDeletionPushExecutor")
+    public java.util.concurrent.ExecutorService tripDeletionPushExecutor() {
+        return java.util.concurrent.Executors.newSingleThreadExecutor(Thread.ofVirtual().name("trip-deletion-push-", 0).factory());
+    }
+
     @Bean("pipelineTaskExecutor")
     public Executor pipelineTaskExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
@@ -17,6 +45,8 @@ public class AsyncConfig {
         executor.setMaxPoolSize(4);
         executor.setQueueCapacity(50);
         executor.setThreadNamePrefix("pipeline-");
+        // 대기열에서 기다리는 작업을 멈춘 작업으로 오인하지 않게 처리가 끝나는 시점을 알린다(ADR 0081).
+        executor.setTaskDecorator(QueuedJobs.TRACK_COMPLETION);
         applyGracefulShutdown(executor);
         executor.initialize();
         return executor;
@@ -29,6 +59,7 @@ public class AsyncConfig {
         executor.setMaxPoolSize(2);
         executor.setQueueCapacity(20);
         executor.setThreadNamePrefix("replan-");
+        executor.setTaskDecorator(QueuedJobs.TRACK_COMPLETION);
         applyGracefulShutdown(executor);
         executor.initialize();
         return executor;
@@ -42,22 +73,48 @@ public class AsyncConfig {
         executor.setMaxPoolSize(2);
         executor.setQueueCapacity(20);
         executor.setThreadNamePrefix("plan-");
+        executor.setTaskDecorator(QueuedJobs.TRACK_COMPLETION);
         applyGracefulShutdown(executor);
         executor.initialize();
         return executor;
     }
 
+    /**
+     * 날씨 확인(하루 4번)을 정기 작업 스레드 밖에서 돌린다(T112, ADR 0081). 일차마다 날씨 호출과 태깅(파이썬·Gemini, 최대 2분)이
+     * 이어져 몇 분 걸릴 수 있다. 스레드 1개·대기 0이라 앞 회차가 아직 돌면 새 회차는 거절돼 두 번 겹쳐 돌지 않는다.
+     * 쉬는 동안은 스레드를 내린다. 내려갈 때 기다리지 않는다(다음 회차가 남은 일차를 다시 본다).
+     */
+    @Bean("weatherCheckExecutor")
+    public Executor weatherCheckExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(1);
+        executor.setQueueCapacity(0);
+        executor.setAllowCoreThreadTimeOut(true);
+        executor.setThreadNamePrefix("weather-check-");
+        executor.initialize();
+        return executor;
+    }
+
     // 웹 푸시 발송(#185). 알림 하나에 기기 몇 개라 짧은 HTTP 요청뿐 — 작은 풀, 쉬면 스레드를 내린다(운영 956MB).
+    @Bean("tripPushExecutor")
+    public Executor tripPushExecutor() {
+        return pushExecutor("trip-push-", new ThreadPoolExecutor.AbortPolicy());
+    }
+
     @Bean("pushTaskExecutor")
     public Executor pushTaskExecutor() {
+        return pushExecutor("push-", new ThreadPoolExecutor.DiscardOldestPolicy());
+    }
+
+    private Executor pushExecutor(String threadPrefix, java.util.concurrent.RejectedExecutionHandler onFull) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(1);
         executor.setMaxPoolSize(1);
         executor.setAllowCoreThreadTimeOut(true);
         executor.setQueueCapacity(100);
-        executor.setThreadNamePrefix("push-");
-        // 대기열이 차면 가장 오래 기다린 알림을 버린다 — 예외를 던지면 알림을 맡긴 초안·날씨 처리까지 실패로 번진다.
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.DiscardOldestPolicy());
+        executor.setThreadNamePrefix(threadPrefix);
+        executor.setRejectedExecutionHandler(onFull);
         applyGracefulShutdown(executor);
         executor.initialize();
         return executor;

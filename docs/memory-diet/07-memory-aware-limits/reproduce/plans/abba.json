@@ -1,0 +1,15 @@
+{
+  "name": "abba",
+  "description": "남은 메모리 기준 제한 전/후 ABBA. 단계 값(사용자·분석·사진)은 limit 결과에서 처음 실패한 단계 바로 아래로 바꾼다(아래는 자리값). 회차마다 DB를 새로 만들어 같은 영상·장소가 같은 순서로 들어간다.",
+  "uses_gemini": true,
+  "gemini_per_analysis": 5,
+  "gemini_per_photo": 2,
+  "order": "before after after before",
+  "cooldown_s": 60,
+  "stop_after_failed_stage": false,
+  "fail_rule": {"no_response_ratio": 0.2, "any_5xx": true},
+  "app_env": {},
+  "stages": [
+    {"name": "u50-a2-p2", "users": 50, "analyses": 2, "photos": 2, "min_s": 240, "max_s": 1200}
+  ]
+}

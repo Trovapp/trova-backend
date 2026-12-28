@@ -1,0 +1,5174 @@
+[
+ {
+  "case": "home",
+  "users": 10,
+  "t0": 1796472410.1818802,
+  "t1": 1796472526.6206899,
+  "burst": {
+   "ok": 80,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 80,
+   "p50_ms": 1595.7550125,
+   "p95_ms": 2467.8283121,
+   "max_ms": 2765.758819,
+   "share_status": {
+    "s200": 0,
+    "s202": 0,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [
+    {
+     "w": 0,
+     "from_s": 0,
+     "p95_ms": 77.78230999999998,
+     "max_ms": 96.103885,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 1,
+     "from_s": 5,
+     "p95_ms": 3.7561926,
+     "max_ms": 3.982313,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 2,
+     "from_s": 10,
+     "p95_ms": 1375.0650539999997,
+     "max_ms": 1693.932867,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 3,
+     "from_s": 15,
+     "p95_ms": 2.9721744,
+     "max_ms": 3.059094,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 4,
+     "from_s": 20,
+     "p95_ms": 6.218104799999999,
+     "max_ms": 7.060736,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 5,
+     "from_s": 25,
+     "p95_ms": 3.106182,
+     "max_ms": 3.164071,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 6,
+     "from_s": 30,
+     "p95_ms": 2.7713788,
+     "max_ms": 2.813191,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 7,
+     "from_s": 35,
+     "p95_ms": 2.6610486,
+     "max_ms": 2.697123,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 8,
+     "from_s": 40,
+     "p95_ms": 7.1397200000000005,
+     "max_ms": 8.292324,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 9,
+     "from_s": 45,
+     "p95_ms": 3.4763154,
+     "max_ms": 3.52495,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 10,
+     "from_s": 50,
+     "p95_ms": 3.5899186,
+     "max_ms": 3.615504,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 11,
+     "from_s": 55,
+     "p95_ms": 2.885761,
+     "max_ms": 2.936845,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 12,
+     "from_s": 60,
+     "p95_ms": 5.8274685999999996,
+     "max_ms": 6.642936,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 13,
+     "from_s": 65,
+     "p95_ms": 2.932314,
+     "max_ms": 2.955145,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 14,
+     "from_s": 70,
+     "p95_ms": 4.2695738,
+     "max_ms": 4.423162,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 15,
+     "from_s": 75,
+     "p95_ms": 4.3812808,
+     "max_ms": 4.464856,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 16,
+     "from_s": 80,
+     "p95_ms": 6.810863399999999,
+     "max_ms": 7.723883,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 17,
+     "from_s": 85,
+     "p95_ms": 2.3851780000000002,
+     "max_ms": 2.435166,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 18,
+     "from_s": 90,
+     "p95_ms": 2.3200296,
+     "max_ms": 2.405085,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 19,
+     "from_s": 95,
+     "p95_ms": 3.2173634,
+     "max_ms": 3.429257,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 20,
+     "from_s": 100,
+     "p95_ms": 6.389622199999999,
+     "max_ms": 7.426985,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 21,
+     "from_s": 105,
+     "p95_ms": 3.1901796,
+     "max_ms": 3.318833,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 22,
+     "from_s": 110,
+     "p95_ms": 2.5173568,
+     "max_ms": 2.558586,
+     "ok": 5,
+     "bad": 0
+    }
+   ],
+   "setup": {}
+  },
+  "recovery": {
+   "recovered_after_s": 5,
+   "limit_ms": 1000.0,
+   "baseline_p95_ms": 77.78230999999998
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 103.99126434326172
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 30.5
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.3125
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 103.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.493
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 0.015466372069103429
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 3.3142225862364523
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.343801652892562
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.15947681799289218
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": []
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 125.9404582769852
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 6.13714837355479
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 8.625513446143882
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 7.967291402182815
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 9.066517844193445
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 12.925385572122435
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 13.043599076208071
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 10.164438735490751
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 12.481422786308832
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 203.27231862250244
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 12.152149482866992
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 12.152149482866992
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 35.35170758652216
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 11.047408620788175
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 125.9404582769852
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 23.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 68.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 22.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 3,
+   "full_count": 0,
+   "max_s": 0.009,
+   "total_s": 0.023,
+   "full_max_s": 0
+  },
+  "host_avail_mb": 10737,
+  "container_mem_max_mib": 463.2,
+  "cpu_pct_avg": 2.032,
+  "pids_max": 110,
+  "java_rss_max_mib": 441.7421875,
+  "python_count_max": 0,
+  "python_rss_sum_max_mib": 0.0,
+  "python_rss_one_max_mib": 0.0,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 650330112
+  }
+ },
+ {
+  "case": "home",
+  "users": 25,
+  "t0": 1796472548.7964146,
+  "t1": 1796472664.7301586,
+  "burst": {
+   "ok": 200,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 200,
+   "p50_ms": 3276.7755275,
+   "p95_ms": 5108.299031,
+   "max_ms": 5472.609186,
+   "share_status": {
+    "s200": 0,
+    "s202": 0,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [
+    {
+     "w": 0,
+     "from_s": 0,
+     "p95_ms": 5.4894622,
+     "max_ms": 6.249564,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 1,
+     "from_s": 5,
+     "p95_ms": 2.1813316,
+     "max_ms": 2.203857,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 2,
+     "from_s": 10,
+     "p95_ms": 5076.865384,
+     "max_ms": 5076.865384,
+     "ok": 1,
+     "bad": 0
+    },
+    {
+     "w": 3,
+     "from_s": 15,
+     "p95_ms": 721.1304463999999,
+     "max_ms": 900.823358,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 4,
+     "from_s": 20,
+     "p95_ms": 5.694143799999999,
+     "max_ms": 6.580084,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 5,
+     "from_s": 25,
+     "p95_ms": 2.2279456,
+     "max_ms": 2.282692,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 6,
+     "from_s": 30,
+     "p95_ms": 3.1057368,
+     "max_ms": 3.139399,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 7,
+     "from_s": 35,
+     "p95_ms": 2.8569288,
+     "max_ms": 3.052166,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 8,
+     "from_s": 40,
+     "p95_ms": 6.711060399999999,
+     "max_ms": 7.850357,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 9,
+     "from_s": 45,
+     "p95_ms": 2.1702816,
+     "max_ms": 2.21711,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 10,
+     "from_s": 50,
+     "p95_ms": 2.48196,
+     "max_ms": 2.485807,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 11,
+     "from_s": 55,
+     "p95_ms": 1.9388138,
+     "max_ms": 1.939444,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 12,
+     "from_s": 60,
+     "p95_ms": 10.358837999999997,
+     "max_ms": 12.424195,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 13,
+     "from_s": 65,
+     "p95_ms": 2.3836152,
+     "max_ms": 2.427692,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 14,
+     "from_s": 70,
+     "p95_ms": 2.4560766,
+     "max_ms": 2.482771,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 15,
+     "from_s": 75,
+     "p95_ms": 3.4056509999999998,
+     "max_ms": 3.658034,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 16,
+     "from_s": 80,
+     "p95_ms": 5.915915199999999,
+     "max_ms": 6.75905,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 17,
+     "from_s": 85,
+     "p95_ms": 2.3608772,
+     "max_ms": 2.390473,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 18,
+     "from_s": 90,
+     "p95_ms": 2.3775033999999997,
+     "max_ms": 2.425747,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 19,
+     "from_s": 95,
+     "p95_ms": 2.5077664,
+     "max_ms": 2.609512,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 20,
+     "from_s": 100,
+     "p95_ms": 7.579608399999998,
+     "max_ms": 8.89288,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 21,
+     "from_s": 105,
+     "p95_ms": 2.4625748,
+     "max_ms": 2.589697,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 22,
+     "from_s": 110,
+     "p95_ms": 2.4636794,
+     "max_ms": 2.477237,
+     "ok": 5,
+     "bad": 0
+    }
+   ],
+   "setup": {}
+  },
+  "recovery": {
+   "recovered_after_s": 5,
+   "limit_ms": 1000.0,
+   "baseline_p95_ms": 5.4894622
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 122.00240325927734
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 30.5
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.3125
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 179.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 0.096
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 0.13161549829438757
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 3.8334611153705125
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.30638297872340425
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.16789917695436357
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": []
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 8.944742602531196
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 19.167305576852563
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 14.05602408969188
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 17.889485205062392
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 28.11204817938376
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 31.94550929475427
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 23.000766692223074
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 132.89331866617778
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 25.553937642865876
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 55.81732292109737
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 38.611846357489696
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 47.166858385112846
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 89.73723916386102
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 97.59009980338234
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 63.25682393390891
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 58.8431175729191
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 276.0092003066769
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 8.944742602531196
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 19.167305576852563
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 15.33384446148205
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 20.445125948642733
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 28.11204817938376
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 31.94550929475427
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 25.556407435803415
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 52.39063524339701
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 8.944742602531196
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 19.167305576852563
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 14.05602408969188
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 17.889485205062392
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 28.11204817938376
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 31.94550929475427
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 23.000766692223074
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 132.89331866617778
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 3.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 27.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 144.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 14.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 5.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 113.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 4,
+   "full_count": 0,
+   "max_s": 0.102,
+   "total_s": 0.307,
+   "full_max_s": 0
+  },
+  "host_avail_mb": 10682,
+  "container_mem_max_mib": 458.2,
+  "cpu_pct_avg": 1.778,
+  "pids_max": 186,
+  "java_rss_max_mib": 453.17578125,
+  "python_count_max": 0,
+  "python_rss_sum_max_mib": 0.0,
+  "python_rss_one_max_mib": 0.0,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 650330112
+  }
+ },
+ {
+  "case": "home",
+  "users": 50,
+  "t0": 1796472686.9500525,
+  "t1": 1796472803.7985234,
+  "burst": {
+   "ok": 400,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 400,
+   "p50_ms": 4502.927439499999,
+   "p95_ms": 7788.804454699997,
+   "max_ms": 8871.526221,
+   "share_status": {
+    "s200": 0,
+    "s202": 0,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [
+    {
+     "w": 0,
+     "from_s": 0,
+     "p95_ms": 6.4372034,
+     "max_ms": 7.405051,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 1,
+     "from_s": 5,
+     "p95_ms": 2.5068468,
+     "max_ms": 2.591947,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 2,
+     "from_s": 10,
+     "p95_ms": 4697.07846265,
+     "max_ms": 4701.047469,
+     "ok": 2,
+     "bad": 0
+    },
+    {
+     "w": 3,
+     "from_s": 15,
+     "p95_ms": 596.438933,
+     "max_ms": 596.438933,
+     "ok": 1,
+     "bad": 0
+    },
+    {
+     "w": 4,
+     "from_s": 20,
+     "p95_ms": 1124.2880611999997,
+     "max_ms": 1403.756436,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 5,
+     "from_s": 25,
+     "p95_ms": 72.67068579999999,
+     "max_ms": 90.350781,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 6,
+     "from_s": 30,
+     "p95_ms": 1.9089521999999999,
+     "max_ms": 1.936696,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 7,
+     "from_s": 35,
+     "p95_ms": 2.3909415999999997,
+     "max_ms": 2.504377,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 8,
+     "from_s": 40,
+     "p95_ms": 6.071963199999999,
+     "max_ms": 7.129793,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 9,
+     "from_s": 45,
+     "p95_ms": 2.6563369999999997,
+     "max_ms": 2.784726,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 10,
+     "from_s": 50,
+     "p95_ms": 2.1230832,
+     "max_ms": 2.185237,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 11,
+     "from_s": 55,
+     "p95_ms": 2.4751254,
+     "max_ms": 2.63647,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 12,
+     "from_s": 60,
+     "p95_ms": 5.185057199999999,
+     "max_ms": 5.93566,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 13,
+     "from_s": 65,
+     "p95_ms": 690.9357833999998,
+     "max_ms": 863.088001,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 14,
+     "from_s": 70,
+     "p95_ms": 45.51126639999999,
+     "max_ms": 56.380737,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 15,
+     "from_s": 75,
+     "p95_ms": 2.062656,
+     "max_ms": 2.075457,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 16,
+     "from_s": 80,
+     "p95_ms": 6.851441599999999,
+     "max_ms": 8.012866,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 17,
+     "from_s": 85,
+     "p95_ms": 2.2554272,
+     "max_ms": 2.286575,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 18,
+     "from_s": 90,
+     "p95_ms": 2.19977,
+     "max_ms": 2.242495,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 19,
+     "from_s": 95,
+     "p95_ms": 1.931944,
+     "max_ms": 1.941167,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 20,
+     "from_s": 100,
+     "p95_ms": 6.051083799999999,
+     "max_ms": 6.96984,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 21,
+     "from_s": 105,
+     "p95_ms": 2.5419944,
+     "max_ms": 2.666688,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 22,
+     "from_s": 110,
+     "p95_ms": 1.869341,
+     "max_ms": 1.883,
+     "ok": 5,
+     "bad": 0
+    }
+   ],
+   "setup": {}
+  },
+  "recovery": {
+   "recovered_after_s": 15,
+   "limit_ms": 1000.0,
+   "baseline_p95_ms": 6.4372034
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 123.00894927978516
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 30.5
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.3125
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 255.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.486
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 1.6669524523809522
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 6.626776190476191
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.7792207792207793
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.22051982833785286
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": []
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 162.4
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 122.9388816586667
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 166.31473951150474
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 147.6636310654857
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 159.77372474041906
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 220.5141497281905
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 224.20943220590476
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 174.39312295710477
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 188.76741734205714
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 549.0666666666667
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 59.65714285714286
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 64.07619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 61.866666666666674
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 56.34285714285715
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 58.55238095238096
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 127.04761904761905
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 55.23809523809524
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 162.4
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 23.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 223.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 14.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 7,
+   "full_count": 2,
+   "max_s": 1.49,
+   "total_s": 3.106,
+   "full_max_s": 1.49
+  },
+  "host_avail_mb": 10515,
+  "container_mem_max_mib": 487.4,
+  "cpu_pct_avg": 2.0878947368421055,
+  "pids_max": 262,
+  "java_rss_max_mib": 474.62890625,
+  "python_count_max": 0,
+  "python_rss_sum_max_mib": 0.0,
+  "python_rss_one_max_mib": 0.0,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 650330112
+  }
+ },
+ {
+  "case": "home",
+  "users": 100,
+  "t0": 1796472825.8508384,
+  "t1": 1796472941.8543057,
+  "burst": {
+   "ok": 800,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 800,
+   "p50_ms": 8218.19836,
+   "p95_ms": 14502.2156445,
+   "max_ms": 15609.224319,
+   "share_status": {
+    "s200": 0,
+    "s202": 0,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [
+    {
+     "w": 0,
+     "from_s": 0,
+     "p95_ms": 5.4465981999999995,
+     "max_ms": 6.229358,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 1,
+     "from_s": 5,
+     "p95_ms": 1.9396622,
+     "max_ms": 1.95166,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 2,
+     "from_s": 10,
+     "p95_ms": 4188.1938858,
+     "max_ms": 4407.775217,
+     "ok": 2,
+     "bad": 0
+    },
+    {
+     "w": 3,
+     "from_s": 15,
+     "p95_ms": 10000.275925,
+     "max_ms": 10000.275925,
+     "ok": 0,
+     "bad": 1
+    },
+    {
+     "w": 5,
+     "from_s": 25,
+     "p95_ms": 4177.461845,
+     "max_ms": 4397.234016,
+     "ok": 2,
+     "bad": 0
+    },
+    {
+     "w": 6,
+     "from_s": 30,
+     "p95_ms": 2.5551124,
+     "max_ms": 2.579134,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 7,
+     "from_s": 35,
+     "p95_ms": 1019.3578760999997,
+     "max_ms": 1198.900149,
+     "ok": 4,
+     "bad": 0
+    },
+    {
+     "w": 8,
+     "from_s": 40,
+     "p95_ms": 2.2072512,
+     "max_ms": 2.297813,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 9,
+     "from_s": 45,
+     "p95_ms": 6.654525999999999,
+     "max_ms": 7.774306,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 10,
+     "from_s": 50,
+     "p95_ms": 1.7999662,
+     "max_ms": 1.814406,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 11,
+     "from_s": 55,
+     "p95_ms": 2.5826548000000003,
+     "max_ms": 2.628023,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 12,
+     "from_s": 60,
+     "p95_ms": 2.5708032,
+     "max_ms": 2.69449,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 13,
+     "from_s": 65,
+     "p95_ms": 4.816614999999999,
+     "max_ms": 5.473541,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 14,
+     "from_s": 70,
+     "p95_ms": 2.3539066,
+     "max_ms": 2.466016,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 15,
+     "from_s": 75,
+     "p95_ms": 2.2800476,
+     "max_ms": 2.295781,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 16,
+     "from_s": 80,
+     "p95_ms": 2.0239472,
+     "max_ms": 2.028758,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 17,
+     "from_s": 85,
+     "p95_ms": 875.4674679999998,
+     "max_ms": 1071.326094,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 18,
+     "from_s": 90,
+     "p95_ms": 2.2258535999999998,
+     "max_ms": 2.266619,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 19,
+     "from_s": 95,
+     "p95_ms": 2.7705876,
+     "max_ms": 2.841204,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 20,
+     "from_s": 100,
+     "p95_ms": 2.152612,
+     "max_ms": 2.219246,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 21,
+     "from_s": 105,
+     "p95_ms": 2.1785822,
+     "max_ms": 2.267776,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 22,
+     "from_s": 110,
+     "p95_ms": 4.818541399999999,
+     "max_ms": 5.335813,
+     "ok": 5,
+     "bad": 0
+    }
+   ],
+   "setup": {}
+  },
+  "recovery": {
+   "recovered_after_s": 30,
+   "limit_ms": 1000.0,
+   "baseline_p95_ms": 5.4465981999999995
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 135.18743133544922
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 30.5
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.3125
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 255.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.486
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 6.51257142857143
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 9.942857142857143
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.8437158469945355
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.30355264708126845
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": []
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 208.8
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 349.46788543900954
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 476.23776379969524
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 431.98080071447623
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 438.26931077428577
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 537.1650532857905
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 511.25718917874286
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 499.7532439001143
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 493.9217276468952
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 982.1333333333334
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 119.31428571428572
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 120.41904761904763
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 127.04761904761905
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 121.52380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 241.94285714285715
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/auth/me"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/me/analytics-consent"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/notifications"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/places"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/places/pending"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/trip-drafts/auto"
+     },
+     "value": 110.47619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 208.8
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 5.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 27.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 219.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 14.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 6.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 195.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 9,
+   "full_count": 5,
+   "max_s": 1.307,
+   "total_s": 5.927,
+   "full_max_s": 1.307
+  },
+  "host_avail_mb": 10500,
+  "container_mem_max_mib": 486.3,
+  "cpu_pct_avg": 2.8126315789473684,
+  "pids_max": 263,
+  "java_rss_max_mib": 477.33984375,
+  "python_count_max": 0,
+  "python_rss_sum_max_mib": 0.0,
+  "python_rss_one_max_mib": 0.0,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 650330112
+  }
+ },
+ {
+  "case": "trip",
+  "users": 10,
+  "t0": 1796472964.0785792,
+  "t1": 1796473079.808051,
+  "burst": {
+   "ok": 50,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 50,
+   "p50_ms": 1644.069783,
+   "p95_ms": 6410.138518399999,
+   "max_ms": 7549.07061,
+   "share_status": {
+    "s200": 0,
+    "s202": 0,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [
+    {
+     "w": 0,
+     "from_s": 0,
+     "p95_ms": 443.71575019999983,
+     "max_ms": 553.154317,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 1,
+     "from_s": 5,
+     "p95_ms": 2.0112266,
+     "max_ms": 2.024648,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 2,
+     "from_s": 10,
+     "p95_ms": 4703.47556325,
+     "max_ms": 4948.603699,
+     "ok": 2,
+     "bad": 0
+    },
+    {
+     "w": 3,
+     "from_s": 15,
+     "p95_ms": 79.05537479999998,
+     "max_ms": 98.191903,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 4,
+     "from_s": 20,
+     "p95_ms": 6.1218498,
+     "max_ms": 7.155357,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 5,
+     "from_s": 25,
+     "p95_ms": 2.935203,
+     "max_ms": 2.941175,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 6,
+     "from_s": 30,
+     "p95_ms": 2.5620849999999997,
+     "max_ms": 2.588233,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 7,
+     "from_s": 35,
+     "p95_ms": 2.853584,
+     "max_ms": 2.959493,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 8,
+     "from_s": 40,
+     "p95_ms": 5.418720999999999,
+     "max_ms": 6.26885,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 9,
+     "from_s": 45,
+     "p95_ms": 2.566227,
+     "max_ms": 2.685823,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 10,
+     "from_s": 50,
+     "p95_ms": 2.306008,
+     "max_ms": 2.354284,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 11,
+     "from_s": 55,
+     "p95_ms": 2.1225522000000003,
+     "max_ms": 2.141322,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 12,
+     "from_s": 60,
+     "p95_ms": 6.560813599999999,
+     "max_ms": 7.686083,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 13,
+     "from_s": 65,
+     "p95_ms": 1.9815616,
+     "max_ms": 1.998489,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 14,
+     "from_s": 70,
+     "p95_ms": 3.6660376,
+     "max_ms": 3.879096,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 15,
+     "from_s": 75,
+     "p95_ms": 2.6032652,
+     "max_ms": 2.638473,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 16,
+     "from_s": 80,
+     "p95_ms": 5.464772799999999,
+     "max_ms": 6.333294,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 17,
+     "from_s": 85,
+     "p95_ms": 2.3316328,
+     "max_ms": 2.333812,
+     "ok": 4,
+     "bad": 0
+    },
+    {
+     "w": 18,
+     "from_s": 90,
+     "p95_ms": 2.7788724,
+     "max_ms": 2.864834,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 19,
+     "from_s": 95,
+     "p95_ms": 2.2008728,
+     "max_ms": 2.219892,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 20,
+     "from_s": 100,
+     "p95_ms": 6.0643248,
+     "max_ms": 7.009081,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 21,
+     "from_s": 105,
+     "p95_ms": 2.9235515999999997,
+     "max_ms": 3.094252,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 22,
+     "from_s": 110,
+     "p95_ms": 2.2277694,
+     "max_ms": 2.328821,
+     "ok": 5,
+     "bad": 0
+    }
+   ],
+   "setup": {}
+  },
+  "recovery": {
+   "recovered_after_s": 5,
+   "limit_ms": 1000.0,
+   "baseline_p95_ms": 443.71575019999983
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 119.558349609375
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 30.5
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.3125
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 104.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.301
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 0.012047619047619059
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 3.285714285714286
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.6426229508196721
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.1891710964341442
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": []
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 110.61904761904763
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 10.952380952380953
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 11.730520437428552
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 5.530765555238137
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 26.32556159140434
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 11.81417067404762
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 21.938636856112918
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 64.68769042795239
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 165.3809523809524
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 21.904761904761905
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 32.85714285714286
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 65.71428571428572
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 110.61904761904763
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 10.952380952380953
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 10.952380952380953
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 24.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 72.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 13.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 1.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 5,
+   "full_count": 1,
+   "max_s": 1.01,
+   "total_s": 1.117,
+   "full_max_s": 1.01
+  },
+  "host_avail_mb": 10551,
+  "container_mem_max_mib": 463.8,
+  "cpu_pct_avg": 2.2789473684210524,
+  "pids_max": 111,
+  "java_rss_max_mib": 459.9609375,
+  "python_count_max": 0,
+  "python_rss_sum_max_mib": 0.0,
+  "python_rss_one_max_mib": 0.0,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 650330112
+  }
+ },
+ {
+  "case": "trip",
+  "users": 25,
+  "t0": 1796473101.875307,
+  "t1": 1796473217.8004103,
+  "burst": {
+   "ok": 122,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 3,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 125,
+   "p50_ms": 5553.273682,
+   "p95_ms": 12255.0775978,
+   "max_ms": 13427.30148,
+   "share_status": {
+    "s200": 0,
+    "s202": 0,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [
+    {
+     "w": 0,
+     "from_s": 0,
+     "p95_ms": 4.8790672,
+     "max_ms": 5.382019,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 1,
+     "from_s": 5,
+     "p95_ms": 2.2141654,
+     "max_ms": 2.253785,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 2,
+     "from_s": 10,
+     "p95_ms": 7897.48333945,
+     "max_ms": 8099.131183,
+     "ok": 2,
+     "bad": 0
+    },
+    {
+     "w": 4,
+     "from_s": 20,
+     "p95_ms": 2.9171422999999996,
+     "max_ms": 2.994242,
+     "ok": 3,
+     "bad": 0
+    },
+    {
+     "w": 5,
+     "from_s": 25,
+     "p95_ms": 2.9099000000000004,
+     "max_ms": 2.926979,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 6,
+     "from_s": 30,
+     "p95_ms": 1.9569306,
+     "max_ms": 1.962927,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 7,
+     "from_s": 35,
+     "p95_ms": 2.3294554,
+     "max_ms": 2.342664,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 8,
+     "from_s": 40,
+     "p95_ms": 5.1146464,
+     "max_ms": 5.92399,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 9,
+     "from_s": 45,
+     "p95_ms": 2.5913307999999997,
+     "max_ms": 2.654369,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 10,
+     "from_s": 50,
+     "p95_ms": 2.1089802,
+     "max_ms": 2.122618,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 11,
+     "from_s": 55,
+     "p95_ms": 2.1521483999999997,
+     "max_ms": 2.228233,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 12,
+     "from_s": 60,
+     "p95_ms": 5.905859799999999,
+     "max_ms": 6.908252,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 13,
+     "from_s": 65,
+     "p95_ms": 2.0962308,
+     "max_ms": 2.131449,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 14,
+     "from_s": 70,
+     "p95_ms": 2.6338328,
+     "max_ms": 2.682149,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 15,
+     "from_s": 75,
+     "p95_ms": 2.4838204,
+     "max_ms": 2.605034,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 16,
+     "from_s": 80,
+     "p95_ms": 5.069017799999999,
+     "max_ms": 5.849419,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 17,
+     "from_s": 85,
+     "p95_ms": 2.1211594,
+     "max_ms": 2.227973,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 18,
+     "from_s": 90,
+     "p95_ms": 2.065895,
+     "max_ms": 2.099086,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 19,
+     "from_s": 95,
+     "p95_ms": 2.1597926,
+     "max_ms": 2.176633,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 20,
+     "from_s": 100,
+     "p95_ms": 5.1341468,
+     "max_ms": 5.77454,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 21,
+     "from_s": 105,
+     "p95_ms": 2.2323314,
+     "max_ms": 2.256868,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 22,
+     "from_s": 110,
+     "p95_ms": 1.9768606,
+     "max_ms": 2.016353,
+     "ok": 5,
+     "bad": 0
+    }
+   ],
+   "setup": {}
+  },
+  "recovery": {
+   "recovered_after_s": 10,
+   "limit_ms": 1000.0,
+   "baseline_p95_ms": 4.8790672
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 116.64947509765625
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 30.5
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.3125
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 142.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.007
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 0.014055555555555568
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 3.833333333333333
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.6411764705882353
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.240242798903254
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": []
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 14.055555555555554
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 107.33333333333333
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 14.055555555555554
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 8.944444444444443
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 14.055555555555554
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 29.388888888888886
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 100.04382729066663
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 10.488589751944415
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 110.78399604255554
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 65.30501156316666
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 104.8945849146111
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 253.05473800666664
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 187.83333333333331
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 14.055555555555554
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 12.777777777777777
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 14.055555555555554
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 17.888888888888886
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 42.166666666666664
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 176.33333333333331
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 14.055555555555554
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 107.33333333333333
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 14.055555555555554
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 8.944444444444443
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 14.055555555555554
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 29.388888888888886
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 2.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 2.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 31.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 109.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 12.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 3.3589333333333333
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 8.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 59.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 0.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 3.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 5,
+   "full_count": 0,
+   "max_s": 0.098,
+   "total_s": 0.132,
+   "full_max_s": 0
+  },
+  "host_avail_mb": 10368,
+  "container_mem_max_mib": 473.7,
+  "cpu_pct_avg": 2.2115,
+  "pids_max": 149,
+  "java_rss_max_mib": 463.1796875,
+  "python_count_max": 0,
+  "python_rss_sum_max_mib": 0.0,
+  "python_rss_one_max_mib": 0.0,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 650330112
+  }
+ },
+ {
+  "case": "trip",
+  "users": 50,
+  "t0": 1796473239.9554331,
+  "t1": 1796473356.2333887,
+  "burst": {
+   "ok": 147,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 103,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 250,
+   "p50_ms": 10519.6956815,
+   "p95_ms": 12285.8582278,
+   "max_ms": 14099.902152,
+   "share_status": {
+    "s200": 0,
+    "s202": 0,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [
+    {
+     "w": 0,
+     "from_s": 0,
+     "p95_ms": 4.770569799999999,
+     "max_ms": 5.354608,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 1,
+     "from_s": 5,
+     "p95_ms": 2.417392,
+     "max_ms": 2.502236,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 2,
+     "from_s": 10,
+     "p95_ms": 8769.840350399998,
+     "max_ms": 9002.437836,
+     "ok": 2,
+     "bad": 0
+    },
+    {
+     "w": 4,
+     "from_s": 20,
+     "p95_ms": 90.63344165,
+     "max_ms": 95.319651,
+     "ok": 2,
+     "bad": 0
+    },
+    {
+     "w": 5,
+     "from_s": 25,
+     "p95_ms": 2.470702,
+     "max_ms": 2.481494,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 6,
+     "from_s": 30,
+     "p95_ms": 2.389966,
+     "max_ms": 2.405932,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 7,
+     "from_s": 35,
+     "p95_ms": 2.3821224,
+     "max_ms": 2.432544,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 8,
+     "from_s": 40,
+     "p95_ms": 469.36965579999986,
+     "max_ms": 586.146467,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 9,
+     "from_s": 45,
+     "p95_ms": 2.177223,
+     "max_ms": 2.197603,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 10,
+     "from_s": 50,
+     "p95_ms": 2.5686818,
+     "max_ms": 2.667202,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 11,
+     "from_s": 55,
+     "p95_ms": 2.7593804,
+     "max_ms": 2.876249,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 12,
+     "from_s": 60,
+     "p95_ms": 5.0998024,
+     "max_ms": 5.780299,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 13,
+     "from_s": 65,
+     "p95_ms": 2.4071990000000003,
+     "max_ms": 2.462508,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 14,
+     "from_s": 70,
+     "p95_ms": 2.712418,
+     "max_ms": 2.735485,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 15,
+     "from_s": 75,
+     "p95_ms": 3.167098,
+     "max_ms": 3.226137,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 16,
+     "from_s": 80,
+     "p95_ms": 5.602647599999999,
+     "max_ms": 6.377896,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 17,
+     "from_s": 85,
+     "p95_ms": 2.6167858,
+     "max_ms": 2.644851,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 18,
+     "from_s": 90,
+     "p95_ms": 2.5550408,
+     "max_ms": 2.574647,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 19,
+     "from_s": 95,
+     "p95_ms": 2.5551714,
+     "max_ms": 2.573441,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 20,
+     "from_s": 100,
+     "p95_ms": 7.0460002,
+     "max_ms": 8.268719,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 21,
+     "from_s": 105,
+     "p95_ms": 2.9097786,
+     "max_ms": 3.004677,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 22,
+     "from_s": 110,
+     "p95_ms": 2.6519978,
+     "max_ms": 2.660365,
+     "ok": 5,
+     "bad": 0
+    }
+   ],
+   "setup": {}
+  },
+  "recovery": {
+   "recovered_after_s": 10,
+   "limit_ms": 1000.0,
+   "baseline_p95_ms": 4.770569799999999
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 123.5361328125
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 30.5
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.3125
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 256.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.298
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 3.4735555555555555
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 9.022222222222222
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 122.25225555555554
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "UNKNOWN"
+     },
+     "value": 122.25225555555554
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.8503496503496504
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.25108937888141736
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 122.25225555555554
+    }
+   ]
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 30.933333333333337
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 104.4
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 29.644444444444446
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 15.466666666666669
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 24.48888888888889
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 36.08888888888889
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 122.25225555555554
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 180.85032126920007
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 16.645076819155683
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 182.41466993057782
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 81.3594887364
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 126.46294895022223
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 293.739332014089
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 1239.7322342717557
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 241.02222222222224
+    },
+    {
+     "labels": {
+      "status": "503"
+     },
+     "value": 122.25225555555554
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 30.933333333333337
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 10.311111111111112
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 29.644444444444446
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 30.933333333333337
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 73.46666666666667
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 216.53333333333336
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 30.933333333333337
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 104.4
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 29.644444444444446
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 15.466666666666669
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 24.48888888888889
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 36.08888888888889
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 2.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 31.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 221.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 14.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 122.25225555555554
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 8.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 127.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 3.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 106.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 7,
+   "full_count": 2,
+   "max_s": 1.304,
+   "total_s": 2.719,
+   "full_max_s": 1.304
+  },
+  "host_avail_mb": 10519,
+  "container_mem_max_mib": 486.0,
+  "cpu_pct_avg": 2.343684210526316,
+  "pids_max": 264,
+  "java_rss_max_mib": 473.7578125,
+  "python_count_max": 0,
+  "python_rss_sum_max_mib": 0.0,
+  "python_rss_one_max_mib": 0.0,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 650330112
+  }
+ },
+ {
+  "case": "trip",
+  "users": 100,
+  "t0": 1796473378.3587492,
+  "t1": 1796473494.8022218,
+  "burst": {
+   "ok": 289,
+   "c409": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 211,
+   "c5xx": 0,
+   "timeout": 0,
+   "requests": 500,
+   "p50_ms": 13269.8314025,
+   "p95_ms": 23172.8745107,
+   "max_ms": 25399.194441,
+   "share_status": {
+    "s200": 0,
+    "s202": 0,
+    "s4xx": 0,
+    "s429": 0,
+    "s503": 0,
+    "s5xx": 0,
+    "timeout": 0
+   },
+   "probe_windows": [
+    {
+     "w": 0,
+     "from_s": 0,
+     "p95_ms": 4.844501599999999,
+     "max_ms": 5.408147,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 1,
+     "from_s": 5,
+     "p95_ms": 34.2539744,
+     "max_ms": 42.170037,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 2,
+     "from_s": 10,
+     "p95_ms": 9706.7070121,
+     "max_ms": 10000.265228,
+     "ok": 1,
+     "bad": 1
+    },
+    {
+     "w": 4,
+     "from_s": 20,
+     "p95_ms": 10000.372457,
+     "max_ms": 10000.372457,
+     "ok": 0,
+     "bad": 1
+    },
+    {
+     "w": 6,
+     "from_s": 30,
+     "p95_ms": 1300.978295,
+     "max_ms": 1300.978295,
+     "ok": 1,
+     "bad": 0
+    },
+    {
+     "w": 7,
+     "from_s": 35,
+     "p95_ms": 576.2087939999999,
+     "max_ms": 696.085783,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 8,
+     "from_s": 40,
+     "p95_ms": 2.30808,
+     "max_ms": 2.324313,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 9,
+     "from_s": 45,
+     "p95_ms": 2.7673656,
+     "max_ms": 2.86824,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 10,
+     "from_s": 50,
+     "p95_ms": 2.5277431999999997,
+     "max_ms": 2.537416,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 11,
+     "from_s": 55,
+     "p95_ms": 7.339806799999998,
+     "max_ms": 8.547823,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 12,
+     "from_s": 60,
+     "p95_ms": 2.5722224,
+     "max_ms": 2.595147,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 13,
+     "from_s": 65,
+     "p95_ms": 2.9076822,
+     "max_ms": 3.003387,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 14,
+     "from_s": 70,
+     "p95_ms": 2.918838,
+     "max_ms": 2.926539,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 15,
+     "from_s": 75,
+     "p95_ms": 6.161816399999999,
+     "max_ms": 7.034928,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 16,
+     "from_s": 80,
+     "p95_ms": 460.39018519999985,
+     "max_ms": 574.838488,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 17,
+     "from_s": 85,
+     "p95_ms": 2.4566262,
+     "max_ms": 2.526179,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 18,
+     "from_s": 90,
+     "p95_ms": 3.0211863999999995,
+     "max_ms": 3.141799,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 19,
+     "from_s": 95,
+     "p95_ms": 6.678805199999999,
+     "max_ms": 7.834363,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 20,
+     "from_s": 100,
+     "p95_ms": 2.8175726,
+     "max_ms": 2.876348,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 21,
+     "from_s": 105,
+     "p95_ms": 2.6350892,
+     "max_ms": 2.694117,
+     "ok": 5,
+     "bad": 0
+    },
+    {
+     "w": 22,
+     "from_s": 110,
+     "p95_ms": 6.3819582,
+     "max_ms": 7.288146,
+     "ok": 5,
+     "bad": 0
+    }
+   ],
+   "setup": {}
+  },
+  "recovery": {
+   "recovered_after_s": 25,
+   "limit_ms": 1000.0,
+   "baseline_p95_ms": 34.2539744
+  },
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 128.23574829101562
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 30.5
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 140.3125
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 256.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.307
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 7.736647619047617
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 14.361904761904764
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 233.10476190476192
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "UNKNOWN"
+     },
+     "value": 233.10476190476192
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9123595505617977
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.3230471168868981
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 0.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 233.10476190476192
+    }
+   ]
+  },
+  "prom_extra": {
+   "requests_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 64.07619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 92.80000000000001
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 60.761904761904766
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 77.33333333333334
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 59.65714285714286
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 57.44761904761905
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 233.10476190476192
+    }
+   ],
+   "seconds_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 444.18012292617146
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 26.10044027302851
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 439.89668642731425
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 353.49429328072387
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 395.9335940334096
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 608.2800429353904
+    },
+    {
+     "labels": {
+      "uri": "UNKNOWN"
+     },
+     "value": 2421.4659536265904
+    }
+   ],
+   "status_count": [
+    {
+     "labels": {
+      "status": "200"
+     },
+     "value": 412.0761904761905
+    },
+    {
+     "labels": {
+      "status": "503"
+     },
+     "value": 233.10476190476192
+    }
+   ],
+   "sql_sum_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 64.07619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 8.838095238095239
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 60.761904761904766
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 154.66666666666669
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 178.9714285714286
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 344.6857142857143
+    }
+   ],
+   "sql_count_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/bookmarks"
+     },
+     "value": 64.07619047619048
+    },
+    {
+     "labels": {
+      "uri": "/api/trips"
+     },
+     "value": 92.80000000000001
+    },
+    {
+     "labels": {
+      "uri": "/api/bookmarks/folders"
+     },
+     "value": 60.761904761904766
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}"
+     },
+     "value": 77.33333333333334
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{id}/share-link"
+     },
+     "value": 59.65714285714286
+    },
+    {
+     "labels": {
+      "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+     },
+     "value": 57.44761904761905
+    }
+   ],
+   "hikari_active_max": [
+    {
+     "labels": {},
+     "value": 3.0
+    }
+   ],
+   "thread_states_max": [
+    {
+     "labels": {
+      "state": "blocked"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "new"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "runnable"
+     },
+     "value": 30.0
+    },
+    {
+     "labels": {
+      "state": "terminated"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "state": "timed-waiting"
+     },
+     "value": 222.0
+    },
+    {
+     "labels": {
+      "state": "waiting"
+     },
+     "value": 14.0
+    }
+   ],
+   "admission_rejected": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 233.10476190476192
+    }
+   ],
+   "admission_active_max": [
+    {
+     "labels": {},
+     "value": 8.0
+    }
+   ],
+   "admission_waiting_max": [
+    {
+     "labels": {},
+     "value": 192.0
+    }
+   ],
+   "admission_rejected_cum_t0": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 106.0
+    }
+   ],
+   "admission_rejected_cum_t1": [
+    {
+     "labels": {
+      "reason": "queue_full"
+     },
+     "value": 0.0
+    },
+    {
+     "labels": {
+      "reason": "wait_timeout"
+     },
+     "value": 317.0
+    }
+   ]
+  },
+  "gc_log": {
+   "count": 14,
+   "full_count": 6,
+   "max_s": 1.396,
+   "total_s": 7.124,
+   "full_max_s": 1.396
+  },
+  "host_avail_mb": 10672,
+  "container_mem_max_mib": 482.1,
+  "cpu_pct_avg": 3.9805263157894735,
+  "pids_max": 266,
+  "java_rss_max_mib": 474.3984375,
+  "python_count_max": 0,
+  "python_rss_sum_max_mib": 0.0,
+  "python_rss_one_max_mib": 0.0,
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "cgroup": {
+   "low": 0,
+   "high": 0,
+   "max": 0,
+   "oom": 0,
+   "oom_kill": 0,
+   "oom_group_kill": 0,
+   "peak": 650330112
+  }
+ }
+]

@@ -67,12 +67,13 @@ class DraftJobKafkaRoundTripTest {
 
         @Bean
         KafkaDraftJobQueue draftJobQueue(KafkaTemplate<String, String> kafkaTemplate, TripPlannerService planner) {
-            return new KafkaDraftJobQueue(kafkaTemplate, planner, new SimpleMeterRegistry(), Clock.systemUTC());
+            return new KafkaDraftJobQueue(kafkaTemplate, planner, new SimpleMeterRegistry(), Clock.systemUTC(),
+                    QueueTestSupport.queuedJobs());
         }
 
         @Bean
         DraftJobListener draftJobListener(TripPlannerService planner) {
-            return new DraftJobListener(planner);
+            return new DraftJobListener(planner, QueueTestSupport.queuedJobs());
         }
     }
 

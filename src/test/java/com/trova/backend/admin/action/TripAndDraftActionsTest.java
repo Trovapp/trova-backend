@@ -41,13 +41,14 @@ class TripAndDraftActionsTest {
     private TripDraftRepository tripDraftRepository;
 
     @Test
-    void 여행_삭제_미리보기는_이름을_확인_글자로_영향_범위를_센다() {
+    void 여행_삭제_미리보기는_가린_여행_이름을_확인_글자로_영향_범위를_센다() {
         User owner = userRepository.save(new User("google", "trip-owner", "주인", null));
         Trip trip = tripService.createTrip(owner, "제주 2박 3일", LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 3));
 
         ActionPreview preview = deleteTrip.preview(trip.getId(), 999L);
 
-        assertThat(preview.confirmText()).isEqualTo("제주 2박 3일");
+        // 사용자가 쓴 여행 제목은 관리자에게 보이지 않는다(#605) — 확인 글자도 번호로.
+        assertThat(preview.confirmText()).isEqualTo("여행 #" + trip.getId());
         assertThat(preview.targetUserId()).isEqualTo(owner.getId());
         assertThat(preview.impact()).isEqualTo("여행 1·일차 3·장소 0");
     }

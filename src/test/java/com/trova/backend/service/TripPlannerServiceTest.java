@@ -10,6 +10,7 @@ import com.trova.backend.planner.DraftGenerator;
 import com.trova.backend.planner.OpeningHoursService;
 import com.trova.backend.planner.PlanRequestParser;
 import com.trova.backend.planner.TripPlanGraph;
+import com.trova.backend.repository.JobSourceUrlRow;
 import com.trova.backend.repository.ProcessingJobRepository;
 import com.trova.backend.repository.SavedPlaceRepository;
 import com.trova.backend.repository.TripDraftRepository;
@@ -37,7 +38,8 @@ class TripPlannerServiceTest {
     private final OpeningHoursService hours = mock(OpeningHoursService.class);
     private final TripPlanGraph graph = mock(TripPlanGraph.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
-    private final TripPlannerService service = new TripPlannerService(drafts, jobs, saved, parser, hours, graph, events);
+    private final TripPlannerService service = new TripPlannerService(drafts, jobs, saved, parser, hours, graph, events,
+            new DraftProcessingService(drafts));
     private final User user = userWithId(1L);
 
     // 저장 전 엔티티는 id가 없어 소유자 비교를 할 수 없다 — id만 돌려주는 가짜 사용자를 쓴다.
@@ -59,14 +61,16 @@ class TripPlannerServiceTest {
 
     private TripDraft draft(List<Long> jobIds) {
         TripDraft draft = new TripDraft(user, jobIds, "이 영상들로 1박 2일");
-        when(drafts.findById(9L)).thenReturn(Optional.of(draft));
+        when(drafts.findByIdForUpdate(9L)).thenReturn(Optional.of(draft));
+        when(drafts.finishIfProcessing(9L, draft)).thenReturn(1);
         when(parser.parse(any())).thenReturn(new PlanRequestParser.PlanRequest(2, null, "CODE"));
         return draft;
     }
 
     private TripDraft autoDraft(List<Long> jobIds) {
         TripDraft draft = TripDraft.auto(user, jobIds, "이 영상들로 1박 2일");
-        when(drafts.findById(9L)).thenReturn(Optional.of(draft));
+        when(drafts.findByIdForUpdate(9L)).thenReturn(Optional.of(draft));
+        when(drafts.finishIfProcessing(9L, draft)).thenReturn(1);
         when(parser.parse(any())).thenReturn(new PlanRequestParser.PlanRequest(2, null, "CODE"));
         return draft;
     }
@@ -225,13 +229,12 @@ class TripPlannerServiceTest {
         when(drafts.findById(7L)).thenReturn(Optional.of(mine));
         when(drafts.findById(8L)).thenReturn(Optional.of(manual));
         when(drafts.findById(6L)).thenReturn(Optional.of(others));
-        when(drafts.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        assertThat(service.create(user, List.of(1L), "당일치기", 7L).orElseThrow().getReplacesDraftId()).isEqualTo(7L);
+        assertThat(service.prepareDraft(user, List.of(1L), "당일치기", 7L).orElseThrow().getReplacesDraftId()).isEqualTo(7L);
         // 직접 만든(홈에 없던) 초안이나 남의 초안을 대신한다고 해도 홈에 올리지 않는다.
-        assertThat(service.create(user, List.of(1L), "당일치기", 8L).orElseThrow().isListed()).isFalse();
-        assertThat(service.create(user, List.of(1L), "당일치기", 6L).orElseThrow().isListed()).isFalse();
-        assertThat(service.create(user, List.of(1L), "당일치기").orElseThrow().isListed()).isFalse();
+        assertThat(service.prepareDraft(user, List.of(1L), "당일치기", 8L).orElseThrow().isListed()).isFalse();
+        assertThat(service.prepareDraft(user, List.of(1L), "당일치기", 6L).orElseThrow().isListed()).isFalse();
+        assertThat(service.prepareDraft(user, List.of(1L), "당일치기", null).orElseThrow().isListed()).isFalse();
     }
 
     @Test
@@ -240,9 +243,9 @@ class TripPlannerServiceTest {
         ProcessingJob othersJob = new ProcessingJob(other, "https://www.youtube.com/shorts/z", SourcePlatform.YOUTUBE);
         when(jobs.findById(5L)).thenReturn(Optional.of(othersJob));
 
-        assertThat(service.create(user, List.of(5L), "1박 2일")).isEmpty();
-        assertThat(service.create(user, List.of(), "1박 2일")).isEmpty();
-        assertThat(service.create(user, List.of(1L, 2L, 3L, 4L, 5L, 6L), "1박 2일")).isEmpty();
+        assertThat(service.prepareDraft(user, List.of(5L), "1박 2일", null)).isEmpty();
+        assertThat(service.prepareDraft(user, List.of(), "1박 2일", null)).isEmpty();
+        assertThat(service.prepareDraft(user, List.of(1L, 2L, 3L, 4L, 5L, 6L), "1박 2일", null)).isEmpty();
         verify(drafts, never()).save(any());
     }
 
@@ -251,7 +254,7 @@ class TripPlannerServiceTest {
         draft.applyRequest(2, null, "CODE");
         draft.markNeedsInput("영상 속 지역이 서로 300km 넘게 떨어져 있어요.", "{}");
         when(drafts.findByIdForUpdate(9L)).thenReturn(Optional.of(draft));
-        when(drafts.findById(9L)).thenReturn(Optional.of(draft));
+        when(drafts.finishIfProcessing(9L, draft)).thenReturn(1);
         return draft;
     }
 
@@ -317,6 +320,26 @@ class TripPlannerServiceTest {
                 "이동 시간은 직선거리로 어림했어요.");
     }
 
+    @Test
+    void 숙소_안내를_다시_만들면_버튼용_칸도_같이_만들고_자동_초안_안내를_바꿔도_남는다() {
+        SavedPlace visit = mock(SavedPlace.class);
+        when(visit.getId()).thenReturn(1L);
+        when(visit.getRegion()).thenReturn("서귀포");
+        when(visit.getAddress()).thenReturn("제주특별자치도 서귀포시 안덕면");
+        DraftGenerator.Item last = new DraftGenerator.Item(1L, "오설록", "attraction",
+                java.time.LocalTime.of(10, 0), java.time.LocalTime.of(11, 0), 33.3, 126.29);
+        DraftGenerator.Draft plan = new DraftGenerator.Draft(List.of(
+                new DraftGenerator.Day(1, null, List.of(last)), new DraftGenerator.Day(2, null, List.of())),
+                List.of(), List.of(), List.of());
+
+        DraftGenerator.Draft withLodging = TripPlannerService.withLodging(plan, List.of(), List.of(visit));
+        DraftGenerator.Draft auto = TripPlannerService.withAutoDraftNotes(withLodging);
+
+        assertThat(auto.lodging()).hasSize(1);
+        assertThat(auto.lodgingHints()).containsExactly(
+                new DraftGenerator.LodgingHint(1, "UNDECIDED", "오설록", null, 33.3, 126.29, "서귀포", true));
+    }
+
     // #390 Kafka로 같은 초안을 다시 받을 수 있다 — 끝난 초안은 Gemini를 다시 부르지 않는다.
     @Test
     void 이미_끝난_초안을_다시_받으면_Gemini를_부르지_않고_건너뛴다() {
@@ -367,27 +390,16 @@ class TripPlannerServiceTest {
         assertThat(TripPlannerService.planNotes(false, new TripDraft(owner, List.of(1L), "이 영상들로 일정 짜줘"))).isEmpty();
     }
 
-    private ProcessingJob jobOf(long id, String url) {
-        ProcessingJob job = mock(ProcessingJob.class);
-        when(job.getId()).thenReturn(id);
-        when(job.getSourceUrl()).thenReturn(url);
-        return job;
-    }
-
     @Test
     void 영상을_다시_분석하면_초안의_영상_번호를_가장_최근_분석으로_알려준다() {
         // 다시 분석하면 새 작업이 생기는데 초안은 예전 작업을 가리켜 "조건 바꿔 다시 짜기"가 0/5로 열렸다(#416).
-        ProcessingJob old = jobOf(10L, "https://www.youtube.com/shorts/abc");
-        ProcessingJob again = jobOf(25L, "https://youtube.com/shorts/abc?si=xyz");
-        ProcessingJob other = jobOf(11L, "https://www.youtube.com/shorts/other");
+        JobSourceUrlRow old = new JobSourceUrlRow(10L, "https://www.youtube.com/shorts/abc");
+        JobSourceUrlRow again = new JobSourceUrlRow(25L, "https://youtube.com/shorts/abc?si=xyz");
+        JobSourceUrlRow other = new JobSourceUrlRow(11L, "https://www.youtube.com/shorts/other");
         TripDraft draft = TripDraft.auto(user, List.of(10L, 11L), "당일치기");
         draft.markReady(null, "{}");
-        when(jobs.findAllById(List.of(10L, 11L))).thenReturn(List.of(old, other));
-        List<SavedPlace> places = List.of(
-                new SavedPlace(again, user, "새 결과", null, "cafe", 35.1, 129.1),
-                new SavedPlace(old, user, "옛 결과", null, "cafe", 35.1, 129.1),
-                new SavedPlace(other, user, "다른 영상", null, "cafe", 35.1, 129.1));
-        when(saved.findByUserOrderByCreatedAtDescIdDesc(user)).thenReturn(places);
+        when(jobs.findSourceUrlRowsByIdIn(List.of(10L, 11L))).thenReturn(List.of(old, other));
+        when(saved.findJobsWithPlacesByUserId(1L)).thenReturn(List.of(again, old, other));
 
         assertThat(service.currentJobIds(draft)).containsExactly(25L, 11L);
     }
@@ -401,6 +413,6 @@ class TripPlannerServiceTest {
 
         assertThat(service.currentJobIds(pending)).containsExactly(10L);
         assertThat(service.currentJobIds(approved)).containsExactly(10L);
-        verify(saved, never()).findByUserOrderByCreatedAtDescIdDesc(any());
+        verify(saved, never()).findJobsWithPlacesByUserId(any());
     }
 }

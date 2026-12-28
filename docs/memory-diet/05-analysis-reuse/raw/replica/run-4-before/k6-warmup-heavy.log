@@ -1,0 +1,5 @@
+ Container trova-memdiet-t67-k6-run-df79b74249d7 Creating 
+ Container trova-memdiet-t67-k6-run-df79b74249d7 Created 
+time="2026-12-05T04:52:49Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:53:23Z" level=warning msg="Request Failed" error="request timeout"
+analysis-warmup-heavy: users=3 sse=2 sessions=6 reqs=94 p95=4914ms ok=94 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=2

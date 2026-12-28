@@ -328,7 +328,21 @@ class SharesControllerTest {
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.alreadyAnalyzed").value(false));
 
-        org.assertj.core.api.Assertions.assertThat(processingJobRepository.findByUserOrderByCreatedAtDescIdDesc(user)).hasSize(2);
+        java.util.List<ProcessingJob> jobs = processingJobRepository.findByUserOrderByCreatedAtDescIdDesc(user);
+        org.assertj.core.api.Assertions.assertThat(jobs).hasSize(2);
+        // 다른 사용자의 최근 결과도 재사용하지 않고 새로 분석하라는 표시가 남는다(#601).
+        org.assertj.core.api.Assertions.assertThat(jobs.get(0).isFreshAnalysisRequested()).isTrue();
+    }
+
+    @Test
+    void 일반_공유는_같은_영상_결과_재사용을_허용한다() throws Exception {
+        userRepository.save(new User("google", "1234567890", "테스트유저", null));
+        doNothing().when(placeExtractionService).process(anyLong());
+
+        share("{\"url\":\"https://www.youtube.com/shorts/plain\"}")
+                .andExpect(status().isAccepted());
+
+        org.assertj.core.api.Assertions.assertThat(processingJobRepository.findAll().get(0).isFreshAnalysisRequested()).isFalse();
     }
 
     @Test

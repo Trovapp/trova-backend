@@ -3,6 +3,7 @@ package com.trova.backend.service;
 import com.trova.backend.entity.JobStatus;
 import com.trova.backend.entity.TripDraftStatus;
 import com.trova.backend.queue.DraftJobQueue;
+import com.trova.backend.queue.QueuedJobs;
 import com.trova.backend.queue.ReplanJobQueue;
 import com.trova.backend.queue.ShareJobQueue;
 import com.trova.backend.repository.ProcessingJobRepository;
@@ -30,6 +31,10 @@ import java.util.function.Consumer;
  * 저장 직후·보내기 전에 서버가 죽거나, Kafka 실패로 서버 안 대기열에 넘긴 뒤 죽으면 행만 PENDING·PROCESSING으로 남는다.
  * 지금까지는 {@link OrphanedJobRecoveryService}가 15분 뒤 FAILED로 바꿀 뿐이었다. 그 전에 한 번 다시 보내 살린다.
  *
+ * PENDING은 이 서버 대기열에 실제로 있는 작업({@link QueuedJobs})을 빼고 고른다(ADR 0081). 분석이 몰려 줄이 길면
+ * 3분 넘게 기다리는 게 정상이라, 시간만 보면 줄에 선 작업을 한 번 더 넣어 자리를 뺏고 같은 작업 잠금에서 스레드를 붙잡았다.
+ * 재시작하면 기록이 비므로 그 전에 넣은 작업은 다시 보낸다.
+ *
  * 다시 받아도 한 번만 실행되는 것은 각 처리(processNow)의 id별 잠금과 상태 확인이 보장한다(ADR 0024, 0021) — 원래 메시지와
  * 다시 보낸 메시지가 둘 다 와도 두 번째는 끝난 상태를 보고 건너뛴다. 단일 JVM 범위다.
  * 작업당 다시 보내기는 한 번(서버 메모리에 기록) — 계속 실패하는 작업이 Gemini를 반복해 부르지 않게 한다.
@@ -41,7 +46,8 @@ public class StuckJobRequeueService {
 
     private static final Logger log = LoggerFactory.getLogger(StuckJobRequeueService.class);
 
-    // 대기열에 정상으로 들어간 작업은 수 초 안에 PROCESSING이 된다(운영 대기 중앙값 0.4초). 3분이면 소비 지연과도 구분된다.
+    // 대기열에 정상으로 들어간 작업은 QueuedJobs로 빠지므로, 여기 남는 PENDING은 보내기 전에 죽었거나 넣기에 실패한 작업이다.
+    // 막 저장하고 넣는 중인 작업과 겹치지 않게 3분을 둔다.
     static final Duration PENDING_AFTER = Duration.ofMinutes(3);
     // 처리 중 갱신이 없는 시간 — 운영 실측 처리 최대(분석 수 분, 재구성 38초)보다 길게.
     static final Duration PROCESSING_AFTER = Duration.ofMinutes(8);
@@ -52,6 +58,8 @@ public class StuckJobRequeueService {
     private final ShareJobQueue shareJobQueue;
     private final DraftJobQueue draftJobQueue;
     private final ReplanJobQueue replanJobQueue;
+    private final AutoDraftPacer autoDraftPacer;
+    private final QueuedJobs queuedJobs;
     private final Map<String, Counter> counters = new ConcurrentHashMap<>();
     private final MeterRegistry meterRegistry;
     // "share:12" → 다시 보낸 시각. 정리기 기준(15분)을 넘긴 기록은 지운다.
@@ -60,8 +68,10 @@ public class StuckJobRequeueService {
     public StuckJobRequeueService(
             ProcessingJobRepository processingJobRepository, TripDraftRepository tripDraftRepository,
             TripReplanJobRepository tripReplanJobRepository, ShareJobQueue shareJobQueue, DraftJobQueue draftJobQueue,
-            ReplanJobQueue replanJobQueue, MeterRegistry meterRegistry
+            ReplanJobQueue replanJobQueue, AutoDraftPacer autoDraftPacer, QueuedJobs queuedJobs, MeterRegistry meterRegistry
     ) {
+        this.autoDraftPacer = autoDraftPacer;
+        this.queuedJobs = queuedJobs;
         this.processingJobRepository = processingJobRepository;
         this.tripDraftRepository = tripDraftRepository;
         this.tripReplanJobRepository = tripReplanJobRepository;
@@ -92,11 +102,16 @@ public class StuckJobRequeueService {
         LocalDateTime pendingBefore = now.minus(PENDING_AFTER);
         LocalDateTime processingBefore = now.minus(PROCESSING_AFTER);
 
-        List<Long> shares = new ArrayList<>(processingJobRepository.findIdsByStatusAndUpdatedAtBetween(JobStatus.PENDING, giveUp, pendingBefore));
+        List<Long> shares = lostPending(QueuedJobs.Kind.SHARE,
+                processingJobRepository.findIdsByStatusAndUpdatedAtBetween(JobStatus.PENDING, giveUp, pendingBefore));
         shares.addAll(processingJobRepository.findIdsByStatusAndUpdatedAtBetween(JobStatus.PROCESSING, giveUp, processingBefore));
-        List<Long> drafts = new ArrayList<>(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(TripDraftStatus.PENDING, giveUp, pendingBefore));
+        List<Long> drafts = lostPending(QueuedJobs.Kind.DRAFT,
+                tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(TripDraftStatus.PENDING, giveUp, pendingBefore));
         drafts.addAll(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(TripDraftStatus.PROCESSING, giveUp, processingBefore));
-        List<Long> replans = new ArrayList<>(tripReplanJobRepository.findIdsByStatusAndUpdatedAtBetween(JobStatus.PENDING, giveUp, pendingBefore));
+        // 분석이 몰려 일부러 잡아 둔 자동 초안과 방금 내보낸 자동 초안은 멈춘 게 아니다(T90). 재시작으로 목록이 사라지면 그때 여기서 다시 보낸다.
+        drafts.removeIf(autoDraftPacer::isHolding);
+        List<Long> replans = lostPending(QueuedJobs.Kind.REPLAN,
+                tripReplanJobRepository.findIdsByStatusAndUpdatedAtBetween(JobStatus.PENDING, giveUp, pendingBefore));
         replans.addAll(tripReplanJobRepository.findIdsByStatusAndUpdatedAtBetween(JobStatus.PROCESSING, giveUp, processingBefore));
 
         int sent = send("share", shares, shareJobQueue::enqueue, now)
@@ -106,6 +121,13 @@ public class StuckJobRequeueService {
             log.warn("멈춘 작업 다시 보내기: {}건(영상 {}, 초안 {}, 재구성 {} 후보)", sent, shares.size(), drafts.size(), replans.size());
         }
         return sent;
+    }
+
+    /** 오래된 PENDING 중 이 서버 대기열에 없는 것만. */
+    private List<Long> lostPending(QueuedJobs.Kind kind, List<Long> pendingIds) {
+        List<Long> lost = new ArrayList<>(pendingIds);
+        lost.removeIf(id -> queuedJobs.isQueued(kind, id));
+        return lost;
     }
 
     private int send(String queue, List<Long> ids, Consumer<Long> enqueue, LocalDateTime now) {

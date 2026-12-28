@@ -1,0 +1,14 @@
+03:23:07 [run_mac] 시작: s2, 서버 http://172.30.1.43:18080, 결과 /private/tmp/claude-501/s/757237936042/scratchpad/t92-out/r7-after-s2
+03:23:07 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 6.3 p95 12.3 최대 32.5
+time_total p50 17.9 p95 41.3 최대 111.2
+03:24:02 [run_mac] ping 실패(ICMP 차단일 수 있음), latency.txt를 쓴다
+03:24:02 [run_mac] S2 20명 동시
+s2-u20: users=20 reqs=140 p95=2242ms trip_p95=2247ms trip_detail_p95=142ms trip_detail_503=0 share_link_p95=1272ms share_link_503=0 bookmarks_p95=1176ms bookmarks_503=0 folders_p95=2240ms folders_503=0 gap_p95=3200ms gap_503=0 photo_p95=71ms ok=140 4xx=0 429=0 503=0 5xx=0 timeout=0 start_skew_p95=3ms
+03:24:46 [run_mac] S2 50명 동시
+s2-u50: users=50 reqs=350 p95=2900ms trip_p95=3368ms trip_detail_p95=1430ms trip_detail_503=0 share_link_p95=2845ms share_link_503=18 bookmarks_p95=3367ms bookmarks_503=16 folders_p95=3156ms folders_503=20 gap_p95=3774ms gap_503=25 photo_p95=250ms ok=271 4xx=0 429=0 503=79 5xx=0 timeout=0 start_skew_p95=12ms
+03:25:31 [run_mac] S2 100명 동시
+s2-u100: users=100 reqs=700 p95=3657ms trip_p95=3918ms trip_detail_p95=2788ms trip_detail_503=5 share_link_p95=3920ms share_link_503=72 bookmarks_p95=3915ms bookmarks_503=73 folders_p95=3919ms folders_503=73 gap_p95=4776ms gap_503=74 photo_p95=725ms ok=403 4xx=0 429=0 503=297 5xx=0 timeout=0 start_skew_p95=21ms
+03:26:17 [run_mac] 끝
+03:26:17 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 61 (넘은 구간 결과는 믿지 않는다)
