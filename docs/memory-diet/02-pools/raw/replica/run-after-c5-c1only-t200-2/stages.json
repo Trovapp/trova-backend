@@ -1,0 +1,787 @@
+[
+ {
+  "label": "after-c5-c1only-t200-rep2-u10",
+  "users": 10,
+  "t0": 1796273137.667179,
+  "t1": 1796273283.198418,
+  "requests": 342,
+  "p50_ms": 1080.9740835,
+  "p95_ms": 6487.397414849997,
+  "p99_ms": 10006.55988519,
+  "max_ms": 12139.809381,
+  "over_30s": 0,
+  "retry_after": 24,
+  "sessions": 23,
+  "sse_held": 12,
+  "sse_bad": {
+   "ok": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0
+  },
+  "c503_db": 0,
+  "c503_fast": 23,
+  "c5xx_slow": 0,
+  "ok": 314,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 24,
+  "c5xx": 0,
+  "timeout": 4,
+  "by_step": {
+   "home": {
+    "p95_ms": 2852.9731572499995,
+    "count": 184,
+    "ok": 184,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trip": {
+    "p95_ms": 8010.954897599997,
+    "count": 85,
+    "ok": 85,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "place_detail": {
+    "p95_ms": 5582.257636,
+    "count": 29,
+    "ok": 29,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "photo": {
+    "p95_ms": 10002.8068488,
+    "count": 29,
+    "ok": 1,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 24,
+    "c5xx": 0,
+    "timeout": 4
+   },
+   "memo": {
+    "p95_ms": 3277.89172845,
+    "count": 10,
+    "ok": 10,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "order": {
+    "p95_ms": 1468.5394742,
+    "count": 2,
+    "ok": 2,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "gap": {
+    "p95_ms": 11476.26239655,
+    "count": 2,
+    "ok": 2,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "alternatives": {
+    "p95_ms": 7670.688253,
+    "count": 1,
+    "ok": 1,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "pending": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 112.99583435058594
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 30.6875
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.4375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 139.6875
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 90.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 0.795
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 4.609864691494858
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 11.194426157102617
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 21.6
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 21.6
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9973333333333333
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.7932371488187568
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 25.5
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 2.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 21.6
+    }
+   ],
+   "db_busy_total_last": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ]
+  },
+  "rss": "449792 kB",
+  "nmt_total_mib": 409.44921875,
+  "threads": "96",
+  "exec_threads": {
+   "all": 97,
+   "exec": 28,
+   "idle": 27,
+   "db_wait": 0,
+   "db_query": 0,
+   "heavy_wait": 0,
+   "list_wait": 0,
+   "sleep": 0,
+   "external_io": 1,
+   "running": 0,
+   "other": 0
+  },
+  "nmt_thread_mib": 12.2978515625,
+  "cgroup_mib": 430.62890625,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 452.6,
+  "cpu_pct_avg": 11.91,
+  "pids_max": 111,
+  "bad_ratio": 0.011695906432748537
+ },
+ {
+  "label": "after-c5-c1only-t200-rep2-u25",
+  "users": 25,
+  "t0": 1796273303.334898,
+  "t1": 1796273457.8976178,
+  "requests": 740,
+  "p50_ms": 1916.603348,
+  "p95_ms": 10090.44690704999,
+  "p99_ms": 18954.12750435999,
+  "max_ms": 25219.514331,
+  "over_30s": 0,
+  "retry_after": 55,
+  "sessions": 51,
+  "sse_held": 22,
+  "sse_bad": {
+   "ok": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0
+  },
+  "c503_db": 0,
+  "c503_fast": 49,
+  "c5xx_slow": 0,
+  "ok": 681,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 55,
+  "c5xx": 0,
+  "timeout": 4,
+  "by_step": {
+   "home": {
+    "p95_ms": 4402.559931499997,
+    "count": 408,
+    "ok": 408,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trip": {
+    "p95_ms": 17502.584483599996,
+    "count": 185,
+    "ok": 185,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "place_detail": {
+    "p95_ms": 11150.6646248,
+    "count": 59,
+    "ok": 59,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "photo": {
+    "p95_ms": 10000.9958199,
+    "count": 59,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 55,
+    "c5xx": 0,
+    "timeout": 4
+   },
+   "memo": {
+    "p95_ms": 6648.962121799998,
+    "count": 20,
+    "ok": 20,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "order": {
+    "p95_ms": 9578.89897375,
+    "count": 6,
+    "ok": 6,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "gap": {
+    "p95_ms": 15554.143823549999,
+    "count": 2,
+    "ok": 2,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "alternatives": {
+    "p95_ms": 6809.955212,
+    "count": 1,
+    "ok": 1,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "pending": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 119.41703796386719
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 32.375
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 20.4375
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 139.6875
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 124.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 1.589
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 9.713335456774395
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 12.548055199591115
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [
+    {
+     "labels": {},
+     "value": 65.02174057969941
+    }
+   ],
+   "server_5xx_by_uri_exception": [
+    {
+     "labels": {
+      "exception": "none",
+      "status": "503",
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 65.02174057969941
+    }
+   ],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 1.0
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9165443252399775
+    }
+   ],
+   "heavy_rejected": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 65.02174057969941
+    }
+   ],
+   "heavy_active_max": [
+    {
+     "labels": {
+      "lane": "photo"
+     },
+     "value": 2.0
+    }
+   ],
+   "server_503_by_uri": [
+    {
+     "labels": {
+      "uri": "/api/trip-places/{id}/photos"
+     },
+     "value": 65.02174057969941
+    }
+   ],
+   "db_busy_total_last": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ]
+  },
+  "rss": "463940 kB",
+  "nmt_total_mib": 417.1474609375,
+  "threads": "130",
+  "exec_threads": {
+   "all": 129,
+   "exec": 59,
+   "idle": 59,
+   "db_wait": 0,
+   "db_query": 0,
+   "heavy_wait": 0,
+   "list_wait": 0,
+   "sleep": 0,
+   "external_io": 0,
+   "running": 0,
+   "other": 0
+  },
+  "nmt_thread_mib": 17.30859375,
+  "cgroup_mib": 445.1015625,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 467.4,
+  "cpu_pct_avg": 12.485999999999999,
+  "pids_max": 143,
+  "bad_ratio": 0.005405405405405406
+ },
+ {
+  "label": "after-c5-c1only-t200-rep2-u50",
+  "users": 50,
+  "t0": 1796273478.034391,
+  "t1": 1796273638.3242419,
+  "requests": 847,
+  "p50_ms": 9465.595379,
+  "p95_ms": 30003.419429600002,
+  "p99_ms": 30007.65198482,
+  "max_ms": 30010.836959,
+  "over_30s": 144,
+  "retry_after": 105,
+  "sessions": 74,
+  "sse_held": 36,
+  "sse_bad": {
+   "ok": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 4,
+   "timeout": 0
+  },
+  "c503_db": 103,
+  "c503_fast": 0,
+  "c5xx_slow": 0,
+  "ok": 561,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 105,
+  "c5xx": 0,
+  "timeout": 181,
+  "by_step": {
+   "home": {
+    "p95_ms": 30001.146925150002,
+    "count": 512,
+    "ok": 433,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 41,
+    "c5xx": 0,
+    "timeout": 38
+   },
+   "trip": {
+    "p95_ms": 30006.33745,
+    "count": 245,
+    "ok": 128,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 34,
+    "c5xx": 0,
+    "timeout": 83
+   },
+   "place_detail": {
+    "p95_ms": 30005.189824999998,
+    "count": 40,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 18,
+    "c5xx": 0,
+    "timeout": 22
+   },
+   "photo": {
+    "p95_ms": 10005.9916865,
+    "count": 40,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 5,
+    "c5xx": 0,
+    "timeout": 35
+   },
+   "memo": {
+    "p95_ms": 27735.381259499998,
+    "count": 6,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 5,
+    "c5xx": 0,
+    "timeout": 1
+   },
+   "order": {
+    "p95_ms": 29018.1789453,
+    "count": 3,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 1,
+    "c5xx": 0,
+    "timeout": 2
+   },
+   "gap": {
+    "p95_ms": 6759.03142,
+    "count": 1,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 1,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "alternatives": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "pending": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 127.416259765625
+    }
+   ],
+   "nonheap_committed_mib_by_id": [],
+   "threads_live_max": [],
+   "gc_pause_max_s": [],
+   "gc_pause_total_s": [],
+   "gc_count": [],
+   "hikari_pending_max": [],
+   "hikari_timeouts": [],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [],
+   "process_cpu_avg": [],
+   "heavy_rejected": [],
+   "heavy_active_max": [],
+   "server_503_by_uri": [],
+   "db_busy_total_last": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ]
+  },
+  "rss": "486904 kB",
+  "nmt_total_mib": 431.1767578125,
+  "threads": "237",
+  "exec_threads": {
+   "all": 234,
+   "exec": 164,
+   "idle": 70,
+   "db_wait": 27,
+   "db_query": 4,
+   "heavy_wait": 0,
+   "list_wait": 9,
+   "sleep": 3,
+   "external_io": 4,
+   "running": 40,
+   "other": 7
+  },
+  "nmt_thread_mib": 29.533203125,
+  "cgroup_mib": 470.46875,
+  "python": {
+   "count": 0,
+   "rss_kb_sum": 0
+  },
+  "container_mem_max_mib": 501.5,
+  "cpu_pct_avg": 12.563461538461537,
+  "pids_max": 250,
+  "bad_ratio": 0.21369539551357733
+ }
+]

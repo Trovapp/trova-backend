@@ -1,0 +1,326 @@
+{
+ "config": "c5-c1only",
+ "rep": 2,
+ "started": 1796216891.430155,
+ "stages_planned_users": [
+  10,
+  25,
+  50,
+  100
+ ],
+ "stage_seconds": 120,
+ "warmup_users": 5,
+ "warmup_seconds": 150,
+ "app_memory": "764m",
+ "thp_mode": "off",
+ "fake_image_kib": "600",
+ "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1",
+ "startup_s_1cpu": 9.570242643356323,
+ "java_version": [
+  "OpenJDK 64-Bit Server VM version 21.0.13+9-LTS",
+  "JDK 21.0.13"
+ ],
+ "vm_flags_check": {
+  "UseG1GC": false,
+  "UseSerialGC": true,
+  "ReservedCodeCacheSize": true,
+  "MaxMetaspaceSize": true,
+  "TieredStopAtLevel": true
+ },
+ "app_limits": "801112064 801112064 1000000000",
+ "warmup": {
+  "requests": 263,
+  "p50_ms": 45.996417,
+  "p95_ms": 1228.0322509999996,
+  "p99_ms": 1661.1054766599998,
+  "max_ms": 1791.393042,
+  "over_30s": 0,
+  "retry_after": 0,
+  "sessions": 20,
+  "sse_held": 3,
+  "sse_bad": {
+   "ok": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 3
+  },
+  "ok": 263,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 0,
+  "by_step": {
+   "home": {
+    "p95_ms": 141.10198065,
+    "count": 160,
+    "ok": 160,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trip": {
+    "p95_ms": 1468.17300885,
+    "count": 90,
+    "ok": 90,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "place_detail": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "photo": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "memo": {
+    "p95_ms": 169.53629174999998,
+    "count": 6,
+    "ok": 6,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "order": {
+    "p95_ms": 187.98155624999998,
+    "count": 4,
+    "ok": 4,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "gap": {
+    "p95_ms": 1607.301068,
+    "count": 3,
+    "ok": 3,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "alternatives": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "pending": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  }
+ },
+ "warmup_heavy": {
+  "requests": 70,
+  "p50_ms": 125.8385415,
+  "p95_ms": 5141.45757845,
+  "p99_ms": 5431.93992452,
+  "max_ms": 5714.199461,
+  "over_30s": 0,
+  "retry_after": 0,
+  "sessions": 4,
+  "sse_held": 2,
+  "sse_bad": {
+   "ok": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0
+  },
+  "ok": 70,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 0,
+  "by_step": {
+   "home": {
+    "p95_ms": 146.4569545,
+    "count": 32,
+    "ok": 32,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trip": {
+    "p95_ms": 1278.4681253499998,
+    "count": 20,
+    "ok": 20,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "place_detail": {
+    "p95_ms": 437.07039549999996,
+    "count": 7,
+    "ok": 7,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "photo": {
+    "p95_ms": 5591.4779234,
+    "count": 7,
+    "ok": 7,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "memo": {
+    "p95_ms": 383.7659712,
+    "count": 2,
+    "ok": 2,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "order": {
+    "p95_ms": 106.343883,
+    "count": 2,
+    "ok": 2,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "gap": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "alternatives": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "pending": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  }
+ },
+ "cpus_after_warmup": "125000000",
+ "stopped": "50명에서 5xx+응답 없음 56% — 이후 단계 생략",
+ "final_state": {
+  "Status": "running",
+  "Running": true,
+  "Paused": false,
+  "Restarting": false,
+  "OOMKilled": false,
+  "Dead": false,
+  "Pid": 81149,
+  "ExitCode": 0,
+  "Error": "",
+  "StartedAt": "2026-12-02T13:08:15.199627385Z",
+  "FinishedAt": "0001-01-01T00:00:00Z"
+ },
+ "log_counts": {
+  "OutOfMemoryError": 0,
+  "Terminating due to": 0,
+  "Connection is not available": 491,
+  "TaskRejectedException": 0,
+  "RejectedExecutionException": 0,
+  "AsyncRequestTimeoutException": 0,
+  "SocketTimeoutException": 24,
+  "API 오류 status=5": 121,
+  "HikariPool": 1489,
+  "Killed": 0,
+  "CodeCache is full": 0,
+  "Metaspace": 1,
+  "thp_off_exec": 1,
+  "Picked up JDK_JAVA_OPTIONS": 1
+ },
+ "fake_external_calls": {
+  "png_bytes_full": 501395,
+  "png_bytes_thumb": 34593,
+  "google_places": 177,
+  "kakao_keyword": 22,
+  "kakao_image_search": 19,
+  "image_full": 98,
+  "gemini_generate": 6
+ },
+ "finished": 1796217954.644377
+}

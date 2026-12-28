@@ -1,0 +1,79 @@
+{
+ "group": "click",
+ "rep": 2,
+ "started": 1796301601.708624,
+ "jar_info": "main af077e0d(src = 4e28c556) sha256:52285a8450e55884",
+ "app_memory": "764m",
+ "thp_mode": "off",
+ "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1",
+ "cooldown_s": 20,
+ "wait_cap_s": 600,
+ "startup_s_1cpu": 9.540573120117188,
+ "vm_flags_check": {
+  "UseG1GC": false,
+  "UseSerialGC": true,
+  "ReservedCodeCacheSize": true,
+  "MaxMetaspaceSize": true,
+  "TieredStopAtLevel": true
+ },
+ "app_limits": "801112064 801112064 1000000000",
+ "photo_prime": [
+  {
+   "ok": 1,
+   "c503": 0,
+   "timeout": 0,
+   "max_ms": 5173.850446
+  }
+ ],
+ "cpus_after_warmup": "125000000",
+ "final_state": {
+  "Status": "running",
+  "Running": true,
+  "Paused": false,
+  "Restarting": false,
+  "OOMKilled": false,
+  "Dead": false,
+  "Pid": 90715,
+  "ExitCode": 0,
+  "Error": "",
+  "StartedAt": "2026-12-03T12:40:05.577155756Z",
+  "FinishedAt": "0001-01-01T00:00:00Z"
+ },
+ "log_counts": {
+  "OutOfMemoryError": 0,
+  "Terminating due to": 0,
+  "Connection is not available": 41,
+  "TaskRejectedException": 0,
+  "RejectedExecutionException": 0,
+  "AsyncRequestTimeoutException": 0,
+  "SocketTimeoutException": 0,
+  "API 오류 status=5": 14,
+  "HikariPool": 137,
+  "Killed": 0,
+  "CodeCache is full": 0,
+  "Metaspace": 1,
+  "thp_off_exec": 1,
+  "Picked up JDK_JAVA_OPTIONS": 1
+ },
+ "fake_external_calls": {
+  "png_bytes_full": 501395,
+  "png_bytes_thumb": 34593,
+  "google_places": 254,
+  "kakao_keyword": 6,
+  "kakao_image_search": 6,
+  "image_full": 48,
+  "gemini_generate": 6
+ },
+ "log_jobs": {
+  "waits": {},
+  "counts": {
+   "duplicate_skip": 0,
+   "kafka_fallback": 0,
+   "download_slot_wait": 0,
+   "pipeline_timeout": 0,
+   "pipeline_fail": 0,
+   "conflict_409_log": 0
+  }
+ },
+ "finished": 1796304715.472833
+}

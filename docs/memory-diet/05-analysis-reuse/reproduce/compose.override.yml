@@ -1,0 +1,18 @@
+# 서버 메모리 아끼기 5단계(T67, #613). 4단계 compose.override.yml과 같은 역할 — 3단계 compose(../../03-heavy-limits/reproduce/compose.yml)를
+# 그대로 쓰고 이 파일로 몇 곳만 덮는다.
+#   docker compose -f ../../03-heavy-limits/reproduce/compose.yml -f compose.override.yml -p trova-memdiet-t67 ...
+# 4단계와 다른 점:
+# - 프로젝트·이미지 이름 t67(4단계 t59와 섞이지 않게). 빌드 내용은 같다(0단계 Dockerfile).
+# - /burst는 이 폴더(SHARE_TAG 한 줄을 더한 burst.js), /seed4는 4단계 폴더(seed_burst.sql 그대로)를 붙인다.
+# 경로는 run_all.sh가 절대 경로(윈도우에서는 C:/... 모양)로 준다. 실행은 run_all.sh가 한다(직접 up 하지 말 것).
+# 포트는 3단계·4단계와 같은 127.0.0.1:19196·19197만 열므로 그 측정들과 동시에 돌리지 않는다.
+name: trova-memdiet-t67
+services:
+  app:
+    image: trova-memdiet-t67-app
+  db:
+    volumes:
+      - ${SEED4_DIR:?run_all.sh가 정한다}:/seed4:ro
+  k6:
+    volumes:
+      - ${BURST_DIR:?run_all.sh가 정한다}:/burst:ro

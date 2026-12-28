@@ -1,6 +1,7 @@
 package com.trova.backend.service;
 
 import com.trova.backend.entity.Itinerary;
+import com.trova.backend.entity.JobStatus;
 import com.trova.backend.entity.PlaceSource;
 import com.trova.backend.entity.ProcessingJob;
 import com.trova.backend.entity.SavedPlace;
@@ -20,12 +21,16 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -49,6 +54,9 @@ class AutoDraftServiceIntegrationTest {
 
     @MockitoBean
     private TripPlannerService tripPlannerService;
+
+    @MockitoBean
+    private AutoDraftPacer autoDraftPacer;
 
     @AfterEach
     void tearDown() {
@@ -97,7 +105,35 @@ class AutoDraftServiceIntegrationTest {
         assertThat(draft.isAutoCreated()).isTrue();
         assertThat(draft.getMessage()).isEqualTo("1박 2일");
         assertThat(draft.getJobIds()).containsExactly(job.getId());
-        verify(tripPlannerService).process(draft.getId());
+        // 바로 초안 대기열에 넣지 않고 줄에 맡긴다(T90). 분석 스레드에서는 Gemini를 부르는 초안 처리를 시작하지 않는다.
+        verify(autoDraftPacer).submit(draft.getId());
+        verify(tripPlannerService, never()).process(anyLong());
+    }
+
+    @Test
+    void 줄이_가득_차면_초안을_지우고_분석_쪽으로_예외를_던지지_않는다() {
+        User owner = user();
+        ProcessingJob job = doneJob(owner, "https://youtu.be/full-" + System.nanoTime(), "제주 여행");
+        savedPlaceRepository.save(new SavedPlace(job, owner, "해변", "제주", "attraction", 33.0, 126.0, 1, 1));
+        doThrow(new TaskRejectedException("가득 참")).when(autoDraftPacer).submit(anyLong());
+
+        assertThatCode(() -> autoDraftService.startFor(job.getId())).doesNotThrowAnyException();
+
+        assertThat(autoDrafts(owner)).isEmpty();
+        assertThat(processingJobRepository.findById(job.getId()).orElseThrow().getStatus()).isEqualTo(JobStatus.DONE);
+    }
+
+    @Test
+    void 줄에서_예상_못한_오류가_나도_분석_결과는_그대로다() {
+        User owner = user();
+        ProcessingJob job = doneJob(owner, "https://youtu.be/boom-" + System.nanoTime(), "제주 여행");
+        savedPlaceRepository.save(new SavedPlace(job, owner, "해변", "제주", "attraction", 33.0, 126.0, 1, 1));
+        doThrow(new IllegalStateException("boom")).when(autoDraftPacer).submit(anyLong());
+
+        assertThatCode(() -> autoDraftService.startFor(job.getId())).doesNotThrowAnyException();
+
+        assertThat(processingJobRepository.findById(job.getId()).orElseThrow().getStatus()).isEqualTo(JobStatus.DONE);
+        assertThat(savedPlaceRepository.findByProcessingJob(job)).hasSize(1);
     }
 
     @Test
@@ -125,7 +161,7 @@ class AutoDraftServiceIntegrationTest {
         autoDraftService.startFor(job.getId());
 
         assertThat(autoDrafts(owner)).isEmpty();
-        verify(tripPlannerService, never()).process(org.mockito.ArgumentMatchers.anyLong());
+        verify(autoDraftPacer, never()).submit(anyLong());
     }
 
     @Test
@@ -142,7 +178,7 @@ class AutoDraftServiceIntegrationTest {
         autoDraftService.startFor(job.getId());
 
         assertThat(autoDrafts(owner)).isEmpty();
-        verify(tripPlannerService, never()).process(org.mockito.ArgumentMatchers.anyLong());
+        verify(autoDraftPacer, never()).submit(anyLong());
     }
 
     @Test
@@ -156,7 +192,7 @@ class AutoDraftServiceIntegrationTest {
             autoDraftService.startFor(job.getId());
 
             assertThat(autoDrafts(owner)).isEmpty();
-            verify(tripPlannerService, never()).process(org.mockito.ArgumentMatchers.anyLong());
+            verify(autoDraftPacer, never()).submit(anyLong());
         } finally {
             ReflectionTestUtils.setField(autoDraftService, "enabled", true);
         }

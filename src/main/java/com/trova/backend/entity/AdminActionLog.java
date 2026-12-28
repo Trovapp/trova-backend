@@ -24,6 +24,8 @@ public class AdminActionLog {
 
     public static final String ADMIN_WEB_LOGIN = "ADMIN_WEB_LOGIN";
     public static final String ADMIN_WEB_LOGIN_DENIED = "ADMIN_WEB_LOGIN_DENIED";
+    // 관리자 웹 로그아웃 — 그때까지 받은 관리자 웹 토큰을 모두 끊는다(#605).
+    public static final String ADMIN_WEB_LOGOUT = "ADMIN_WEB_LOGOUT";
     public static final String ADMIN_USER_SEARCH = "ADMIN_USER_SEARCH";
     public static final String ADMIN_USER_VIEW = "ADMIN_USER_VIEW";
     // 관리자 본인 기기로 웹 푸시 테스트(#185).

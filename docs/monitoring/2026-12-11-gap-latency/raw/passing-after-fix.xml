@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.trova.backend.recommendation.GapLatencyGuardTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:17:42.894Z" hostname="BOOK-SQ31JOHR76" time="8.563">
+  <properties/>
+  <testcase name="요청당_SQL_지표는_빈_시간_1_2_3개에_4_7_10이다()" classname="com.trova.backend.recommendation.GapLatencyGuardTest" time="0.409"/>
+  <testcase name="대안_장소_요청의_DB_왕복은_Google_뒤_4번이다()" classname="com.trova.backend.recommendation.GapLatencyGuardTest" time="0.321"/>
+  <testcase name="개인화_SQL은_후보가_늘어도_places를_후보마다_다시_훑지_않는다()" classname="com.trova.backend.recommendation.GapLatencyGuardTest" time="2.425"/>
+  <testcase name="묶음_사실_조회는_따로_조회한_카카오_임베딩_개인화와_줄_순서_유사도_비트가_같다()" classname="com.trova.backend.recommendation.GapLatencyGuardTest" time="0.202"/>
+  <testcase name="빈_시간_1개_요청의_DB_왕복은_여행_조회_1번과_Google_뒤_3번이다()" classname="com.trova.backend.recommendation.GapLatencyGuardTest" time="0.122"/>
+  <system-out><![CDATA[2026-12-11T18:17:42.899+09:00  INFO 23056 --- [    Test worker] tc.pgvector/pgvector:0.8.1-pg17          : Creating container for image: pgvector/pgvector:0.8.1-pg17
+2026-12-11T18:17:42.947+09:00  INFO 23056 --- [    Test worker] tc.pgvector/pgvector:0.8.1-pg17          : Container pgvector/pgvector:0.8.1-pg17 is starting: 6cd9ef99ed6546a2324bd26bdcbb3d23ca486301506f77ece8c33971eb04189f
+2026-12-11T18:17:43.803+09:00  INFO 23056 --- [    Test worker] tc.pgvector/pgvector:0.8.1-pg17          : Container pgvector/pgvector:0.8.1-pg17 started in PT0.9042587S
+2026-12-11T18:17:43.804+09:00  INFO 23056 --- [    Test worker] tc.pgvector/pgvector:0.8.1-pg17          : Container is started (JDBC URL: jdbc:postgresql://localhost:52897/test?loggerLevel=OFF)
+2026-12-11T18:17:43.914+09:00  INFO 23056 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trova.backend.TrovaBackendApplication for test class com.trova.backend.recommendation.GapLatencyGuardTest
+2026-12-11T18:17:43.923+09:00  INFO 23056 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trova.backend.TrovaBackendApplication for test class com.trova.backend.recommendation.GapLatencyGuardTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-11T18:17:43.997+09:00  INFO 23056 --- [    Test worker] c.t.b.r.GapLatencyGuardTest              : Starting GapLatencyGuardTest using Java 21.0.13 with PID 23056 (started by user in C:\Users\user\orca\workspaces\trova-backend\trova-backend-T82)
+2026-12-11T18:17:43.998+09:00  INFO 23056 --- [    Test worker] c.t.b.r.GapLatencyGuardTest              : No active profile set, falling back to 1 default profile: "default"
+2026-12-11T18:17:44.858+09:00  INFO 23056 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-11T18:17:44.968+09:00  INFO 23056 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 108 ms. Found 29 JPA repository interfaces.
+2026-12-11T18:17:45.296+09:00  INFO 23056 --- [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-11T18:17:45.386+09:00  INFO 23056 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-11T18:17:45.389+09:00  INFO 23056 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-11T18:17:45.757+09:00  INFO 23056 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@6f8fc476
+2026-12-11T18:17:45.758+09:00  INFO 23056 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-11T18:17:45.800+09:00  INFO 23056 --- [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:52897/test?loggerLevel=OFF]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.8
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-11T18:17:46.610+09:00  INFO 23056 --- [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-11T18:17:46.734+09:00  INFO 23056 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:17:47.294+09:00  INFO 23056 --- [    Test worker] com.trova.backend.push.VapidKeys         : 웹 푸시 꺼짐: VAPID 키가 설정되지 않았어요
+2026-12-11T18:17:47.812+09:00  INFO 23056 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-11T18:17:47.812+09:00  INFO 23056 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-11T18:17:47.818+09:00  INFO 23056 --- [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-11T18:17:47.823+09:00  INFO 23056 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 11 ms
+2026-12-11T18:17:47.927+09:00  INFO 23056 --- [    Test worker] c.trova.backend.config.HostProcMetrics   : 서버 지표 건너뜀: \proc/meminfo 없음
+2026-12-11T18:17:47.938+09:00  INFO 23056 --- [    Test worker] c.t.b.r.GapLatencyGuardTest              : Started GapLatencyGuardTest in 4.0 seconds (process running for 28.867)
+2026-12-11T18:17:48.672+09:00  INFO 23056 --- [    Test worker] c.t.b.r.AlternativeFinderService         : 대안 찾기 구간별 시간: 검색=2ms 카탈로그저장=4ms(20곳) 실내태그=0ms(재사용 0·신규 0) 임베딩=6ms(묶음 0회·0곳) 혼잡도=0ms 개인화조회=0ms(20곳) 추천이유=0ms
+2026-12-11T18:17:48.697+09:00  INFO 23056 --- [    Test worker] c.t.b.r.AlternativeFinderService         : 대안 찾기 구간별 시간: 검색=1ms 카탈로그저장=4ms(20곳) 실내태그=0ms(재사용 0·신규 0) 임베딩=5ms(묶음 0회·0곳) 혼잡도=0ms 개인화조회=0ms(20곳) 추천이유=1ms
+2026-12-11T18:17:51.469+09:00  INFO 23056 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T18:17:51.472+09:00  INFO 23056 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-11T18:17:51.475+09:00  INFO 23056 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

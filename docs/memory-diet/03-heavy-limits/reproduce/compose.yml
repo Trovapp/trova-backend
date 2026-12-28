@@ -1,0 +1,169 @@
+# 서버 메모리 아끼기 3단계(T56, #593) 격리 복제. 1단계 compose(../../01-jvm-flags/reproduce/compose.yml)를 복사했고 조건은 같다.
+# 1단계와 바꾼 점:
+# - 프로젝트·이미지 이름 t56, DB 비밀번호(격리용).
+# - 실행할 JAR를 회차마다 고른다: JAR_DIR(run_all.sh가 만든 임시 폴더)의 ${APP_JAR}.jar — before(main 1903812)·after(이 브랜치).
+# - thp_off_exec.py는 이 폴더의 복사본을 쓴다.
+# 나머지(0.125 CPU, CPU 2개 노출, 상한 764m, THP 끔, 가짜 외부 API, 사용자 흐름 부하, seed)는 1단계와 같다.
+# - JVM 옵션 중 GC와 후보 옵션은 회차마다 env_file(APP_EXTRA_ENV)의 JDK_JAVA_OPTIONS로 넣는다(java 실행기만 읽고 jcmd는 안 읽는다).
+# 실행은 run_all.sh가 한다(직접 up 하지 말 것). 포트는 127.0.0.1만 연다.
+name: trova-memdiet-t56
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    cpus: 0.75
+    mem_limit: 768m
+    memswap_limit: 768m
+    environment:
+      POSTGRES_DB: loadtest
+      POSTGRES_USER: loadtest
+      POSTGRES_PASSWORD: isolated-t56-only
+    networks: [backend]
+    volumes:
+      - ./:/seed:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U loadtest']
+      interval: 3s
+      retries: 60
+  kafka:
+    image: apache/kafka:3.9.1
+    cpus: 0.75
+    mem_limit: 768m
+    memswap_limit: 768m
+    networks: [backend]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+  mock:
+    image: python:3.12-slim
+    cpus: 1
+    mem_limit: 512m
+    memswap_limit: 512m
+    command: [python3, /reproduce/fake_external.py]
+    environment:
+      FAKE_CERT: /certs/fake.pem
+      FAKE_KEY: /certs/fake.key
+      FAKE_IMAGE_KIB: ${FAKE_IMAGE_KIB:-600}
+    volumes:
+      - ../../00-baseline/reproduce:/reproduce:ro
+      - ${CERT_DIR:?run_all.sh가 정한다}:/certs:ro
+    ports: ['127.0.0.1:19196:8081']
+    networks:
+      fakeweb:
+        ipv4_address: 198.51.100.10
+        aliases:
+          - generativelanguage.googleapis.com
+          - places.googleapis.com
+          - dapi.kakao.com
+          - img.fakecdn.test
+          - blog.fakeblog.test
+      backend: {}
+      pub: {}
+  app:
+    build: ../../00-baseline/reproduce
+    image: trova-memdiet-t56-app
+    cpus: ${APP_CPUS:-0.125}
+    cpuset: '0,1'
+    mem_limit: ${APP_MEMORY:-764m}
+    memswap_limit: ${APP_MEMORY:-764m}
+    restart: 'no'
+    networks: [backend, fakeweb]
+    # 회차별 후보 설정: JDK_JAVA_OPTIONS(GC·코드 캐시 등)와 MALLOC_ARENA_MAX. run_all.sh가 configs/*.env 중 하나를 준다.
+    env_file: ['${APP_EXTRA_ENV:?run_all.sh가 정한다}']
+    depends_on:
+      db:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      mock:
+        condition: service_started
+    volumes:
+      - ../../../..:/workspace:ro
+      - ${EVIDENCE_DIR:?run_all.sh가 정한다}:/evidence
+      - ${CERT_DIR}:/certs:ro
+      - ${JAR_DIR:?run_all.sh가 정한다}:/jars:ro
+    # 운영 gc.conf 옵션에서 -XX:+UseG1GC만 env_file로 옮겼다. ActiveProcessorCount=2는 운영 vCPU 2개, NMT·인증서 신뢰는 복제 전용.
+    command:
+      - python3
+      - /workspace/docs/memory-diet/03-heavy-limits/reproduce/thp_off_exec.py
+      - java
+      - -Xmx144m
+      - -Xss256k
+      - -XX:+ExitOnOutOfMemoryError
+      - -Xlog:gc*=info,gc+cpu=info,safepoint=info:file=/evidence/gc.log:time,uptime,level,tags:filecount=5,filesize=10m
+      - -XX:ActiveProcessorCount=2
+      - -XX:NativeMemoryTracking=summary
+      - -Djavax.net.ssl.trustStore=/certs/truststore.p12
+      - -Djavax.net.ssl.trustStorePassword=changeit
+      - -Djavax.net.ssl.trustStoreType=PKCS12
+      - -jar
+      - /jars/${APP_JAR:?run_heavy.py가 정한다(before 또는 after)}.jar
+    environment:
+      THP_MODE: ${THP_MODE:-off}
+      TZ: Asia/Seoul
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/loadtest
+      SPRING_DATASOURCE_USERNAME: loadtest
+      SPRING_DATASOURCE_PASSWORD: isolated-t56-only
+      GOOGLE_CLIENT_ID: isolated
+      GOOGLE_CLIENT_SECRET: isolated
+      KAKAO_CLIENT_ID: isolated
+      KAKAO_CLIENT_SECRET: isolated
+      # 0단계 make_tokens.py의 격리용 비밀값과 같아야 한다(운영 값 아님).
+      JWT_SECRET: isolated-memdiet-587-secret-never-production-1234567
+      GEMINI_API_KEY: fake-isolated-t56
+      KAKAO_REST_API_KEY: fake-isolated-t56
+      GOOGLE_PLACES_API_KEY: fake-isolated-t56
+      APP_QUEUE_TYPE: kafka
+      APP_TRIP_EVENTS_TYPE: kafka
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      ACTUATOR_EXPOSE: health,prometheus
+      APP_INSTANCE_NAME: isolated-memdiet-t56
+      PIPELINE_SCRIPT_PATH: /workspace/docs/memory-diet/00-baseline/reproduce/fake_pipeline.py
+      PIPELINE_WORK_DIR: /tmp/pipeline-work
+      FAKE_PIPELINE_MIB: '110'
+      FAKE_PIPELINE_SECONDS: '25'
+      IP_RATE_LIMIT_PER_MINUTE: '0'
+      QUOTA_SHARES_PER_WEEK: '100000'
+      QUOTA_PLACE_CALLS_PER_DAY: '100000'
+      APP_PHOTOS_USER_DAILY_LIMIT: '100000'
+      APP_PHOTOS_GEMINI_DAILY_SHARE: '1000000'
+      APP_ADMIN_DASHBOARD_GEMINI_DAILY_LIMIT: '1000000'
+      AUTO_DRAFT_ENABLED: 'false'
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    cpus: 0.25
+    mem_limit: 256m
+    memswap_limit: 256m
+    networks: [backend, pub]
+    ports: ['127.0.0.1:19197:9090']
+    volumes: ['../../00-baseline/reproduce/prometheus.yml:/etc/prometheus/prometheus.yml:ro']
+  k6:
+    image: grafana/k6:0.54.0
+    profiles: [load]
+    user: '0:0'
+    cpus: 1
+    mem_limit: 768m
+    memswap_limit: 768m
+    networks: [backend]
+    volumes:
+      - ./:/scripts:ro
+      - ${EVIDENCE_DIR}:/out
+      - ${PRIVATE_DIR:?run_all.sh가 정한다}:/private:ro
+networks:
+  backend:
+    internal: true
+  fakeweb:
+    internal: true
+    ipam:
+      config:
+        - subnet: 198.51.100.0/24
+  pub: {}

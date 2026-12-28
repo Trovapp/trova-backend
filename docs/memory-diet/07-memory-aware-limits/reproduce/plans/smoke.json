@@ -1,0 +1,14 @@
+{
+  "name": "smoke",
+  "description": "연기 시험 — 분석 없음. 조회 3명 + 실제 국내 장소 사진 3건(카카오 실제). Gemini 키는 자리값, 관문 전체 상한 0. 시간 창 제한 없음.",
+  "uses_gemini": false,
+  "gemini_per_analysis": 0,
+  "gemini_per_photo": 0,
+  "cooldown_s": 10,
+  "stop_after_failed_stage": true,
+  "fail_rule": {"no_response_ratio": 0.2, "any_5xx": true},
+  "app_env": {},
+  "stages": [
+    {"name": "smoke-u3-p3", "users": 3, "analyses": 0, "photos": 3, "photo_start_s": 10, "min_s": 60, "max_s": 150}
+  ]
+}

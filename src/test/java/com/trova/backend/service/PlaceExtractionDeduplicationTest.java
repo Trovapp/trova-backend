@@ -56,7 +56,8 @@ class PlaceExtractionDeduplicationTest {
         when(job.getStatus()).thenReturn(com.trova.backend.entity.JobStatus.PROCESSING);
         com.trova.backend.repository.ProcessingJobRepository repository = mock(com.trova.backend.repository.ProcessingJobRepository.class);
         when(repository.findById(42L)).thenReturn(java.util.Optional.of(job));
-        new com.trova.backend.queue.ShareJobListener(service).onMessage("42");
+        new com.trova.backend.queue.ShareJobListener(service,
+                new com.trova.backend.queue.QueuedJobs(java.time.Clock.systemUTC())).onMessage("42");
     }
 
     private static ProcessingJobLifecycleService.AnalysisStart started(String url) {

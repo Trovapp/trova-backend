@@ -167,6 +167,25 @@ class AdminDashboardControllerTest {
     }
 
     @Test
+    void 같은_영상_결과를_재사용한_작업은_처리_시간에서_빼고_따로_센다() throws Exception {
+        // 재사용 작업은 분석을 돌리지 않아 수백 ms에 끝난다 — 섞이면 p50이 실제 분석 시간보다 내려간다(#601).
+        User admin = admin();
+        LocalDateTime today = LocalDate.now().atTime(0, 10);
+        job(admin, "https://youtu.be/dashR1", "DONE", null, today, today.plusSeconds(60));
+        job(admin, "https://youtu.be/dashR2", "DONE", null, today, today.plusSeconds(80));
+        for (int i = 0; i < 3; i++) {
+            ProcessingJob reused = job(admin, "https://youtu.be/dashReused" + i, "DONE", null, today, today.plusSeconds(1));
+            jdbcTemplate.update("update processing_jobs set reused_from_job_id = 1 where id = ?", reused.getId());
+        }
+
+        mockMvc.perform(get("/api/admin/dashboard/pipeline?days=7").with(loginAs("dash-admin")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.daily[6].done").value(5))
+                .andExpect(jsonPath("$.durationP50Seconds").value(60))
+                .andExpect(jsonPath("$.reusedJobs").value(3));
+    }
+
+    @Test
     void 분석_뒤_일정_생성으로_바뀐_작업은_처음_분석_결과와_시각으로_센다() throws Exception {
         // 일정 생성은 끝난 같은 작업의 status·updated_at을 다시 바꾼다 — 그대로 세면 처리 시간이 며칠로 부풀고
         // 일정 생성 실패가 분석 실패로 섞인다(리뷰 지적, #161).

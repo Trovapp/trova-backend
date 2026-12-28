@@ -1,0 +1,238 @@
+[
+ {
+  "label": "c4-caps-rep2-u10",
+  "users": 10,
+  "t0": 1796209672.412423,
+  "t1": 1796209877.605505,
+  "requests": 0,
+  "p50_ms": 5893.981544,
+  "p95_ms": 17976.878652850002,
+  "p99_ms": 29995.82930752,
+  "max_ms": 30002.730292,
+  "over_30s": 1,
+  "retry_after": 0,
+  "sessions": 17,
+  "sse_held": 9,
+  "sse_bad": {
+   "ok": 0,
+   "c4xx": 0,
+   "c429": 0,
+   "c503": 0,
+   "c5xx": 0,
+   "timeout": 0
+  },
+  "ok": 211,
+  "c4xx": 0,
+  "c429": 0,
+  "c503": 0,
+  "c5xx": 0,
+  "timeout": 17,
+  "by_step": {
+   "home": {
+    "p95_ms": 16860.52669575,
+    "count": 0,
+    "ok": 136,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "trip": {
+    "p95_ms": 22251.99886549999,
+    "count": 0,
+    "ok": 58,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 2
+   },
+   "place_detail": {
+    "p95_ms": 22388.29163799999,
+    "count": 0,
+    "ok": 12,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 1
+   },
+   "photo": {
+    "p95_ms": 10005.932649,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 13
+   },
+   "memo": {
+    "p95_ms": 18657.2486545,
+    "count": 0,
+    "ok": 2,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "order": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "gap": {
+    "p95_ms": 18758.622286,
+    "count": 0,
+    "ok": 1,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "alternatives": {
+    "p95_ms": 14373.9347514,
+    "count": 0,
+    "ok": 2,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "share": {
+    "p95_ms": 29996.203291,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 1
+   },
+   "pending": {
+    "p95_ms": null,
+    "count": 0,
+    "ok": 0,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   }
+  },
+  "app_running": true,
+  "oom_killed": false,
+  "exit_code": 0,
+  "prom": {
+   "heap_used_max_mib": [
+    {
+     "labels": {},
+     "value": 97.24491882324219
+    }
+   ],
+   "nonheap_committed_mib_by_id": [
+    {
+     "labels": {
+      "id": "CodeCache"
+     },
+     "value": 37.1875
+    },
+    {
+     "labels": {
+      "id": "Compressed Class Space"
+     },
+     "value": 19.5625
+    },
+    {
+     "labels": {
+      "id": "Metaspace"
+     },
+     "value": 146.9375
+    }
+   ],
+   "threads_live_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 126.0
+    }
+   ],
+   "gc_pause_max_s": [
+    {
+     "labels": {},
+     "value": 14.498
+    }
+   ],
+   "gc_pause_total_s": [
+    {
+     "labels": {},
+     "value": 23.517188177777776
+    }
+   ],
+   "gc_count": [
+    {
+     "labels": {},
+     "value": 6.833333333333334
+    }
+   ],
+   "hikari_pending_max": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "hikari_timeouts": [
+    {
+     "labels": {},
+     "value": 0.0
+    }
+   ],
+   "server_5xx": [],
+   "server_5xx_by_uri_exception": [],
+   "process_cpu_max": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 1.0
+    }
+   ],
+   "process_cpu_avg": [
+    {
+     "labels": {
+      "application": "trova-backend",
+      "instance": "app:8080",
+      "job": "memdiet-587"
+     },
+     "value": 0.9407707519153352
+    }
+   ]
+  },
+  "rss": "496108 kB",
+  "nmt_total_mib": 434.87890625,
+  "threads": "180",
+  "cgroup_mib": 542.7734375,
+  "python": {
+   "count": 1,
+   "rss_kb_sum": 11956
+  },
+  "container_mem_max_mib": 496.2,
+  "cpu_pct_avg": 12.544242424242423,
+  "pids_max": 206,
+  "bad_ratio": 1.0
+ }
+]

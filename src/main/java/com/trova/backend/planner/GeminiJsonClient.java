@@ -1,5 +1,6 @@
 package com.trova.backend.planner;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -10,4 +11,12 @@ public interface GeminiJsonClient {
 
     /** 실패하거나(재시도 후에도) 응답이 비면 빈 값 — 호출하는 쪽이 코드 규칙으로 대신한다. */
     Optional<String> generateJson(String prompt, String operation);
+
+    /**
+     * 이미지(JPEG 바이트)를 함께 보낸다(장소 사진 고르기, T51). 재시도·기록은 위와 같다(ADR 0020 — 재시도는 한 곳에서만).
+     * 테스트용 람다 구현이 깨지지 않게 기본 구현을 둔다.
+     */
+    default Optional<String> generateJson(String prompt, List<byte[]> jpegImages, String operation) {
+        throw new UnsupportedOperationException("이미지 입력을 지원하지 않는 구현");
+    }
 }

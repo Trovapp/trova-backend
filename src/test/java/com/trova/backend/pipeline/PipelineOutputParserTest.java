@@ -216,4 +216,18 @@ class PipelineOutputParserTest {
                 {"title": "t", "places": []}
                 """).resources()).isEmpty();
     }
+
+    @Test
+    void 일차_후보_수를_읽고_없으면_null이며_실행_시간을_붙여도_유지된다() {
+        PipelineOutput output = PipelineOutputParser.parse("""
+                {"title": null, "places": [], "candidateCount": 3}
+                """);
+
+        assertThat(output.candidateCount()).isEqualTo(3);
+        assertThat(output.withProcessWallMs(10).candidateCount()).isEqualTo(3);
+        assertThat(PipelineOutputParser.parse("""
+                {"title": null, "places": []}
+                """).candidateCount()).isNull();
+        assertThat(new PipelineOutput("t", List.of()).candidateCount()).isNull();
+    }
 }

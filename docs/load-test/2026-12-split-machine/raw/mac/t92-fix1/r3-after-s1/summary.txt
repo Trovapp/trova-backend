@@ -1,0 +1,14 @@
+13:42:03 [run_mac] 시작: s1, 서버 http://172.30.1.43:18080, 결과 /private/tmp/claude-501/s/757237936042/scratchpad/t92-out/r3-after-s1
+13:42:03 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 6.8 p95 11.6 최대 33.9
+time_total p50 18.9 p95 29.8 최대 50.3
+13:42:59 [run_mac] ping 실패(ICMP 차단일 수 있음), latency.txt를 쓴다
+13:42:59 [run_mac] S1 10명 180s
+s1-u10: users=10 sse=6 sessions=43 reqs=722 p95=278ms ok=722 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=17
+13:46:44 [run_mac] S1 100명 180s
+s1-u100: users=100 sse=60 sessions=429 reqs=7043 p95=270ms ok=7043 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=144
+13:50:29 [run_mac] S1 200명 180s
+s1-u200: users=200 sse=120 sessions=840 reqs=13718 p95=283ms ok=13718 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=278
+13:54:15 [run_mac] 끝
+13:54:15 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 308 (넘은 구간 결과는 믿지 않는다)

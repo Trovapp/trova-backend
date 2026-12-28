@@ -1,0 +1,2 @@
+1:
+-XX:ActiveProcessorCount=2 -XX:CICompilerCount=2 -XX:+ExitOnOutOfMemoryError -XX:InitialHeapSize=12582912 -XX:MaxHeapSize=150994944 -XX:MaxNewSize=50331648 -XX:MinHeapDeltaBytes=196608 -XX:MinHeapSize=8388608 -XX:NativeMemoryTracking=summary -XX:NewSize=4194304 -XX:NonNMethodCodeHeapSize=5826252 -XX:NonProfiledCodeHeapSize=122915994 -XX:OldSize=8388608 -XX:ProfiledCodeHeapSize=122915994 -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SoftMaxHeapSize=150994944 -XX:ThreadStackSize=256 -XX:+UseCompressedOops -XX:+UseSerialGC 

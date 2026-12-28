@@ -1,20 +1,24 @@
 package com.trova.backend.geocoding;
 
+import com.trova.backend.config.PooledHttpClient;
+import com.trova.backend.config.WarmableConnection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
+import java.io.IOException;
+import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.function.Supplier;
 
 @Component
-public class KakaoLocalApiClientImpl implements KakaoLocalApiClient {
+public class KakaoLocalApiClientImpl implements KakaoLocalApiClient, WarmableConnection {
 
     private static final Logger log = LoggerFactory.getLogger(KakaoLocalApiClientImpl.class);
 
@@ -24,18 +28,38 @@ public class KakaoLocalApiClientImpl implements KakaoLocalApiClient {
     private static final int MAX_ATTEMPTS = 3;
     private static final long RETRY_BASE_DELAY_MILLIS = 500;
 
+    static final String BASE_URL = "https://dapi.kakao.com";
+
     private final RestClient restClient;
+    private final HttpClient httpClient;
+    private final String baseUrl;
 
+    // 연결을 다시 쓰는 JDK HttpClient(T85) — 예전 HttpURLConnection은 쉬는 연결을 5초만 둬 요청마다 TCP+TLS를 새로 맺었다.
+    @Autowired
     public KakaoLocalApiClientImpl(@Value("${app.kakao.rest-api-key}") String restApiKey) {
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(CONNECT_TIMEOUT);
-        requestFactory.setReadTimeout(READ_TIMEOUT);
+        this(restApiKey, BASE_URL, PooledHttpClient.create(CONNECT_TIMEOUT));
+    }
 
+    /** 테스트에서 로컬 HTTPS 시험 서버를 가리킬 때 쓴다. */
+    KakaoLocalApiClientImpl(String restApiKey, String baseUrl, HttpClient httpClient) {
+        this.httpClient = httpClient;
+        this.baseUrl = baseUrl;
         this.restClient = RestClient.builder()
-                .baseUrl("https://dapi.kakao.com")
+                .baseUrl(baseUrl)
                 .defaultHeader("Authorization", "KakaoAK " + restApiKey)
-                .requestFactory(requestFactory)
+                .requestFactory(PooledHttpClient.requestFactory(httpClient, READ_TIMEOUT))
                 .build();
+    }
+
+    @Override
+    public String connectionName() {
+        return "카카오 로컬";
+    }
+
+    // 인증 헤더가 붙는 restClient를 쓰지 않고 같은 연결 풀의 httpClient로 키 없이 보낸다 — 404로 끝나 한도에 잡히지 않는다.
+    @Override
+    public int warmUpConnection() throws IOException, InterruptedException {
+        return PooledHttpClient.warmUp(httpClient, baseUrl, READ_TIMEOUT);
     }
 
     @Override

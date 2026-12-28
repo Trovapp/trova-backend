@@ -1,0 +1,46 @@
+# T83 본 실험 영상 목록 — 국내 공개 영상 40개(인스타 릴스 26 + 유튜브 쇼츠 14). 실행기는 회차마다 위에서부터 차례로 쓴다.
+# 회차마다 DB를 새로 만들므로(down -v) 같은 순서가 ABBA 모든 회차에 똑같이 들어간다(분석 재사용 ADR 0067은 한 회차 안에서만 생김).
+# 출처: 릴스 1~5는 운영 r26(2026-11-10, docs/monitoring/2026-11-08-prod-analysis/r26-*/submitted.json),
+#       나머지 릴스는 정답 세트 eval/extraction/videos.csv 87~111번 중 selected=Y(앱 실측 2026-12-08),
+#       쇼츠는 pipeline-test/samples.txt(부산·제주·서울·강릉·전주 순).
+# 지운 영상이 섞이면 그 작업은 FAILED로 남고 Gemini를 거의 쓰지 않는다(다운로드 단계 실패). 실행기는 결과에 그대로 적는다.
+https://www.instagram.com/reel/DeBanBWpxgq/
+https://www.instagram.com/reel/DTum25dgZEX/
+https://www.youtube.com/shorts/gh-njZcrDJQ
+https://www.instagram.com/reel/DfWYZGAq7Ft/
+https://www.instagram.com/reel/DJ_ep7OyQJq/
+https://www.youtube.com/shorts/YrN-JLPp0wg
+https://www.instagram.com/reel/DQRNtv2kvpJ/
+https://www.instagram.com/reel/DPP3OZvjiXN/
+https://www.youtube.com/shorts/NvdrCwcTnlE
+https://www.instagram.com/reel/DNiEGWWyo3I/
+https://www.instagram.com/reel/C-4TpS0yLzJ/
+https://www.youtube.com/shorts/wD3lTewRoLE
+https://www.instagram.com/reel/De8yxjYgqqU/
+https://www.instagram.com/reel/DgrNAYBg0Kq/
+https://www.youtube.com/shorts/tX7P33Gv0dU
+https://www.instagram.com/reel/DErRrFVs9cK/
+https://www.instagram.com/reel/DAz6_oesjT4/
+https://www.youtube.com/shorts/-yD__roX08g
+https://www.instagram.com/reel/DfjYdZ3C7nH/
+https://www.instagram.com/reel/Dgmh7_tPm3P/
+https://www.youtube.com/shorts/nbTZNiFcif0
+https://www.instagram.com/reel/DgpIesihbS6/
+https://www.instagram.com/reel/DPP7EaQCEog/
+https://www.youtube.com/shorts/IMfvv-P5CXY
+https://www.instagram.com/reel/DgmaDesJ-1c/
+https://www.instagram.com/reel/DgeH8dxh_H6/
+https://www.youtube.com/shorts/wMBpwZ9GTRA
+https://www.instagram.com/reel/DgcK32csnao/
+https://www.instagram.com/reel/DgOWCJ_u1-e/
+https://www.youtube.com/shorts/KtrsYKyVxPM
+https://www.instagram.com/reel/DLEH2uZh01V/
+https://www.instagram.com/reel/DgL38-jgELW/
+https://www.youtube.com/shorts/45fEeutPgSc
+https://www.instagram.com/reel/Dd3NkdMvINZ/
+https://www.instagram.com/reel/DghUD0fBify/
+https://www.youtube.com/shorts/4fe0FhzGdcE
+https://www.instagram.com/reel/DgcHhNyhPOs/
+https://www.instagram.com/reel/DIrAUfGyv0T/
+https://www.youtube.com/shorts/01cgGvqe-zI
+https://www.youtube.com/shorts/R_3C6VOSyI0

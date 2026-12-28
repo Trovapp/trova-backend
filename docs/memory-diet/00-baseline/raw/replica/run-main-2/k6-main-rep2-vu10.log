@@ -1,0 +1,15 @@
+time="2026-12-02T17:24:09+09:00" level=warning msg="No services to build"
+time="2026-12-02T17:24:09+09:00" level=warning msg="No services to build"
+ Container trova-memdiet-587-k6-run-6a3d6e478df0 Creating 
+ Container trova-memdiet-587-k6-run-6a3d6e478df0 Created 
+time="2026-12-02T08:25:10Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/9001/photos\": request timeout"
+time="2026-12-02T08:25:15Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/1002/photos\": request timeout"
+time="2026-12-02T08:25:18Z" level=warning msg="Request Failed" error="Patch \"http://app:8080/api/trip-places/29/details\": EOF"
+time="2026-12-02T08:25:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/2018/photos\": read tcp 172.23.0.7:56436->172.23.0.6:8080: read: connection reset by peer"
+time="2026-12-02T08:25:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/6017/photos\": read tcp 172.23.0.7:56468->172.23.0.6:8080: read: connection reset by peer"
+time="2026-12-02T08:25:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/4003/photos\": read tcp 172.23.0.7:56444->172.23.0.6:8080: read: connection reset by peer"
+time="2026-12-02T08:25:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/7013/photos\": read tcp 172.23.0.7:56452->172.23.0.6:8080: read: connection reset by peer"
+time="2026-12-02T08:25:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/5005/photos\": read tcp 172.23.0.7:56478->172.23.0.6:8080: read: connection reset by peer"
+time="2026-12-02T08:25:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/3004/photos\": read tcp 172.23.0.7:56448->172.23.0.6:8080: read: connection reset by peer"
+time="2026-12-02T08:25:18Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/places/10013/photos\": read tcp 172.23.0.7:56454->172.23.0.6:8080: read: connection reset by peer"
+main-rep2-vu10: reqs=83 rps=1.19 p95=51391ms ok=73 4xx=0 429=0 503=0 5xx=0 timeout=10

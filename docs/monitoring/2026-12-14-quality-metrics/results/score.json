@@ -1,0 +1,3393 @@
+{
+  "summary": {
+    "overall": {
+      "tp": 144,
+      "fp": 53,
+      "fn": 46,
+      "ambiguous": 21,
+      "precision": 0.731,
+      "recall": 0.758,
+      "f1": 0.744,
+      "coord_ok_ratio": 0.97,
+      "coord_checked": 33
+    },
+    "by_repeat": {
+      "1": {
+        "tp": 144,
+        "fp": 53,
+        "fn": 46,
+        "ambiguous": 21,
+        "precision": 0.731,
+        "recall": 0.758,
+        "f1": 0.744,
+        "coord_ok_ratio": 0.97,
+        "coord_checked": 33
+      }
+    },
+    "error_types": {
+      "정답에 없는 장소": 53,
+      "누락": 46,
+      "이름 같은 다른 장소(좌표 200m 밖)": 1
+    },
+    "runs": 100,
+    "failures": [
+      {
+        "video_no": 5,
+        "repeat": 1,
+        "reason": "영상에서 장소를 찾지 못했어요"
+      },
+      {
+        "video_no": 101,
+        "repeat": 1,
+        "reason": "파이프라인 실행 실패(exit=1): ERROR: [Instagram] DPP7EaQCEog: Instagram sent an empty media response. Check if this post is accessible in your browser without being logged-in. If it is not, then use --cookies-"
+      },
+      {
+        "video_no": 15,
+        "repeat": 1,
+        "reason": "영상에서 장소를 찾지 못했어요"
+      },
+      {
+        "video_no": 38,
+        "repeat": 1,
+        "reason": "여행·맛집을 소개하는 영상이 아닌 것 같아요"
+      },
+      {
+        "video_no": 49,
+        "repeat": 1,
+        "reason": "영상에서 장소를 찾지 못했어요"
+      },
+      {
+        "video_no": 91,
+        "repeat": 1,
+        "reason": "여행·맛집을 소개하는 영상이 아닌 것 같아요"
+      }
+    ],
+    "seconds_per_video": {
+      "median": 17.0,
+      "max": 90.1,
+      "n": 100
+    },
+    "gemini": {
+      "calls": 0,
+      "prompt_tokens": 0,
+      "response_tokens": 0,
+      "actual_cost_krw": 0,
+      "actual_cost_note": "Gemini 무료 티어 키 — 청구 없음",
+      "paid_equivalent_usd": 0.0,
+      "paid_equivalent_krw": null,
+      "usd_krw": null,
+      "usd_krw_source": ""
+    }
+  },
+  "per_run": [
+    {
+      "video_no": 1,
+      "repeat": 1,
+      "tp": 5,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "가야랜드",
+          "verdict": "맞음",
+          "answer_place_name": "가야랜드",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "밀양돼지국밥",
+          "verdict": "맞음",
+          "answer_place_name": "밀양돼지국밥",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "수로왕릉",
+          "verdict": "맞음",
+          "answer_place_name": "수로왕릉",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "김해한옥체험관 복합문화공간 명월",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "만리향 만두",
+          "verdict": "맞음",
+          "answer_place_name": "만리향",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "연지공원",
+          "verdict": "맞음",
+          "answer_place_name": "연지공원",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "명월카페",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 2,
+      "repeat": 1,
+      "tp": 5,
+      "fp": 1,
+      "fn": 5,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "하평해변",
+          "verdict": "맞음",
+          "answer_place_name": "하평해변",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "동쪽바다중앙시장",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "어달삼거리",
+          "verdict": "맞음",
+          "answer_place_name": "어달삼거리",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "어달항",
+          "verdict": "맞음",
+          "answer_place_name": "어달항",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "카페어달",
+          "verdict": "맞음",
+          "answer_place_name": "카페어달",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "논골담길",
+          "verdict": "맞음",
+          "answer_place_name": "논골담길",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "파닭김밥",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "등대쉼터",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "등대그집",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "비비소",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "해랑전망대",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 3,
+      "repeat": 1,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "트로페오비토리아",
+          "verdict": "맞음",
+          "answer_place_name": "트로페오비토리아",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "작은피자집",
+          "verdict": "맞음",
+          "answer_place_name": "작은피자집",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "서울시립 남서울미술관",
+          "verdict": "맞음",
+          "answer_place_name": "서울시립남서울미술관",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "꿈꾸는크루아상",
+          "verdict": "맞음",
+          "answer_place_name": "꿈꾸는크루아상",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "도쿄빙수 본점",
+          "verdict": "맞음",
+          "answer_place_name": "도쿄빙수",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "아트나인",
+          "verdict": "맞음",
+          "answer_place_name": "아트나인&잇나인",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 4,
+      "repeat": 1,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "임페리아푸드",
+          "verdict": "맞음",
+          "answer_place_name": "임페리아",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "사마르칸트",
+          "verdict": "맞음",
+          "answer_place_name": "후르셰다사마르칸트",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "컴포즈커피 안산다문화거리점",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "미쉐 원곡점",
+          "verdict": "맞음",
+          "answer_place_name": "미쉐",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "마리나베이커리",
+          "verdict": "맞음",
+          "answer_place_name": "마리나베이커리",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "안산다문화음식거리",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 5,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": []
+    },
+    {
+      "video_no": 6,
+      "repeat": 1,
+      "tp": 5,
+      "fp": 4,
+      "fn": 5,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "카츠키친 전포점",
+          "verdict": "맞음",
+          "answer_place_name": "카츠키친 전포점",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "이바커피 전포점",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "광안리어방축제",
+          "verdict": "맞음",
+          "answer_place_name": "광안리",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "썰스데이파티",
+          "verdict": "맞음",
+          "answer_place_name": "광안리 썰스데이파티",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "타이키텐푸라&마츠도 해리단길점",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "코오리마찌 해리단길점",
+          "verdict": "맞음",
+          "answer_place_name": "코오리마찌 해리단길점",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "해운대 메인 거리",
+          "verdict": "확인 필요",
+          "answer_place_name": "해운대 메인거리 & 시장",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "해운대해수욕장",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "개미집 해운대역점",
+          "verdict": "맞음",
+          "answer_place_name": "개미집 해운대역점",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "T1베이스캠프 부산점",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "이바바커피",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "해운대역",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "해변포차",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "타이카텐푸라&마츠도 해리단길점",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "해운대 T1 베이스캠프",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 7,
+      "repeat": 1,
+      "tp": 9,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "이호테우해수욕장",
+          "verdict": "맞음",
+          "answer_place_name": "이호테우해수욕장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "삼양해수욕장",
+          "verdict": "맞음",
+          "answer_place_name": "삼양해수욕장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "함덕해수욕장",
+          "verdict": "맞음",
+          "answer_place_name": "함덕해수욕장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "김녕해수욕장",
+          "verdict": "맞음",
+          "answer_place_name": "김녕해수욕장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "세화해변",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "표선해수욕장",
+          "verdict": "맞음",
+          "answer_place_name": "표선해수욕장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "중문색달해수욕장",
+          "verdict": "맞음",
+          "answer_place_name": "색달해수욕장",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "화순금모래해수욕장",
+          "verdict": "맞음",
+          "answer_place_name": "화순금모래해수욕장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "판포포구",
+          "verdict": "맞음",
+          "answer_place_name": "판포포구",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "협재해수욕장",
+          "verdict": "맞음",
+          "answer_place_name": "협재해수욕장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "세화해수욕장",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 8,
+      "repeat": 1,
+      "tp": 22,
+      "fp": 2,
+      "fn": 2,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "제주국제공항",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "우진해장국",
+          "verdict": "맞음",
+          "answer_place_name": "우진해장국",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "삼무국수 본점",
+          "verdict": "맞음",
+          "answer_place_name": "삼무국수",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "제주당",
+          "verdict": "맞음",
+          "answer_place_name": "제주당",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "금오름",
+          "verdict": "맞음",
+          "answer_place_name": "금오름",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "성이시돌목장",
+          "verdict": "맞음",
+          "answer_place_name": "성이시돌목장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "봄빛코티지",
+          "verdict": "맞음",
+          "answer_place_name": "봄빛코티지",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "신창풍차해안",
+          "verdict": "맞음",
+          "answer_place_name": "신창풍차해안",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "돈어길",
+          "verdict": "맞음",
+          "answer_place_name": "돈어길",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "오설록 티뮤지엄",
+          "verdict": "맞음",
+          "answer_place_name": "오설록",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "제주곶자왈도립공원",
+          "verdict": "맞음",
+          "answer_place_name": "곶자왈도립공원",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "한라산아래첫마을 영농조합법인",
+          "verdict": "맞음",
+          "answer_place_name": "한라산아래첫마을",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "중문고등어쌈밥 제주점",
+          "verdict": "맞음",
+          "answer_place_name": "중문고등어쌈밥",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "화순한가네식당",
+          "verdict": "맞음",
+          "answer_place_name": "화순한가네식당",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "용머리해안",
+          "verdict": "맞음",
+          "answer_place_name": "용머리해안",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "송악산",
+          "verdict": "맞음",
+          "answer_place_name": "송악산",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "미영이네 본점",
+          "verdict": "맞음",
+          "answer_place_name": "미영이네",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "순천미향 제주산방산본점",
+          "verdict": "맞음",
+          "answer_place_name": "순천미향",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "뚱보아저씨",
+          "verdict": "맞음",
+          "answer_place_name": "뚱보아저씨",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "협재해수욕장",
+          "verdict": "맞음",
+          "answer_place_name": "협재해수욕장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "호텔샌드",
+          "verdict": "맞음",
+          "answer_place_name": "호텔샌드",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "한림칼국수",
+          "verdict": "맞음",
+          "answer_place_name": "한림칼국수",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "제주동문시장",
+          "verdict": "맞음",
+          "answer_place_name": "동문시장",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "빽다방베이커리 제주사수점",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "빽다방 제주사수점",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "제주공항",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 9,
+      "repeat": 1,
+      "tp": 8,
+      "fp": 2,
+      "fn": 2,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "중문대포주상절리대",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "쇠소깍",
+          "verdict": "맞음",
+          "answer_place_name": "쇠소깍",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "황우지해안 (폐쇄)",
+          "verdict": "맞음",
+          "answer_place_name": "황우지해안",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "정방폭포",
+          "verdict": "맞음",
+          "answer_place_name": "정방폭포",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "약천사",
+          "verdict": "맞음",
+          "answer_place_name": "약천사",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "천지연폭포",
+          "verdict": "맞음",
+          "answer_place_name": "천지연폭포",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "서귀포치유의숲",
+          "verdict": "맞음",
+          "answer_place_name": "서귀포치유의숲",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "엉알폭포",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "소천지",
+          "verdict": "맞음",
+          "answer_place_name": "소천지",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "중문색달해수욕장",
+          "verdict": "맞음",
+          "answer_place_name": "중문색달해수욕장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "대포해안주상절리대",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "엉또폭포",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 100,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "사밀사이",
+          "verdict": "맞음",
+          "answer_place_name": "사밀사이",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 2
+        }
+      ]
+    },
+    {
+      "video_no": 101,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "대구횟집",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 102,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "소보로 연구소",
+          "verdict": "맞음",
+          "answer_place_name": "소보로 연구소",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 3
+        }
+      ]
+    },
+    {
+      "video_no": 103,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "돈어길",
+          "verdict": "맞음",
+          "answer_place_name": "돈어길 신화월드본점",
+          "how": "이름 포함+좌표 200m",
+          "error_type": "",
+          "distance_m": 3
+        }
+      ]
+    },
+    {
+      "video_no": 104,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "마마롱",
+          "verdict": "맞음",
+          "answer_place_name": "마마롱",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 0
+        }
+      ]
+    },
+    {
+      "video_no": 105,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "본조르노베이커리",
+          "verdict": "맞음",
+          "answer_place_name": "본조르노베이커리",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 4
+        }
+      ]
+    },
+    {
+      "video_no": 106,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "33떡볶이 광장점",
+          "verdict": "확인 필요",
+          "answer_place_name": "33떡볶이",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 107,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "호이식",
+          "verdict": "맞음",
+          "answer_place_name": "호이식",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 7
+        }
+      ]
+    },
+    {
+      "video_no": 108,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "서울문화예술교육센터 용산",
+          "verdict": "맞음",
+          "answer_place_name": "서울문화예술교육센터 용산",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 142
+        }
+      ]
+    },
+    {
+      "video_no": 109,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "캐롤스",
+          "verdict": "맞음",
+          "answer_place_name": "캐롤스",
+          "how": "이름 같음",
+          "error_type": "이름 같은 다른 장소(좌표 200m 밖)",
+          "distance_m": 555
+        },
+        {
+          "result_name": "ZARA HOME 롯데월드몰점",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "2026 롯데타운 크리스마스 마켓",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 10,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "테라로사 본점",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "테라로사커피공장 강릉점",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 110,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 2,
+      "fn": 2,
+      "ambiguous": 5,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "텁 홍대점",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "까폼 본점",
+          "verdict": "확인 필요",
+          "answer_place_name": "까폼",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "케이스티파이 도산",
+          "verdict": "확인 필요",
+          "answer_place_name": "케이스티파이",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "현대카드 MoMA 북스토어",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "티키룸 홍대점",
+          "verdict": "확인 필요",
+          "answer_place_name": "티키룸",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "현대백화점 무역센터점",
+          "verdict": "확인 필요",
+          "answer_place_name": "현대백화점",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "치즈앤트키",
+          "verdict": "확인 필요",
+          "answer_place_name": "치즈앤 / 트키",
+          "how": "후보 여럿",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "텁",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "모마북스토어",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 111,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "릴리언",
+          "verdict": "맞음",
+          "answer_place_name": "릴리언",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 11,
+      "repeat": 1,
+      "tp": 8,
+      "fp": 1,
+      "fn": 3,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "순두부젤라또 2호점",
+          "verdict": "맞음",
+          "answer_place_name": "순두부젤라또 2호점",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "안목해변",
+          "verdict": "맞음",
+          "answer_place_name": "안목해변",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "강릉중앙시장",
+          "verdict": "맞음",
+          "answer_place_name": "강릉중앙시장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "초당모꼬지",
+          "verdict": "맞음",
+          "answer_place_name": "초당모꼬지",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "소돌해변",
+          "verdict": "맞음",
+          "answer_place_name": "소돌해변",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "소돌항",
+          "verdict": "맞음",
+          "answer_place_name": "소돌항",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "아들바위공원",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "레드망치",
+          "verdict": "맞음",
+          "answer_place_name": "레드망치",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "오브더모먼트",
+          "verdict": "맞음",
+          "answer_place_name": "오브더모먼트",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "여름의 집",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "소돌공원",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "교동장칼국수",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 12,
+      "repeat": 1,
+      "tp": 10,
+      "fp": 0,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "초당명가짬뽕순두부",
+          "verdict": "맞음",
+          "answer_place_name": "초당명가짬뽕순두부",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "카페밀",
+          "verdict": "맞음",
+          "answer_place_name": "카페밀",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "강릉조개빵",
+          "verdict": "맞음",
+          "answer_place_name": "강릉조개빵",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "강릉감자닭강정",
+          "verdict": "맞음",
+          "answer_place_name": "강릉감자닭강정",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "사근진해변",
+          "verdict": "맞음",
+          "answer_place_name": "사근진해변",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "백야커피",
+          "verdict": "맞음",
+          "answer_place_name": "백야커피",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "강바다식당",
+          "verdict": "맞음",
+          "answer_place_name": "강바다식당",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "강릉중앙시장",
+          "verdict": "맞음",
+          "answer_place_name": "중앙시장",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "강릉사임당오징어순대",
+          "verdict": "맞음",
+          "answer_place_name": "강릉사임당오징어순대",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "박종주반죽소 전국본점",
+          "verdict": "맞음",
+          "answer_place_name": "박종주반죽소",
+          "how": "수동",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "명성오징어순대",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 13,
+      "repeat": 1,
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 4,
+      "coord_ok": 4,
+      "rows": [
+        {
+          "result_name": "전주난장",
+          "verdict": "맞음",
+          "answer_place_name": "전주난장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 1
+        },
+        {
+          "result_name": "경기전",
+          "verdict": "맞음",
+          "answer_place_name": "경기전",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 39
+        },
+        {
+          "result_name": "청연루",
+          "verdict": "맞음",
+          "answer_place_name": "청연루",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 114
+        },
+        {
+          "result_name": "연화정도서관",
+          "verdict": "맞음",
+          "answer_place_name": "연화정도서관",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 3
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "언론중재위원회",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 14,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "전주한옥마을",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 15,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": []
+    },
+    {
+      "video_no": 16,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "광안리해수욕장",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "해운대해수욕장",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 19,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "요미우돈교자",
+          "verdict": "맞음",
+          "answer_place_name": "요미우돈교자",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 20,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "오륙도해맞이공원",
+          "verdict": "맞음",
+          "answer_place_name": "오륙도해맞이공원",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "오륙도스카이워크",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 21,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "솔내음한정식",
+          "verdict": "맞음",
+          "answer_place_name": "솔내음한정식",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 22,
+      "repeat": 1,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 4,
+      "coord_ok": 4,
+      "rows": [
+        {
+          "result_name": "키에키 로스팅 룸",
+          "verdict": "맞음",
+          "answer_place_name": "키에키 로스팅 룸",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 1
+        },
+        {
+          "result_name": "푸아루",
+          "verdict": "맞음",
+          "answer_place_name": "푸아루",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 0
+        },
+        {
+          "result_name": "소설과농담",
+          "verdict": "맞음",
+          "answer_place_name": "소설과농담",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 132
+        },
+        {
+          "result_name": "시소카이막 동문시장점",
+          "verdict": "맞음",
+          "answer_place_name": "시소 카이막 동문시장점",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 3
+        }
+      ]
+    },
+    {
+      "video_no": 23,
+      "repeat": 1,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 3,
+      "coord_ok": 3,
+      "rows": [
+        {
+          "result_name": "홍시궁 객리단길본점",
+          "verdict": "맞음",
+          "answer_place_name": "홍시궁",
+          "how": "이름 포함+좌표 200m",
+          "error_type": "",
+          "distance_m": 4
+        },
+        {
+          "result_name": "오원집 본점",
+          "verdict": "맞음",
+          "answer_place_name": "오원집",
+          "how": "이름 포함+좌표 200m",
+          "error_type": "",
+          "distance_m": 26
+        },
+        {
+          "result_name": "우미네등갈비찜 본점",
+          "verdict": "맞음",
+          "answer_place_name": "우미네등갈비찜",
+          "how": "이름 포함+좌표 200m",
+          "error_type": "",
+          "distance_m": 26
+        }
+      ]
+    },
+    {
+      "video_no": 24,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "경포대",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "해연가",
+          "verdict": "맞음",
+          "answer_place_name": "해연가",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "강문해변",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "세인트존스호텔",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 25,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "해운대바다김밥",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 26,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "쇠마실",
+          "verdict": "맞음",
+          "answer_place_name": "쇠마실",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 24
+        }
+      ]
+    },
+    {
+      "video_no": 36,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "동명항",
+          "verdict": "맞음",
+          "answer_place_name": "동명항",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 37,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "강원도막걸리술빵",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "속초관광수산시장",
+          "verdict": "확인 필요",
+          "answer_place_name": "속초관광수산시장 찐빵",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 38,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "초당찰떡",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 39,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "베베딸",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "베리베리딸기",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 40,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "엔드투앤드",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 41,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "쫄쫄호떡 중앙공원본점",
+          "verdict": "확인 필요",
+          "answer_place_name": "쫄쫄호떡",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 42,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "수라멘",
+          "verdict": "맞음",
+          "answer_place_name": "수라멘",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 43,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "경암동철길마을",
+          "verdict": "확인 필요",
+          "answer_place_name": "철길마을",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 44,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "일흥옥",
+          "verdict": "맞음",
+          "answer_place_name": "일흥옥",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 45,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "구름토스트",
+          "verdict": "맞음",
+          "answer_place_name": "구름토스트",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 46,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "물미해안전망대",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "설리스카이워크",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "보물섬전망대",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 47,
+      "repeat": 1,
+      "tp": 2,
+      "fp": 2,
+      "fn": 2,
+      "ambiguous": 2,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "구룡포 일본인 가옥 거리",
+          "verdict": "맞음",
+          "answer_place_name": "구룡포일본인가옥거리",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "여든어딜밥",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "호미곶",
+          "verdict": "확인 필요",
+          "answer_place_name": "호미곶해맞이광장",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "환여횟집",
+          "verdict": "맞음",
+          "answer_place_name": "환여횟집",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "카페 오브레펜",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "환호공원 스페이스워크",
+          "verdict": "확인 필요",
+          "answer_place_name": "스페이스워크",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "여든여덟밤",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "오브레멘",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 48,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "포항육전국수",
+          "verdict": "확인 필요",
+          "answer_place_name": "포항육전",
+          "how": "이름 포함, 좌표 200m 밖(동명이소 의심)",
+          "error_type": "",
+          "distance_m": 659
+        }
+      ]
+    },
+    {
+      "video_no": 49,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "왕십리곱창",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 50,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "망원시장",
+          "verdict": "맞음",
+          "answer_place_name": "망원시장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "바삭마차 망원본점",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 51,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "져니 로띠",
+          "verdict": "맞음",
+          "answer_place_name": "져니로띠",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 52,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "해천어부",
+          "verdict": "맞음",
+          "answer_place_name": "해천어부",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 53,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "남동공단떡볶이",
+          "verdict": "확인 필요",
+          "answer_place_name": "공단떡볶이",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 54,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "수원만두",
+          "verdict": "맞음",
+          "answer_place_name": "수원만두",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 55,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "성심당 본점",
+          "verdict": "확인 필요",
+          "answer_place_name": "성심당",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 56,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "대전역",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "(주소) 대전 동구 역전시장길 54",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 57,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "장보고싶은마트 산수점",
+          "verdict": "맞음",
+          "answer_place_name": "장보고싶은마트 산수점",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 58,
+      "repeat": 1,
+      "tp": 4,
+      "fp": 0,
+      "fn": 2,
+      "ambiguous": 1,
+      "coord_checked": 4,
+      "coord_ok": 4,
+      "rows": [
+        {
+          "result_name": "깡깡이예술마을",
+          "verdict": "맞음",
+          "answer_place_name": "깡깡이 예술마을",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 125
+        },
+        {
+          "result_name": "흰여울문화마을",
+          "verdict": "맞음",
+          "answer_place_name": "흰여울문화마을",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 0
+        },
+        {
+          "result_name": "7.75광장",
+          "verdict": "확인 필요",
+          "answer_place_name": "75광장",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "중리노을전망대",
+          "verdict": "맞음",
+          "answer_place_name": "중리노을전망대",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 110
+        },
+        {
+          "result_name": "청학수변공원",
+          "verdict": "맞음",
+          "answer_place_name": "청학수변공원",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 11
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "감지해변",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "흰여울 해안터널",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 59,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "재기돼지국밥",
+          "verdict": "맞음",
+          "answer_place_name": "재기돼지국밥",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 60,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "임랑해수욕장",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "꼬막한상 기장본점",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 61,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "해운대전통시장",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "씨팝",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 62,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "울산역",
+          "verdict": "맞음",
+          "answer_place_name": "울산역",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 63,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "한우대통령정육식당 삼계점",
+          "verdict": "맞음",
+          "answer_place_name": "한우대통령",
+          "how": "이름 포함+좌표 200m",
+          "error_type": "",
+          "distance_m": 5
+        }
+      ]
+    },
+    {
+      "video_no": 64,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "모어모어",
+          "verdict": "맞음",
+          "answer_place_name": "모어모어",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 65,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "제주동쪽여행코스",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 66,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "시소카이막 애월점",
+          "verdict": "확인 필요",
+          "answer_place_name": "시소 카이막",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 67,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "옛날국수집",
+          "verdict": "맞음",
+          "answer_place_name": "옛날국수집",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 14
+        }
+      ]
+    },
+    {
+      "video_no": 68,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "서귀포매일올레시장",
+          "verdict": "확인 필요",
+          "answer_place_name": "매일올레시장",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 69,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "나운터수산",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "나운터횟집",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 70,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "풍년제과 본점",
+          "verdict": "맞음",
+          "answer_place_name": "풍년제과 본점",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 6
+        }
+      ]
+    },
+    {
+      "video_no": 71,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "김종구식맛치킨 전기바베큐옛날통닭 전주중화산점",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "김종구식맛치킨 전주점",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 72,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "경주월드",
+          "verdict": "맞음",
+          "answer_place_name": "경주월드",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 73,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "수형당",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "근대골목단팥빵 본점",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 74,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "대구서문옛날카스테라",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "서문시장",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 75,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "가평화로산장",
+          "verdict": "맞음",
+          "answer_place_name": "가평화로산장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 76,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "통영 아라마린 요트",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "아라마린 요트투어",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 77,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "통영중앙전통시장",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "통영중앙시장",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 78,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "안동구시장",
+          "verdict": "확인 필요",
+          "answer_place_name": "안동 구시장 떡볶이 골목",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 79,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "순고후문호떡",
+          "verdict": "맞음",
+          "answer_place_name": "순고후문호떡",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 80,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "달콤테이블",
+          "verdict": "맞음",
+          "answer_place_name": "달콤테이블",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 81,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "담양샌드",
+          "verdict": "맞음",
+          "answer_place_name": "담양샌드",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 82,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "담양시장",
+          "verdict": "맞음",
+          "answer_place_name": "담양시장",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 83,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "바다김밥 중앙본점",
+          "verdict": "확인 필요",
+          "answer_place_name": "바다김밥",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "이순신광장",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 84,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "평창 알파인코스터",
+          "verdict": "맞음",
+          "answer_place_name": "평창 알파인코스터",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 85,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "문발애직화불백",
+          "verdict": "맞음",
+          "answer_place_name": "문발애직화불백",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 86,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "두물머리연핫도그",
+          "verdict": "맞음",
+          "answer_place_name": "두물머리 연핫도그",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 87,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "강릉짬뽕오징어순대",
+          "verdict": "맞음",
+          "answer_place_name": "강릉짬뽕오징어순대",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 0
+        }
+      ]
+    },
+    {
+      "video_no": 88,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "강릉아트센터 제1전시실",
+          "verdict": "맞음",
+          "answer_place_name": "강릉아트센터 제1전시실",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 0
+        }
+      ]
+    },
+    {
+      "video_no": 89,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "부산민속예술관",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "금정산성 남문",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "광안대교",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "해운대해수욕장",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "칠성암",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 90,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "골목살",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "(주소) 부산 사하구 다대동",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 91,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": []
+    },
+    {
+      "video_no": 92,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "니지모리스튜디오",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 93,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "나무애그림카페",
+          "verdict": "맞음",
+          "answer_place_name": "나무애그림카페",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": null
+        },
+        {
+          "result_name": "오동도",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 94,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 1,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "남대갈뚝배기 여수본점",
+          "verdict": "확인 필요",
+          "answer_place_name": "남대갈뚝배기",
+          "how": "이름 포함, 좌표로 확인 못 함",
+          "error_type": "",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 95,
+      "repeat": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "ambiguous": 0,
+      "coord_checked": 0,
+      "coord_ok": 0,
+      "rows": [
+        {
+          "result_name": "이모네와플",
+          "verdict": "오탐",
+          "answer_place_name": "",
+          "how": "정답에 없음",
+          "error_type": "정답에 없는 장소",
+          "distance_m": null
+        },
+        {
+          "result_name": "",
+          "verdict": "누락",
+          "answer_place_name": "(주소) 전남광주 순천시 조례동 1315-1",
+          "how": "",
+          "error_type": "누락",
+          "distance_m": null
+        }
+      ]
+    },
+    {
+      "video_no": 96,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "장수촌참숯굴",
+          "verdict": "맞음",
+          "answer_place_name": "(주소) 전남광주 순천시 해룡면 복성리 270-12",
+          "how": "주소 위치 200m",
+          "error_type": "",
+          "distance_m": 3
+        }
+      ]
+    },
+    {
+      "video_no": 97,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "꿈틀",
+          "verdict": "맞음",
+          "answer_place_name": "꿈틀한방족욕장",
+          "how": "이름 포함+좌표 200m",
+          "error_type": "",
+          "distance_m": 9
+        }
+      ]
+    },
+    {
+      "video_no": 98,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "클라이머홀릭 공주휴게소점(대전방향)",
+          "verdict": "맞음",
+          "answer_place_name": "(주소) 공주시 송선동 320-3 대전방향",
+          "how": "주소 위치 200m",
+          "error_type": "",
+          "distance_m": 18
+        }
+      ]
+    },
+    {
+      "video_no": 99,
+      "repeat": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ambiguous": 0,
+      "coord_checked": 1,
+      "coord_ok": 1,
+      "rows": [
+        {
+          "result_name": "카페 희스밀",
+          "verdict": "맞음",
+          "answer_place_name": "카페희스밀",
+          "how": "이름 같음",
+          "error_type": "",
+          "distance_m": 2
+        }
+      ]
+    }
+  ]
+}

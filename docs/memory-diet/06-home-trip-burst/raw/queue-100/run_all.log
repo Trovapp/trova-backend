@@ -1,0 +1,219 @@
+16:11:17 [run_all measure] 시작: 하네스 HEAD 266a5b73, 전 f5dd9dbf, 후 266a5b73, 순서 'before after after before', 상한 200분, 앱 메모리 764m, THP off
+16:11:29 [run_all measure] 호스트 start: {"t": 1796454677, "label": "start", "host_cpu_pct_avg10s": 9.0, "host_avail_mb": 10444, "emulator_procs": 0}
+16:11:29 [run_all measure] 메모리 상위 프로세스(MB·이름·개수)
+3563	claude.exe	16
+2066	Memory Compression	1
+1400	vmmemWSL	1
+1192	Orca.exe	13
+1184	chrome.exe	13
+1173	svchost.exe	102
+618	powershell.exe	38
+614	Slack.exe	7
+438	Notion.exe	6
+342	Docker Desktop.exe	5
+331	dwm.exe	1
+325	MsMpEng.exe	1
+16:11:31 [run_all measure] 떠 있는 다른 컨테이너: 
+16:11:46 [run_all measure] JAR 빌드 before(f5dd9dbf)
+Note: <tmp>/src\before\src\main\java\com\trova\backend\controller\BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+before f5dd9dbf sha256:0ddcc688c07b2235
+16:12:20 [run_all measure] JAR 빌드 after(266a5b73)
+Note: <tmp>/src\after\src\main\java\com\trova\backend\controller\BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+after 266a5b73 sha256:430012a6ab2c2d24
+16:12:38 [run_all measure] 이미지 빌드
+ Image trova-memdiet-t69-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 681B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 457B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#3 DONE 1.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:c861c938f5ca89b5f2c22ac53d1dc270a1b029bace4fbccb6aa7966d569656d0
+#5 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:c861c938f5ca89b5f2c22ac53d1dc270a1b029bace4fbccb6aa7966d569656d0 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/3] WORKDIR /workspace
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:ea634a2fcce942a0987912d7a751df47aed0e4a560aa762d8bd0112954f7dbd7 done
+#8 exporting config sha256:d9fc346583909a1f77860113943ca541cce0b8b3fde90268978147b04d1a526c done
+#8 exporting attestation manifest sha256:b0c4002b1befc241c4b204753cc461bf6a43351d0d7458f4399642fbd2b4f626 done
+#8 exporting manifest list sha256:35326d36f7252a887ac141078967deaadc8c345426adbd03309bf6d9780084d2 done
+#8 naming to docker.io/library/trova-memdiet-t69-app:latest done
+#8 unpacking to docker.io/library/trova-memdiet-t69-app:latest done
+#8 DONE 0.1s
+
+#9 resolving provenance for metadata file
+#9 DONE 0.0s
+ Image trova-memdiet-t69-app Built 
+16:12:41 [run_all measure] WSL2 커널 THP(시스템 값): always [madvise] never
+Certificate was added to keystore
+토큰 300개 저장
+16:12:42 [run_all measure] 회차 1(before) 시작
+16:12:54 [run_all measure] 호스트 run-1-before-start: {"t": 1796454762, "label": "run-1-before-start", "host_cpu_pct_avg10s": 2.6, "host_avail_mb": 10581, "emulator_procs": 0}
+16:12:55 회차 1(before): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+16:13:23 기동 완료 23초(1 CPU)
+16:13:26 스냅숏 00-startup: NMT 371MiB, RSS 408276 kB, THP 0, AnonHuge 0kB, 스레드 62, cgroup 434MiB(상한 닿음 0회)
+16:13:27 warmup 150초(1 CPU, 5명)
+16:16:13 warmup-heavy 90초(1 CPU, 3명)
+16:18:01 스냅숏 01a-after-warmup-1cpu: NMT 407MiB, RSS 451660 kB, THP 0, AnonHuge 0kB, 스레드 90, cgroup 496MiB(상한 닿음 0회)
+16:19:08 스냅숏 01-warm-idle: NMT 405MiB, RSS 450444 kB, THP 0, AnonHuge 0kB, 스레드 73, cgroup 490MiB(상한 닿음 0회)
+16:19:09 경우 click-1-home-u10 시작
+16:21:07 경우 home-10: 요청 80, p95 2628.74685985, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 435MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:21:07   GC(로그) 최대 0.098초·합 0.153초·Full 0번, 호스트 남은 메모리 NoneMB
+16:21:27 경우 click-1-home-u25 시작
+16:23:25 경우 home-25: 요청 200, p95 4527.2324854, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 442MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:23:25   GC(로그) 최대 0.1초·합 0.197초·Full 0번, 호스트 남은 메모리 NoneMB
+16:23:45 경우 click-1-home-u50 시작
+16:25:43 경우 home-50: 요청 400, p95 10002.640319949996, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 458MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:25:43   GC(로그) 최대 1.398초·합 1.658초·Full 1번, 호스트 남은 메모리 NoneMB
+16:26:03 경우 click-1-home-u100 시작
+16:28:01 경우 home-100: 요청 800, p95 16673.62694475, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 473MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:28:01   GC(로그) 최대 1.497초·합 6.701초·Full 5번, 호스트 남은 메모리 NoneMB
+16:28:21 경우 click-1-trip-u10 시작
+16:30:19 경우 trip-10: 요청 50, p95 6850.899903699999, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 444MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:30:19   GC(로그) 최대 0.101초·합 0.121초·Full 0번, 호스트 남은 메모리 NoneMB
+16:30:39 경우 click-1-trip-u25 시작
+16:32:37 경우 trip-25: 요청 125, p95 10931.2610362, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 454MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:32:37   GC(로그) 최대 0.1초·합 0.216초·Full 0번, 호스트 남은 메모리 NoneMB
+16:32:57 경우 click-1-trip-u50 시작
+16:34:56 경우 trip-50: 요청 250, p95 21406.375610349998, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 464MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:34:56   GC(로그) 최대 1.247초·합 4.888초·Full 4번, 호스트 남은 메모리 NoneMB
+16:35:16 경우 click-1-trip-u100 시작
+16:37:14 경우 trip-100: 요청 500, p95 29998.6236497, 5xx 0, 503 0, 409 0, 응답없음 99, 작업 , 컨테이너 최대 470MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:37:14   GC(로그) 최대 1.408초·합 9.893초·Full 8번, 호스트 남은 메모리 NoneMB
+16:37:41 스냅숏 99-after: NMT 411MiB, RSS 471904 kB, THP 0, AnonHuge 0kB, 스레드 109, cgroup 515MiB(상한 닿음 0회)
+16:37:49 회차 1(before) 끝: 경우 8개, 모두 완료 
+16:38:02 [run_all measure] 호스트 run-1-before-end: {"t": 1796456269, "label": "run-1-before-end", "host_cpu_pct_avg10s": 4.7, "host_avail_mb": 9789, "emulator_procs": 0}
+16:38:02 [run_all measure] 회차 2(after) 시작
+16:38:15 [run_all measure] 호스트 run-2-after-start: {"t": 1796456282, "label": "run-2-after-start", "host_cpu_pct_avg10s": 5.1, "host_avail_mb": 10060, "emulator_procs": 0}
+16:38:16 회차 2(after): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+16:38:47 기동 완료 27초(1 CPU)
+16:38:50 스냅숏 00-startup: NMT 369MiB, RSS 407984 kB, THP 0, AnonHuge 0kB, 스레드 62, cgroup 547MiB(상한 닿음 0회)
+16:38:52 warmup 150초(1 CPU, 5명)
+16:41:38 warmup-heavy 90초(1 CPU, 3명)
+16:43:26 스냅숏 01a-after-warmup-1cpu: NMT 409MiB, RSS 451668 kB, THP 0, AnonHuge 0kB, 스레드 83, cgroup 533MiB(상한 닿음 0회)
+16:44:33 스냅숏 01-warm-idle: NMT 406MiB, RSS 450680 kB, THP 0, AnonHuge 0kB, 스레드 72, cgroup 528MiB(상한 닿음 0회)
+16:44:35 경우 click-2-home-u10 시작
+16:46:34 경우 home-10: 요청 80, p95 2596.8849806999997, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 466MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:46:34   GC(로그) 최대 1.323초·합 1.434초·Full 1번, 호스트 남은 메모리 NoneMB
+16:46:54 경우 click-2-home-u25 시작
+16:48:52 경우 home-25: 요청 200, p95 4447.143424899999, 5xx 0, 503 14, 409 0, 응답없음 0, 작업 , 컨테이너 최대 464MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:48:52   GC(로그) 최대 0.101초·합 0.213초·Full 0번, 호스트 남은 메모리 NoneMB
+16:49:12 경우 click-2-home-u50 시작
+16:51:10 경우 home-50: 요청 400, p95 5030.5881527500005, 5xx 0, 503 190, 409 0, 응답없음 0, 작업 , 컨테이너 최대 473MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:51:10   GC(로그) 최대 0.065초·합 0.092초·Full 0번, 호스트 남은 메모리 NoneMB
+16:51:30 경우 click-2-home-u100 시작
+16:53:28 경우 home-100: 요청 800, p95 5599.485542400001, 5xx 0, 503 584, 409 0, 응답없음 0, 작업 , 컨테이너 최대 482MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:53:28   GC(로그) 최대 1.496초·합 1.614초·Full 1번, 호스트 남은 메모리 NoneMB
+16:53:48 경우 click-2-trip-u10 시작
+16:55:47 경우 trip-10: 요청 50, p95 2472.78067865, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 458MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:55:47   GC(로그) 최대 0.008초·합 0.021초·Full 0번, 호스트 남은 메모리 NoneMB
+16:56:07 경우 click-2-trip-u25 시작
+16:58:05 경우 trip-25: 요청 125, p95 4582.0686612, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 471MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+16:58:05   GC(로그) 최대 0.013초·합 0.031초·Full 0번, 호스트 남은 메모리 NoneMB
+16:58:25 경우 click-2-trip-u50 시작
+17:00:23 경우 trip-50: 요청 250, p95 4792.07693315, 5xx 0, 503 107, 409 0, 응답없음 0, 작업 , 컨테이너 최대 477MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:00:23   GC(로그) 최대 1.475초·합 1.595초·Full 1번, 호스트 남은 메모리 NoneMB
+17:00:43 경우 click-2-trip-u100 시작
+17:02:41 경우 trip-100: 요청 500, p95 5122.534352499996, 5xx 0, 503 348, 409 0, 응답없음 0, 작업 , 컨테이너 최대 480MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:02:41   GC(로그) 최대 0.102초·합 0.27초·Full 0번, 호스트 남은 메모리 NoneMB
+17:03:09 스냅숏 99-after: NMT 410MiB, RSS 464508 kB, THP 0, AnonHuge 0kB, 스레드 98, cgroup 530MiB(상한 닿음 0회)
+17:03:16 회차 2(after) 끝: 경우 8개, 모두 완료 
+17:03:29 [run_all measure] 호스트 run-2-after-end: {"t": 1796457796, "label": "run-2-after-end", "host_cpu_pct_avg10s": 2.8, "host_avail_mb": 10153, "emulator_procs": 0}
+17:03:29 [run_all measure] 회차 3(after) 시작
+17:03:42 [run_all measure] 호스트 run-3-after-start: {"t": 1796457809, "label": "run-3-after-start", "host_cpu_pct_avg10s": 3.2, "host_avail_mb": 10710, "emulator_procs": 0}
+17:03:43 회차 3(after): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+17:04:10 기동 완료 23초(1 CPU)
+17:04:13 스냅숏 00-startup: NMT 370MiB, RSS 409332 kB, THP 0, AnonHuge 0kB, 스레드 62, cgroup 549MiB(상한 닿음 0회)
+17:04:14 warmup 150초(1 CPU, 5명)
+17:07:00 warmup-heavy 90초(1 CPU, 3명)
+17:08:48 스냅숏 01a-after-warmup-1cpu: NMT 408MiB, RSS 454272 kB, THP 0, AnonHuge 0kB, 스레드 84, cgroup 610MiB(상한 닿음 0회)
+17:09:55 스냅숏 01-warm-idle: NMT 403MiB, RSS 453296 kB, THP 0, AnonHuge 0kB, 스레드 74, cgroup 519MiB(상한 닿음 0회)
+17:09:56 경우 click-3-home-u10 시작
+17:11:55 경우 home-10: 요청 80, p95 2399.81063795, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 464MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:11:55   GC(로그) 최대 0.097초·합 0.12초·Full 0번, 호스트 남은 메모리 NoneMB
+17:12:15 경우 click-3-home-u25 시작
+17:14:13 경우 home-25: 요청 200, p95 4856.730498399999, 5xx 0, 503 18, 409 0, 응답없음 0, 작업 , 컨테이너 최대 474MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:14:13   GC(로그) 최대 0.095초·합 0.127초·Full 0번, 호스트 남은 메모리 NoneMB
+17:14:33 경우 click-3-home-u50 시작
+17:16:31 경우 home-50: 요청 400, p95 5388.2625408, 5xx 0, 503 201, 409 0, 응답없음 0, 작업 , 컨테이너 최대 476MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:16:31   GC(로그) 최대 1.231초·합 1.256초·Full 1번, 호스트 남은 메모리 NoneMB
+17:16:51 경우 click-3-home-u100 시작
+17:18:49 경우 home-100: 요청 800, p95 5550.202085049999, 5xx 0, 503 582, 409 0, 응답없음 0, 작업 , 컨테이너 최대 485MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:18:49   GC(로그) 최대 1.213초·합 1.245초·Full 1번, 호스트 남은 메모리 NoneMB
+17:19:09 경우 click-3-trip-u10 시작
+17:21:08 경우 trip-10: 요청 50, p95 4229.2636061, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 459MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:21:08   GC(로그) 최대 0.011초·합 0.028초·Full 0번, 호스트 남은 메모리 NoneMB
+17:21:28 경우 click-3-trip-u25 시작
+17:23:26 경우 trip-25: 요청 125, p95 11160.2746366, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 472MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:23:26   GC(로그) 최대 0.017초·합 0.047초·Full 0번, 호스트 남은 메모리 NoneMB
+17:23:46 경우 click-3-trip-u50 시작
+17:25:44 경우 trip-50: 요청 250, p95 9728.650570599999, 5xx 0, 503 104, 409 0, 응답없음 0, 작업 , 컨테이너 최대 477MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:25:44   GC(로그) 최대 0.099초·합 0.129초·Full 0번, 호스트 남은 메모리 NoneMB
+17:26:04 경우 click-3-trip-u100 시작
+17:28:03 경우 trip-100: 요청 500, p95 8710.153513899992, 5xx 0, 503 341, 409 0, 응답없음 0, 작업 , 컨테이너 최대 481MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:28:03   GC(로그) 최대 0.105초·합 0.227초·Full 0번, 호스트 남은 메모리 NoneMB
+17:28:30 스냅숏 99-after: NMT 410MiB, RSS 465096 kB, THP 0, AnonHuge 0kB, 스레드 98, cgroup 531MiB(상한 닿음 0회)
+17:28:37 회차 3(after) 끝: 경우 8개, 모두 완료 
+17:28:50 [run_all measure] 호스트 run-3-after-end: {"t": 1796459318, "label": "run-3-after-end", "host_cpu_pct_avg10s": 3.3, "host_avail_mb": 11028, "emulator_procs": 0}
+17:28:50 [run_all measure] 회차 4(before) 시작
+17:29:03 [run_all measure] 호스트 run-4-before-start: {"t": 1796459330, "label": "run-4-before-start", "host_cpu_pct_avg10s": 2.8, "host_avail_mb": 11011, "emulator_procs": 0}
+17:29:04 회차 4(before): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+17:29:32 기동 완료 23초(1 CPU)
+17:29:35 스냅숏 00-startup: NMT 370MiB, RSS 409556 kB, THP 0, AnonHuge 0kB, 스레드 62, cgroup 445MiB(상한 닿음 0회)
+17:29:36 warmup 150초(1 CPU, 5명)
+17:32:22 warmup-heavy 90초(1 CPU, 3명)
+17:34:10 스냅숏 01a-after-warmup-1cpu: NMT 407MiB, RSS 455276 kB, THP 0, AnonHuge 0kB, 스레드 86, cgroup 494MiB(상한 닿음 0회)
+17:35:17 스냅숏 01-warm-idle: NMT 406MiB, RSS 454252 kB, THP 0, AnonHuge 0kB, 스레드 73, cgroup 489MiB(상한 닿음 0회)
+17:35:18 경우 click-4-home-u10 시작
+17:37:17 경우 home-10: 요청 80, p95 2231.09380615, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 440MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:37:17   GC(로그) 최대 1.352초·합 1.367초·Full 1번, 호스트 남은 메모리 NoneMB
+17:37:37 경우 click-4-home-u25 시작
+17:39:35 경우 home-25: 요청 200, p95 4461.8946649, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 442MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:39:35   GC(로그) 최대 0.046초·합 0.099초·Full 0번, 호스트 남은 메모리 NoneMB
+17:39:55 경우 click-4-home-u50 시작
+17:41:54 경우 home-50: 요청 400, p95 9039.24535375, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 454MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:41:54   GC(로그) 최대 1.275초·합 1.599초·Full 1번, 호스트 남은 메모리 NoneMB
+17:42:14 경우 click-4-home-u100 시작
+17:44:11 경우 home-100: 요청 800, p95 20538.0044939, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 468MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:44:11   GC(로그) 최대 1.496초·합 7.725초·Full 6번, 호스트 남은 메모리 NoneMB
+17:44:31 경우 click-4-trip-u10 시작
+17:46:29 경우 trip-10: 요청 50, p95 7552.35847635, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 449MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:46:29   GC(로그) 최대 0.098초·합 0.145초·Full 0번, 호스트 남은 메모리 NoneMB
+17:46:49 경우 click-4-trip-u25 시작
+17:48:47 경우 trip-25: 요청 125, p95 12202.288222199999, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 455MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:48:47   GC(로그) 최대 0.105초·합 0.266초·Full 0번, 호스트 남은 메모리 NoneMB
+17:49:07 경우 click-4-trip-u50 시작
+17:51:06 경우 trip-50: 요청 250, p95 30000.178982949998, 5xx 0, 503 0, 409 0, 응답없음 49, 작업 , 컨테이너 최대 460MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:51:06   GC(로그) 최대 1.301초·합 2.719초·Full 2번, 호스트 남은 메모리 NoneMB
+17:51:26 경우 click-4-trip-u100 시작
+17:53:25 경우 trip-100: 요청 500, p95 29999.8841395, 5xx 0, 503 0, 409 0, 응답없음 100, 작업 , 컨테이너 최대 466MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+17:53:25   GC(로그) 최대 1.399초·합 12.243초·Full 10번, 호스트 남은 메모리 NoneMB
+17:53:52 스냅숏 99-after: NMT 411MiB, RSS 471640 kB, THP 0, AnonHuge 0kB, 스레드 109, cgroup 512MiB(상한 닿음 0회)
+17:54:00 회차 4(before) 끝: 경우 8개, 모두 완료 
+17:54:13 [run_all measure] 호스트 run-4-before-end: {"t": 1796460840, "label": "run-4-before-end", "host_cpu_pct_avg10s": 3.9, "host_avail_mb": 10590, "emulator_procs": 0}
+17:54:13 [run_all measure] 요약 생성
+요약 4회차 32줄 → raw/replica/summary.md, capture/burst-before-after.svg
+17:54:13 [run_all measure] 끝: 102분, 실패 표시 0. 요약 <repo>/docs/memory-diet/06-home-trip-burst/raw/replica/summary.md
+17:54:13 [run_all measure] 정리: 프로젝트 trova-memdiet-t69 내림, 임시 폴더 삭제

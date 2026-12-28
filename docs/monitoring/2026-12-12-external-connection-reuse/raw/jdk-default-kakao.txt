@@ -1,0 +1,21 @@
+ConnectionProbe.java:123: warning: [deprecation] URL(String) in URL has been deprecated
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(url).openConnection();
+                                                       ^
+1 warning
+client=jdk target=kakao http.keepAlive.time=null jdk.httpclient.keepalive.timeout=null
+cold(Ã¹ È£Ãâ)     status=401  464ms NEW
+back-to-back   status=401   25ms reused
+back-to-back   status=401   10ms reused
+back-to-back   status=401    9ms reused
+before-gap     status=401    8ms reused
+gap=1s         status=401    9ms reused
+before-gap     status=401    7ms reused
+gap=5s         status=401   10ms reused
+before-gap     status=401    7ms reused
+gap=10s        status=401   17ms reused
+before-gap     status=401   14ms reused
+gap=25s        status=401   47ms NEW
+before-gap     status=401    8ms reused
+gap=35s        status=401   48ms NEW
+before-gap     status=401    7ms reused
+gap=60s        status=401   56ms NEW

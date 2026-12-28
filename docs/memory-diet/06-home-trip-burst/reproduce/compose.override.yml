@@ -1,0 +1,18 @@
+# 서버 메모리 아끼기 6단계(T69) — 홈·같은 여행 몰림 전/후. 3단계 compose(../../03-heavy-limits/reproduce/compose.yml)를
+# 그대로 쓰고 이 파일로 몇 곳만 덮는다(5단계 compose.override.yml과 같은 역할).
+#   docker compose -f ../../03-heavy-limits/reproduce/compose.yml -f compose.override.yml -p trova-memdiet-t69 ...
+# 5단계와 다른 점:
+# - 프로젝트·이미지 이름 t69(다른 단계와 겹치지 않게). 빌드 내용은 같다(0단계 Dockerfile).
+# - /burst와 /seed4는 둘 다 4단계 폴더(burst.js·seed_burst.sql 그대로)를 붙인다.
+# 경로는 run_all.sh가 절대 경로(윈도우에서는 C:/... 모양)로 준다. 실행은 run_all.sh가 한다(직접 up 하지 말 것).
+# 포트는 3·4·5단계와 같은 127.0.0.1:19196·19197만 쓰므로 그 측정들과 동시에 돌리지 않는다.
+name: trova-memdiet-t69
+services:
+  app:
+    image: trova-memdiet-t69-app
+  db:
+    volumes:
+      - ${SEED4_DIR:?run_all.sh가 정한다}:/seed4:ro
+  k6:
+    volumes:
+      - ${BURST_DIR:?run_all.sh가 정한다}:/burst:ro

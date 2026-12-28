@@ -122,7 +122,8 @@ public final class DraftFixer {
         for (int i = 0; i < days.size(); i++) {
             newDays.add(new DraftGenerator.Day(i + 1, draft.days().get(i).date(), days.get(i)));
         }
-        return new Fixed(new DraftGenerator.Draft(newDays, excluded, draft.lodging(), draft.assumptions()), fixes);
+        return new Fixed(new DraftGenerator.Draft(newDays, excluded, draft.lodging(), draft.assumptions(),
+                draft.lodgingHints()), fixes);
     }
 
     private static void moveClosed(List<List<DraftGenerator.Item>> days, Map<Long, SavedPlace> places, LocalDate startDate,

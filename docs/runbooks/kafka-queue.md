@@ -30,7 +30,7 @@ sum by (topic) (increase(trova_queue_dead_letter_total{job="trova-prod"}[15m]))
 sum by (queue) (increase(trova_queue_requeued_total{job="trova-prod"}[1h]))
 ```
 
-**왜 3개·15분인가:** 공유는 사용자당 하루 10건이고(#420, 이전 20건), 분석은 한 건에 30초~5분(동시 2), 초안은 6~20초(동시 1)다.
+**왜 3개·15분인가:** 공유는 사용자당 최근 7일 10건이고(#431, 이전 하루 10건·20건), 분석은 한 건에 30초~5분(동시 2), 초안은 6~20초(동시 1)다.
 평소에는 쌓여도 몇 분 안에 0으로 돌아온다(2026-11 부하 측정에서 릴스 5개를 한꺼번에 넣었을 때 약 11분 만에 비었다, r26).
 15분 넘게 3개 넘게 남아 있으면 처리가 멈췄거나 계속 밀리는 것이다.
 
@@ -85,6 +85,12 @@ sum by (queue) (increase(trova_queue_requeued_total{job="trova-prod"}[1h]))
 - [ ] 처리 중 작업(2절 SQL)이 0이거나 줄어든다.
 - [ ] 리스너 로그에 `partitions assigned: [trova.share-jobs-…]`, `[trova.draft-jobs-0, trova.draft-jobs-1]`가 있다.
 - [ ] 공유 1건이 분석 → 초안까지 끝난다(로그 "DONE", "초안 완료").
+
+## 여행 SSE 배포
+
+`APP_TRIP_EVENTS_TYPE=memory`가 기본이다. Kafka를 켤 때는 `APP_TRIP_EVENTS_TYPE=kafka`, 기존 `KAFKA_BOOTSTRAP_SERVERS`와 Spring Kafka SSL 설정을 사용한다. 기존 무료 브로커에서 `trova.trip-events` 토픽 한 개(파티션 1, 기존 복제 수)를 생성할 여유와 읽기·쓰기·그룹 권한을 확인한다. 소비자 그룹 이름은 APP_SERVER_NAME 또는 호스트 이름으로 식별하고 기동마다 새 접미사를 붙인다. 호스트 이름 조회가 실패해도 임의 이름으로 시작한다. 실제 그룹 이름은 기동 INFO 로그에서 확인한다. 로컬 전달로 전환되면 `trova_trip_events_fallback_total`이 증가한다. `trova_trip_events_deferred_size`는 재시도를 기다리는 여행 수(최대 1,000)다. `trova_trip_events_deferred_discarded_total`의 `reason=capacity`는 상한 초과, `reason=expired`는 60초 만료 건수다. 누락된 버전은 SSE 연결의 heartbeat 검사와 재접속 조회로 복구한다.
+
+Caddy의 API reverse_proxy가 `text/event-stream`을 받으면 매 쓰기 직후 전달한다. SSE 경로에 별도 응답 버퍼를 두지 말고, 배포 후 테스트 계정으로 프록시를 거쳐 연결해 ready와 25초 간격의 heartbeat를 확인한다. 접근 로그에서 ticket 쿼리를 가린다. [Caddy 스트리밍 문서](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#streaming)
 
 ## 6. 사후 분석
 

@@ -1,0 +1,2933 @@
+{
+  "label" : "run4-A-before",
+  "fakeDelaysMs" : {
+    "geminiEmbedBatch" : 990
+  },
+  "googleDelay" : {
+    "sigma" : 0.665443576125226,
+    "distribution" : "lognormal",
+    "seed" : "scenario name hashCode",
+    "medianMs" : 83.0
+  },
+  "warmupPerScenario" : 3,
+  "nPerScenario" : 40,
+  "placesRowsSmall" : 4210,
+  "placesRowsLarge" : 41100,
+  "scenarios" : [ {
+    "scenario" : "기준: 빈 시간 1·신호 100·카탈로그 4천·DB 30·Google 운영 분포",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 99.8,
+    "googleWaitP50Ms" : 80.1,
+    "googleWaitP95Ms" : 292.1,
+    "n" : 40,
+    "meanMs" : 239.1,
+    "p50Ms" : 218.5,
+    "p95Ms" : 429.9,
+    "minMs" : 158.7,
+    "maxMs" : 459.1,
+    "sqlPerRequest" : 4.0,
+    "jdbcCallsPerRequest" : 18.0,
+    "dbStatementsPerRequest" : 4.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "f1de44ddfd54a1cec47a0c9c4959b135cabc1ebb0e51103ab516c2a1b51424bf",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 31.6,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 31.4,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 38.5,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 99.8,
+      "JDBC 합" : 132.9,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 6.4,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.6,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 3.4,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.4,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.2,
+      "toMs" : 215.8,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.5,
+      "toMs" : 1.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.6,
+      "toMs" : 33.0,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.1,
+      "toMs" : 33.1,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.4,
+      "toMs" : 111.1,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 111.2,
+      "toMs" : 111.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 111.3,
+      "toMs" : 111.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 111.3,
+      "toMs" : 111.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 111.3,
+      "toMs" : 111.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 111.3,
+      "toMs" : 111.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 111.3,
+      "toMs" : 111.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 111.3,
+      "toMs" : 111.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 111.3,
+      "toMs" : 142.8,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 142.9,
+      "toMs" : 142.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 143.9,
+      "toMs" : 144.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 144.0,
+      "toMs" : 175.6,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 176.2,
+      "toMs" : 176.2,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 176.5,
+      "toMs" : 176.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 176.5,
+      "toMs" : 215.6,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 215.6,
+      "toMs" : 215.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "빈 시간 0개",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 0.0,
+    "googleWaitP50Ms" : 0.0,
+    "googleWaitP95Ms" : 0.0,
+    "n" : 40,
+    "meanMs" : 34.5,
+    "p50Ms" : 34.4,
+    "p95Ms" : 35.8,
+    "minMs" : 33.7,
+    "maxMs" : 37.9,
+    "sqlPerRequest" : 1.0,
+    "jdbcCallsPerRequest" : 3.0,
+    "dbStatementsPerRequest" : 1.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 0.0,
+      "JDBC 합" : 31.4,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 3.1,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.4,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 0.8,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.0,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.3,
+      "toMs" : 33.4,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.6,
+      "toMs" : 1.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.7,
+      "toMs" : 33.0,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.2,
+      "toMs" : 33.2,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "빈 시간 3개",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 322.6,
+    "googleWaitP50Ms" : 282.3,
+    "googleWaitP95Ms" : 498.9,
+    "n" : 40,
+    "meanMs" : 669.0,
+    "p50Ms" : 627.9,
+    "p95Ms" : 846.2,
+    "minMs" : 476.4,
+    "maxMs" : 1118.3,
+    "sqlPerRequest" : 10.0,
+    "jdbcCallsPerRequest" : 48.0,
+    "dbStatementsPerRequest" : 10.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "fee400b97e947276d5a9ca03cb2ee8ed0012f4f3eb16a705e6d9f64e7ba96050",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 94.9,
+      "호출기록 INSERT (커밋 등)" : 0.1,
+      "카탈로그 조회 (문장)" : 94.1,
+      "카탈로그 조회 (커밋 등)" : 0.1,
+      "개인화 SQL (문장)" : 115.3,
+      "개인화 SQL (커밋 등)" : 0.1,
+      "Google 근처 검색 대기" : 322.6,
+      "JDBC 합" : 335.8,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 10.6,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.2,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 7.5,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.9,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.4,
+      "toMs" : 630.5,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.6,
+      "toMs" : 1.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.7,
+      "toMs" : 33.0,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.1,
+      "toMs" : 33.2,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.4,
+      "toMs" : 88.6,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 88.8,
+      "toMs" : 88.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 88.8,
+      "toMs" : 88.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 88.8,
+      "toMs" : 88.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 88.8,
+      "toMs" : 88.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 88.8,
+      "toMs" : 88.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 88.8,
+      "toMs" : 88.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 88.8,
+      "toMs" : 88.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 88.8,
+      "toMs" : 120.4,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 120.5,
+      "toMs" : 120.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 121.5,
+      "toMs" : 121.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 121.6,
+      "toMs" : 152.7,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 153.1,
+      "toMs" : 153.1,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 153.3,
+      "toMs" : 153.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 153.3,
+      "toMs" : 191.4,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 191.4,
+      "toMs" : 191.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 191.8,
+      "toMs" : 360.1,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 360.2,
+      "toMs" : 360.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 360.3,
+      "toMs" : 360.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 360.3,
+      "toMs" : 360.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 360.3,
+      "toMs" : 360.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 360.3,
+      "toMs" : 360.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 360.3,
+      "toMs" : 360.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 360.3,
+      "toMs" : 360.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 360.3,
+      "toMs" : 392.1,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 392.1,
+      "toMs" : 392.1,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 393.2,
+      "toMs" : 393.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 393.3,
+      "toMs" : 424.6,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 425.0,
+      "toMs" : 425.0,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 425.3,
+      "toMs" : 425.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 425.3,
+      "toMs" : 463.4,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 463.5,
+      "toMs" : 463.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 463.8,
+      "toMs" : 526.6,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 526.8,
+      "toMs" : 526.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 526.8,
+      "toMs" : 526.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 526.8,
+      "toMs" : 526.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 526.8,
+      "toMs" : 526.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 526.8,
+      "toMs" : 526.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 526.8,
+      "toMs" : 526.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 526.8,
+      "toMs" : 526.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 526.9,
+      "toMs" : 558.6,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 558.6,
+      "toMs" : 558.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 559.6,
+      "toMs" : 559.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 559.7,
+      "toMs" : 591.0,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 591.5,
+      "toMs" : 591.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 591.7,
+      "toMs" : 591.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 591.7,
+      "toMs" : 630.3,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 630.3,
+      "toMs" : 630.3,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "신호 10",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 100.4,
+    "googleWaitP50Ms" : 93.9,
+    "googleWaitP95Ms" : 223.8,
+    "n" : 40,
+    "meanMs" : 233.4,
+    "p50Ms" : 226.9,
+    "p95Ms" : 358.2,
+    "minMs" : 154.4,
+    "maxMs" : 409.7,
+    "sqlPerRequest" : 4.0,
+    "jdbcCallsPerRequest" : 18.0,
+    "dbStatementsPerRequest" : 4.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "6e95200297ea43ba44e3615d4fb9dfb3702454dfb27171858d3ba4f0ca945146",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.3,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 31.6,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 31.3,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 33.7,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 100.4,
+      "JDBC 합" : 128.0,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 5.1,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.2,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.5,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.4,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 227.7,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 32.5,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.6,
+      "toMs" : 32.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.8,
+      "toMs" : 130.5,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 130.6,
+      "toMs" : 130.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 130.6,
+      "toMs" : 130.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 130.6,
+      "toMs" : 130.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 130.7,
+      "toMs" : 130.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 130.7,
+      "toMs" : 130.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 130.7,
+      "toMs" : 130.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 130.7,
+      "toMs" : 130.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 130.7,
+      "toMs" : 162.2,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 162.2,
+      "toMs" : 162.3,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 162.9,
+      "toMs" : 162.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 163.0,
+      "toMs" : 194.0,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 194.1,
+      "toMs" : 194.1,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 194.3,
+      "toMs" : 194.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 194.3,
+      "toMs" : 227.6,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 227.6,
+      "toMs" : 227.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "신호 1,000",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 92.9,
+    "googleWaitP50Ms" : 74.4,
+    "googleWaitP95Ms" : 248.2,
+    "n" : 40,
+    "meanMs" : 279.1,
+    "p50Ms" : 261.5,
+    "p95Ms" : 434.9,
+    "minMs" : 202.2,
+    "maxMs" : 604.6,
+    "sqlPerRequest" : 4.0,
+    "jdbcCallsPerRequest" : 18.0,
+    "dbStatementsPerRequest" : 4.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "22eaf83d6fc90bf43f5c9b5cd728446b1a877e75bf2eb5f9b34fcaf96c8e59e9",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 31.6,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 31.3,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 87.1,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 92.9,
+      "JDBC 합" : 181.5,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.7,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.1,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.4,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.1,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 261.0,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 32.7,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.9,
+      "toMs" : 32.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.4,
+      "toMs" : 107.7,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 107.8,
+      "toMs" : 107.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 107.8,
+      "toMs" : 107.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 107.9,
+      "toMs" : 107.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 107.9,
+      "toMs" : 107.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 107.9,
+      "toMs" : 107.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 107.9,
+      "toMs" : 107.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 107.9,
+      "toMs" : 107.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 107.9,
+      "toMs" : 139.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 139.5,
+      "toMs" : 139.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 140.3,
+      "toMs" : 140.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 140.3,
+      "toMs" : 171.7,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 172.0,
+      "toMs" : 172.0,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 172.5,
+      "toMs" : 172.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 172.5,
+      "toMs" : 260.8,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 260.8,
+      "toMs" : 260.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "신호 없음(폴백)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 105.5,
+    "googleWaitP50Ms" : 83.1,
+    "googleWaitP95Ms" : 197.9,
+    "n" : 40,
+    "meanMs" : 237.8,
+    "p50Ms" : 214.6,
+    "p95Ms" : 328.8,
+    "minMs" : 148.3,
+    "maxMs" : 718.4,
+    "sqlPerRequest" : 4.0,
+    "jdbcCallsPerRequest" : 18.0,
+    "dbStatementsPerRequest" : 4.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "572bf42cb2be6b7d728a7e84321040dcd301c40e170866c88331e09e439a4740",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.3,
+      "빈 시간 일정 조회 (커밋 등)" : 0.8,
+      "호출기록 INSERT (문장)" : 31.6,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 31.3,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 33.0,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 105.5,
+      "JDBC 합" : 128.1,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.2,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.1,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.0,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.1,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 214.5,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 32.7,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.8,
+      "toMs" : 32.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.0,
+      "toMs" : 116.6,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 116.6,
+      "toMs" : 116.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 116.7,
+      "toMs" : 116.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 116.7,
+      "toMs" : 116.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 116.7,
+      "toMs" : 116.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 116.7,
+      "toMs" : 116.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 116.7,
+      "toMs" : 116.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 116.7,
+      "toMs" : 116.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 116.7,
+      "toMs" : 148.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 148.5,
+      "toMs" : 148.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 149.4,
+      "toMs" : 149.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 149.4,
+      "toMs" : 180.8,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 181.0,
+      "toMs" : 181.0,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 181.2,
+      "toMs" : 181.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 181.2,
+      "toMs" : 214.4,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 214.4,
+      "toMs" : 214.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "DB 지연 60ms",
+    "dbLatencyMs" : 60,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 99.2,
+    "googleWaitP50Ms" : 73.0,
+    "googleWaitP95Ms" : 259.4,
+    "n" : 40,
+    "meanMs" : 357.0,
+    "p50Ms" : 330.1,
+    "p95Ms" : 516.3,
+    "minMs" : 278.4,
+    "maxMs" : 647.5,
+    "sqlPerRequest" : 4.0,
+    "jdbcCallsPerRequest" : 18.0,
+    "dbStatementsPerRequest" : 4.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "f1de44ddfd54a1cec47a0c9c4959b135cabc1ebb0e51103ab516c2a1b51424bf",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 61.5,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 61.9,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 61.4,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 68.5,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 99.2,
+      "JDBC 합" : 253.5,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.4,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.1,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.1,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.2,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 327.5,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 62.8,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 62.9,
+      "toMs" : 62.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 63.2,
+      "toMs" : 134.8,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 134.9,
+      "toMs" : 134.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 134.9,
+      "toMs" : 134.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 134.9,
+      "toMs" : 134.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 134.9,
+      "toMs" : 134.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 134.9,
+      "toMs" : 134.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 134.9,
+      "toMs" : 134.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 134.9,
+      "toMs" : 134.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 134.9,
+      "toMs" : 196.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 196.5,
+      "toMs" : 196.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 197.2,
+      "toMs" : 197.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 197.3,
+      "toMs" : 258.6,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 258.8,
+      "toMs" : 258.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 259.0,
+      "toMs" : 259.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 259.0,
+      "toMs" : 327.4,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 327.4,
+      "toMs" : 327.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "Google 느림(분포 ×3)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 3.0,
+    "googleWaitMeanMs" : 358.6,
+    "googleWaitP50Ms" : 339.9,
+    "googleWaitP95Ms" : 611.7,
+    "n" : 40,
+    "meanMs" : 503.0,
+    "p50Ms" : 476.7,
+    "p95Ms" : 779.6,
+    "minMs" : 176.8,
+    "maxMs" : 1354.1,
+    "sqlPerRequest" : 4.0,
+    "jdbcCallsPerRequest" : 18.0,
+    "dbStatementsPerRequest" : 4.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "f1de44ddfd54a1cec47a0c9c4959b135cabc1ebb0e51103ab516c2a1b51424bf",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.4,
+      "빈 시간 일정 조회 (커밋 등)" : 7.1,
+      "호출기록 INSERT (문장)" : 31.6,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 31.4,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 38.6,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 358.6,
+      "JDBC 합" : 140.1,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.3,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.0,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.2,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.1,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 483.7,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 32.6,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.7,
+      "toMs" : 32.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.9,
+      "toMs" : 380.7,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 380.8,
+      "toMs" : 380.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 380.9,
+      "toMs" : 380.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 380.9,
+      "toMs" : 380.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 380.9,
+      "toMs" : 380.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 380.9,
+      "toMs" : 380.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 380.9,
+      "toMs" : 380.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 380.9,
+      "toMs" : 380.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 380.9,
+      "toMs" : 412.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 412.5,
+      "toMs" : 412.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 413.2,
+      "toMs" : 413.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 413.2,
+      "toMs" : 444.7,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 444.9,
+      "toMs" : 444.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 445.1,
+      "toMs" : 445.1,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 445.1,
+      "toMs" : 483.5,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 483.5,
+      "toMs" : 483.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "대안 장소(신호 100)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 106.9,
+    "googleWaitP50Ms" : 79.0,
+    "googleWaitP95Ms" : 278.4,
+    "n" : 40,
+    "meanMs" : 435.0,
+    "p50Ms" : 407.7,
+    "p95Ms" : 605.2,
+    "minMs" : 365.0,
+    "maxMs" : 723.1,
+    "sqlPerRequest" : 6.0,
+    "jdbcCallsPerRequest" : 34.0,
+    "dbStatementsPerRequest" : 6.0,
+    "dbCommitsPerRequest" : 2.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "bed7877071f7c6cbfb6f32b78c37533953a4d6d7934b4b404fd68e3dcdd1ac34",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "사용자 조회 (문장)" : 62.2,
+      "사용자 조회 (커밋 등)" : 31.3,
+      "대상 장소 조회(권한 포함) (문장)" : 62.2,
+      "대상 장소 조회(권한 포함) (커밋 등)" : 31.3,
+      "호출기록 INSERT (문장)" : 31.7,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 31.4,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "여행 장소 조회 (문장)" : 31.3,
+      "여행 장소 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 38.5,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 106.9,
+      "JDBC 합" : 320.0,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 8.1,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.9,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 5.1,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.1,
+      "JDBC: 서비스 전" : 93.5
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 1.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 1.1,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 1.1,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 63.5,
+      "what" : "사용자 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 63.8,
+      "toMs" : 94.7,
+      "what" : "conn:commit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 94.8,
+      "toMs" : 94.8,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 94.9,
+      "toMs" : 94.9,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 94.9,
+      "toMs" : 94.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.0,
+      "toMs" : 405.8,
+      "what" : "service:findAlternatives",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.2,
+      "toMs" : 95.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.2,
+      "toMs" : 95.2,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.3,
+      "toMs" : 95.3,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 97.1,
+      "toMs" : 159.5,
+      "what" : "대상 장소 조회(권한 포함)",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 160.1,
+      "toMs" : 191.5,
+      "what" : "conn:commit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 191.5,
+      "toMs" : 191.5,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 191.6,
+      "toMs" : 191.6,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 191.7,
+      "toMs" : 191.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 191.8,
+      "toMs" : 269.7,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 269.8,
+      "toMs" : 269.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 269.8,
+      "toMs" : 269.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 269.9,
+      "toMs" : 269.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 269.9,
+      "toMs" : 269.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 269.9,
+      "toMs" : 269.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 269.9,
+      "toMs" : 269.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 269.9,
+      "toMs" : 269.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 269.9,
+      "toMs" : 301.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 301.5,
+      "toMs" : 301.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 302.3,
+      "toMs" : 302.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 302.4,
+      "toMs" : 333.7,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 334.0,
+      "toMs" : 334.0,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 334.4,
+      "toMs" : 334.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 334.4,
+      "toMs" : 365.6,
+      "what" : "여행 장소 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 365.8,
+      "toMs" : 365.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 366.1,
+      "toMs" : 366.1,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 366.1,
+      "toMs" : 405.4,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 405.4,
+      "toMs" : 405.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "대안 장소(신호 1,000)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 85.5,
+    "googleWaitP50Ms" : 76.6,
+    "googleWaitP95Ms" : 170.9,
+    "n" : 40,
+    "meanMs" : 431.9,
+    "p50Ms" : 422.7,
+    "p95Ms" : 514.3,
+    "minMs" : 361.3,
+    "maxMs" : 576.3,
+    "sqlPerRequest" : 6.0,
+    "jdbcCallsPerRequest" : 34.0,
+    "dbStatementsPerRequest" : 6.0,
+    "dbCommitsPerRequest" : 2.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "a1d2aac9a8b2657d46bd1e199adfcdd7fa4f29d3ff454c86dcc47fe451ac83bc",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "사용자 조회 (문장)" : 31.5,
+      "사용자 조회 (커밋 등)" : 31.2,
+      "대상 장소 조회(권한 포함) (문장)" : 62.2,
+      "대상 장소 조회(권한 포함) (커밋 등)" : 31.4,
+      "호출기록 INSERT (문장)" : 31.7,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 31.4,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "여행 장소 조회 (문장)" : 31.3,
+      "여행 장소 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 87.9,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 85.5,
+      "JDBC 합" : 338.6,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 7.7,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.9,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 4.8,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.1,
+      "JDBC: 서비스 전" : 62.7
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.1,
+      "toMs" : 1.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.2,
+      "toMs" : 1.2,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.4,
+      "toMs" : 33.0,
+      "what" : "사용자 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 33.3,
+      "toMs" : 64.3,
+      "what" : "conn:commit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 64.3,
+      "toMs" : 64.3,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 64.4,
+      "toMs" : 64.4,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 64.5,
+      "toMs" : 64.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 64.5,
+      "toMs" : 423.2,
+      "what" : "service:findAlternatives",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 64.6,
+      "toMs" : 64.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 64.7,
+      "toMs" : 64.7,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 64.7,
+      "toMs" : 64.7,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 66.3,
+      "toMs" : 128.7,
+      "what" : "대상 장소 조회(권한 포함)",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 129.4,
+      "toMs" : 160.6,
+      "what" : "conn:commit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 160.7,
+      "toMs" : 160.7,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 160.8,
+      "toMs" : 160.8,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 160.9,
+      "toMs" : 160.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 161.0,
+      "toMs" : 238.1,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 238.1,
+      "toMs" : 238.1,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 238.2,
+      "toMs" : 238.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 238.2,
+      "toMs" : 238.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 238.2,
+      "toMs" : 238.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 238.2,
+      "toMs" : 238.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 238.2,
+      "toMs" : 238.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 238.2,
+      "toMs" : 238.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 238.2,
+      "toMs" : 269.6,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 269.6,
+      "toMs" : 269.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 270.4,
+      "toMs" : 270.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 270.4,
+      "toMs" : 301.7,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 301.9,
+      "toMs" : 301.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 302.2,
+      "toMs" : 302.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 302.2,
+      "toMs" : 333.5,
+      "what" : "여행 장소 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 333.8,
+      "toMs" : 333.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 334.0,
+      "toMs" : 334.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 334.0,
+      "toMs" : 422.9,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 422.9,
+      "toMs" : 422.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "대안 장소 DB 지연 60ms",
+    "dbLatencyMs" : 60,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 103.0,
+    "googleWaitP50Ms" : 82.4,
+    "googleWaitP95Ms" : 235.0,
+    "n" : 40,
+    "meanMs" : 609.5,
+    "p50Ms" : 589.2,
+    "p95Ms" : 741.1,
+    "minMs" : 518.6,
+    "maxMs" : 854.2,
+    "sqlPerRequest" : 6.0,
+    "jdbcCallsPerRequest" : 34.0,
+    "dbStatementsPerRequest" : 6.0,
+    "dbCommitsPerRequest" : 2.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "bed7877071f7c6cbfb6f32b78c37533953a4d6d7934b4b404fd68e3dcdd1ac34",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "사용자 조회 (문장)" : 61.5,
+      "사용자 조회 (커밋 등)" : 61.3,
+      "대상 장소 조회(권한 포함) (문장)" : 61.6,
+      "대상 장소 조회(권한 포함) (커밋 등)" : 61.4,
+      "호출기록 INSERT (문장)" : 61.7,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 61.5,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "여행 장소 조회 (문장)" : 61.5,
+      "여행 장소 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 68.5,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 103.0,
+      "JDBC 합" : 499.1,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 7.4,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.8,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 4.6,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.0,
+      "JDBC: 서비스 전" : 122.9
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.0,
+      "toMs" : 1.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.0,
+      "toMs" : 1.0,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 1.1,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 62.7,
+      "what" : "사용자 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 63.0,
+      "toMs" : 124.3,
+      "what" : "conn:commit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 124.3,
+      "toMs" : 124.3,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 124.4,
+      "toMs" : 124.4,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 124.4,
+      "toMs" : 124.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 124.5,
+      "toMs" : 591.6,
+      "what" : "service:findAlternatives",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 124.6,
+      "toMs" : 124.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 124.6,
+      "toMs" : 124.6,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 124.7,
+      "toMs" : 124.7,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 125.7,
+      "toMs" : 187.4,
+      "what" : "대상 장소 조회(권한 포함)",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 187.9,
+      "toMs" : 249.3,
+      "what" : "conn:commit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 249.3,
+      "toMs" : 249.3,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 249.4,
+      "toMs" : 249.4,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 249.5,
+      "toMs" : 249.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 249.6,
+      "toMs" : 336.1,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 336.2,
+      "toMs" : 336.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 336.2,
+      "toMs" : 336.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 336.2,
+      "toMs" : 336.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 336.2,
+      "toMs" : 336.2,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 336.3,
+      "toMs" : 336.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 336.3,
+      "toMs" : 336.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 336.3,
+      "toMs" : 336.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 336.3,
+      "toMs" : 397.9,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 397.9,
+      "toMs" : 397.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 398.7,
+      "toMs" : 398.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 398.8,
+      "toMs" : 460.5,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 460.7,
+      "toMs" : 460.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 461.0,
+      "toMs" : 461.1,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 461.1,
+      "toMs" : 522.3,
+      "what" : "여행 장소 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.6,
+      "toMs" : 522.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.7,
+      "toMs" : 522.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.8,
+      "toMs" : 591.4,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 591.4,
+      "toMs" : 591.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "대안 장소 Google 느림(분포 ×3)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 3.0,
+    "googleWaitMeanMs" : 340.2,
+    "googleWaitP50Ms" : 237.9,
+    "googleWaitP95Ms" : 882.7,
+    "n" : 40,
+    "meanMs" : 673.8,
+    "p50Ms" : 565.4,
+    "p95Ms" : 1239.9,
+    "minMs" : 409.5,
+    "maxMs" : 1812.9,
+    "sqlPerRequest" : 6.0,
+    "jdbcCallsPerRequest" : 34.0,
+    "dbStatementsPerRequest" : 6.0,
+    "dbCommitsPerRequest" : 2.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "bed7877071f7c6cbfb6f32b78c37533953a4d6d7934b4b404fd68e3dcdd1ac34",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "사용자 조회 (문장)" : 62.1,
+      "사용자 조회 (커밋 등)" : 31.2,
+      "대상 장소 조회(권한 포함) (문장)" : 62.2,
+      "대상 장소 조회(권한 포함) (커밋 등)" : 38.5,
+      "호출기록 INSERT (문장)" : 31.6,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 31.4,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "여행 장소 조회 (문장)" : 31.3,
+      "여행 장소 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 38.5,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 340.2,
+      "JDBC 합" : 326.8,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 6.8,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.6,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 4.2,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.0,
+      "JDBC: 서비스 전" : 93.3
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 1.3,
+      "toMs" : 1.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 1.3,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.3,
+      "toMs" : 1.3,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.6,
+      "toMs" : 63.8,
+      "what" : "사용자 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 64.0,
+      "toMs" : 95.4,
+      "what" : "conn:commit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.4,
+      "toMs" : 95.4,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.5,
+      "toMs" : 95.5,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.5,
+      "toMs" : 95.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.6,
+      "toMs" : 567.5,
+      "what" : "service:findAlternatives",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.7,
+      "toMs" : 95.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.7,
+      "toMs" : 95.7,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.7,
+      "toMs" : 95.7,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 97.0,
+      "toMs" : 159.1,
+      "what" : "대상 장소 조회(권한 포함)",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 159.6,
+      "toMs" : 191.0,
+      "what" : "conn:commit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 191.0,
+      "toMs" : 191.0,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 191.0,
+      "toMs" : 191.0,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 191.1,
+      "toMs" : 191.1,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 191.2,
+      "toMs" : 431.2,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 431.3,
+      "toMs" : 431.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 431.3,
+      "toMs" : 431.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 431.4,
+      "toMs" : 431.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 431.4,
+      "toMs" : 431.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 431.4,
+      "toMs" : 431.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 431.4,
+      "toMs" : 431.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 431.4,
+      "toMs" : 431.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 431.4,
+      "toMs" : 463.0,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 463.1,
+      "toMs" : 463.1,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 463.8,
+      "toMs" : 463.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 463.8,
+      "toMs" : 495.2,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 495.4,
+      "toMs" : 495.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 495.8,
+      "toMs" : 495.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 495.8,
+      "toMs" : 527.1,
+      "what" : "여행 장소 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 527.4,
+      "toMs" : 527.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 527.6,
+      "toMs" : 527.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 527.7,
+      "toMs" : 567.3,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 567.3,
+      "toMs" : 567.3,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "카탈로그 4만: 기준",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 106.7,
+    "googleWaitP50Ms" : 77.3,
+    "googleWaitP95Ms" : 224.8,
+    "n" : 40,
+    "meanMs" : 243.5,
+    "p50Ms" : 213.4,
+    "p95Ms" : 361.5,
+    "minMs" : 157.7,
+    "maxMs" : 472.2,
+    "sqlPerRequest" : 4.0,
+    "jdbcCallsPerRequest" : 18.0,
+    "dbStatementsPerRequest" : 4.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "f1de44ddfd54a1cec47a0c9c4959b135cabc1ebb0e51103ab516c2a1b51424bf",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.3,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 31.6,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 31.5,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 38.2,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 106.7,
+      "JDBC 합" : 132.7,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 4.1,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.0,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 2.1,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.0,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 0.9,
+      "toMs" : 211.3,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 1.1,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 32.4,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.5,
+      "toMs" : 32.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.7,
+      "toMs" : 108.9,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 109.0,
+      "toMs" : 109.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 109.0,
+      "toMs" : 109.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 109.0,
+      "toMs" : 109.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 109.0,
+      "toMs" : 109.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 109.0,
+      "toMs" : 109.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 109.0,
+      "toMs" : 109.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 109.0,
+      "toMs" : 109.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 109.0,
+      "toMs" : 140.5,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 140.5,
+      "toMs" : 140.5,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 141.1,
+      "toMs" : 141.1,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 141.2,
+      "toMs" : 172.5,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 172.8,
+      "toMs" : 172.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 172.9,
+      "toMs" : 172.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 172.9,
+      "toMs" : 211.2,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 211.2,
+      "toMs" : 211.2,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "카탈로그 4만: 빈 시간 3개",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 325.1,
+    "googleWaitP50Ms" : 284.6,
+    "googleWaitP95Ms" : 634.1,
+    "n" : 40,
+    "meanMs" : 667.5,
+    "p50Ms" : 626.0,
+    "p95Ms" : 980.7,
+    "minMs" : 471.0,
+    "maxMs" : 1221.7,
+    "sqlPerRequest" : 10.0,
+    "jdbcCallsPerRequest" : 48.0,
+    "dbStatementsPerRequest" : 10.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "fee400b97e947276d5a9ca03cb2ee8ed0012f4f3eb16a705e6d9f64e7ba96050",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.3,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 94.8,
+      "호출기록 INSERT (커밋 등)" : 0.1,
+      "카탈로그 조회 (문장)" : 94.0,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 114.8,
+      "개인화 SQL (커밋 등)" : 0.1,
+      "Google 근처 검색 대기" : 325.1,
+      "JDBC 합" : 335.1,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 7.2,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 0.9,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 4.9,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 1.4,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 0.8,
+      "toMs" : 624.4,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.0,
+      "toMs" : 1.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 32.2,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.2,
+      "toMs" : 32.3,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.4,
+      "toMs" : 161.8,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 161.8,
+      "toMs" : 161.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 161.9,
+      "toMs" : 161.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 161.9,
+      "toMs" : 161.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 161.9,
+      "toMs" : 161.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 161.9,
+      "toMs" : 161.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 161.9,
+      "toMs" : 161.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 161.9,
+      "toMs" : 161.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 161.9,
+      "toMs" : 193.9,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 193.9,
+      "toMs" : 193.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 194.5,
+      "toMs" : 194.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 194.6,
+      "toMs" : 225.9,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 226.1,
+      "toMs" : 226.1,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 226.3,
+      "toMs" : 226.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 226.3,
+      "toMs" : 264.3,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 264.3,
+      "toMs" : 264.3,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 264.5,
+      "toMs" : 370.4,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 370.5,
+      "toMs" : 370.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 370.5,
+      "toMs" : 370.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 370.5,
+      "toMs" : 370.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 370.5,
+      "toMs" : 370.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 370.5,
+      "toMs" : 370.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 370.5,
+      "toMs" : 370.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 370.5,
+      "toMs" : 370.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 370.5,
+      "toMs" : 402.1,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 402.2,
+      "toMs" : 402.2,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 403.1,
+      "toMs" : 403.1,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 403.2,
+      "toMs" : 434.4,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 434.6,
+      "toMs" : 434.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 434.8,
+      "toMs" : 434.8,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 434.8,
+      "toMs" : 472.7,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 472.7,
+      "toMs" : 472.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 472.9,
+      "toMs" : 522.2,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.3,
+      "toMs" : 522.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.3,
+      "toMs" : 522.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.3,
+      "toMs" : 522.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.3,
+      "toMs" : 522.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.3,
+      "toMs" : 522.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.3,
+      "toMs" : 522.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.3,
+      "toMs" : 522.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 522.3,
+      "toMs" : 553.7,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 553.7,
+      "toMs" : 553.7,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 554.4,
+      "toMs" : 554.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 554.4,
+      "toMs" : 585.6,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 585.8,
+      "toMs" : 585.8,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 586.0,
+      "toMs" : 586.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 586.0,
+      "toMs" : 624.3,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 624.3,
+      "toMs" : 624.3,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "카탈로그 4만: 신호 1,000(최근 장소)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 112.5,
+    "googleWaitP50Ms" : 84.9,
+    "googleWaitP95Ms" : 286.3,
+    "n" : 40,
+    "meanMs" : 301.9,
+    "p50Ms" : 274.5,
+    "p95Ms" : 475.8,
+    "minMs" : 214.3,
+    "maxMs" : 547.4,
+    "sqlPerRequest" : 4.0,
+    "jdbcCallsPerRequest" : 18.0,
+    "dbStatementsPerRequest" : 4.0,
+    "dbCommitsPerRequest" : 0.0,
+    "samplesWithDbDuringGoogle" : 0,
+    "distinctBodies" : 1,
+    "bodySha256" : "187d6aacd814adc5c5c059562c92993f7036630c2d24ac13a1334458ecc53f54",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "빈 시간 일정 조회 (문장)" : 31.3,
+      "빈 시간 일정 조회 (커밋 등)" : 0.0,
+      "호출기록 INSERT (문장)" : 31.5,
+      "호출기록 INSERT (커밋 등)" : 0.0,
+      "카탈로그 조회 (문장)" : 31.3,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 91.6,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 112.5,
+      "JDBC 합" : 185.7,
+      "나머지(앱: 필터·인증·계산·직렬화)" : 3.7,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 0.9,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : 1.9,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 0.9,
+      "JDBC: 서비스 전" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 0.8,
+      "toMs" : 274.1,
+      "what" : "service:findGaps",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.0,
+      "toMs" : 1.0,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 32.1,
+      "what" : "빈 시간 일정 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.2,
+      "toMs" : 32.2,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 32.4,
+      "toMs" : 117.3,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 117.4,
+      "toMs" : 117.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 117.4,
+      "toMs" : 117.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 117.4,
+      "toMs" : 117.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 117.4,
+      "toMs" : 117.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 117.4,
+      "toMs" : 117.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 117.4,
+      "toMs" : 117.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 117.4,
+      "toMs" : 117.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 117.4,
+      "toMs" : 149.1,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 149.1,
+      "toMs" : 149.2,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 149.9,
+      "toMs" : 149.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 149.9,
+      "toMs" : 181.4,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 181.6,
+      "toMs" : 181.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 181.7,
+      "toMs" : 181.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 181.8,
+      "toMs" : 273.9,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 273.9,
+      "toMs" : 273.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  }, {
+    "scenario" : "카탈로그 4만: 대안 장소(신호 100, 최근 장소)",
+    "dbLatencyMs" : 30,
+    "googleScale" : 1.0,
+    "googleWaitMeanMs" : 90.2,
+    "googleWaitP50Ms" : 77.8,
+    "googleWaitP95Ms" : 179.0,
+    "n" : 40,
+    "meanMs" : 415.5,
+    "p50Ms" : 403.0,
+    "p95Ms" : 505.2,
+    "minMs" : 338.6,
+    "maxMs" : 541.7,
+    "sqlPerRequest" : 6.0,
+    "jdbcCallsPerRequest" : 34.4,
+    "dbStatementsPerRequest" : 6.1,
+    "dbCommitsPerRequest" : 2.1,
+    "samplesWithDbDuringGoogle" : 1,
+    "distinctBodies" : 1,
+    "bodySha256" : "98273ce96705a445b2c79ba8b1c9c66846606d23b452c14b205cbe66fb8a54cb",
+    "stepsMeanMs" : {
+      "연결(첫 문장 전) (커밋 등)" : 0.0,
+      "사용자 조회 (문장)" : 62.0,
+      "사용자 조회 (커밋 등)" : 31.9,
+      "대상 장소 조회(권한 포함) (문장)" : 62.1,
+      "대상 장소 조회(권한 포함) (커밋 등)" : 30.4,
+      "호출기록 INSERT (문장)" : 31.6,
+      "호출기록 INSERT (커밋 등)" : 0.8,
+      "카탈로그 조회 (문장)" : 31.3,
+      "카탈로그 조회 (커밋 등)" : 0.0,
+      "여행 장소 조회 (문장)" : 31.3,
+      "여행 장소 조회 (커밋 등)" : 0.0,
+      "개인화 SQL (문장)" : 38.2,
+      "개인화 SQL (커밋 등)" : 0.0,
+      "Google 근처 검색 대기" : 90.2,
+      "JDBC 합" : 326.1,
+      "나머지(앱: 필터·인증·계산·직렬화)" : -0.8,
+      "앱: 서비스 전(필터·인증·컨트롤러, JDBC 뺌)" : 1.5,
+      "앱: 서비스 안 계산(필터링·점수·정렬, JDBC·Google 뺌)" : -2.3,
+      "앱: 서비스 뒤(응답 변환·직렬화, JDBC 뺌)" : 0.1,
+      "JDBC: 서비스 전" : 93.1,
+      "기타:insert into server_metric_snapshots (db_ (문장)" : 1.6,
+      "기타:insert into server_metric_snapshots (db_ (커밋 등)" : 1.6,
+      "기타:select pj1_0.id,pj1_0.analysis_finished_ (문장)" : 1.6,
+      "기타:select trj1_0.id,trj1_0.all_places,trj1_ (문장)" : 0.8,
+      "기타:update trip_drafts td1_0 set status='fai (문장)" : 0.8,
+      "기타:update trip_drafts td1_0 set status='fai (커밋 등)" : 0.0
+    },
+    "typicalTimeline" : [ {
+      "fromMs" : 0.9,
+      "toMs" : 0.9,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 0.9,
+      "toMs" : 0.9,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 0.9,
+      "toMs" : 0.9,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 1.1,
+      "toMs" : 63.0,
+      "what" : "사용자 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 63.2,
+      "toMs" : 94.2,
+      "what" : "conn:commit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 94.3,
+      "toMs" : 94.3,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 94.3,
+      "toMs" : 94.3,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 94.3,
+      "toMs" : 94.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 94.4,
+      "toMs" : 402.4,
+      "what" : "service:findAlternatives",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 94.5,
+      "toMs" : 94.5,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 94.5,
+      "toMs" : 94.5,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 94.5,
+      "toMs" : 94.6,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 95.8,
+      "toMs" : 157.8,
+      "what" : "대상 장소 조회(권한 포함)",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 158.3,
+      "toMs" : 189.5,
+      "what" : "conn:commit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 189.5,
+      "toMs" : 189.5,
+      "what" : "conn:setAutoCommit",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 189.5,
+      "toMs" : 189.5,
+      "what" : "conn:setReadOnly",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 189.6,
+      "toMs" : 189.6,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 189.7,
+      "toMs" : 267.2,
+      "what" : "Google 근처 검색",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 267.3,
+      "toMs" : 267.3,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 267.4,
+      "toMs" : 267.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 267.4,
+      "toMs" : 267.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 267.4,
+      "toMs" : 267.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 267.4,
+      "toMs" : 267.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 267.4,
+      "toMs" : 267.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 267.4,
+      "toMs" : 267.4,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 267.4,
+      "toMs" : 298.9,
+      "what" : "호출기록 INSERT",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 298.9,
+      "toMs" : 298.9,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 299.7,
+      "toMs" : 299.7,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 299.7,
+      "toMs" : 331.1,
+      "what" : "카탈로그 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 331.3,
+      "toMs" : 331.3,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 331.6,
+      "toMs" : 331.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 331.7,
+      "toMs" : 363.1,
+      "what" : "여행 장소 조회",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 363.3,
+      "toMs" : 363.4,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 363.6,
+      "toMs" : 363.6,
+      "what" : "borrow:getConnection",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 363.6,
+      "toMs" : 402.2,
+      "what" : "개인화 SQL",
+      "thread" : "Test worker"
+    }, {
+      "fromMs" : 402.2,
+      "toMs" : 402.2,
+      "what" : "conn:close",
+      "thread" : "Test worker"
+    } ]
+  } ],
+  "personalizationExplain" : {
+    "small-s100" : {
+      "medianMs" : 6.7,
+      "p95Ms" : 7.8,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Hash Join (actual rows=100 loops=1)\n          Hash Cond: (p.id = s.place_id)\n          ->  Seq Scan on places p (actual rows=4210 loops=1)\n                Filter: (embedding IS NOT NULL)\n          ->  Hash (actual rows=100 loops=1)\n                Buckets: 1024  Batches: 1  Memory Usage: 12kB\n                ->  Seq Scan on user_preference_signals s (actual rows=100 loops=1)\n                      Filter: (user_id = 3)\n                      Rows Removed by Filter: 4010\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=100 loops=20)\nPlanning Time: 0.120 ms\nExecution Time: 6.614 ms"
+    },
+    "small-s1000" : {
+      "medianMs" : 54.4,
+      "p95Ms" : 57.3,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Hash Join (actual rows=1000 loops=1)\n          Hash Cond: (p.id = s.place_id)\n          ->  Seq Scan on places p (actual rows=4210 loops=1)\n                Filter: (embedding IS NOT NULL)\n          ->  Hash (actual rows=1000 loops=1)\n                Buckets: 1024  Batches: 1  Memory Usage: 48kB\n                ->  Seq Scan on user_preference_signals s (actual rows=1000 loops=1)\n                      Filter: (user_id = 4)\n                      Rows Removed by Filter: 3110\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=1000 loops=20)\nPlanning Time: 0.175 ms\nExecution Time: 54.548 ms"
+    },
+    "large-s100" : {
+      "medianMs" : 6.5,
+      "p95Ms" : 7.9,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Nested Loop (actual rows=100 loops=1)\n          ->  Seq Scan on user_preference_signals s (actual rows=100 loops=1)\n                Filter: (user_id = 3)\n                Rows Removed by Filter: 5110\n          ->  Index Scan using places_pkey on places p (actual rows=1 loops=100)\n                Index Cond: (id = s.place_id)\n                Filter: (embedding IS NOT NULL)\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=100 loops=20)\nPlanning Time: 0.199 ms\nExecution Time: 6.936 ms"
+    },
+    "large-s1000" : {
+      "medianMs" : 60.7,
+      "p95Ms" : 65.5,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Hash Join (actual rows=1000 loops=1)\n          Hash Cond: (p.id = s.place_id)\n          ->  Seq Scan on places p (actual rows=41100 loops=1)\n                Filter: (embedding IS NOT NULL)\n          ->  Hash (actual rows=1000 loops=1)\n                Buckets: 1024  Batches: 1  Memory Usage: 48kB\n                ->  Seq Scan on user_preference_signals s (actual rows=1000 loops=1)\n                      Filter: (user_id = 4)\n                      Rows Removed by Filter: 4210\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=1000 loops=20)\nPlanning Time: 0.173 ms\nExecution Time: 56.277 ms"
+    },
+    "large-late100" : {
+      "medianMs" : 6.6,
+      "p95Ms" : 7.7,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Nested Loop (actual rows=100 loops=1)\n          ->  Seq Scan on user_preference_signals s (actual rows=100 loops=1)\n                Filter: (user_id = 6)\n                Rows Removed by Filter: 5110\n          ->  Index Scan using places_pkey on places p (actual rows=1 loops=100)\n                Index Cond: (id = s.place_id)\n                Filter: (embedding IS NOT NULL)\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=100 loops=20)\nPlanning Time: 0.115 ms\nExecution Time: 6.219 ms"
+    },
+    "large-late1000" : {
+      "medianMs" : 60.1,
+      "p95Ms" : 65.8,
+      "plan" : "Sort (actual rows=100 loops=1)\n  Sort Key: c.id, ((sig.embedding <=> c.ev))\n  Sort Method: quicksort  Memory: 28kB\n  CTE c\n    ->  Index Scan using places_pkey on places (actual rows=20 loops=1)\n          Index Cond: (id = ANY ('{4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125,4126,4127,4128,4129,4130}'::bigint[]))\n          Filter: (embedding IS NOT NULL)\n  CTE sig\n    ->  Hash Join (actual rows=1000 loops=1)\n          Hash Cond: (p.id = s.place_id)\n          ->  Seq Scan on places p (actual rows=41100 loops=1)\n                Filter: (embedding IS NOT NULL)\n          ->  Hash (actual rows=1000 loops=1)\n                Buckets: 1024  Batches: 1  Memory Usage: 48kB\n                ->  Seq Scan on user_preference_signals s (actual rows=1000 loops=1)\n                      Filter: (user_id = 7)\n                      Rows Removed by Filter: 4210\n  ->  Nested Loop (actual rows=100 loops=1)\n        ->  CTE Scan on c (actual rows=20 loops=1)\n        ->  Limit (actual rows=5 loops=20)\n              ->  Sort (actual rows=5 loops=20)\n                    Sort Key: ((sig.embedding <=> c.ev))\n                    Sort Method: top-N heapsort  Memory: 25kB\n                    ->  CTE Scan on sig (actual rows=1000 loops=20)\nPlanning Time: 0.178 ms\nExecution Time: 57.542 ms"
+    }
+  }
+}
