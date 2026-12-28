@@ -1,0 +1,19 @@
+# 서버 메모리 아끼기 4단계(T59, #599). 3단계 compose(../../03-heavy-limits/reproduce/compose.yml)를 그대로 쓰고 이 파일로 몇 곳만 덮는다.
+#   docker compose -f ../../03-heavy-limits/reproduce/compose.yml -f compose.override.yml -p trova-memdiet-t59 ...
+# 조건(0.125 CPU·기동과 예열만 1 CPU, CPU 2개 노출, 상한 764m, java에만 THP 끔, 가짜 외부 API·가짜 분석 파이썬 110MiB 25초)은 3단계와 같다.
+# 덮는 것:
+# - 이미지 이름 t59(3단계 이미지와 섞이지 않게). 빌드 내용은 같다(0단계 Dockerfile).
+# - k6에 이 폴더를 /burst로 더 붙인다(burst.js). 3단계 폴더는 원래대로 /scripts(flow.js — 혼합 경우의 사용자 흐름).
+# - db에 이 폴더를 /seed4로 더 붙인다(seed_burst.sql — 같은 여행 공동 멤버).
+# 경로는 run_all.sh가 BURST_DIR(이 폴더의 절대 경로)로 준다. 상대 경로는 첫 compose 파일(3단계) 폴더 기준으로 풀리기 때문이다.
+# 실행은 run_all.sh가 한다(직접 up 하지 말 것). 포트는 3단계와 같은 127.0.0.1:19196·19197만 열므로 3단계 측정과 동시에 돌리지 않는다.
+name: trova-memdiet-t59
+services:
+  app:
+    image: trova-memdiet-t59-app
+  db:
+    volumes:
+      - ${BURST_DIR:?run_all.sh가 정한다}:/seed4:ro
+  k6:
+    volumes:
+      - ${BURST_DIR:?run_all.sh가 정한다}:/burst:ro

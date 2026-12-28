@@ -103,7 +103,7 @@ public class SharesController {
         // 결과의 장소를 모두 지운 영상은 대표 결과가 없으므로 새로 분석한다.
         if (!reanalyze) {
             Long existingJobId = VideoResults.latestJobIdByVideo(savedPlaceRepository.findByUserOrderByCreatedAtDescIdDesc(user))
-                    .get(url);
+                    .get(ShareUrl.videoKey(url));
             if (existingJobId != null) {
                 return ResponseEntity.ok(new ShareResponse(existingJobId, JobStatus.DONE.name(), true));
             }
@@ -120,7 +120,12 @@ public class SharesController {
         }
 
         dailyQuotaService.checkShare(user);
-        ProcessingJob job = processingJobRepository.save(new ProcessingJob(user, url, platform));
+        ProcessingJob newJob = new ProcessingJob(user, url, platform);
+        if (reanalyze) {
+            // "다시 분석하기"는 다른 사용자의 최근 결과도 재사용하지 않고 새로 분석한다(#601, ADR 0067).
+            newJob.requestFreshAnalysis();
+        }
+        ProcessingJob job = processingJobRepository.save(newJob);
         try {
             shareJobQueue.enqueue(job.getId());
         } catch (TaskRejectedException e) {

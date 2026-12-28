@@ -1,6 +1,5 @@
 package com.trova.backend.replan;
 
-import com.trova.backend.entity.Itinerary;
 import com.trova.backend.entity.TransportMode;
 import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripPlace;
@@ -8,7 +7,6 @@ import com.trova.backend.entity.User;
 import com.trova.backend.recommendation.AlternativeCandidate;
 import com.trova.backend.recommendation.AlternativeFilter;
 import com.trova.backend.recommendation.AlternativeFinderService;
-import com.trova.backend.repository.ItineraryRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.service.ApiCallLogService;
 import org.bsc.langgraph4j.CompileConfig;
@@ -72,7 +70,6 @@ public class TripReplanGraph {
             2 * MAX_TARGETS + 5 + MAX_TARGETS * MAX_CANDIDATE_TRIES + 15; // = 70 (MAX_TARGETS=10, MAX_CANDIDATE_TRIES=3 기준)
 
     private final AlternativeFinderService alternativeFinderService;
-    private final ItineraryRepository itineraryRepository;
     private final TripPlaceRepository tripPlaceRepository;
     private final ApiCallLogService apiCallLogService;
     private final CompiledGraph<TripReplanState> compiledGraph;
@@ -92,12 +89,10 @@ public class TripReplanGraph {
 
     public TripReplanGraph(
             AlternativeFinderService alternativeFinderService,
-            ItineraryRepository itineraryRepository,
             TripPlaceRepository tripPlaceRepository,
             ApiCallLogService apiCallLogService
     ) {
         this.alternativeFinderService = alternativeFinderService;
-        this.itineraryRepository = itineraryRepository;
         this.tripPlaceRepository = tripPlaceRepository;
         this.apiCallLogService = apiCallLogService;
         try {
@@ -126,11 +121,7 @@ public class TripReplanGraph {
     // 있는 독립적인 필터다.
     public ReplanOutcome run(User user, Trip trip, boolean indoorOnly, boolean allPlaces, TripReplanProgressListener onProgress) {
         long start = System.currentTimeMillis();
-        List<Itinerary> itineraries = itineraryRepository.findByTripOrderByDay(trip);
-        List<TripPlace> orderedPlaces = new ArrayList<>();
-        for (Itinerary itinerary : itineraries) {
-            orderedPlaces.addAll(tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary));
-        }
+        List<TripPlace> orderedPlaces = tripPlaceRepository.findByTripOrderByDayAndVisitOrder(trip);
 
         // dayId(원본 Itinerary id)를 스냅샷에 함께 담아, 여러 날짜를 한 리스트로
         // 펼친 뒤에도 이웃 충돌 판정이 날짜 경계를 넘지 않도록 한다(예: 1일차

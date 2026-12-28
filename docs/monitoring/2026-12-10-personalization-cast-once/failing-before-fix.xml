@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.trova.backend.recommendation.PersonalizationCastOnceTest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-12-10T06:57:16.879Z" hostname="BOOK-SQ31JOHR76" time="56.083">
+  <properties/>
+  <testcase name="묶음_SQL은_후보_벡터_변환을_신호_줄마다가_아니라_후보마다_한_번만_한다()" classname="com.trova.backend.recommendation.PersonalizationCastOnceTest" time="16.768">
+    <failure message="java.lang.AssertionError: [후보 벡터 변환 계산 횟수(실행 계획 줄 수 × 반복 수)&#10;Incremental Sort  (cost=54.51..564.63 rows=100 width=24) (actual time=112.799..253.116 rows=95 loops=1)&#10;  Output: c.id, (('1'::double precision - (p.embedding &lt;=&gt; ((c.embedding)::text)::vector))), ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))&#10;  Sort Key: c.id, ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))&#10;  Presorted Key: c.id&#10;  Full-sort Groups: 3  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB&#10;  -&gt;  Nested Loop  (cost=27.75..561.81 rows=100 width=24) (actual time=12.646..253.078 rows=95 loops=1)&#10;        Output: c.id, (('1'::double precision - (p.embedding &lt;=&gt; ((c.embedding)::text)::vector))), ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))&#10;        -&gt;  Index Scan using places_pkey on public.places c  (cost=0.15..8.52 rows=20 width=26) (actual time=0.008..0.029 rows=19 loops=1)&#10;              Output: c.latitude, c.longitude, c.rating, c.user_rating_count, c.id, c.last_synced_at, c.phone_checked_at, c.review_summary_generated_at, c.space_tagged_at, c.address, c.category, c.google_place_id, c.mood, c.name, c.phone, c.price_level, c.review_summary, c.space, c.embedding&#10;              Index Cond: (c.id = ANY ('{305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324}'::bigint[]))&#10;              Filter: (c.embedding IS NOT NULL)&#10;              Rows Removed by Filter: 1&#10;        -&gt;  Limit  (cost=27.60..27.61 rows=5 width=16) (actual time=13.315..13.316 rows=5 loops=19)&#10;              Output: (('1'::double precision - (p.embedding &lt;=&gt; ((c.embedding)::text)::vector))), ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))&#10;              -&gt;  Sort  (cost=27.60..27.86 rows=104 width=16) (actual time=13.313..13.314 rows=5 loops=19)&#10;                    Output: (('1'::double precision - (p.embedding &lt;=&gt; ((c.embedding)::text)::vector))), ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))&#10;                    Sort Key: ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))&#10;                    Sort Method: top-N heapsort  Memory: 25kB&#10;                    -&gt;  Hash Join  (cost=8.12..25.88 rows=104 width=16) (actual time=0.179..13.285 rows=104 loops=19)&#10;                          Output: ('1'::double precision - (p.embedding &lt;=&gt; ((c.embedding)::text)::vector)), (p.embedding &lt;=&gt; ((c.embedding)::text)::vector)&#10;                          Hash Cond: (p.id = s.place_id)&#10;                          -&gt;  Seq Scan on public.places p  (cost=0.00..12.24 rows=322 width=26) (actual time=0.003..0.051 rows=322 loops=19)&#10;                                Output: p.latitude, p.longitude, p.rating, p.user_rating_count, p.id, p.last_synced_at, p.phone_checked_at, p.review_summary_generated_at, p.space_tagged_at, p.address, p.category, p.google_place_id, p.mood, p.name, p.phone, p.price_level, p.review_summary, p.space, p.embedding&#10;                                Filter: (p.embedding IS NOT NULL)&#10;                                Rows Removed by Filter: 2&#10;                          -&gt;  Hash  (cost=6.81..6.81 rows=105 width=8) (actual time=0.026..0.027 rows=105 loops=1)&#10;                                Output: s.place_id&#10;                                Buckets: 1024  Batches: 1  Memory Usage: 13kB&#10;                                -&gt;  Seq Scan on public.user_preference_signals s  (cost=0.00..6.81 rows=105 width=8) (actual time=0.011..0.018 rows=105 loops=1)&#10;                                      Output: s.place_id&#10;                                      Filter: (s.user_id = 2)&#10;                                      Rows Removed by Filter: 200&#10;Planning Time: 0.186 ms&#10;Execution Time: 253.147 ms] &#13;&#10;Expecting actual:&#13;&#10;  2356L&#13;&#10;to be between:&#13;&#10;  [1L, 20L]&#13;&#10;" type="java.lang.AssertionError">java.lang.AssertionError: [후보 벡터 변환 계산 횟수(실행 계획 줄 수 × 반복 수)
+Incremental Sort  (cost=54.51..564.63 rows=100 width=24) (actual time=112.799..253.116 rows=95 loops=1)
+  Output: c.id, (('1'::double precision - (p.embedding &lt;=&gt; ((c.embedding)::text)::vector))), ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))
+  Sort Key: c.id, ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))
+  Presorted Key: c.id
+  Full-sort Groups: 3  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+  -&gt;  Nested Loop  (cost=27.75..561.81 rows=100 width=24) (actual time=12.646..253.078 rows=95 loops=1)
+        Output: c.id, (('1'::double precision - (p.embedding &lt;=&gt; ((c.embedding)::text)::vector))), ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))
+        -&gt;  Index Scan using places_pkey on public.places c  (cost=0.15..8.52 rows=20 width=26) (actual time=0.008..0.029 rows=19 loops=1)
+              Output: c.latitude, c.longitude, c.rating, c.user_rating_count, c.id, c.last_synced_at, c.phone_checked_at, c.review_summary_generated_at, c.space_tagged_at, c.address, c.category, c.google_place_id, c.mood, c.name, c.phone, c.price_level, c.review_summary, c.space, c.embedding
+              Index Cond: (c.id = ANY ('{305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324}'::bigint[]))
+              Filter: (c.embedding IS NOT NULL)
+              Rows Removed by Filter: 1
+        -&gt;  Limit  (cost=27.60..27.61 rows=5 width=16) (actual time=13.315..13.316 rows=5 loops=19)
+              Output: (('1'::double precision - (p.embedding &lt;=&gt; ((c.embedding)::text)::vector))), ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))
+              -&gt;  Sort  (cost=27.60..27.86 rows=104 width=16) (actual time=13.313..13.314 rows=5 loops=19)
+                    Output: (('1'::double precision - (p.embedding &lt;=&gt; ((c.embedding)::text)::vector))), ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))
+                    Sort Key: ((p.embedding &lt;=&gt; ((c.embedding)::text)::vector))
+                    Sort Method: top-N heapsort  Memory: 25kB
+                    -&gt;  Hash Join  (cost=8.12..25.88 rows=104 width=16) (actual time=0.179..13.285 rows=104 loops=19)
+                          Output: ('1'::double precision - (p.embedding &lt;=&gt; ((c.embedding)::text)::vector)), (p.embedding &lt;=&gt; ((c.embedding)::text)::vector)
+                          Hash Cond: (p.id = s.place_id)
+                          -&gt;  Seq Scan on public.places p  (cost=0.00..12.24 rows=322 width=26) (actual time=0.003..0.051 rows=322 loops=19)
+                                Output: p.latitude, p.longitude, p.rating, p.user_rating_count, p.id, p.last_synced_at, p.phone_checked_at, p.review_summary_generated_at, p.space_tagged_at, p.address, p.category, p.google_place_id, p.mood, p.name, p.phone, p.price_level, p.review_summary, p.space, p.embedding
+                                Filter: (p.embedding IS NOT NULL)
+                                Rows Removed by Filter: 2
+                          -&gt;  Hash  (cost=6.81..6.81 rows=105 width=8) (actual time=0.026..0.027 rows=105 loops=1)
+                                Output: s.place_id
+                                Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                                -&gt;  Seq Scan on public.user_preference_signals s  (cost=0.00..6.81 rows=105 width=8) (actual time=0.011..0.018 rows=105 loops=1)
+                                      Output: s.place_id
+                                      Filter: (s.user_id = 2)
+                                      Rows Removed by Filter: 200
+Planning Time: 0.186 ms
+Execution Time: 253.147 ms] 
+Expecting actual:
+  2356L
+to be between:
+  [1L, 20L]
+
+	at com.trova.backend.recommendation.PersonalizationCastOnceTest.묶음_SQL은_후보_벡터_변환을_신호_줄마다가_아니라_후보마다_한_번만_한다(PersonalizationCastOnceTest.java:230)
+</failure>
+  </testcase>
+  <testcase name="고친_SQL은_고치기_전_SQL과_줄_순서_유사도_비트가_같다()" classname="com.trova.backend.recommendation.PersonalizationCastOnceTest" time="16.751"/>
+  <system-out><![CDATA[15:57:16.900 [Test worker] INFO tc.pgvector/pgvector:0.8.1-pg17 -- Creating container for image: pgvector/pgvector:0.8.1-pg17
+15:57:16.993 [Test worker] INFO tc.pgvector/pgvector:0.8.1-pg17 -- Container pgvector/pgvector:0.8.1-pg17 is starting: a54e2d943f751c58a0053e4bc48882372f98b2cd992a2b5ba14699ac3bb9b5be
+15:57:18.218 [Test worker] INFO tc.pgvector/pgvector:0.8.1-pg17 -- Container pgvector/pgvector:0.8.1-pg17 started in PT1.3183615S
+15:57:18.219 [Test worker] INFO tc.pgvector/pgvector:0.8.1-pg17 -- Container is started (JDBC URL: jdbc:postgresql://localhost:50609/test?loggerLevel=OFF)
+15:57:18.324 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.trova.backend.recommendation.PersonalizationCastOnceTest]: PersonalizationCastOnceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:57:18.612 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.trova.backend.TrovaBackendApplication for test class com.trova.backend.recommendation.PersonalizationCastOnceTest
+15:57:18.759 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.trova.backend.recommendation.PersonalizationCastOnceTest]: PersonalizationCastOnceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:57:18.763 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.trova.backend.TrovaBackendApplication for test class com.trova.backend.recommendation.PersonalizationCastOnceTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-10T15:57:19.524+09:00  INFO 32140 --- [    Test worker] c.t.b.r.PersonalizationCastOnceTest      : Starting PersonalizationCastOnceTest using Java 21.0.13 with PID 32140 (started by user in C:\Users\user\orca\workspaces\trova-backend\trova-backend-T78)
+2026-12-10T15:57:19.527+09:00  INFO 32140 --- [    Test worker] c.t.b.r.PersonalizationCastOnceTest      : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T15:57:22.402+09:00  INFO 32140 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-10T15:57:22.785+09:00  INFO 32140 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 369 ms. Found 29 JPA repository interfaces.
+2026-12-10T15:57:26.958+09:00  INFO 32140 --- [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-10T15:57:27.311+09:00  INFO 32140 --- [    Test worker] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-10T15:57:28.613+09:00  INFO 32140 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-10T15:57:28.753+09:00  INFO 32140 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T15:57:29.033+09:00  INFO 32140 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@12f52ca4
+2026-12-10T15:57:29.037+09:00  INFO 32140 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T15:57:29.253+09:00  INFO 32140 --- [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:50609/test?loggerLevel=OFF]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.8
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-10T15:57:31.352+09:00  INFO 32140 --- [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-10T15:57:31.539+09:00  INFO 32140 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T15:57:31.743+09:00  INFO 32140 --- [    Test worker] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-10T15:57:36.589+09:00  INFO 32140 --- [    Test worker] com.trova.backend.push.VapidKeys         : 웹 푸시 꺼짐: VAPID 키가 설정되지 않았어요
+2026-12-10T15:57:38.935+09:00  INFO 32140 --- [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-10T15:57:39.120+09:00  INFO 32140 --- [    Test worker] c.trova.backend.config.HostProcMetrics   : 서버 지표 건너뜀: \proc/meminfo 없음
+2026-12-10T15:57:39.192+09:00  INFO 32140 --- [    Test worker] c.t.b.r.PersonalizationCastOnceTest      : Started PersonalizationCastOnceTest in 20.166 seconds (process running for 30.512)
+T79 cast evaluations=2356 candidates=20
+Incremental Sort  (cost=54.51..564.63 rows=100 width=24) (actual time=112.799..253.116 rows=95 loops=1)
+  Output: c.id, (('1'::double precision - (p.embedding <=> ((c.embedding)::text)::vector))), ((p.embedding <=> ((c.embedding)::text)::vector))
+  Sort Key: c.id, ((p.embedding <=> ((c.embedding)::text)::vector))
+  Presorted Key: c.id
+  Full-sort Groups: 3  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+  ->  Nested Loop  (cost=27.75..561.81 rows=100 width=24) (actual time=12.646..253.078 rows=95 loops=1)
+        Output: c.id, (('1'::double precision - (p.embedding <=> ((c.embedding)::text)::vector))), ((p.embedding <=> ((c.embedding)::text)::vector))
+        ->  Index Scan using places_pkey on public.places c  (cost=0.15..8.52 rows=20 width=26) (actual time=0.008..0.029 rows=19 loops=1)
+              Output: c.latitude, c.longitude, c.rating, c.user_rating_count, c.id, c.last_synced_at, c.phone_checked_at, c.review_summary_generated_at, c.space_tagged_at, c.address, c.category, c.google_place_id, c.mood, c.name, c.phone, c.price_level, c.review_summary, c.space, c.embedding
+              Index Cond: (c.id = ANY ('{305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324}'::bigint[]))
+              Filter: (c.embedding IS NOT NULL)
+              Rows Removed by Filter: 1
+        ->  Limit  (cost=27.60..27.61 rows=5 width=16) (actual time=13.315..13.316 rows=5 loops=19)
+              Output: (('1'::double precision - (p.embedding <=> ((c.embedding)::text)::vector))), ((p.embedding <=> ((c.embedding)::text)::vector))
+              ->  Sort  (cost=27.60..27.86 rows=104 width=16) (actual time=13.313..13.314 rows=5 loops=19)
+                    Output: (('1'::double precision - (p.embedding <=> ((c.embedding)::text)::vector))), ((p.embedding <=> ((c.embedding)::text)::vector))
+                    Sort Key: ((p.embedding <=> ((c.embedding)::text)::vector))
+                    Sort Method: top-N heapsort  Memory: 25kB
+                    ->  Hash Join  (cost=8.12..25.88 rows=104 width=16) (actual time=0.179..13.285 rows=104 loops=19)
+                          Output: ('1'::double precision - (p.embedding <=> ((c.embedding)::text)::vector)), (p.embedding <=> ((c.embedding)::text)::vector)
+                          Hash Cond: (p.id = s.place_id)
+                          ->  Seq Scan on public.places p  (cost=0.00..12.24 rows=322 width=26) (actual time=0.003..0.051 rows=322 loops=19)
+                                Output: p.latitude, p.longitude, p.rating, p.user_rating_count, p.id, p.last_synced_at, p.phone_checked_at, p.review_summary_generated_at, p.space_tagged_at, p.address, p.category, p.google_place_id, p.mood, p.name, p.phone, p.price_level, p.review_summary, p.space, p.embedding
+                                Filter: (p.embedding IS NOT NULL)
+                                Rows Removed by Filter: 2
+                          ->  Hash  (cost=6.81..6.81 rows=105 width=8) (actual time=0.026..0.027 rows=105 loops=1)
+                                Output: s.place_id
+                                Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                                ->  Seq Scan on public.user_preference_signals s  (cost=0.00..6.81 rows=105 width=8) (actual time=0.011..0.018 rows=105 loops=1)
+                                      Output: s.place_id
+                                      Filter: (s.user_id = 2)
+                                      Rows Removed by Filter: 200
+Planning Time: 0.186 ms
+Execution Time: 253.147 ms
+2026-12-10T15:58:12.981+09:00  INFO 32140 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T15:58:12.985+09:00  INFO 32140 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T15:58:12.990+09:00  INFO 32140 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\user\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.18.10\9426d28828bdcdf42666bb7a68c468279ea78f59\byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

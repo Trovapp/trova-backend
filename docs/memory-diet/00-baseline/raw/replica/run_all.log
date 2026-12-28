@@ -1,0 +1,193 @@
+17:05:29 [run_all] 시작: HEAD 2ec65d7, 상한 150분
+17:05:29 [run_all] JAR 빌드
+-rw-r--r--@ 1 user  staff  110472159 Dec  2 17:05 build/libs/trova-backend-0.0.1-SNAPSHOT.jar
+17:05:36 [run_all] 이미지 빌드
+ Image trova-memdiet-587-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 672B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 452B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a
+#5 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a done
+#5 DONE 0.0s
+
+#6 [2/3] RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/3] WORKDIR /workspace
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers 0.0s done
+#8 exporting manifest sha256:cec43d213624c5c9a0943d41b2f0e466f09298dfe24a5a173cb28530ad61ba36 0.0s done
+#8 exporting config sha256:8410ff597442e65f5cd1bc67914711d9505b97f3985c862c8aeefb2319984945 done
+#8 exporting attestation manifest sha256:256fc6704769d7ea267a0ace314a39dc56a1977cb3cab0c47acd4daf108a4ba9 0.0s done
+#8 exporting manifest list sha256:c15a6af92e5756665bed6edf0147bc01496ba2b858f8ac7e7d71be9959c2342c 0.0s done
+#8 naming to docker.io/library/trova-memdiet-587-app:latest
+#8 naming to docker.io/library/trova-memdiet-587-app:latest done
+#8 unpacking to docker.io/library/trova-memdiet-587-app:latest 0.0s done
+#8 DONE 0.1s
+
+#9 resolving provenance for metadata file
+#9 DONE 0.0s
+ Image trova-memdiet-587-app Built 
+Certificate was added to keystore
+토큰 300개 저장
+17:05:39 [run_all] 회차 calib-default-1 시작(사진 600KiB, 상한 1200m, --calibrate --warmup-mix light)
+17:05:39 회차 calib-default-1: 깨끗이 내림 (상한 1200m, 예열 light, 단계 None, 추가 환경 '없음')
+17:06:02 기동 완료 19초(1 CPU)
+17:06:03 스냅숏 00-startup: NMT 합계 439MiB, RSS 603220 kB, 스레드 67, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 657MiB(상한 닿음 0회), 상세 {'Rss': 603220, 'Shared_Clean': 1372, 'Private_Dirty': 579528, 'Anonymous': 579512, 'AnonHugePages': 362496, 'maps_lines': 475, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:06:04 예열 150초(1 CPU, 3 VU, light)
+17:08:37 스냅숏 01a-after-warmup-1cpu: NMT 합계 457MiB, RSS 643776 kB, 스레드 75, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 698MiB(상한 닿음 0회), 상세 {'Rss': 643776, 'Shared_Clean': 1372, 'Private_Dirty': 620020, 'Anonymous': 620008, 'AnonHugePages': 372736, 'maps_lines': 517, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:09:48 스냅숏 01-warm-idle: NMT 합계 460MiB, RSS 645744 kB, 스레드 73, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 700MiB(상한 닿음 0회), 상세 {'Rss': 645744, 'Shared_Clean': 1372, 'Private_Dirty': 621992, 'Anonymous': 621976, 'AnonHugePages': 372736, 'maps_lines': 517, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:09:48 결과: 보정 회차 — 단계 부하 없음
+17:09:52 회차 1 끝: 보정 회차 — 단계 부하 없음 
+17:09:52 [run_all] 회차 calib-arena2-1 시작(사진 600KiB, 상한 1200m, --calibrate --warmup-mix light)
+17:09:52 회차 calib-arena2-1: 깨끗이 내림 (상한 1200m, 예열 light, 단계 None, 추가 환경 'MALLOC_ARENA_MAX=2')
+17:10:15 기동 완료 19초(1 CPU)
+17:10:16 스냅숏 00-startup: NMT 합계 437MiB, RSS 464572 kB, 스레드 67, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 509MiB(상한 닿음 0회), 상세 {'Rss': 464572, 'Shared_Clean': 1372, 'Private_Dirty': 440820, 'Anonymous': 440804, 'AnonHugePages': 217088, 'maps_lines': 347, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'MALLOC_ARENA_MAX=2']}
+17:10:17 예열 150초(1 CPU, 3 VU, light)
+17:12:50 스냅숏 01a-after-warmup-1cpu: NMT 합계 460MiB, RSS 502640 kB, 스레드 75, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 546MiB(상한 닿음 0회), 상세 {'Rss': 502648, 'Shared_Clean': 1372, 'Private_Dirty': 478892, 'Anonymous': 478880, 'AnonHugePages': 225280, 'maps_lines': 376, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'MALLOC_ARENA_MAX=2']}
+17:14:01 스냅숏 01-warm-idle: NMT 합계 460MiB, RSS 503216 kB, 스레드 73, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 547MiB(상한 닿음 0회), 상세 {'Rss': 503216, 'Shared_Clean': 1372, 'Private_Dirty': 479464, 'Anonymous': 479448, 'AnonHugePages': 225280, 'maps_lines': 376, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'MALLOC_ARENA_MAX=2']}
+17:14:01 결과: 보정 회차 — 단계 부하 없음
+17:14:05 회차 1 끝: 보정 회차 — 단계 부하 없음 
+17:14:05 [run_all] 복제 앱 상한 752m ( "reason": "복제 RSS 631MiB - 운영 RSS 538MiB = +93MiB를 659MiB에 더함")
+17:14:05 [run_all] 회차 main-1 시작(사진 600KiB, 상한 752m, --warmup-mix light --stage-mix full)
+17:14:05 회차 main-1: 깨끗이 내림 (상한 752m, 예열 light, 단계 full, 추가 환경 '없음')
+17:14:25 기동 완료 16초(1 CPU)
+17:14:27 스냅숏 00-startup: NMT 합계 435MiB, RSS 597084 kB, 스레드 67, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 640MiB(상한 닿음 0회), 상세 {'Rss': 597128, 'Shared_Clean': 1352, 'Private_Dirty': 573460, 'Anonymous': 573444, 'AnonHugePages': 356352, 'maps_lines': 472, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:14:27 예열 150초(1 CPU, 3 VU, light)
+17:16:59 스냅숏 01a-after-warmup-1cpu: NMT 합계 462MiB, RSS 645332 kB, 스레드 75, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 688MiB(상한 닿음 0회), 상세 {'Rss': 645332, 'Shared_Clean': 1352, 'Private_Dirty': 621660, 'Anonymous': 621648, 'AnonHugePages': 370688, 'maps_lines': 513, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:18:17 스냅숏 01-warm-idle: NMT 합계 460MiB, RSS 648072 kB, 스레드 73, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 691MiB(상한 닿음 0회), 상세 {'Rss': 648072, 'Shared_Clean': 1352, 'Private_Dirty': 624404, 'Anonymous': 624388, 'AnonHugePages': 370688, 'maps_lines': 513, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:18:17 단계 main-rep1-vu10 시작
+17:19:57 오류: TimeoutExpired: Command '['docker', 'compose', '-f', 'docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds
+17:20:03 회차 1 끝: 모든 단계 완료 TimeoutExpired: Command '['docker', 'compose', '-f', 'docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds
+17:20:03 [run_all] 회차 main-2 시작(사진 600KiB, 상한 752m, --warmup-mix light --stage-mix full)
+17:20:03 회차 main-2: 깨끗이 내림 (상한 752m, 예열 light, 단계 full, 추가 환경 '없음')
+17:20:23 기동 완료 16초(1 CPU)
+17:20:24 스냅숏 00-startup: NMT 합계 428MiB, RSS 592408 kB, 스레드 67, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 634MiB(상한 닿음 0회), 상세 {'Rss': 592408, 'Shared_Clean': 1368, 'Private_Dirty': 568656, 'Anonymous': 568640, 'AnonHugePages': 344064, 'maps_lines': 473, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:20:25 예열 150초(1 CPU, 3 VU, light)
+17:22:57 스냅숏 01a-after-warmup-1cpu: NMT 합계 464MiB, RSS 646440 kB, 스레드 75, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 689MiB(상한 닿음 0회), 상세 {'Rss': 646440, 'Shared_Clean': 1372, 'Private_Dirty': 622684, 'Anonymous': 622672, 'AnonHugePages': 370688, 'maps_lines': 521, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:24:09 스냅숏 01-warm-idle: NMT 합계 456MiB, RSS 649208 kB, 스레드 73, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 690MiB(상한 닿음 0회), 상세 {'Rss': 649208, 'Shared_Clean': 1372, 'Private_Dirty': 625456, 'Anonymous': 625440, 'AnonHugePages': 395264, 'maps_lines': 521, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:24:09 단계 main-rep2-vu10 시작
+17:25:19 스냅숏 10-load-vu10: NMT 합계 0MiB, RSS None, 스레드 None, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 0MiB(상한 닿음 None회), 상세 {}
+17:25:20 단계 main-rep2-vu10: 요청 83, p95 51390.873458199945, 5xx 0, 503 0, 429 0, 응답없음 10, 앱 종료, 컨테이너 최대 745MiB
+17:25:22 회차 2 끝: 10 VU에서 앱 종료(OOMKilled=True, exit=137) 
+17:25:22 [run_all] 회차 bigphoto-1 시작(사진 3200KiB, 상한 752m, --warmup-mix photo --stage-mix full)
+17:25:22 회차 bigphoto-1: 깨끗이 내림 (상한 752m, 예열 photo, 단계 full, 추가 환경 '없음')
+17:25:42 기동 완료 16초(1 CPU)
+17:25:43 스냅숏 00-startup: NMT 합계 428MiB, RSS 595488 kB, 스레드 67, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 637MiB(상한 닿음 0회), 상세 {'Rss': 595504, 'Shared_Clean': 1372, 'Private_Dirty': 571820, 'Anonymous': 571804, 'AnonHugePages': 352256, 'maps_lines': 477, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:25:44 예열 150초(1 CPU, 3 VU, photo)
+17:28:18 스냅숏 01a-after-warmup-1cpu: NMT 합계 479MiB, RSS 673548 kB, 스레드 82, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 708MiB(상한 닿음 12회), 상세 {'Rss': 673548, 'Shared_Clean': 1372, 'Private_Dirty': 648312, 'Anonymous': 648300, 'AnonHugePages': 385024, 'maps_lines': 583, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:29:32 스냅숏 01-warm-idle: NMT 합계 475MiB, RSS 674056 kB, 스레드 76, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 705MiB(상한 닿음 28회), 상세 {'Rss': 674056, 'Shared_Clean': 1372, 'Private_Dirty': 648824, 'Anonymous': 648808, 'AnonHugePages': 385024, 'maps_lines': 585, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:29:32 단계 bigphoto-rep1-vu10 시작
+17:31:16 스냅숏 10-load-vu10: NMT 합계 479MiB, RSS None, 스레드 None, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 0MiB(상한 닿음 None회), 상세 {}
+17:31:16 단계 bigphoto-rep1-vu10: 요청 49, p95 60006.9172002, 5xx 0, 503 0, 429 0, 응답없음 7, 앱 종료, 컨테이너 최대 741MiB
+17:31:18 회차 1 끝: 10 VU에서 앱 종료(OOMKilled=True, exit=137) 
+17:31:18 [run_all] 본 측정이 첫 단계도 못 버팀 — 조회·메모만 단계 부하(대체 회차)
+17:31:18 [run_all] 회차 light-1 시작(사진 600KiB, 상한 752m, --warmup-mix light --stage-mix light)
+17:31:18 회차 light-1: 깨끗이 내림 (상한 752m, 예열 light, 단계 light, 추가 환경 '없음')
+17:31:38 기동 완료 16초(1 CPU)
+17:31:40 스냅숏 00-startup: NMT 합계 437MiB, RSS 596156 kB, 스레드 67, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 637MiB(상한 닿음 0회), 상세 {'Rss': 596156, 'Shared_Clean': 1372, 'Private_Dirty': 572472, 'Anonymous': 572456, 'AnonHugePages': 344064, 'maps_lines': 475, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:31:40 예열 150초(1 CPU, 3 VU, light)
+17:34:13 스냅숏 01a-after-warmup-1cpu: NMT 합계 459MiB, RSS 645916 kB, 스레드 75, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 687MiB(상한 닿음 0회), 상세 {'Rss': 645916, 'Shared_Clean': 1372, 'Private_Dirty': 622228, 'Anonymous': 622216, 'AnonHugePages': 364544, 'maps_lines': 516, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:35:44 스냅숏 01-warm-idle: NMT 합계 458MiB, RSS 646528 kB, 스레드 73, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 687MiB(상한 닿음 0회), 상세 {'Rss': 646532, 'Shared_Clean': 1372, 'Private_Dirty': 622848, 'Anonymous': 622832, 'AnonHugePages': 378880, 'maps_lines': 516, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:35:44 단계 light-rep1-vu10 시작
+17:37:22 스냅숏 10-load-vu10: NMT 합계 458MiB, RSS 649852 kB, 스레드 76, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 693MiB(상한 닿음 0회), 상세 {'Rss': 649852, 'Shared_Clean': 1372, 'Private_Dirty': 626168, 'Anonymous': 626152, 'AnonHugePages': 415744, 'maps_lines': 521, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:37:22 단계 light-rep1-vu10: 요청 319, p95 2810.9834804999987, 5xx 0, 503 0, 429 0, 응답없음 0, 앱 살아 있음, 컨테이너 최대 658MiB
+17:37:42 단계 light-rep1-vu25 시작
+17:39:18 스냅숏 11-load-vu25: NMT 합계 474MiB, RSS 660576 kB, 스레드 91, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 702MiB(상한 닿음 0회), 상세 {'Rss': 660580, 'Shared_Clean': 1372, 'Private_Dirty': 636896, 'Anonymous': 636880, 'AnonHugePages': 428032, 'maps_lines': 577, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:39:18 단계 light-rep1-vu25: 요청 450, p95 12311.645018449995, 5xx 0, 503 0, 429 0, 응답없음 0, 앱 살아 있음, 컨테이너 최대 667MiB
+17:39:38 단계 light-rep1-vu50 시작
+17:41:16 스냅숏 12-load-vu50: NMT 합계 466MiB, RSS 666300 kB, 스레드 116, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 710MiB(상한 닿음 0회), 상세 {'Rss': 666300, 'Shared_Clean': 1372, 'Private_Dirty': 642616, 'Anonymous': 642600, 'AnonHugePages': 454656, 'maps_lines': 652, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:41:16 단계 light-rep1-vu50: 요청 481, p95 12099.18859, 5xx 0, 503 0, 429 0, 응답없음 0, 앱 살아 있음, 컨테이너 최대 673MiB
+17:41:36 단계 light-rep1-vu100 시작
+17:43:31 스냅숏 13-load-vu100: NMT 합계 492MiB, RSS 688696 kB, 스레드 166, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 728MiB(상한 닿음 13회), 상세 {'Rss': 688696, 'Shared_Clean': 1372, 'Private_Dirty': 665012, 'Anonymous': 664996, 'AnonHugePages': 473088, 'maps_lines': 802, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:43:31 단계 light-rep1-vu100: 요청 417, p95 35998.6849944, 5xx 0, 503 0, 429 0, 응답없음 6, 앱 살아 있음, 컨테이너 최대 677MiB
+17:43:51 단계 light-rep1-vu150 시작
+17:45:54 스냅숏 14-load-vu150: NMT 합계 485MiB, RSS 681336 kB, 스레드 217, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 721MiB(상한 닿음 13회), 상세 {'Rss': 681340, 'Shared_Clean': 1372, 'Private_Dirty': 657656, 'Anonymous': 657640, 'AnonHugePages': 477184, 'maps_lines': 957, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:45:54 단계 light-rep1-vu150: 요청 403, p95 60003.9931791, 5xx 39, 503 0, 429 0, 응답없음 65, 앱 살아 있음, 컨테이너 최대 681MiB
+17:46:55 스냅숏 99-after: NMT 합계 474MiB, RSS 679628 kB, 스레드 74, 파이썬 {'count': 0, 'rss_kb_sum': 0}, cgroup 716MiB(상한 닿음 17회), 상세 {'Rss': 679628, 'Shared_Clean': 1372, 'Private_Dirty': 655944, 'Anonymous': 655928, 'AnonHugePages': 479232, 'maps_lines': 906, 'nproc': 1, 'cpus_online': 10, 'arch': 'aarch64', 'notes': ['ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43', 'thp [always] madvise never', 'malloc_env none']}
+17:46:59 회차 1 끝: 150 VU에서 5xx+응답 없음 26% — 이후 단계 생략 
+17:47:00 [run_all] 표·차트 생성
+[
+ {
+  "rep": "calib-default-1",
+  "max_vus_without_5xx_or_timeout": null,
+  "first_5xx_vus": null,
+  "first_timeout_vus": null,
+  "first_503_vus": null,
+  "first_429_vus": null,
+  "first_app_dead_vus": null,
+  "stopped": "보정 회차 — 단계 부하 없음",
+  "error": null
+ },
+ {
+  "rep": "calib-arena2-1",
+  "max_vus_without_5xx_or_timeout": null,
+  "first_5xx_vus": null,
+  "first_timeout_vus": null,
+  "first_503_vus": null,
+  "first_429_vus": null,
+  "first_app_dead_vus": null,
+  "stopped": "보정 회차 — 단계 부하 없음",
+  "error": null
+ },
+ {
+  "rep": "main-1",
+  "max_vus_without_5xx_or_timeout": null,
+  "first_5xx_vus": null,
+  "first_timeout_vus": null,
+  "first_503_vus": null,
+  "first_429_vus": null,
+  "first_app_dead_vus": null,
+  "stopped": null,
+  "error": "TimeoutExpired: Command '['docker', 'compose', '-f', 'docs/memory-diet/00-baseline/reproduce/compose.yml', '-p', 'trova-memdiet-587', 'exec', '-T', 'app', 'jcmd', '-l']' timed out after 60 seconds"
+ },
+ {
+  "rep": "main-2",
+  "max_vus_without_5xx_or_timeout": null,
+  "first_5xx_vus": null,
+  "first_timeout_vus": 10,
+  "first_503_vus": null,
+  "first_429_vus": null,
+  "first_app_dead_vus": 10,
+  "stopped": "10 VU에서 앱 종료(OOMKilled=True, exit=137)",
+  "error": null
+ },
+ {
+  "rep": "bigphoto-1",
+  "max_vus_without_5xx_or_timeout": null,
+  "first_5xx_vus": null,
+  "first_timeout_vus": 10,
+  "first_503_vus": null,
+  "first_429_vus": null,
+  "first_app_dead_vus": 10,
+  "stopped": "10 VU에서 앱 종료(OOMKilled=True, exit=137)",
+  "error": null
+ },
+ {
+  "rep": "light-1",
+  "max_vus_without_5xx_or_timeout": 50,
+  "first_5xx_vus": 150,
+  "first_timeout_vus": 100,
+  "first_503_vus": null,
+  "first_429_vus": null,
+  "first_app_dead_vus": null,
+  "stopped": "150 VU에서 5xx+응답 없음 26% — 이후 단계 생략",
+  "error": null
+ }
+]
+18:11:21 [run_all] 중단 신호
+18:11:21 [run_all] 정리: 프로젝트 trova-memdiet-587 내림, 임시 폴더 삭제

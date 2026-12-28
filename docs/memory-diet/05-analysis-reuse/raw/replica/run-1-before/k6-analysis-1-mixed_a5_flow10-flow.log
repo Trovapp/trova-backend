@@ -1,0 +1,13 @@
+ Container trova-memdiet-t67-k6-run-70473476794e Creating 
+ Container trova-memdiet-t67-k6-run-70473476794e Created 
+time="2026-12-05T04:17:27Z" level=warning msg="Request Failed" error="Get \"http://app:8080/api/trip-places/2218/photos\": request timeout"
+time="2026-12-05T04:17:58Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:18:02Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:18:13Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:18:25Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:18:25Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:18:30Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:18:50Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:18:54Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:18:56Z" level=warning msg="Request Failed" error="request timeout"
+analysis-1-mixed_a5_flow10-flow: users=10 sse=6 sessions=24 reqs=417 p95=1652ms ok=399 4xx=0 429=0 503=17 5xx=0 timeout=1 sse_held=9

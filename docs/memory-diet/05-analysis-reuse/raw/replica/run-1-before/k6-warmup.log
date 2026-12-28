@@ -1,0 +1,8 @@
+ Container trova-memdiet-t67-k6-run-71221ca754ad Creating 
+ Container trova-memdiet-t67-k6-run-71221ca754ad Created 
+time="2026-12-05T04:05:25Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:05:41Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:05:48Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:06:32Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T04:06:39Z" level=warning msg="Request Failed" error="request timeout"
+analysis-warmup: users=5 sse=3 sessions=17 reqs=222 p95=1066ms ok=222 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=5

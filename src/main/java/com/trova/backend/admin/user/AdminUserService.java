@@ -20,10 +20,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -47,6 +49,7 @@ public class AdminUserService {
                           boolean retryable) {
     }
 
+    /** title은 사용자가 쓴 제목이 아니라 가린 이름(TripLabel, #605) — 관리자 웹 호환으로 필드 이름은 그대로. */
     public record TripItem(Long id, String title, LocalDate startDate, LocalDate endDate) {
     }
 
@@ -98,17 +101,23 @@ public class AdminUserService {
         if (user == null) {
             throw AdminActionException.notFound();
         }
+        // 같은 사용자의 ID 내림차순 상위 목록이므로, 더 큰 ID의 같은 링크는 반드시 앞에 있다.
+        // 상태로 거르지 않아 성공·처리 중인 새 작업도 이전 실패의 재시도를 막는다.
+        Set<String> seenUrls = new HashSet<>();
         List<JobItem> recentJobs = entityManager.createQuery(
                         "select j from ProcessingJob j where j.user = :u order by j.id desc", ProcessingJob.class)
                 .setParameter("u", user).setMaxResults(RECENT_JOBS).getResultList().stream()
-                .map(j -> new JobItem(j.getId(), j.getStatus(),
-                        j.getStatus() == JobStatus.FAILED ? FailureReason.classify(j.getErrorMessage()) : null,
-                        j.getCreatedAt(), retryJobAction.isRetryable(j)))
+                .map(j -> {
+                    boolean latest = seenUrls.add(j.getSourceUrl());
+                    return new JobItem(j.getId(), j.getStatus(),
+                            j.getStatus() == JobStatus.FAILED ? FailureReason.classify(j.getErrorMessage()) : null,
+                            j.getCreatedAt(), retryJobAction.isRetryable(j, latest));
+                })
                 .toList();
         List<TripItem> trips = entityManager.createQuery(
                         "select t from Trip t where t.user = :u order by t.id desc", Trip.class)
                 .setParameter("u", user).setMaxResults(TRIPS).getResultList().stream()
-                .map(t -> new TripItem(t.getId(), t.getTitle(), t.getStartDate(), t.getEndDate()))
+                .map(t -> new TripItem(t.getId(), TripLabel.of(t.getId()), t.getStartDate(), t.getEndDate()))
                 .toList();
         List<DraftItem> autoDrafts = entityManager.createQuery(
                         "select d from TripDraft d where d.user = :u and d.autoCreated = true order by d.id desc",

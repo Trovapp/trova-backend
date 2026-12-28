@@ -1,0 +1,155 @@
+20:48:04 [run_all click] 시작: HEAD af077e0d, 운영 기준 4e28c556, 상한 170분, 앱 메모리 764m, THP off, 회차 1 2
+20:48:04 [run_all click] JAR 빌드(HEAD af077e0d)
+main af077e0d(src = 4e28c556) sha256:52285a8450e55884
+20:48:08 [run_all click] 이미지 빌드
+ Image trova-memdiet-t59-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 672B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 452B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a
+#5 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a done
+#5 DONE 0.0s
+
+#6 [2/3] RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/3] WORKDIR /workspace
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:ba9cbd53ea79f5f173b76f743a04620c89b710472ee3c5fcfd7678f1a6033e1d done
+#8 exporting config sha256:a2c3523cd3324fca0f15cf77c5e8fd8995f63062affdc514dd3fec6dc5bf408e done
+#8 exporting attestation manifest sha256:113d632cd2209026f77f12f1348df1d072283598e1b7fa9cde7a33dcd7ea84eb 0.0s done
+#8 exporting manifest list sha256:7591c81a3a5b347c27cae7e1f2493c2a39925eca4e35daffad68c9ff78c50907
+#8 exporting manifest list sha256:7591c81a3a5b347c27cae7e1f2493c2a39925eca4e35daffad68c9ff78c50907 done
+#8 naming to docker.io/library/trova-memdiet-t59-app:latest done
+#8 unpacking to docker.io/library/trova-memdiet-t59-app:latest done
+#8 DONE 0.0s
+
+#9 resolving provenance for metadata file
+#9 DONE 0.0s
+ Image trova-memdiet-t59-app Built 
+Certificate was added to keystore
+토큰 300개 저장
+20:48:10 [run_all click] 회차 click-1 시작
+20:48:10 회차 click-1: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+20:48:24 기동 완료 10초(1 CPU)
+20:48:26 스냅숏 00-startup: NMT 369MiB, RSS 407320 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 455MiB(상한 닿음 0회)
+20:48:26 warmup 150초(1 CPU, 5명)
+20:51:12 warmup-heavy 90초(1 CPU, 3명)
+20:53:05 스냅숏 01a-after-warmup-1cpu: NMT 407MiB, RSS 449744 kB, THP 0, AnonHuge 0kB, 스레드 80, cgroup 499MiB(상한 닿음 0회)
+20:54:15 스냅숏 01-warm-idle: NMT 404MiB, RSS 449700 kB, THP 0, AnonHuge 0kB, 스레드 72, cgroup 498MiB(상한 닿음 0회)
+20:54:15 경우 click-1-home-u10 시작
+20:56:11 경우 home-10: 요청 80, p95 8058.58523875, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 430MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+20:56:31 경우 click-1-home-u25 시작
+20:58:27 경우 home-25: 요청 200, p95 15373.3074159, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 440MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+20:58:47 경우 click-1-home-u50 시작
+21:00:44 경우 home-50: 요청 400, p95 22156.556329950003, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 450MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:01:04 경우 click-1-home-u100 시작
+21:03:01 경우 home-100: 요청 800, p95 30001.1286607, 5xx 0, 503 0, 409 0, 응답없음 353, 작업 , 컨테이너 최대 465MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:03:21 경우 click-1-trip-u10 시작
+21:05:17 경우 trip-10: 요청 50, p95 9755.2509107, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 459MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:05:37 경우 click-1-trip-u25 시작
+21:07:34 경우 trip-25: 요청 125, p95 15692.5567846, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 453MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:07:54 경우 click-1-trip-u50 시작
+21:09:50 경우 trip-50: 요청 250, p95 24406.3536204, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 455MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:10:10 경우 click-1-trip-u100 시작
+21:12:06 경우 trip-100: 요청 500, p95 29019.0320809, 5xx 0, 503 0, 409 0, 응답없음 285, 작업 , 컨테이너 최대 464MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:12:26 trip 100명에서 5xx+응답 없음 57% — 이 경우의 더 큰 N 생략
+21:12:26 경우 click-1-photo_cold-u10 시작
+21:14:23 경우 photo_cold-10: 요청 10, p95 10002.28255485, 5xx 0, 503 0, 409 0, 응답없음 10, 작업 , 컨테이너 최대 455MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:14:43 경우 click-1-photo_cold-u25 시작
+21:16:39 경우 photo_cold-25: 요청 25, p95 10001.832346399999, 5xx 0, 503 0, 409 0, 응답없음 25, 작업 , 컨테이너 최대 453MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:16:59 경우 click-1-photo_cold-u50 시작
+21:18:56 경우 photo_cold-50: 요청 50, p95 10002.67845035, 5xx 0, 503 0, 409 0, 응답없음 50, 작업 , 컨테이너 최대 454MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:19:16 경우 click-1-photo_cold-u100 시작
+21:21:13 경우 photo_cold-100: 요청 100, p95 10001.7566821, 5xx 0, 503 0, 409 0, 응답없음 100, 작업 , 컨테이너 최대 456MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:21:33 경우 click-1-photo_warm-u10 시작
+21:23:29 경우 photo_warm-10: 요청 10, p95 1979.6368696, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 452MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:23:49 경우 click-1-photo_warm-u25 시작
+21:25:46 경우 photo_warm-25: 요청 25, p95 2512.8321588, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 451MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:26:06 경우 click-1-photo_warm-u50 시작
+21:28:02 경우 photo_warm-50: 요청 50, p95 5848.5696613, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 451MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:28:22 경우 click-1-photo_warm-u100 시작
+21:30:19 경우 photo_warm-100: 요청 100, p95 10000.88710885, 5xx 0, 503 0, 409 0, 응답없음 50, 작업 , 컨테이너 최대 453MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:30:39 경우 click-1-coedit-u10 시작
+21:32:35 경우 coedit-10: 요청 10, p95 8080.3353082, 5xx 0, 503 0, 409 8, 응답없음 0, 작업 , 컨테이너 최대 451MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:32:55 경우 click-1-coedit-u25 시작
+21:34:52 경우 coedit-25: 요청 25, p95 5271.6871857999995, 5xx 0, 503 0, 409 21, 응답없음 0, 작업 , 컨테이너 최대 451MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:35:12 경우 click-1-coedit-u50 시작
+21:37:09 경우 coedit-50: 요청 50, p95 10346.3854646, 5xx 0, 503 0, 409 44, 응답없음 0, 작업 , 컨테이너 최대 451MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:37:29 경우 click-1-coedit-u100 시작
+21:39:25 경우 coedit-100: 요청 100, p95 18489.939986, 5xx 0, 503 0, 409 92, 응답없음 0, 작업 , 컨테이너 최대 454MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:39:57 스냅숏 99-after: NMT 409MiB, RSS 478616 kB, THP 0, AnonHuge 0kB, 스레드 92, cgroup 528MiB(상한 닿음 0회)
+21:40:01 회차 click-1 끝: 경우 20개, 모두 완료 
+21:40:01 [run_all click] 회차 click-2 시작
+21:40:01 회차 click-2: 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+21:40:15 기동 완료 10초(1 CPU)
+21:40:16 스냅숏 00-startup: NMT 369MiB, RSS 408012 kB, THP 0, AnonHuge 0kB, 스레드 61, cgroup 456MiB(상한 닿음 0회)
+21:40:17 warmup 150초(1 CPU, 5명)
+21:43:03 warmup-heavy 90초(1 CPU, 3명)
+21:44:55 스냅숏 01a-after-warmup-1cpu: NMT 406MiB, RSS 449408 kB, THP 0, AnonHuge 0kB, 스레드 82, cgroup 498MiB(상한 닿음 0회)
+21:46:04 스냅숏 01-warm-idle: NMT 404MiB, RSS 449436 kB, THP 0, AnonHuge 0kB, 스레드 71, cgroup 498MiB(상한 닿음 0회)
+21:46:04 경우 click-2-home-u10 시작
+21:48:00 경우 home-10: 요청 80, p95 5638.63357975, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 427MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:48:20 경우 click-2-home-u25 시작
+21:50:17 경우 home-25: 요청 200, p95 9712.118727899999, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 443MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:50:37 경우 click-2-home-u50 시작
+21:52:34 경우 home-50: 요청 400, p95 25203.346268150002, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 448MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:52:54 경우 click-2-home-u100 시작
+21:54:51 경우 home-100: 요청 800, p95 30003.354472900002, 5xx 0, 503 0, 409 0, 응답없음 523, 작업 , 컨테이너 최대 457MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:55:11 home 100명에서 5xx+응답 없음 65% — 이 경우의 더 큰 N 생략
+21:55:11 경우 click-2-trip-u10 시작
+21:57:09 경우 trip-10: 요청 50, p95 20572.04988715, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 455MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:57:29 경우 click-2-trip-u25 시작
+21:59:26 경우 trip-25: 요청 125, p95 30005.0501244, 5xx 0, 503 0, 409 0, 응답없음 25, 작업 , 컨테이너 최대 453MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+21:59:46 경우 click-2-trip-u50 시작
+22:01:43 경우 trip-50: 요청 250, p95 30005.07500175, 5xx 0, 503 0, 409 0, 응답없음 50, 작업 , 컨테이너 최대 454MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:02:03 경우 click-2-trip-u100 시작
+22:04:00 경우 trip-100: 요청 500, p95 29901.59030895, 5xx 0, 503 0, 409 0, 응답없음 290, 작업 , 컨테이너 최대 463MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:04:20 trip 100명에서 5xx+응답 없음 58% — 이 경우의 더 큰 N 생략
+22:04:20 경우 click-2-photo_cold-u10 시작
+22:06:17 경우 photo_cold-10: 요청 10, p95 10000.3616925, 5xx 0, 503 0, 409 0, 응답없음 10, 작업 , 컨테이너 최대 462MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:06:37 경우 click-2-photo_cold-u25 시작
+22:08:33 경우 photo_cold-25: 요청 25, p95 10003.121282, 5xx 0, 503 0, 409 0, 응답없음 25, 작업 , 컨테이너 최대 455MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:08:53 경우 click-2-photo_cold-u50 시작
+22:10:50 경우 photo_cold-50: 요청 50, p95 10003.3492467, 5xx 0, 503 0, 409 0, 응답없음 50, 작업 , 컨테이너 최대 456MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:11:10 경우 click-2-photo_cold-u100 시작
+22:13:07 경우 photo_cold-100: 요청 100, p95 10002.14924695, 5xx 0, 503 0, 409 0, 응답없음 100, 작업 , 컨테이너 최대 458MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:13:27 경우 click-2-photo_warm-u10 시작
+22:15:23 경우 photo_warm-10: 요청 10, p95 1241.54137805, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 455MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:15:43 경우 click-2-photo_warm-u25 시작
+22:17:40 경우 photo_warm-25: 요청 25, p95 3870.7646934, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 454MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:18:00 경우 click-2-photo_warm-u50 시작
+22:19:56 경우 photo_warm-50: 요청 50, p95 7117.7566344, 5xx 0, 503 0, 409 0, 응답없음 0, 작업 , 컨테이너 최대 454MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:20:16 경우 click-2-photo_warm-u100 시작
+22:22:13 경우 photo_warm-100: 요청 100, p95 10002.590799900001, 5xx 0, 503 0, 409 0, 응답없음 62, 작업 , 컨테이너 최대 457MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:22:33 경우 click-2-coedit-u10 시작
+22:24:29 경우 coedit-10: 요청 10, p95 9589.03205905, 5xx 0, 503 0, 409 8, 응답없음 0, 작업 , 컨테이너 최대 454MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:24:49 경우 click-2-coedit-u25 시작
+22:26:46 경우 coedit-25: 요청 25, p95 5988.178778, 5xx 0, 503 0, 409 21, 응답없음 0, 작업 , 컨테이너 최대 454MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:27:06 경우 click-2-coedit-u50 시작
+22:29:03 경우 coedit-50: 요청 50, p95 10339.90220335, 5xx 0, 503 0, 409 44, 응답없음 0, 작업 , 컨테이너 최대 454MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:29:23 경우 click-2-coedit-u100 시작
+22:31:20 경우 coedit-100: 요청 100, p95 24409.7986432, 5xx 0, 503 0, 409 92, 응답없음 0, 작업 , 컨테이너 최대 457MiB, 파이썬 최대 0개 0MiB, 앱 살아 있음
+22:31:55 스냅숏 99-after: NMT 409MiB, RSS 481588 kB, THP 0, AnonHuge 0kB, 스레드 91, cgroup 530MiB(상한 닿음 0회)
+22:31:59 회차 click-2 끝: 경우 20개, 모두 완료 
+22:31:59 [run_all click] 요약 생성
+요약: <repo>/docs/memory-diet/04-burst/raw/replica/summary.md
+22:31:59 [run_all click] 끝: 103분, 실패 표시 0. 요약 <repo>/docs/memory-diet/04-burst/raw/replica/summary.md, 로그 <repo>/docs/memory-diet/04-burst/raw/replica/click/run_all.log
+22:31:59 [run_all click] 정리: 프로젝트 trova-memdiet-t59 내림, 임시 폴더 삭제

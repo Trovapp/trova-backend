@@ -12,14 +12,14 @@ import com.trova.backend.recommendation.PlaceEmbeddingService;
 import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.UserPreferenceSignalRepository;
 import com.trova.backend.service.ApiCallLogService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
-
+import com.trova.backend.service.DailyQuotaService.QuotaExceededException;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 /**
  * Gemini의 functionCall을 실제 기존 서비스 호출로 매핑하는 얇은 어댑터. 새 추천
@@ -82,6 +82,8 @@ public class ConversationToolExecutor {
                 case "note_preference" -> executeNotePreference(user, state, call.args());
                 default -> new ToolExecutionResult(null, Map.of("error", "알 수 없는 도구: " + call.name()));
             };
+        } catch (QuotaExceededException exhausted) {
+            result = new ToolExecutionResult(null, Map.of("error", exhausted.getMessage()));
         } catch (Exception e) {
             log.warn("대화형 비서 도구 실행 실패: {}", call.name(), e);
             result = new ToolExecutionResult(null, Map.of("error", "지금 조회할 수 없어요"));
@@ -102,7 +104,7 @@ public class ConversationToolExecutor {
         Boolean indoor = (Boolean) args.get("indoor");
         AlternativeFilter filter = new AlternativeFilter(category, indoor, null, null, null);
         List<AlternativeCandidate> candidates = alternativeFinderService
-                .findAlternatives(user, state.getTripPlaceId(), filter)
+                .findAlternatives(user, state.getTripPlaceId(), filter, false)
                 .orElse(List.of());
         candidates = rerankByQuerySimilarity(message, candidates).stream().limit(MAX_CANDIDATES_IN_CHAT).toList();
         return new ToolExecutionResult(candidates, toGeminiResponse(candidates));
@@ -113,11 +115,7 @@ public class ConversationToolExecutor {
             return new ToolExecutionResult(null, Map.of("error", "이 대화는 빈 시간 추천 대상이 아니에요"));
         }
         List<AlternativeCandidate> candidates = gapRecommendationService
-                .findGaps(user, state.getTripId(), state.getDay())
-                .orElse(List.of())
-                .stream()
-                .filter(gap -> gap.beforePlaceId().equals(state.getGapBeforePlaceId()))
-                .findFirst()
+                .findGap(user, state.getTripId(), state.getDay(), state.getGapBeforePlaceId())
                 .map(GapRecommendationService.Gap::recommendations)
                 .orElse(List.of());
         candidates = rerankByQuerySimilarity(message, candidates).stream().limit(MAX_CANDIDATES_IN_CHAT).toList();
@@ -132,7 +130,7 @@ public class ConversationToolExecutor {
      * 가중합한다 — 정확한 원 점수를 재요청하지 않고도 두 신호를 함께 반영할 수 있다.
      */
     private List<AlternativeCandidate> rerankByQuerySimilarity(String message, List<AlternativeCandidate> candidates) {
-        if (candidates.isEmpty()) {
+        if (candidates.size() < 2) {
             return candidates;
         }
         List<Long> ids = candidates.stream().map(AlternativeCandidate::placeId).toList();
@@ -150,7 +148,11 @@ public class ConversationToolExecutor {
             rankScoreById.put(placeId, (1 - QUERY_BLEND_WEIGHT) * rankPercentile + QUERY_BLEND_WEIGHT * querySimilarity);
         }
         return candidates.stream()
-                .sorted(Comparator.comparingDouble((AlternativeCandidate c) -> rankScoreById.get(c.placeId())).reversed())
+                // ADR 0051: 비유한 점수는 뒤로 보내고, 무효 후보끼리는 원래 순서를 유지한다.
+                .sorted(Comparator.comparingDouble((AlternativeCandidate c) -> {
+                    double score = rankScoreById.get(c.placeId());
+                    return Double.isFinite(score) ? score : Double.NEGATIVE_INFINITY;
+                }).reversed())
                 .toList();
     }
 

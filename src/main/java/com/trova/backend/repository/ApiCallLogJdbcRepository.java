@@ -1,5 +1,7 @@
 package com.trova.backend.repository;
 
+import com.trova.backend.config.RequestDbQueryMetrics;
+import com.trova.backend.shipandping.RequestIoTime;
 import com.trova.backend.entity.ApiCallLog;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -39,6 +41,12 @@ public class ApiCallLogJdbcRepository {
                 Timestamp.valueOf(log.getCreatedAt())
         };
         List<Object[]> args = Collections.nCopies(count, row);
-        jdbcTemplate.batchUpdate(INSERT_SQL, args);
+        RequestDbQueryMetrics.recordJdbcStatements(args.size());
+        RequestIoTime timer = RequestIoTime.startDirectJdbc();
+        try {
+            jdbcTemplate.batchUpdate(INSERT_SQL, args);
+        } finally {
+            timer.jdbcExecuteStatementEnd();
+        }
     }
 }

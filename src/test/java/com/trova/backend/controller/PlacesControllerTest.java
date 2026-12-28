@@ -246,6 +246,39 @@ class PlacesControllerTest {
     }
 
     @Test
+    void 이력에서_본인_영상의_이전_결과만_조회한다() throws Exception {
+        User me = userRepository.save(new User("google", "hist", "나", null));
+        User stranger = userRepository.save(new User("google", "hist-other", "남", null));
+        ProcessingJob live = doneJob(me, "https://www.youtube.com/live/history?si=legacy");
+        ProcessingJob embed = doneJob(me, "https://www.youtube-nocookie.com/embed/history");
+        ProcessingJob watch = doneJob(me, "https://www.youtube.com/watch?v=history");
+        ProcessingJob older = doneJob(me, "https://youtube.com/shorts/history");
+        ProcessingJob newer = doneJob(me, "https://youtu.be/history?si=tail");
+        ProcessingJob foreign = doneJob(stranger, older.getSourceUrl());
+        ProcessingJob unrelated = doneJob(me, "https://youtube.com/shorts/another");
+        for (ProcessingJob job : List.of(live, embed, watch, older, newer, foreign, unrelated)) {
+            savedPlaceRepository.save(new SavedPlace(job, job.getUser(), "카페", null, "cafe", 37.5, 127.0));
+        }
+        String path = "/api/places/videos/" + newer.getId() + "/history";
+        mockMvc.perform(get(path).with(loginAs("hist", "나")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$[0].jobId").value(newer.getId()))
+                .andExpect(jsonPath("$[1].placeCount").value(1));
+        mockMvc.perform(get(path + "/" + older.getId()).with(loginAs("hist", "나")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].jobId").value(older.getId()));
+        for (ProcessingJob legacy : List.of(live, embed)) {
+            mockMvc.perform(get(path + "/" + legacy.getId()).with(loginAs("hist", "나")))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$[0].jobId").value(legacy.getId()));
+        }
+        for (ProcessingJob denied : List.of(foreign, unrelated)) {
+            mockMvc.perform(get(path + "/" + denied.getId()).with(loginAs("hist", "나")))
+                    .andExpect(status().isNotFound());
+        }
+        mockMvc.perform(get(path).with(loginAs("hist-other", "남"))).andExpect(status().isNotFound());
+    }
+
+    @Test
     void 장소_목록에_영상_제목이_포함된다() throws Exception {
         User me = userRepository.save(new User("google", "jjj", "제목유저", null));
         ProcessingJob job = processingJobRepository.save(
@@ -257,6 +290,58 @@ class PlacesControllerTest {
         mockMvc.perform(get("/api/places").with(loginAs("jjj", "제목유저")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].title").value("부산 여행 브이로그"));
+    }
+
+    @Test
+    void limit을_주면_최근_저장한_장소부터_그_개수만_내려준다() throws Exception {
+        User me = userRepository.save(new User("google", "lim1", "미리보기유저", null));
+        List<String> names = List.of("첫째", "둘째", "셋째");
+        for (int i = 0; i < names.size(); i++) {
+            ProcessingJob job = doneJob(me, "https://www.youtube.com/shorts/limitRecent" + i);
+            savedPlaceRepository.save(new SavedPlace(job, me, names.get(i), null, "cafe", 37.5, 127.0));
+        }
+
+        mockMvc.perform(get("/api/places").param("limit", "2").with(loginAs("lim1", "미리보기유저")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].placeName").value("셋째"))
+                .andExpect(jsonPath("$[1].placeName").value("둘째"));
+    }
+
+    @Test
+    void limit이_없거나_0이거나_전체보다_크면_전체를_내려준다() throws Exception {
+        User me = userRepository.save(new User("google", "lim2", "미리보기유저2", null));
+        for (int i = 0; i < 2; i++) {
+            ProcessingJob job = doneJob(me, "https://www.youtube.com/shorts/limitAll" + i);
+            savedPlaceRepository.save(new SavedPlace(job, me, "장소" + i, null, "cafe", 37.5, 127.0));
+        }
+
+        mockMvc.perform(get("/api/places").with(loginAs("lim2", "미리보기유저2")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+        for (String limit : List.of("0", "2", "10")) {
+            mockMvc.perform(get("/api/places").param("limit", limit).with(loginAs("lim2", "미리보기유저2")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(2));
+        }
+    }
+
+    @Test
+    void limit이_음수면_서버_오류_대신_잘못된_요청으로_답한다() throws Exception {
+        User me = userRepository.save(new User("google", "lim3", "미리보기유저3", null));
+        for (int i = 0; i < 2; i++) {
+            ProcessingJob job = doneJob(me, "https://www.youtube.com/shorts/limitNegative" + i);
+            savedPlaceRepository.save(new SavedPlace(job, me, "장소" + i, null, "cafe", 37.5, 127.0));
+        }
+
+        for (String limit : List.of("-1", "-5")) {
+            mockMvc.perform(get("/api/places").param("limit", limit).with(loginAs("lim3", "미리보기유저3")))
+                    .andExpect(status().isBadRequest());
+        }
+        // 잘못된 요청 뒤에도 캐시된 목록은 그대로 전체가 나온다.
+        mockMvc.perform(get("/api/places").with(loginAs("lim3", "미리보기유저3")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
     }
 
     @Test

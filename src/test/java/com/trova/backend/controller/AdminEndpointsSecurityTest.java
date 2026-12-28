@@ -105,6 +105,9 @@ class AdminEndpointsSecurityTest {
         List<Endpoint> endpoints = adminEndpoints();
         // 지금 있는 것: ai-metrics, backfill-embeddings, dashboard 5개 — 매핑을 하나도 못 찾는 실수를 막는다.
         assertThat(endpoints).hasSizeGreaterThanOrEqualTo(7);
+        // 관리자 웹 지표(#609)도 전수 검사에 들어간다.
+        assertThat(endpoints).extracting(Endpoint::path).contains("/api/admin/analytics/dashboard",
+                "/api/admin/analytics/server", "/api/admin/analytics/server/status", "/api/admin/analytics/status");
 
         for (Endpoint e : endpoints) {
             int anonymous = status(request(e.method(), e.path()));

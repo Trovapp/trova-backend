@@ -1,0 +1,211 @@
+## nmt
+1:
+
+Native Memory Tracking:
+
+(Omitting categories weighting less than 1KB)
+
+Total: reserved=711534KB, committed=430942KB
+       malloc: 72698KB #512206
+       mmap:   reserved=638836KB, committed=358244KB
+
+-                 Java Heap (reserved=147456KB, committed=147456KB)
+                            (mmap: reserved=147456KB, committed=147456KB, at peak) 
+ 
+-                     Class (reserved=216080KB, committed=24016KB)
+                            (classes #30634)
+                            (  instance classes #28644, array classes #1990)
+                            (malloc=3088KB #85401) (peak=3261KB #87288) 
+                            (mmap: reserved=212992KB, committed=20928KB, at peak) 
+                            (  Metadata:   )
+                            (    reserved=131072KB, committed=122240KB)
+                            (    used=120606KB)
+                            (    waste=1634KB =1.34%)
+                            (  Class space:)
+                            (    reserved=212992KB, committed=20928KB)
+                            (    used=19908KB)
+                            (    waste=1020KB =4.88%)
+ 
+-                    Thread (reserved=48380KB, committed=22904KB)
+                            (threads #159)
+                            (stack: reserved=47840KB, committed=22364KB, peak=22364KB)
+                            (malloc=355KB #977) (peak=391KB #1209) 
+                            (arena=184KB #316) (peak=3001KB #50)
+ 
+-                      Code (reserved=85435KB, committed=34611KB)
+                            (malloc=2875KB #17758) (peak=3227KB #21702) 
+                            (mmap: reserved=82560KB, committed=31736KB, at peak) 
+                            (arena=0KB #0) (peak=33KB #1)
+ 
+-                        GC (reserved=511KB, committed=507KB)
+                            (malloc=23KB #81) (peak=3225KB #884) 
+                            (mmap: reserved=488KB, committed=484KB, at peak) 
+ 
+-                  Compiler (reserved=339KB, committed=339KB)
+                            (malloc=143KB #1880) (peak=159KB #2226) 
+                            (arena=196KB #4) (peak=5441KB #5)
+ 
+-                  Internal (reserved=1579KB, committed=1579KB)
+                            (malloc=1543KB #3606) (at peak) 
+                            (mmap: reserved=36KB, committed=36KB, at peak) 
+ 
+-                     Other (reserved=1006KB, committed=1006KB)
+                            (malloc=1006KB #149) (at peak) 
+ 
+-                    Symbol (reserved=52772KB, committed=52772KB)
+                            (malloc=48929KB #392765) (peak=48974KB #392698) 
+                            (arena=3844KB #1) (at peak)
+ 
+-    Native Memory Tracking (reserved=8178KB, committed=8178KB)
+                            (malloc=175KB #3105) (peak=176KB #3114) 
+                            (tracking overhead=8003KB)
+ 
+-        Shared class space (reserved=16384KB, committed=12992KB, readonly=0KB)
+                            (mmap: reserved=16384KB, committed=12992KB, peak=13248KB) 
+ 
+-               Arena Chunk (reserved=1296KB, committed=1296KB)
+                            (malloc=1296KB #492) (peak=9154KB #502) 
+ 
+-                   Tracing (reserved=0KB, committed=0KB)
+                            (arena=0KB #0) (peak=32KB #1)
+ 
+-                   Logging (reserved=0KB, committed=0KB)
+                            (malloc=0KB) (peak=1KB #1) 
+ 
+-                 Arguments (reserved=0KB, committed=0KB)
+                            (malloc=0KB #5) (peak=10KB #6) 
+ 
+-                    Module (reserved=165KB, committed=165KB)
+                            (malloc=165KB #4210) (peak=211KB #4308) 
+ 
+-                 Safepoint (reserved=8KB, committed=8KB)
+                            (mmap: reserved=8KB, committed=8KB, at peak) 
+ 
+-           Synchronization (reserved=147KB, committed=147KB)
+                            (malloc=147KB #1325) (peak=196KB #1781) 
+ 
+-            Serviceability (reserved=19KB, committed=19KB)
+                            (malloc=19KB #19) (at peak) 
+ 
+-                 Metaspace (reserved=131770KB, committed=122938KB)
+                            (malloc=698KB #388) (peak=704KB #405) 
+                            (mmap: reserved=131072KB, committed=122240KB, at peak) 
+ 
+-      String Deduplication (reserved=1KB, committed=1KB)
+                            (malloc=1KB #8) (at peak) 
+ 
+-           Object Monitors (reserved=7KB, committed=7KB)
+                            (malloc=7KB #32) (peak=47KB #231) 
+ 
+-                   Unknown (reserved=0KB, committed=0KB)
+                            (mmap: reserved=0KB, committed=0KB, peak=20KB) 
+ 
+
+
+## heap
+1:
+ def new generation   total 44288K, used 42161K [0x00000000f7000000, 0x00000000fa000000, 0x00000000fa000000)
+  eden space 39424K,  98% used [0x00000000f7000000, 0x00000000f95ebf30, 0x00000000f9680000)
+  from space 4864K,  68% used [0x00000000f9b40000, 0x00000000f9e806c0, 0x00000000fa000000)
+  to   space 4864K,   0% used [0x00000000f9680000, 0x00000000f9680000, 0x00000000f9b40000)
+ tenured generation   total 98304K, used 82272K [0x00000000fa000000, 0x0000000100000000, 0x0000000100000000)
+   the space 98304K,  83% used [0x00000000fa000000, 0x00000000ff058030, 0x00000000ff058200, 0x0000000100000000)
+ Metaspace       used 140519K, committed 143168K, reserved 344064K
+  class space    used 19909K, committed 20928K, reserved 212992K
+
+
+## status
+Name:	java
+Umask:	0022
+State:	S (sleeping)
+Tgid:	1
+Ngid:	0
+Pid:	1
+PPid:	0
+TracerPid:	0
+Uid:	0	0	0	0
+Gid:	0	0	0	0
+FDSize:	512
+Groups:	0 
+NStgid:	1
+NSpid:	1
+NSpgid:	1
+NSsid:	1
+Kthread:	0
+VmPeak:	  981560 kB
+VmSize:	  971700 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	  468928 kB
+VmRSS:	  468928 kB
+RssAnon:	  445844 kB
+RssFile:	   23084 kB
+RssShmem:	       0 kB
+VmData:	  487476 kB
+VmStk:	     132 kB
+VmExe:	       4 kB
+VmLib:	   23188 kB
+VmPTE:	    1160 kB
+VmSwap:	       0 kB
+HugetlbPages:	       0 kB
+CoreDumping:	0
+THP_enabled:	0
+untag_mask:	0xffffffffffffff
+Threads:	160
+SigQ:	0/31322
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000000000
+SigCgt:	2000000101005ccf
+CapInh:	0000000000000000
+CapPrm:	00000000a80425fb
+CapEff:	00000000a80425fb
+CapBnd:	00000000a80425fb
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	2
+Seccomp_filters:	1
+Speculation_Store_Bypass:	vulnerable
+SpeculationIndirectBranch:	unknown
+Cpus_allowed:	003
+Cpus_allowed_list:	0-1
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	32
+nonvoluntary_ctxt_switches:	53
+
+
+## cgroup
+current 665878528
+peak 666398720
+anon 577511424
+file 79577088
+kernel 7110656
+sock 421888
+shmem 0
+anon_thp 0
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+
+
+## mem_detail
+Rss:              468928 kB
+Shared_Clean:       1860 kB
+Private_Dirty:    445860 kB
+Anonymous:        445844 kB
+AnonHugePages:         0 kB
+thp_sys [always] madvise never
+THP_MODE=off
+MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1
+
+
+## children
+java 468928
+python3 128148
+sh 1596

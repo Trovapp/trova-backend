@@ -3,7 +3,19 @@ package com.trova.backend.service;
 import com.trova.backend.replan.GeoUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.trova.backend.entity.*;
+import com.trova.backend.entity.Itinerary;
+import com.trova.backend.entity.Notification;
+import com.trova.backend.entity.Place;
+import com.trova.backend.entity.PlaceSource;
+import com.trova.backend.entity.ProcessingJob;
+import com.trova.backend.entity.SavedPlace;
+import com.trova.backend.entity.SignalType;
+import com.trova.backend.entity.TransportMode;
+import com.trova.backend.entity.Trip;
+import com.trova.backend.events.TripChangedEvent;
+import com.trova.backend.entity.TripPlace;
+import com.trova.backend.entity.User;
+import com.trova.backend.entity.UserPreferenceSignal;
 import com.trova.backend.recommendation.PlaceEmbeddingService;
 import com.trova.backend.recommendation.PlaceNameMatch;
 import com.trova.backend.recommendation.PlaceSearchService;
@@ -17,11 +29,17 @@ import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.repository.TripRegion;
 import com.trova.backend.repository.TripReplanJobRepository;
 import com.trova.backend.repository.TripRepository;
+import com.trova.backend.repository.TripShareLinkRepository;
 import com.trova.backend.repository.UserPreferenceSignalRepository;
+import com.trova.backend.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -53,7 +71,9 @@ public class TripService {
     private static final double SAME_PLACE_RADIUS_KM = 0.2; // 같은 이름이 이 안이면 같은 장소(지점이 다른 체인점은 보통 더 멀다)
     private static final int MIN_SUFFIX_NAME_LENGTH = 3; // "카페"처럼 짧은 이름은 끝맺음으로 비교하지 않는다(어느 "○○카페"와도 맞아 버린다)
 
+    private final TripChanges changes;
     private final TripRepository tripRepository;
+    private final TripShareLinkRepository tripShareLinkRepository;
     private final ItineraryRepository itineraryRepository;
     private final TripPlaceRepository tripPlaceRepository;
     private final PlaceRepository placeRepository;
@@ -64,9 +84,10 @@ public class TripService {
     private final TripReplanJobRepository tripReplanJobRepository;
     private final ProcessingJobRepository processingJobRepository;
     private final SavedPlaceRepository savedPlaceRepository;
+    private final UserRepository userRepository;
 
     public TripService(
-            TripRepository tripRepository,
+            TripChanges changes, TripRepository tripRepository,
             ItineraryRepository itineraryRepository,
             TripPlaceRepository tripPlaceRepository,
             PlaceRepository placeRepository,
@@ -76,9 +97,14 @@ public class TripService {
             PlaceEmbeddingService placeEmbeddingService,
             TripReplanJobRepository tripReplanJobRepository,
             ProcessingJobRepository processingJobRepository,
-            SavedPlaceRepository savedPlaceRepository
+            SavedPlaceRepository savedPlaceRepository,
+            TripShareLinkRepository tripShareLinkRepository,
+            UserRepository userRepository
     ) {
+        this.userRepository = userRepository;
+        this.changes = changes;
         this.tripRepository = tripRepository;
+        this.tripShareLinkRepository = tripShareLinkRepository;
         this.itineraryRepository = itineraryRepository;
         this.tripPlaceRepository = tripPlaceRepository;
         this.placeRepository = placeRepository;
@@ -91,24 +117,46 @@ public class TripService {
         this.savedPlaceRepository = savedPlaceRepository;
     }
 
+    private boolean requireTripEdit(Trip trip, User user) {
+        TripAccess.requireMember(trip, user);
+        changes.checkVersion(trip, trip.getVersion());
+        return true;
+    }
+
+    private boolean requirePlaceEdit(TripPlace place, User user) {
+        Trip trip = place.getItinerary().getTrip();
+        TripAccess.requireMember(trip, user);
+        changes.checkVersion(trip, place.getVersion());
+        return true;
+    }
+
     /**
-     * Trip과 그에 딸린 Itinerary/TripPlace/Notification을 전부 지운다(소유자 확인 후).
+     * Trip과 그에 딸린 Itinerary/TripPlace/Notification/TripShareLink를 전부 지운다(소유자 확인 후).
      * 여러 테이블을 순서대로 지우므로 중간에 실패하면 전부 되돌린다(#41).
      */
     @Transactional
     public boolean deleteTrip(User user, Long tripId) {
-        return tripRepository.findById(tripId)
-                .filter(trip -> trip.getUser().getId().equals(user.getId()))
+        // 참여·링크·멤버 변경처럼 여행 행을 먼저 잠근다. 잠그지 않으면 진행 중인 참여가 넣은 멤버를 보지 못하고 지우다
+        // 교착이나 외래 키 오류로 500이 났다. 잠근 뒤 읽으므로 앞서 커밋된 편집의 장소와 버전까지 보고 지운다.
+        // 잠금은 for update로 잡는다. 편집의 외래 키 검사 잠금과 부딪혀야 PostgreSQL에서 교착이 나지 않는다(lockForDelete 설명).
+        if (tripRepository.lockForDelete(tripId).isEmpty()) {
+            return false;
+        }
+        return tripRepository.lockById(tripId)
+                .filter(trip -> TripAccess.requireOwner(trip, user))
                 .map(trip -> {
+                    changes.checkVersion(trip, trip.getVersion());
                     List<Itinerary> itineraries = itineraryRepository.findByTripOrderByDay(trip);
                     for (Itinerary itinerary : itineraries) {
-                        notificationRepository.findByItinerary(itinerary).ifPresent(notificationRepository::delete);
+                        notificationRepository.deleteAll(notificationRepository.findByItinerary(itinerary));
                         tripPlaceRepository.deleteAll(tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary));
                     }
                     itineraryRepository.deleteAll(itineraries);
                     // 일정 재구성 작업 기록은 trip_id를 NOT NULL FK로 참조하므로 여행보다 먼저 지워야 한다
                     // (안 지우면 재구성을 한 번이라도 돌린 여행은 삭제가 FK 제약 위반으로 실패함).
                     tripReplanJobRepository.deleteAll(tripReplanJobRepository.findByTrip(trip));
+                    tripShareLinkRepository.deleteByTrip(trip);
+                    changes.recordDeletion(trip, user);
                     tripRepository.delete(trip);
                     return true;
                 })
@@ -133,8 +181,10 @@ public class TripService {
      * 트랜잭션을 걸지 않는다: 여행 값과 (여행 id, 지역) 튜플만 쓰고 지연 로딩이 없어서, 두 조회를 자동 커밋으로 보내면
      * COMMIT 왕복 한 번(운영 약 31ms)을 아낀다. 위의 User 버전은 기존 호출부를 위해 읽기 전용 트랜잭션을 유지한다.
      */
+    // SUPPORTS: 트랜잭션은 만들지 않고 두 조회가 연결 하나를 같이 쓴다(ADR 0076).
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<TripSummary> listTripSummaries(Long userId) {
-        List<Trip> trips = tripRepository.findByUserIdOrderByCreatedAtDesc(userId);
+        List<Trip> trips = tripRepository.findTripsForMember(userId);
         if (trips.isEmpty()) {
             return List.of();
         }
@@ -146,7 +196,12 @@ public class TripService {
                 .toList();
     }
 
-    /** 사용자가 직접 새 Trip을 만든다 — 기간(startDate~endDate) 기준으로 일차를 자동 생성한다. */
+    /**
+     * 사용자가 직접 새 Trip을 만든다. 기간(startDate~endDate) 기준으로 일차를 자동 생성한다.
+     * 여행과 일차(최대 30개)를 한 트랜잭션으로 저장한다(T111). 저장마다 따로 커밋하면 중간 오류에 일차가 빠진 여행이 남았다.
+     * 외부 호출이 없어 트랜잭션이 길어지지 않는다.
+     */
+    @Transactional
     public Trip createTrip(User user, String title, LocalDate startDate, LocalDate endDate) {
         Trip trip = tripRepository.save(new Trip(user, title, startDate, endDate));
         long totalDays = ChronoUnit.DAYS.between(startDate, endDate) + 1;
@@ -156,18 +211,41 @@ public class TripService {
         return trip;
     }
 
+    /** 공유 응답 범위만 독립된 여행으로 복사한다. 날짜 없는 초안도 원본 일차를 그대로 보존한다(#446). */
+    @Transactional
+    public Trip copyTrip(User target, Trip source) {
+        Trip copy = tripRepository.save(new Trip(target, source.getTitle(), source.getStartDate(), source.getEndDate()));
+        for (Itinerary sourceDay : itineraryRepository.findByTripOrderByDay(source)) {
+            Itinerary copyDay = itineraryRepository.save(new Itinerary(
+                    copy, sourceDay.getDay(), sourceDay.getDate()));
+            for (TripPlace sourcePlace : tripPlaceRepository.findByItineraryOrderByVisitOrder(sourceDay)) {
+                TripPlace copyPlace = new TripPlace(
+                        copyDay, sourcePlace.getPlaceName(), sourcePlace.getRegion(), sourcePlace.getCategory(),
+                        sourcePlace.getLatitude(), sourcePlace.getLongitude(), sourcePlace.getPhone(), sourcePlace.getAddress(),
+                        sourcePlace.getVisitOrder(), PlaceSource.NORMAL, null);
+                copyPlace.applyDetails(sourcePlace.getVisitStartTime(), sourcePlace.getVisitEndTime(),
+                        sourcePlace.getArrivalTransportMode(), null);
+                tripPlaceRepository.save(copyPlace);
+            }
+        }
+        return copy;
+    }
+
     /**
      * 여행 날짜를 정하거나 바꾼다(#181). 시작일만 받고 종료일은 지금 일차 수로 계산해 일차마다 날짜를 채운다 —
      * 자동 초안으로 만든 여행은 날짜가 없어 날씨 확인·비 알림·다가오는/지난 여행 구분이 안 됐다.
      * 예전 날짜 기준으로 만든 비 알림은 틀린 안내가 되므로 지운다(새 날짜로 다음 날씨 검사에서 다시 만든다).
+     * 여행 행을 먼저 잠근다(T111 검수). 비 알림 저장도 같은 행을 잠근 뒤 일차 날짜를 다시 보므로, 알림을 읽고 지우는 사이에
+     * 옛 날짜 알림이 끼어들지 못하고 날짜를 바꾼 뒤에는 옛 날짜 알림이 저장되지 않는다.
      */
     @Transactional
     public Optional<Trip> setDates(User user, Long tripId, LocalDate startDate) {
-        return tripRepository.findById(tripId)
-                .filter(trip -> trip.getUser().getId().equals(user.getId()))
+        return tripRepository.lockById(tripId)
+                .filter(trip -> requireTripEdit(trip, user))
                 .map(trip -> {
                     List<Itinerary> days = itineraryRepository.findByTripOrderByDay(trip);
                     int dayCount = Math.max(1, days.size());
+                    changes.record(trip, user, "TRIP_DATES", "여행 날짜를 바꿨어요");
                     trip.applyDates(startDate, startDate.plusDays(dayCount - 1));
                     for (Itinerary itinerary : days) {
                         itinerary.applyDate(startDate.plusDays(itinerary.getDay() - 1));
@@ -182,13 +260,15 @@ public class TripService {
     @Transactional
     public Optional<Trip> rename(User user, Long tripId, String title) {
         return tripRepository.findById(tripId)
-                .filter(trip -> trip.getUser().getId().equals(user.getId()))
+                .filter(trip -> requireTripEdit(trip, user))
                 .map(trip -> {
+                    changes.record(trip, user, "TRIP_TITLE", "여행 이름을 바꿨어요");
                     trip.applyTitle(title);
                     return tripRepository.save(trip);
                 });
     }
 
+    @Transactional
     public Optional<TripPlace> addPlaceToDay(User user, Long tripId, int day, String googlePlaceId) {
         return addPlaceToDay(user, tripId, day, googlePlaceId, false, false);
     }
@@ -206,13 +286,19 @@ public class TripService {
             User user, Long tripId, int day, String googlePlaceId, boolean fitRoute, boolean allowOtherDay
     ) {
         return tripRepository.findById(tripId)
-                .filter(trip -> trip.getUser().getId().equals(user.getId()))
+                .filter(trip -> requireTripEdit(trip, user))
                 .flatMap(trip -> itineraryRepository.findByTripAndDay(trip, day))
                 .flatMap(itinerary -> placeRepository.findByGooglePlaceId(googlePlaceId).map(place -> {
                     rejectDuplicate(itinerary, allowOtherDay, existing ->
                             googlePlaceId.equals(existing.getGooglePlaceId())
                                     || isSameNameNearby(existing, place.getName(), place.getLatitude(), place.getLongitude()));
-                    List<TripPlace> siblings = tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary);
+                    // 임베딩 확인(Gemini 호출)은 변경 기록 전에 한다(T105). 기록 뒤에 하면 호출하는 동안 여행 행 잠금을 쥐어 삭제가 기다린다.
+                    // 아직 바꾼 엔티티가 없으므로 이 확인의 네이티브 조회가 flush해도 DB로 나가는 쓰기가 없다.
+                    placeEmbeddingService.ensureEmbeddings(List.of(place));
+                    // 변경 기록을 형제 장소를 바꾸기 전에 남긴다(T105, 끼워 넣기와 같은 규칙). 기록이 여행 행을 처음 잠가야
+                    // 삭제(lockForDelete)와 잠금 순서가 같다. 다시 매긴 형제 장소가 먼저 flush되면 삭제와 교착했다.
+                    changes.record(itinerary.getTrip(), user, "PLACE_ADDED", "장소를 추가했어요");
+                    List<TripPlace> siblings = renumber(orderedSiblings(itinerary));
                     int index = fitRoute
                             ? RouteInsertion.bestIndex(siblings, place.getLatitude(), place.getLongitude())
                             : siblings.size();
@@ -234,7 +320,6 @@ public class TripService {
                         TripDayRetimer.retime(ordered);
                     }
                     userPreferenceSignalRepository.save(new UserPreferenceSignal(user, place, SignalType.TRIP_PLACE_ADDED));
-                    placeEmbeddingService.ensureEmbeddings(List.of(place));
                     tripPlaceRepository.saveAll(siblings);
                     return tripPlaceRepository.save(tripPlace);
                 }));
@@ -245,32 +330,32 @@ public class TripService {
      * 다시 검색하지 않아도 되게. 영상 장소의 값(이름·좌표·주소·전화)을 그대로 복사하고 외부 호출은 하지 않는다.
      * 영상 장소와 여행 모두 본인 것이어야 한다. 이미 있는 장소면 addPlaceToDay와 같이 막는다(#233).
      */
+    @Transactional
     public Optional<TripPlace> addVideoPlaceToDay(User user, Long tripId, int day, Long savedPlaceId) {
         return addVideoPlaceToDay(user, tripId, day, savedPlaceId, false);
     }
 
     @Transactional
     public Optional<TripPlace> addVideoPlaceToDay(User user, Long tripId, int day, Long savedPlaceId, boolean allowOtherDay) {
+        Optional<Trip> target = tripRepository.findById(tripId).filter(trip -> requireTripEdit(trip, user));
+        if (target.isEmpty()) return Optional.empty();
         Optional<SavedPlace> saved = savedPlaceRepository.findById(savedPlaceId)
                 .filter(p -> p.getUser().getId().equals(user.getId()));
-        if (saved.isEmpty()) {
-            return Optional.empty();
-        }
+        if (saved.isEmpty()) return Optional.empty();
         SavedPlace place = saved.get();
-        return tripRepository.findById(tripId)
-                .filter(trip -> trip.getUser().getId().equals(user.getId()))
-                .flatMap(trip -> itineraryRepository.findByTripAndDay(trip, day))
+        return itineraryRepository.findByTripAndDay(target.get(), day)
                 .map(itinerary -> {
                     rejectDuplicate(itinerary, allowOtherDay, existing ->
                             place.getId().equals(existing.getSavedPlaceId())
                                     || (place.getGooglePlaceId() != null && place.getGooglePlaceId().equals(existing.getGooglePlaceId()))
                                     || isSameNameNearby(existing, place.getPlaceName(), place.getLatitude(), place.getLongitude()));
-                    int nextOrder = tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary).size() + 1;
+                    int nextOrder = renumber(orderedSiblings(itinerary)).size() + 1;
                     TripPlace tripPlace = new TripPlace(
                             itinerary, place.getPlaceName(), place.getRegion(), place.getCategory(),
                             place.getLatitude(), place.getLongitude(), place.getPhone(), place.getAddress(),
                             nextOrder, PlaceSource.VIDEO, place.getId());
                     tripPlace.applyDetails(null, null, null, place.videoNotesAsMemo()); // 영상에서 말한 내용(#134)
+                    changes.record(itinerary.getTrip(), user, "PLACE_ADDED", "장소를 추가했어요");
                     return tripPlaceRepository.save(tripPlace);
                 });
     }
@@ -278,21 +363,52 @@ public class TripService {
     /**
      * 영상 장소를 Place 카탈로그(구글 장소)에 연결한다(찜하기 #125 — 찜은 카탈로그 장소를 가리킨다).
      * 영업시간 조회로 구글 id가 이미 있으면 그것을, 없으면 여행 장소 상세(#101)와 같은 규칙으로 지역을 붙여 검색해
-     * 영상 장소 좌표 3km 안의 결과만 쓴다. 본인 장소가 아니면 비우고, 연결하지 못하면 NOT_MATCHED.
+     * 이름과 거리, 장소 분류로 검색 후보를 판정한다. 본인 장소가 아니면 비우고, 연결하지 못하면 NOT_MATCHED.
      */
     @Transactional
     public Optional<SavedPlaceMatch> resolveSavedPlace(User user, Long savedPlaceId) {
-        return savedPlaceRepository.findById(savedPlaceId)
-                .filter(p -> p.getUser().getId().equals(user.getId()))
+        return resolveSavedPlace(user, savedPlaceId, true);
+    }
+
+    @Transactional
+    public Optional<SavedPlaceMatch> resolveSavedPlaceForDetails(User user, Long savedPlaceId) {
+        return resolveSavedPlace(user, savedPlaceId, false);
+    }
+
+    /**
+     * 장소 사진 API용(T51) — 이미 연결된 구글 장소만 찾고 검색하지 않는다(사진 요청이 구글 Text Search를 또 부르지 않게).
+     * 본인 장소가 아니면 비우고, 아직 연결 전이면 빈 장소를 담아 돌려준다.
+     */
+    @Transactional(readOnly = true)
+    public Optional<SavedPlaceMatch> findLinkedSavedPlace(User user, Long savedPlaceId) {
+        return savedPlaceRepository.findByIdAndUser(savedPlaceId, user)
+                .map(saved -> new SavedPlaceMatch(Optional.ofNullable(saved.getGooglePlaceId())
+                        .filter(id -> !id.isBlank()).flatMap(placeRepository::findByGooglePlaceId)));
+    }
+
+    /**
+     * 장소 사진 API용(T51) — 여행 장소 상세(resolveDetailsPlace)가 처음 열 때 구글 ID를 채워 두므로 여기서는 검색하지 않는다.
+     * 여행 장소가 없으면 비우고, 멤버가 아니면 403, 아직 연결 전이면 빈 장소를 담아 돌려준다.
+     */
+    @Transactional(readOnly = true)
+    public Optional<SavedPlaceMatch> findLinkedTripPlace(User user, Long tripPlaceId) {
+        return tripPlaceRepository.findById(tripPlaceId)
+                .filter(p -> TripAccess.requireMember(p.getItinerary().getTrip(), user))
+                .map(tripPlace -> new SavedPlaceMatch(Optional.ofNullable(tripPlace.getGooglePlaceId())
+                        .filter(id -> !id.isBlank()).flatMap(placeRepository::findByGooglePlaceId)));
+    }
+
+    private Optional<SavedPlaceMatch> resolveSavedPlace(User user, Long savedPlaceId, boolean forBookmark) {
+        return savedPlaceRepository.findByIdAndUser(savedPlaceId, user)
                 .map(saved -> {
-                    if (saved.getGooglePlaceId() != null) {
-                        Optional<Place> known = placeRepository.findByGooglePlaceId(saved.getGooglePlaceId());
-                        if (known.isPresent()) {
-                            return new SavedPlaceMatch(known);
-                        }
+                    Optional<Place> known = Optional.ofNullable(saved.getGooglePlaceId())
+                            .filter(id -> !id.isBlank()).flatMap(placeRepository::findByGooglePlaceId);
+                    if (known.isPresent() && (!forBookmark || hasCoordinates(known.get()))) {
+                        return new SavedPlaceMatch(known);
                     }
                     List<Place> candidates = placeSearchService.search(detailsSearchQuery(saved.getPlaceName(), saved.getRegion()));
-                    Optional<Place> match = pickMatch(saved.getPlaceName(), saved.getLatitude(), saved.getLongitude(), candidates);
+                    Optional<Place> match = forBookmark ? bookmarkMatch(saved, known, candidates)
+                            : pickMatch(saved.getPlaceName(), saved.getLatitude(), saved.getLongitude(), candidates);
                     if (match.isEmpty()) {
                         log.info("영상 장소 찜 연결 실패 — 근처 검색 결과 없음(savedPlaceId={}, name={}, 후보 {}곳)",
                                 saved.getId(), saved.getPlaceName(), candidates.size());
@@ -300,6 +416,49 @@ public class TripService {
                     match.ifPresent(m -> userPreferenceSignalRepository.save(new UserPreferenceSignal(user, m, SignalType.VIDEO_PLACE_MATCHED)));
                     return new SavedPlaceMatch(match);
                 });
+    }
+
+    private static Optional<Place> bookmarkMatch(SavedPlace saved, Optional<Place> known, List<Place> candidates) {
+        // 좌표가 비어 재검색한 경우에도 같은 Google ID가 최우선이다.
+        if (known.isPresent()) {
+            return known;
+        }
+        String id = saved.getGooglePlaceId();
+        if (id != null && !id.isBlank()) {
+            Optional<Place> exact = candidates.stream().filter(p -> id.equals(p.getGooglePlaceId())).findFirst();
+            if (exact.isPresent()) {
+                return exact;
+            }
+        }
+        if (saved.getLatitude() == null || saved.getLongitude() == null) {
+            return Optional.empty();
+        }
+        List<Place> plausible = candidates.stream().distinct().filter(TripService::hasCoordinates)
+                .filter(p -> PlaceNameMatch.sameCatalogName(saved.getPlaceName(), p.getName()))
+                .filter(p -> matchDistanceKm(saved, p) <= (isWidePlace(saved, p) ? 0.3 : 0.05))
+                .sorted(Comparator.comparingDouble((Place p) -> matchDistanceKm(saved, p)).thenComparing(Place::getId))
+                .toList();
+        if (plausible.size() > 1 && !plausible.stream().allMatch(p -> isWidePlace(saved, p))) {
+            return Optional.empty();
+        }
+        return plausible.stream().findFirst();
+    }
+
+    private static final Set<String> WIDE_CATEGORIES = Set.of("attraction", "tourist_attraction", "natural_feature",
+            "park", "national_park", "lake", "beach", "mountain");
+
+    private static boolean isWidePlace(SavedPlace saved, Place candidate) {
+        return saved.getCategory() != null && WIDE_CATEGORIES.contains(saved.getCategory())
+                && candidate.getCategory() != null && WIDE_CATEGORIES.contains(candidate.getCategory());
+    }
+
+    private static boolean hasCoordinates(Place place) {
+        return place.getLatitude() != null && place.getLongitude() != null;
+    }
+
+    private static double matchDistanceKm(SavedPlace saved, Place candidate) {
+        return GeoUtils.haversineKm(saved.getLatitude(), saved.getLongitude(),
+                candidate.getLatitude(), candidate.getLongitude());
     }
 
     /** 본인 영상 장소였을 때의 연결 결과 — place가 비면 지도에서 찾지 못한 것. */
@@ -379,16 +538,81 @@ public class TripService {
     }
 
     /** 보낸 필드만 부분적으로 갱신한다(null인 필드는 기존 값 유지 — TripPlace.applyDetails 참고). */
+    @Transactional
     public Optional<TripPlace> updateDetails(
             User user, Long tripPlaceId, LocalTime visitStartTime, LocalTime visitEndTime,
             TransportMode arrivalTransportMode, String memo
     ) {
+        return updateDetails(user, tripPlaceId, visitStartTime, visitEndTime, arrivalTransportMode, memo, null)
+                .map(DetailsUpdate::place);
+    }
+
+    /** 장소 정보 수정 결과. bookedByName은 예약 표시가 있을 때 체크한 사람의 표시 이름(탈퇴했으면 null). */
+    public record DetailsUpdate(TripPlace place, String bookedByName) {
+    }
+
+    /** 예약 표시는 체크한 사람과 여행 주인만 풀 수 있다(정책 P6). 앱에 그대로 보이는 문구다. */
+    public static class BookingUnmarkForbiddenException extends RuntimeException {
+        public BookingUnmarkForbiddenException() {
+            super("예약 표시는 예약한 사람이나 여행 주인만 풀 수 있어요.");
+        }
+    }
+
+    /**
+     * booked: null이면 예약 표시를 건드리지 않는다(예전 앱 요청). true면 표시하고 false면 푼다.
+     * 이미 같은 상태면 체크한 사람·시각을 바꾸지 않는다. 한 요청은 기록과 알림을 하나만 남긴다:
+     * 예약 표시가 바뀌면 PLACE_BOOKED·PLACE_UNBOOKED(시간·메모도 바꿨으면 문구에 함께 적음), 아니면 PLACE_DETAILS다.
+     * 바뀐 것이 없으면(같은 상태의 booked만 보냄, 빈 요청) 기록·여행 버전·알림을 모두 건드리지 않고
+     * 응답 헤더에는 지금 여행 버전을 그대로 싣는다(성공한 공동 편집 요청은 모두 X-Trip-Version을 돌려준다).
+     */
+    @Transactional
+    public Optional<DetailsUpdate> updateDetails(
+            User user, Long tripPlaceId, LocalTime visitStartTime, LocalTime visitEndTime,
+            TransportMode arrivalTransportMode, String memo, Boolean booked
+    ) {
         return tripPlaceRepository.findById(tripPlaceId)
-                .filter(p -> p.getItinerary().getTrip().getUser().getId().equals(user.getId()))
+                .filter(p -> requirePlaceEdit(p, user))
                 .map(place -> {
+                    Trip trip = place.getItinerary().getTrip();
+                    boolean bookingChanges = booked != null && booked != place.isBooked();
+                    if (bookingChanges && !booked && !mayUnmarkBooking(place, trip, user)) {
+                        throw new BookingUnmarkForbiddenException();
+                    }
+                    boolean detailsGiven = visitStartTime != null || visitEndTime != null
+                            || arrivalTransportMode != null || memo != null;
+                    if (detailsGiven && !bookingChanges) {
+                        changes.record(trip, user, "PLACE_DETAILS", "장소 정보를 바꿨어요");
+                    } else if (!detailsGiven && !bookingChanges) {
+                        changes.returnVersionAfterCommit(trip);
+                    }
                     place.applyDetails(visitStartTime, visitEndTime, arrivalTransportMode, memo);
-                    return tripPlaceRepository.save(place);
+                    if (bookingChanges) {
+                        if (booked) {
+                            place.markBooked(user.getId(), LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
+                        } else {
+                            place.clearBooking();
+                        }
+                    }
+                    String bookedByName = bookedByName(place, user);
+                    if (bookingChanges) {
+                        changes.recordBooking(trip, user, TripChangedEvent.Booking.of(place.getId(),
+                                place.getBookedAt(), place.getBookedByUserId(), bookedByName), detailsGiven);
+                    }
+                    return new DetailsUpdate(tripPlaceRepository.save(place), bookedByName);
                 });
+    }
+
+    private static boolean mayUnmarkBooking(TripPlace place, Trip trip, User user) {
+        return user.getId().equals(place.getBookedByUserId()) || trip.getUser().getId().equals(user.getId());
+    }
+
+    private String bookedByName(TripPlace place, User user) {
+        Long bookerId = place.getBookedByUserId();
+        if (bookerId == null) {
+            return null;
+        }
+        return bookerId.equals(user.getId()) ? user.getNickname()
+                : tripPlaceRepository.findUserNickname(bookerId).orElse(null);
     }
 
     /**
@@ -401,7 +625,7 @@ public class TripService {
     @Transactional
     public Optional<Place> resolveDetailsPlace(User user, Long tripPlaceId) {
         return tripPlaceRepository.findById(tripPlaceId)
-                .filter(p -> p.getItinerary().getTrip().getUser().getId().equals(user.getId()))
+                .filter(p -> TripAccess.requireMember(p.getItinerary().getTrip(), user))
                 .flatMap(tripPlace -> {
                     if (tripPlace.getGooglePlaceId() != null) {
                         return placeRepository.findByGooglePlaceId(tripPlace.getGooglePlaceId());
@@ -416,8 +640,12 @@ public class TripService {
                         return Optional.empty();
                     }
                     Place match = nearest.get();
-                    tripPlace.applyGooglePlaceId(match.getGooglePlaceId());
-                    tripPlaceRepository.save(tripPlace);
+                    if (tripPlaceRepository.backfillGooglePlaceId(tripPlaceId, match.getGooglePlaceId()) == 0) {
+                        return tripPlaceRepository.findById(tripPlaceId)
+                                .filter(current -> TripAccess.requireMember(current.getItinerary().getTrip(), user))
+                                .map(TripPlace::getGooglePlaceId)
+                                .flatMap(placeRepository::findByGooglePlaceId);
+                    }
                     userPreferenceSignalRepository.save(new UserPreferenceSignal(user, match, SignalType.VIDEO_PLACE_MATCHED));
                     placeEmbeddingService.ensureEmbeddings(List.of(match));
                     return Optional.of(match);
@@ -466,13 +694,15 @@ public class TripService {
     @Transactional
     public Optional<TripPlace> replacePlace(User user, Long tripPlaceId, String googlePlaceId) {
         return tripPlaceRepository.findById(tripPlaceId)
-                .filter(p -> p.getItinerary().getTrip().getUser().getId().equals(user.getId()))
+                .filter(p -> requirePlaceEdit(p, user))
                 .flatMap(place -> placeRepository.findByGooglePlaceId(googlePlaceId).map(newPlace -> {
+                    // 임베딩 확인(Gemini 호출)을 변경 기록보다 먼저 해 호출하는 동안 여행 행 잠금을 쥐지 않는다(T105).
+                    placeEmbeddingService.ensureEmbeddings(List.of(newPlace));
+                    changes.record(place.getItinerary().getTrip(), user, "PLACE_REPLACED", "장소를 교체했어요");
                     place.applyReplacement(newPlace);
                     // 비 알림은 교체 전 장소(예: 실외)를 기준으로 만든 것이라, 대안으로 바꿨으면 이미 대응한 것이다(#41).
                     notificationRepository.findByTripPlaceId(place.getId()).forEach(Notification::markRead);
                     userPreferenceSignalRepository.save(new UserPreferenceSignal(user, newPlace, SignalType.ALTERNATIVE_REPLACED));
-                    placeEmbeddingService.ensureEmbeddings(List.of(newPlace));
                     return tripPlaceRepository.save(place);
                 }));
     }
@@ -480,10 +710,15 @@ public class TripService {
     @Transactional
     public Optional<TripPlace> insertPlaceAfter(User user, Long afterTripPlaceId, String googlePlaceId) {
         return tripPlaceRepository.findById(afterTripPlaceId)
-                .filter(p -> p.getItinerary().getTrip().getUser().getId().equals(user.getId()))
+                .filter(p -> requirePlaceEdit(p, user))
                 .flatMap(after -> placeRepository.findByGooglePlaceId(googlePlaceId).map(newPlace -> {
-                    List<TripPlace> siblings =
-                            tripPlaceRepository.findByItineraryOrderByVisitOrder(after.getItinerary());
+                    // 임베딩 확인(Gemini 호출)을 변경 기록보다 먼저 해 호출하는 동안 여행 행 잠금을 쥐지 않는다(T105).
+                    // 아직 바꾼 엔티티가 없으므로 이 확인의 flush로 장소 행이 먼저 잠기지 않는다.
+                    placeEmbeddingService.ensureEmbeddings(List.of(newPlace));
+                    // 변경 기록을 가장 먼저 남긴다(T104). 기록이 여행 행을 처음 잠가야 삭제(lockForDelete)와 잠금 순서가 같다.
+                    // 형제 장소를 먼저 바꾸면 그 변경이 기록 전에 flush되어 장소 행을 쥔 채 여행 행을 기다려 삭제와 교착할 수 있었다.
+                    changes.record(after.getItinerary().getTrip(), user, "PLACE_INSERTED", "장소를 넣었어요");
+                    List<TripPlace> siblings = renumber(orderedSiblings(after.getItinerary()));
                     for (TripPlace sibling : siblings) {
                         if (sibling.getVisitOrder() > after.getVisitOrder()) {
                             sibling.applyVisitOrder(sibling.getVisitOrder() + 1);
@@ -515,7 +750,6 @@ public class TripService {
                         }
                     }
                     userPreferenceSignalRepository.save(new UserPreferenceSignal(user, newPlace, SignalType.GAP_INSERTED));
-                    placeEmbeddingService.ensureEmbeddings(List.of(newPlace));
                     return tripPlaceRepository.save(inserted);
                 }));
     }
@@ -523,12 +757,13 @@ public class TripService {
     @Transactional
     public boolean removePlace(User user, Long tripPlaceId) {
         return tripPlaceRepository.findById(tripPlaceId)
-                .filter(p -> p.getItinerary().getTrip().getUser().getId().equals(user.getId()))
+                .filter(p -> requirePlaceEdit(p, user))
                 .map(p -> {
                     // 지운 장소를 가리키는 알림이 남으면 배너를 눌렀을 때 대안 찾기가 404가 된다(#41).
                     // 읽음 처리가 아니라 지우는 이유: 일차당 알림은 1개라, 지워야 그 일차의 남은 실외 장소를
                     // 다음 날씨 검사에서 다시 판단할 수 있다.
                     notificationRepository.deleteAll(notificationRepository.findByTripPlaceId(p.getId()));
+                    changes.record(p.getItinerary().getTrip(), user, "PLACE_REMOVED", "장소를 지웠어요");
                     tripPlaceRepository.delete(p);
                     return true;
                 })
@@ -541,10 +776,9 @@ public class TripService {
             return Optional.empty();
         }
         return tripPlaceRepository.findById(tripPlaceId)
-                .filter(p -> p.getItinerary().getTrip().getUser().getId().equals(user.getId()))
+                .filter(p -> requirePlaceEdit(p, user))
                 .map(place -> {
-                    List<TripPlace> siblings =
-                            tripPlaceRepository.findByItineraryOrderByVisitOrder(place.getItinerary());
+                    List<TripPlace> siblings = orderedSiblings(place.getItinerary());
 
                     int index = -1;
                     for (int i = 0; i < siblings.size(); i++) {
@@ -555,18 +789,37 @@ public class TripService {
                     }
                     int swapIndex = "UP".equals(direction) ? index - 1 : index + 1;
                     if (index < 0 || swapIndex < 0 || swapIndex >= siblings.size()) {
+                        changes.returnVersionAfterCommit(place.getItinerary().getTrip());
                         return place; // 경계값 — no-op
                     }
 
                     TripPlace neighbor = siblings.get(swapIndex);
+                    renumber(siblings);
+                    changes.record(place.getItinerary().getTrip(), user, "PLACE_ORDER", "방문 순서를 바꿨어요");
                     swapVisitOrder(place, neighbor);
                     // 순서만 바꾸면 시간이 거꾸로 남는다(#175) — 새 순서대로 시간을 다시 매긴다.
                     List<TripPlace> reordered = new ArrayList<>(siblings);
-                    reordered.sort(Comparator.comparingInt(TripPlace::getVisitOrder));
+                    reordered.sort(Comparator.comparingInt(TripPlace::getVisitOrder).thenComparing(TripPlace::getId));
                     TripDayRetimer.retime(reordered);
                     tripPlaceRepository.saveAll(reordered);
                     return place;
                 });
+    }
+
+    /** 그날 장소를 화면과 같은 순서(방문 순서, 같으면 id)로 읽는다. */
+    private List<TripPlace> orderedSiblings(Itinerary itinerary) {
+        return new ArrayList<>(tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary));
+    }
+
+    /**
+     * 순서 값을 지금 순서대로 1..n으로 다시 매긴다(T103). 장소를 지우면 빈자리가 남는데, 맨 끝에 담을 때 개수+1을 쓰면
+     * 남은 장소와 같은 값이 됐고 같은 값끼리는 한 칸 옮기기가 바꿔도 그대로였다. 값이 바뀐 장소만 저장된다.
+     */
+    private static List<TripPlace> renumber(List<TripPlace> ordered) {
+        for (int i = 0; i < ordered.size(); i++) {
+            ordered.get(i).applyVisitOrder(i + 1);
+        }
+        return ordered;
     }
 
     private void swapVisitOrder(TripPlace a, TripPlace b) {
@@ -586,7 +839,7 @@ public class TripService {
     @Transactional
     public Optional<List<TripPlace>> optimizeRoute(User user, Long tripId, int day) {
         return tripRepository.findById(tripId)
-                .filter(trip -> trip.getUser().getId().equals(user.getId()))
+                .filter(trip -> requireTripEdit(trip, user))
                 .flatMap(trip -> itineraryRepository.findByTripAndDay(trip, day))
                 .map(itinerary -> {
                     List<TripPlace> places = tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary);
@@ -602,6 +855,7 @@ public class TripService {
                     }
                     // 순서만 바꾸면 1번 12:10, 2번 09:00처럼 시간이 거꾸로 남았다(#175).
                     TripDayRetimer.retime(optimized);
+                    changes.record(itinerary.getTrip(), user, "DAY_OPTIMIZED", "동선을 다듬었어요");
                     tripPlaceRepository.saveAll(optimized);
                     return optimized;
                 });
@@ -610,35 +864,40 @@ public class TripService {
     public record ScheduleEntry(Long id, LocalTime visitStartTime, LocalTime visitEndTime) {
     }
 
+    private static ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+
     /**
      * 동선 다듬기 되돌리기(#414). 다듬기 전에 앱이 받아 둔 순서·시간을 그대로 돌려놓는다 — 되돌리기가 없어 결과가
      * 마음에 안 들면 하나씩 고쳐야 했다(안드로이드 사용성 테스트 2026-11-12). 그날 장소와 목록이 정확히 같을 때만
      * 적용한다(그 사이 장소가 추가·삭제됐으면 되돌릴 대상이 달라 거절).
+     * 여행이나 일차가 없으면 404를 던진다. 같은 트랜잭션에서 판정해야, 확인과 복원 사이에 일차가 지워져도
+     * 409(목록이 달라짐)로 잘못 답하지 않는다. 빈 결과는 그날 장소 목록이 달라졌을 때만이다.
      */
     @Transactional
     public Optional<List<TripPlace>> restoreDay(User user, Long tripId, int day, List<ScheduleEntry> entries) {
-        return tripRepository.findById(tripId)
-                .filter(trip -> trip.getUser().getId().equals(user.getId()))
-                .flatMap(trip -> itineraryRepository.findByTripAndDay(trip, day))
-                .flatMap(itinerary -> {
-                    List<TripPlace> places = tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary);
-                    Map<Long, TripPlace> byId = new HashMap<>();
-                    places.forEach(p -> byId.put(p.getId(), p));
-                    if (entries == null || entries.size() != places.size()
-                            || entries.stream().map(ScheduleEntry::id).distinct().count() != places.size()
-                            || !entries.stream().allMatch(e -> byId.containsKey(e.id()))) {
-                        return Optional.empty();
-                    }
-                    List<TripPlace> restored = new ArrayList<>();
-                    for (int i = 0; i < entries.size(); i++) {
-                        ScheduleEntry e = entries.get(i);
-                        TripPlace p = byId.get(e.id());
-                        p.restoreSchedule(i + 1, e.visitStartTime(), e.visitEndTime());
-                        restored.add(p);
-                    }
-                    tripPlaceRepository.saveAll(restored);
-                    return Optional.of(restored);
-                });
+        Trip trip = tripRepository.findById(tripId).orElseThrow(TripService::notFound);
+        requireTripEdit(trip, user);
+        Itinerary itinerary = itineraryRepository.findByTripAndDay(trip, day).orElseThrow(TripService::notFound);
+        List<TripPlace> places = tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary);
+        Map<Long, TripPlace> byId = new HashMap<>();
+        places.forEach(p -> byId.put(p.getId(), p));
+        if (entries == null || entries.size() != places.size()
+                || entries.stream().map(ScheduleEntry::id).distinct().count() != places.size()
+                || !entries.stream().allMatch(e -> byId.containsKey(e.id()))) {
+            return Optional.empty();
+        }
+        List<TripPlace> restored = new ArrayList<>();
+        for (int i = 0; i < entries.size(); i++) {
+            ScheduleEntry e = entries.get(i);
+            TripPlace p = byId.get(e.id());
+            p.restoreSchedule(i + 1, e.visitStartTime(), e.visitEndTime());
+            restored.add(p);
+        }
+        changes.record(trip, user, "DAY_RESTORED", "동선을 복원했어요");
+        tripPlaceRepository.saveAll(restored);
+        return Optional.of(restored);
     }
 
     /**
@@ -653,12 +912,12 @@ public class TripService {
      */
     public Optional<Trip> findExistingTripForVideo(User user, ProcessingJob job) {
         String key = VideoKey.of(job.getSourceUrl());
-        List<SavedPlace> places = processingJobRepository.findByUserOrderByCreatedAtDescIdDesc(user).stream()
+        List<ProcessingJob> matchingJobs = processingJobRepository.findByUserOrderByCreatedAtDescIdDesc(user).stream()
                 .filter(candidate -> VideoKey.of(candidate.getSourceUrl()).equals(key))
-                .flatMap(candidate -> savedPlaceRepository.findByProcessingJob(candidate).stream())
                 .toList();
-        return findExistingTripForSavedPlaces(places)
-                .filter(trip -> trip.getUser().getId().equals(user.getId()));
+        List<SavedPlace> places = matchingJobs.isEmpty() ? List.of()
+                : savedPlaceRepository.findByProcessingJobIn(matchingJobs);
+        return findExistingTripForSavedPlaces(user, places);
     }
 
     /**
@@ -684,20 +943,35 @@ public class TripService {
                 .collect(java.util.stream.Collectors.toSet());
     }
 
-    public Optional<Trip> findExistingTripForSavedPlaces(List<SavedPlace> places) {
+    public Optional<Trip> findExistingTripForSavedPlaces(User user, List<SavedPlace> places) {
         List<Long> savedPlaceIds = places.stream().map(SavedPlace::getId).toList();
         if (savedPlaceIds.isEmpty()) {
             return Optional.empty();
         }
-        return tripPlaceRepository.findFirstBySavedPlaceIdIn(savedPlaceIds)
-                .map(tripPlace -> tripPlace.getItinerary().getTrip());
+        return tripRepository.findOwnedTripForSavedPlaces(user.getId(), savedPlaceIds);
+    }
+
+    /**
+     * 영상 확정(confirm-trip). 같은 영상으로 이미 만든 여행이 있으면 그것을, 없으면 새로 만든다(#19).
+     * 확인과 만들기 사이가 비어 있어 두 번 누르면 여행이 둘 생겼다(T111). 사용자 행을 잠근 뒤 확인하므로 같은 사용자의 확정은
+     * 차례로 돌고, 뒤에 온 요청은 앞 요청이 커밋한 여행을 찾는다. 다시 분석한 다른 작업도 같은 영상이면 잡아야 해서
+     * 작업 행이 아니라 사용자 행을 잠근다. 외부 호출이 없어 잠금은 저장하는 동안만 쥔다.
+     */
+    @Transactional
+    public Trip confirmVideoTrip(User user, ProcessingJob job, String title, LocalDate startDate) {
+        userRepository.lockById(user.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        return findExistingTripForVideo(user, job)
+                .orElseGet(() -> confirmVideoPlacesIntoTrip(
+                        user, title, savedPlaceRepository.findByProcessingJob(job), startDate));
     }
 
     /**
      * startDate가 있으면 각 Itinerary에 실제 날짜(startDate + (day-1))를 계산해서
      * 넣는다 — 날씨 자동복구가 이 날짜를 기준으로 예보를 조회한다. startDate가 없으면
      * (날짜 모르는 여행) 지금까지처럼 date는 null로 남는다.
+     * 여행·일차·장소를 한 트랜잭션으로 저장한다(T111). 중간 오류에 일부만 남은 여행이 생기지 않게.
      */
+    @Transactional
     public Trip confirmVideoPlacesIntoTrip(User user, String title, List<SavedPlace> places, LocalDate startDate) {
         Map<Integer, List<SavedPlace>> byDay = places.stream()
                 .filter(place -> place.getDayNumber() != null)
@@ -717,12 +991,14 @@ public class TripService {
                             SavedPlace::getOrderInDay, Comparator.nullsLast(Comparator.naturalOrder())))
                     .toList();
 
+            // 영상 순서(없으면 맨 뒤)대로 정렬한 차례로 1..n을 매긴다(T104). 순서 없는 장소에 0을 주면 같은 날 값이 겹쳤다.
+            int visitOrder = 0;
             for (SavedPlace place : dayPlaces) {
+                visitOrder++;
                 TripPlace tripPlace = new TripPlace(
                         itinerary, place.getPlaceName(), place.getRegion(), place.getCategory(),
                         place.getLatitude(), place.getLongitude(), place.getPhone(), place.getAddress(),
-                        place.getOrderInDay() != null ? place.getOrderInDay() : 0,
-                        PlaceSource.VIDEO, place.getId());
+                        visitOrder, PlaceSource.VIDEO, place.getId());
                 tripPlace.applyDetails(null, null, null, place.videoNotesAsMemo()); // 영상에서 말한 내용(#134)
                 tripPlaceRepository.save(tripPlace);
             }

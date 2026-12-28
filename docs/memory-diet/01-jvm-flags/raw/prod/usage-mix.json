@@ -1,0 +1,3019 @@
+{
+ "saved_at": 1796206840,
+ "prom_queries": {
+  "by_uri_method_7d": "sum by (method,uri)(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri!~\"/actuator.*\"}[7d]))",
+  "by_uri_method_14d": "sum by (method,uri)(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri!~\"/actuator.*\"}[14d]))",
+  "seconds_sum_by_uri_7d": "sum by (method,uri)(increase(http_server_requests_seconds_sum{job=\"trova-prod\",uri!~\"/actuator.*\"}[7d]))",
+  "status_by_uri_7d": "sum by (method,uri,status)(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri!~\"/actuator.*\"}[7d])) > 0",
+  "requests_7d": "sum(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri!~\"/actuator.*\"}[7d]))",
+  "peak_rps_5m_7d": "max_over_time(sum(rate(http_server_requests_seconds_count{job=\"trova-prod\",uri!~\"/actuator.*\"}[5m]))[7d:5m])",
+  "avg_rps_7d": "sum(rate(http_server_requests_seconds_count{job=\"trova-prod\",uri!~\"/actuator.*\"}[7d]))",
+  "p95_by_uri_7d_s": "histogram_quantile(0.95, sum by (le,uri)(increase(http_server_requests_seconds_bucket{job=\"trova-prod\",uri!~\"/actuator.*\"}[7d])))",
+  "requests_per_hour_7d": "sum(increase(http_server_requests_seconds_count{job=\"trova-prod\",uri!~\"/actuator.*\"}[1h]))"
+ },
+ "hogql": {
+  "event_counts_30d": "select event, count() as n, uniq(distinct_id) as users from events where timestamp > now() - interval 30 day group by event order by n desc",
+  "daily_users_30d": "select toDate(timestamp) as d, uniq(distinct_id) as users, count() as n from events where timestamp > now() - interval 30 day group by d order by d",
+  "events_per_user_day_30d": "select count() as user_days, avg(c) as avg_events, quantile(0.5)(c) as p50, quantile(0.9)(c) as p90, max(c) as max_events from ( select distinct_id, toDate(timestamp) as d, count() as c from events where timestamp > now() - interval 30 day and not startsWith(event, '$') group by distinct_id, d)",
+  "next_event_pairs_30d": "select event, next_event, count() as n from ( select event, leadInFrame(event) over (partition by distinct_id order by timestamp rows between current row and 1 following) as next_event from events where timestamp > now() - interval 30 day and not startsWith(event, '$')) group by event, next_event order by n desc limit 200"
+ },
+ "grafana_end": 1796205600,
+ "grafana": {
+  "by_uri_method_7d": [
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/error"
+    },
+    "value": 7.003887344710342
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/conversations/{sessionId}"
+    },
+    "value": 14.004810617976979
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 2.0024570024570023
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/trip-places/{id}"
+    },
+    "value": 4.0024501940699455
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/trips/{id}"
+    },
+    "value": 2.0020387359836898
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/**"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-places/{id}/details"
+    },
+    "value": 2.001833356525492
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "REDIRECTION"
+    },
+    "value": 256.0439703227763
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/_test/slow"
+    },
+    "value": 71.18346253229974
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/auth/me"
+    },
+    "value": 71.00588052669282
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/bookmarks"
+    },
+    "value": 106610.85585778345
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/bookmarks/folders"
+    },
+    "value": 61.00506731409831
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/me/consents"
+    },
+    "value": 45.009380843967165
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/videos/{jobId}/history"
+    },
+    "value": 33.00946814346603
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/{id}/details"
+    },
+    "value": 6.0239043824701195
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/{id}/photos"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/public/trips/{token}"
+    },
+    "value": 1.0005250512064
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/saved-places/{id}/details"
+    },
+    "value": 3.006934980750258
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-drafts/{id}"
+    },
+    "value": 23.007524864542194
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-places/{id}/alternatives"
+    },
+    "value": 9.00480065734491
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}/events"
+    },
+    "value": 24.009158477084014
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 30.002484729588513
+   },
+   {
+    "labels": {
+     "method": "PATCH",
+     "uri": "/api/places/{id}/order"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "PATCH",
+     "uri": "/api/trip-places/{id}/order"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/conversations/{sessionId}/messages/stream"
+    },
+    "value": 13.004461414434866
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-drafts/{id}/approve"
+    },
+    "value": 3.0009847774216913
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trips/{tripId}/days/{day}/places"
+    },
+    "value": 3.0087171953516543
+   },
+   {
+    "labels": {
+     "method": "PUT",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 2.002347417840376
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "UNKNOWN"
+    },
+    "value": 1952.26378854571
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/bookmarks/{id}"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/places/{id}"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}"
+    },
+    "value": 61.005052283496646
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/search"
+    },
+    "value": 3.008682573610127
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/_test/fail"
+    },
+    "value": 30.39473684210526
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 360.10847302612467
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/notifications"
+    },
+    "value": 121.01005175757307
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places"
+    },
+    "value": 320081.09290435724
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/pending"
+    },
+    "value": 294.02442376492314
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/videos/{jobId}/analysis-result"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/videos/{jobId}/trip"
+    },
+    "value": 33.009468019673264
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/saved-places/{id}/photos"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-drafts/auto"
+    },
+    "value": 175.01453737651156
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips"
+    },
+    "value": 106235.798003331
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}/members"
+    },
+    "value": 48.00398755345684
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+    },
+    "value": 31.002575192410617
+   },
+   {
+    "labels": {
+     "method": "HEAD",
+     "uri": "/**"
+    },
+    "value": 1.0017138409961686
+   },
+   {
+    "labels": {
+     "method": "HEAD",
+     "uri": "REDIRECTION"
+    },
+    "value": 1.0017138649425288
+   },
+   {
+    "labels": {
+     "method": "OPTIONS",
+     "uri": "UNKNOWN"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "UNKNOWN"
+    },
+    "value": 26.00385468286376
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/bookmarks/saved-place"
+    },
+    "value": 1.0012771392081736
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/shares"
+    },
+    "value": 12.004296329957672
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "REDIRECTION"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-places/{id}/replace"
+    },
+    "value": 3.00143695059063
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trips"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 3.001036101887695
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/places/videos/{jobId}/itinerary"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-drafts"
+    },
+    "value": 2.0006787240935315
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/me/consents"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/push/expo-tokens"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-drafts/{id}/dismiss"
+    },
+    "value": 0.0
+   }
+  ],
+  "by_uri_method_14d": [
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/error"
+    },
+    "value": 7.003887344710342
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/conversations/{sessionId}"
+    },
+    "value": 51.01158010923695
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 2.0024570024570023
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/places/pending/{jobId}"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/trips/{id}"
+    },
+    "value": 8.001985502476852
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/**"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "REDIRECTION"
+    },
+    "value": 324.02209275634755
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/_test/slow"
+    },
+    "value": 71.18346253229974
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/auth/me"
+    },
+    "value": 187.01275106616353
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/bookmarks"
+    },
+    "value": 107054.29926940968
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/bookmarks/folders"
+    },
+    "value": 391.02666099686866
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/me/consents"
+    },
+    "value": 122.00831887739012
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/videos/{jobId}/history"
+    },
+    "value": 58.01091119827715
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/{id}/details"
+    },
+    "value": 10.003448275862068
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/{id}/photos"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/public/trips/{token}"
+    },
+    "value": 66.00907405563086
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/saved-places/{id}/details"
+    },
+    "value": 9.002336591270323
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-drafts/{id}"
+    },
+    "value": 95.01164115870662
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-places/{id}/alternatives"
+    },
+    "value": 92.02053113144389
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 186.01268287864394
+   },
+   {
+    "labels": {
+     "method": "PATCH",
+     "uri": "/api/bookmarks/{id}"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "PATCH",
+     "uri": "/api/places/{id}/order"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "PATCH",
+     "uri": "/api/trips/{id}/dates"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "PATCH",
+     "uri": "/api/trips/{id}/title"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/bookmarks/folders"
+    },
+    "value": 2.001292824822237
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/conversations/{sessionId}/messages/stream"
+    },
+    "value": 13.004461414434866
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-drafts/{id}/approve"
+    },
+    "value": 7.001080329041214
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trips/{tripId}/days/{day}/places"
+    },
+    "value": 46.01611272466787
+   },
+   {
+    "labels": {
+     "method": "PUT",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 2.002347417840376
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "UNKNOWN"
+    },
+    "value": 2796.1966491777525
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/trip-places/{id}"
+    },
+    "value": 41.02212861080427
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/bookmarks/folders/{id}"
+    },
+    "value": 1.0022988505747126
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/bookmarks/{id}"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/places/{id}"
+    },
+    "value": 21.021190716448032
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/push/expo-tokens"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/trips/{id}/members/{userId}"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}"
+    },
+    "value": 691.0471181473785
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/search"
+    },
+    "value": 37.0147574675935
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}/events"
+    },
+    "value": 174.1592232752347
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/_test/fail"
+    },
+    "value": 30.39473684210526
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 360.10847302612467
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/notifications"
+    },
+    "value": 493.0336164471584
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places"
+    },
+    "value": 320484.9441886627
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/pending"
+    },
+    "value": 14298.974945155114
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/videos/{jobId}/analysis-result"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/videos/{jobId}/history/{resultId}"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/videos/{jobId}/trip"
+    },
+    "value": 75.00511400195691
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/push/public-key"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/saved-places/{id}/photos"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-drafts/auto"
+    },
+    "value": 487.0332069193735
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-places/{id}/details"
+    },
+    "value": 4.008976492383335
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips"
+    },
+    "value": 106890.28808665648
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}/members"
+    },
+    "value": 194.01626334503882
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+    },
+    "value": 438.09388100567537
+   },
+   {
+    "labels": {
+     "method": "HEAD",
+     "uri": "UNKNOWN"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "HEAD",
+     "uri": "/**"
+    },
+    "value": 2.00071163559173
+   },
+   {
+    "labels": {
+     "method": "HEAD",
+     "uri": "REDIRECTION"
+    },
+    "value": 2.0007116385851513
+   },
+   {
+    "labels": {
+     "method": "OPTIONS",
+     "uri": "UNKNOWN"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "PATCH",
+     "uri": "/api/trip-places/{id}/order"
+    },
+    "value": 38.08329431379458
+   },
+   {
+    "labels": {
+     "method": "PATCH",
+     "uri": "/api/trip-places/{id}/details"
+    },
+    "value": 82.1389643491121
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "UNKNOWN"
+    },
+    "value": 41.00279565440311
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/bookmarks/saved-place"
+    },
+    "value": 1.0012771392081736
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/shares"
+    },
+    "value": 24.004258517396565
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "REDIRECTION"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/auth/web-exchange"
+    },
+    "value": 1.0015408320493067
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/bookmarks"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/conversations/{sessionId}/messages"
+    },
+    "value": 32.03841536614646
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/places/videos/{jobId}/confirm-trip"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/public/trips/{token}/join"
+    },
+    "value": 3.003154574132492
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-places/{id}/replace"
+    },
+    "value": 5.0010624460780715
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trips"
+    },
+    "value": 3.0014916557362215
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trips/{id}/events/ticket"
+    },
+    "value": 2.001596169193934
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 14.000954625274275
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/places/videos/{jobId}/itinerary"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-drafts"
+    },
+    "value": 2.0005082306875903
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/me/consents"
+    },
+    "value": 2.0005312084993356
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/push/expo-tokens"
+    },
+    "value": 16.003238229471485
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-drafts/{id}/dismiss"
+    },
+    "value": 4.003956478733927
+   }
+  ],
+  "seconds_sum_by_uri_7d": [
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/error"
+    },
+    "value": 96022.27803836162
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/bookmarks/{id}"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/conversations/{sessionId}"
+    },
+    "value": 1.4389000876385127
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 0.549753815558968
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-places/{id}/details"
+    },
+    "value": 1.253032211433287
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/_test/slow"
+    },
+    "value": 277.22183329105945
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/bookmarks/folders"
+    },
+    "value": 17.455470127076673
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 42.241705890767044
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/me/consents"
+    },
+    "value": 13.429961631264796
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places"
+    },
+    "value": 122737.43365334904
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/pending"
+    },
+    "value": 81.43052959235743
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/videos/{jobId}/history"
+    },
+    "value": 9.467708631685152
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/videos/{jobId}/trip"
+    },
+    "value": 14.341425418672069
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/{id}/details"
+    },
+    "value": 3.8764676220239043
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/{id}/photos"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-drafts/auto"
+    },
+    "value": 57.23892095958505
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-drafts/{id}"
+    },
+    "value": 3.451767632641583
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips"
+    },
+    "value": 38327.985561108275
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}"
+    },
+    "value": 14.656568484778877
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}/events"
+    },
+    "value": 57985.68950049699
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}/members"
+    },
+    "value": 14.400570633067515
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 8.630647342293782
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+    },
+    "value": 51.4566049493129
+   },
+   {
+    "labels": {
+     "method": "PATCH",
+     "uri": "/api/places/{id}/order"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "PATCH",
+     "uri": "/api/trip-places/{id}/order"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trips"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trips/{tripId}/days/{day}/places"
+    },
+    "value": 3.9808527533118463
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 2.0151889560746157
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/shares"
+    },
+    "value": 14.490018931707949
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/conversations/{sessionId}/messages/stream"
+    },
+    "value": 108.75336887463531
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "UNKNOWN"
+    },
+    "value": 9.797649771744107
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/places/{id}"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/trip-places/{id}"
+    },
+    "value": 1.425594209041431
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/trips/{id}"
+    },
+    "value": 1.4166099553292555
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/**"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "REDIRECTION"
+    },
+    "value": 4.6597535285034555
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/_test/fail"
+    },
+    "value": 0.06193690438157895
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/auth/me"
+    },
+    "value": 50.41530497651928
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/bookmarks"
+    },
+    "value": 41709.41802165358
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/notifications"
+    },
+    "value": 19.056528180587854
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/search"
+    },
+    "value": 1.7555577300227407
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/places/videos/{jobId}/analysis-result"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/public/trips/{token}"
+    },
+    "value": 0.670487112325139
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/saved-places/{id}/details"
+    },
+    "value": 3.6769917519803674
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/saved-places/{id}/photos"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "uri": "/api/trip-places/{id}/alternatives"
+    },
+    "value": 14.678439735162936
+   },
+   {
+    "labels": {
+     "method": "HEAD",
+     "uri": "/**"
+    },
+    "value": 0.013292431137014608
+   },
+   {
+    "labels": {
+     "method": "HEAD",
+     "uri": "REDIRECTION"
+    },
+    "value": 0.0038905104012125
+   },
+   {
+    "labels": {
+     "method": "OPTIONS",
+     "uri": "UNKNOWN"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "UNKNOWN"
+    },
+    "value": 3.9270626093471153
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "REDIRECTION"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/bookmarks/saved-place"
+    },
+    "value": 0.7219207773180076
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-drafts/{id}/approve"
+    },
+    "value": 2.8791176175398983
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-places/{id}/replace"
+    },
+    "value": 1.4979242525493985
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/places/videos/{jobId}/itinerary"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-drafts"
+    },
+    "value": 1.179370344756098
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/me/consents"
+    },
+    "value": 0.441231137499485
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/push/expo-tokens"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "uri": "/api/trip-drafts/{id}/dismiss"
+    },
+    "value": 0.0
+   },
+   {
+    "labels": {
+     "method": "PUT",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 0.7459103502758218
+   }
+  ],
+  "status_by_uri_7d": [
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/error"
+    },
+    "value": 7.003887344710342
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "500",
+     "uri": "/api/places"
+    },
+    "value": 20.1875
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "status": "204",
+     "uri": "/api/conversations/{sessionId}"
+    },
+    "value": 14.004810617976979
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "status": "204",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 2.0024570024570023
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "status": "204",
+     "uri": "/api/trip-places/{id}"
+    },
+    "value": 4.0024501940699455
+   },
+   {
+    "labels": {
+     "method": "DELETE",
+     "status": "204",
+     "uri": "/api/trips/{id}"
+    },
+    "value": 2.0020387359836898
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "401",
+     "uri": "UNKNOWN"
+    },
+    "value": 1687.2033131114547
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "404",
+     "uri": "/api/trip-places/{id}/details"
+    },
+    "value": 2.001833356525492
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "302",
+     "uri": "REDIRECTION"
+    },
+    "value": 256.0439703227763
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/_test/slow"
+    },
+    "value": 71.18346253229974
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/auth/me"
+    },
+    "value": 71.00588052669282
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/bookmarks"
+    },
+    "value": 106610.85585778345
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/bookmarks/folders"
+    },
+    "value": 61.00506731409831
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/me/consents"
+    },
+    "value": 45.009380843967165
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/places/search"
+    },
+    "value": 3.008682573610127
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/places/videos/{jobId}/history"
+    },
+    "value": 33.00946814346603
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/places/{id}/details"
+    },
+    "value": 6.0239043824701195
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/public/trips/{token}"
+    },
+    "value": 1.0005250512064
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/saved-places/{id}/details"
+    },
+    "value": 3.006934980750258
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/trip-drafts/{id}"
+    },
+    "value": 23.007524864542194
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/trip-places/{id}/alternatives"
+    },
+    "value": 9.00480065734491
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/trips/{id}"
+    },
+    "value": 61.005052283496646
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/trips/{id}/events"
+    },
+    "value": 24.009158477084014
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 30.002484729588513
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "UNKNOWN"
+    },
+    "value": 245.05311688623686
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "status": "200",
+     "uri": "/api/conversations/{sessionId}/messages/stream"
+    },
+    "value": 13.004461414434866
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "status": "200",
+     "uri": "/api/trip-drafts/{id}/approve"
+    },
+    "value": 3.0009847774216913
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "status": "200",
+     "uri": "/api/trips/{tripId}/days/{day}/places"
+    },
+    "value": 3.0087171953516543
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "status": "202",
+     "uri": "/api/shares"
+    },
+    "value": 10.00330584064356
+   },
+   {
+    "labels": {
+     "method": "PUT",
+     "status": "200",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 2.002347417840376
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "400",
+     "uri": "UNKNOWN"
+    },
+    "value": 20.007358548018445
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "500",
+     "uri": "/api/_test/fail"
+    },
+    "value": 30.39473684210526
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 360.10847302612467
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/notifications"
+    },
+    "value": 121.01005175757307
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/places"
+    },
+    "value": 320060.90540435724
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/places/pending"
+    },
+    "value": 294.02442376492314
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/places/videos/{jobId}/trip"
+    },
+    "value": 33.009468019673264
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/trip-drafts/auto"
+    },
+    "value": 175.01453737651156
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/trips"
+    },
+    "value": 106235.798003331
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/trips/{id}/members"
+    },
+    "value": 48.00398755345684
+   },
+   {
+    "labels": {
+     "method": "GET",
+     "status": "200",
+     "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+    },
+    "value": 31.002575192410617
+   },
+   {
+    "labels": {
+     "method": "HEAD",
+     "status": "404",
+     "uri": "/**"
+    },
+    "value": 1.0017138409961686
+   },
+   {
+    "labels": {
+     "method": "HEAD",
+     "status": "302",
+     "uri": "REDIRECTION"
+    },
+    "value": 1.0017138649425288
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "status": "401",
+     "uri": "UNKNOWN"
+    },
+    "value": 26.00385468286376
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "status": "422",
+     "uri": "/api/bookmarks/saved-place"
+    },
+    "value": 1.0012771392081736
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "status": "429",
+     "uri": "/api/shares"
+    },
+    "value": 2.0009904893141135
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "status": "200",
+     "uri": "/api/trip-places/{id}/replace"
+    },
+    "value": 3.00143695059063
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "status": "201",
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 3.001036101887695
+   },
+   {
+    "labels": {
+     "method": "POST",
+     "status": "202",
+     "uri": "/api/trip-drafts"
+    },
+    "value": 2.0006787240935315
+   }
+  ],
+  "requests_7d": [
+   {
+    "labels": {},
+    "value": 536770.9551009249
+   }
+  ],
+  "peak_rps_5m_7d": [
+   {
+    "labels": {},
+    "value": 154.70459601666397
+   }
+  ],
+  "avg_rps_7d": [
+   {
+    "labels": {},
+    "value": 0.8875181135927992
+   }
+  ],
+  "p95_by_uri_7d_s": [
+   {
+    "labels": {
+     "uri": "/error"
+    },
+    "value": 30.0
+   },
+   {
+    "labels": {
+     "uri": "/api/trip-places/{id}/alternatives"
+    },
+    "value": 2.782780892275
+   },
+   {
+    "labels": {
+     "uri": "/api/trips/{id}/events"
+    },
+    "value": 30.0
+   },
+   {
+    "labels": {
+     "uri": "/api/trip-places/{id}/details"
+    },
+    "value": 0.9753154875000001
+   },
+   {
+    "labels": {
+     "uri": "/api/trip-places/{id}/replace"
+    },
+    "value": 0.6129276232499999
+   },
+   {
+    "labels": {
+     "uri": "/api/trips/{tripId}/days/{day}/places"
+    },
+    "value": 1.73588261485
+   },
+   {
+    "labels": {
+     "uri": "/api/trip-places/{id}"
+    },
+    "value": 0.4384445775
+   },
+   {
+    "labels": {
+     "uri": "/api/_test/fail"
+    },
+    "value": 0.004084648156862745
+   },
+   {
+    "labels": {
+     "uri": "/api/places/{id}/order"
+    },
+    "value": NaN
+   },
+   {
+    "labels": {
+     "uri": "/api/trip-drafts"
+    },
+    "value": 1.0647962646328248
+   },
+   {
+    "labels": {
+     "uri": "/api/bookmarks/{id}"
+    },
+    "value": NaN
+   },
+   {
+    "labels": {
+     "uri": "/api/_test/slow"
+    },
+    "value": 6.994331149685483
+   },
+   {
+    "labels": {
+     "uri": "/api/notifications"
+    },
+    "value": 0.1563077277374999
+   },
+   {
+    "labels": {
+     "uri": "/api/places/pending"
+    },
+    "value": 0.43492935130357135
+   },
+   {
+    "labels": {
+     "uri": "/api/places/videos/{jobId}/history"
+    },
+    "value": 0.5972688883749999
+   },
+   {
+    "labels": {
+     "uri": "/api/places/videos/{jobId}/trip"
+    },
+    "value": 1.0155808068
+   },
+   {
+    "labels": {
+     "uri": "/api/places/{id}/photos"
+    },
+    "value": NaN
+   },
+   {
+    "labels": {
+     "uri": "/api/saved-places/{id}/photos"
+    },
+    "value": NaN
+   },
+   {
+    "labels": {
+     "uri": "/api/trip-drafts/{id}"
+    },
+    "value": 0.34456090831229896
+   },
+   {
+    "labels": {
+     "uri": "/api/trips/{id}"
+    },
+    "value": 0.3299609849410634
+   },
+   {
+    "labels": {
+     "uri": "/api/shares"
+    },
+    "value": 4.867606036061841
+   },
+   {
+    "labels": {
+     "uri": "/api/trip-drafts/{id}/dismiss"
+    },
+    "value": NaN
+   },
+   {
+    "labels": {
+     "uri": "/api/conversations/{sessionId}"
+    },
+    "value": 0.17112760165
+   },
+   {
+    "labels": {
+     "uri": "/api/places/{id}"
+    },
+    "value": NaN
+   },
+   {
+    "labels": {
+     "uri": "/api/places"
+    },
+    "value": 2.009719247620029
+   },
+   {
+    "labels": {
+     "uri": "/**"
+    },
+    "value": 0.01391205916487925
+   },
+   {
+    "labels": {
+     "uri": "/api/places/search"
+    },
+    "value": 0.709116994625
+   },
+   {
+    "labels": {
+     "uri": "/api/trips/{tripId}/days/{day}/gap-recommendations"
+    },
+    "value": 6.895808602416666
+   },
+   {
+    "labels": {
+     "uri": "/api/auth/me"
+    },
+    "value": 1.1497985364624996
+   },
+   {
+    "labels": {
+     "uri": "/api/bookmarks"
+    },
+    "value": 2.1375127027181904
+   },
+   {
+    "labels": {
+     "uri": "/api/bookmarks/folders"
+    },
+    "value": 0.2197824669713905
+   },
+   {
+    "labels": {
+     "uri": "/api/places/videos/{jobId}/analysis-result"
+    },
+    "value": NaN
+   },
+   {
+    "labels": {
+     "uri": "/api/places/{id}/details"
+    },
+    "value": 2.3980234057
+   },
+   {
+    "labels": {
+     "uri": "/api/public/trips/{token}"
+    },
+    "value": 0.34896996567233407
+   },
+   {
+    "labels": {
+     "uri": "/api/saved-places/{id}/details"
+    },
+    "value": 3.16753837885
+   },
+   {
+    "labels": {
+     "uri": "/api/trip-drafts/auto"
+    },
+    "value": 0.543830348722222
+   },
+   {
+    "labels": {
+     "uri": "/api/trips/{id}/members"
+    },
+    "value": 0.4250228047499998
+   },
+   {
+    "labels": {
+     "uri": "REDIRECTION"
+    },
+    "value": 0.022788835810010902
+   },
+   {
+    "labels": {
+     "uri": "/api/trip-places/{id}/order"
+    },
+    "value": NaN
+   },
+   {
+    "labels": {
+     "uri": "UNKNOWN"
+    },
+    "value": 0.008862438826967927
+   },
+   {
+    "labels": {
+     "uri": "/api/bookmarks/saved-place"
+    },
+    "value": 0.8008866884384174
+   },
+   {
+    "labels": {
+     "uri": "/api/conversations/{sessionId}/messages/stream"
+    },
+    "value": 14.82060292224771
+   },
+   {
+    "labels": {
+     "uri": "/api/trip-drafts/{id}/approve"
+    },
+    "value": 0.7993411336666667
+   },
+   {
+    "labels": {
+     "uri": "/api/trips"
+    },
+    "value": 1.9924376192809803
+   },
+   {
+    "labels": {
+     "uri": "/api/trips/{id}/share-link"
+    },
+    "value": 0.5525278841248332
+   },
+   {
+    "labels": {
+     "uri": "/api/places/videos/{jobId}/itinerary"
+    },
+    "value": NaN
+   },
+   {
+    "labels": {
+     "uri": "/api/me/consents"
+    },
+    "value": 0.5876468155797114
+   },
+   {
+    "labels": {
+     "uri": "/api/push/expo-tokens"
+    },
+    "value": NaN
+   },
+   {
+    "labels": {
+     "uri": "/api/me/analytics-consent"
+    },
+    "value": 0.25504731560995864
+   }
+  ],
+  "requests_per_hour_7d": [
+   [
+    1795600800,
+    338.32817376468984
+   ],
+   [
+    1795604400,
+    69.71447199868182
+   ],
+   [
+    1795608000,
+    0.0
+   ],
+   [
+    1795611600,
+    1.0169491525423728
+   ],
+   [
+    1795615200,
+    18.132900166956922
+   ],
+   [
+    1795618800,
+    0.0
+   ],
+   [
+    1795622400,
+    5.084745762711864
+   ],
+   [
+    1795626000,
+    0.0
+   ],
+   [
+    1795629600,
+    0.0
+   ],
+   [
+    1795633200,
+    0.0
+   ],
+   [
+    1795636800,
+    5.084745762711864
+   ],
+   [
+    1795640400,
+    4.067796610169491
+   ],
+   [
+    1795644000,
+    442.22670000957595
+   ],
+   [
+    1795647600,
+    0.0
+   ],
+   [
+    1795651200,
+    0.0
+   ],
+   [
+    1795654800,
+    0.0
+   ],
+   [
+    1795658400,
+    0.0
+   ],
+   [
+    1795662000,
+    0.0
+   ],
+   [
+    1795665600,
+    42.863629167215144
+   ],
+   [
+    1795669200,
+    0.0
+   ],
+   [
+    1795672800,
+    29.491525711002666
+   ],
+   [
+    1795676400,
+    26.440680551566373
+   ],
+   [
+    1795680000,
+    0.0
+   ],
+   [
+    1795683600,
+    0.0
+   ],
+   [
+    1795687200,
+    0.0
+   ],
+   [
+    1795690800,
+    0.0
+   ],
+   [
+    1795694400,
+    0.0
+   ],
+   [
+    1795698000,
+    74.68939548489311
+   ],
+   [
+    1795701600,
+    339.4060929793154
+   ],
+   [
+    1795705200,
+    154.453531851408
+   ],
+   [
+    1795708800,
+    322.45437961631484
+   ],
+   [
+    1795712400,
+    279.2764289697339
+   ],
+   [
+    1795716000,
+    0.0
+   ],
+   [
+    1795719600,
+    0.0
+   ],
+   [
+    1795723200,
+    0.0
+   ],
+   [
+    1795726800,
+    0.0
+   ],
+   [
+    1795730400,
+    0.0
+   ],
+   [
+    1795734000,
+    0.0
+   ],
+   [
+    1795737600,
+    0.0
+   ],
+   [
+    1795741200,
+    0.0
+   ],
+   [
+    1795744800,
+    142.37288135593218
+   ],
+   [
+    1795748400,
+    0.0
+   ],
+   [
+    1795752000,
+    118.98303820741523
+   ],
+   [
+    1795755600,
+    74.3764811528457
+   ],
+   [
+    1795759200,
+    93.00883869793572
+   ],
+   [
+    1795762800,
+    23.377100583291444
+   ],
+   [
+    1795766400,
+    0.0
+   ],
+   [
+    1795770000,
+    1.0169497270902415
+   ],
+   [
+    1795773600,
+    1.0169494398162258
+   ],
+   [
+    1795777200,
+    16.13137831730114
+   ],
+   [
+    1795780800,
+    0.0
+   ],
+   [
+    1795784400,
+    3.0508474576271185
+   ],
+   [
+    1795788000,
+    80664.81462332055
+   ],
+   [
+    1795791600,
+    71322.6879752509
+   ],
+   [
+    1795795200,
+    100.09648688137946
+   ],
+   [
+    1795798800,
+    4.067796035624058
+   ],
+   [
+    1795802400,
+    0.0
+   ],
+   [
+    1795806000,
+    0.0
+   ],
+   [
+    1795809600,
+    1.0169491525423728
+   ],
+   [
+    1795813200,
+    0.0
+   ],
+   [
+    1795816800,
+    0.0
+   ],
+   [
+    1795820400,
+    0.0
+   ],
+   [
+    1795824000,
+    0.0
+   ],
+   [
+    1795827600,
+    0.0
+   ],
+   [
+    1795831200,
+    0.0
+   ],
+   [
+    1795834800,
+    243.1287408438554
+   ],
+   [
+    1795838400,
+    75880.71581339264
+   ],
+   [
+    1795842000,
+    0.0
+   ],
+   [
+    1795845600,
+    1.0169491525423728
+   ],
+   [
+    1795849200,
+    125349.6555654224
+   ],
+   [
+    1795852800,
+    1.016950014364419
+   ],
+   [
+    1795856400,
+    3.0616540586051615
+   ],
+   [
+    1795860000,
+    0.0
+   ],
+   [
+    1795863600,
+    0.0
+   ],
+   [
+    1795867200,
+    0.0
+   ],
+   [
+    1795870800,
+    0.0
+   ],
+   [
+    1795874400,
+    0.0
+   ],
+   [
+    1795878000,
+    178.9829500144206
+   ],
+   [
+    1795881600,
+    0.0
+   ],
+   [
+    1795885200,
+    0.0
+   ],
+   [
+    1795888800,
+    89197.3323046011
+   ],
+   [
+    1795892400,
+    0.0
+   ],
+   [
+    1795896000,
+    0.0
+   ],
+   [
+    1795899600,
+    0.0
+   ],
+   [
+    1795903200,
+    1.016948865268682
+   ],
+   [
+    1795906800,
+    0.0
+   ],
+   [
+    1795910400,
+    0.0
+   ],
+   [
+    1795914000,
+    1.0169491525423728
+   ],
+   [
+    1795917600,
+    0.0
+   ],
+   [
+    1795921200,
+    0.0
+   ],
+   [
+    1795924800,
+    2.0338983050847457
+   ],
+   [
+    1795928400,
+    0.0
+   ],
+   [
+    1795932000,
+    1.0169491525423728
+   ],
+   [
+    1795935600,
+    0.0
+   ],
+   [
+    1795939200,
+    178.983052858378
+   ],
+   [
+    1795942800,
+    0.0
+   ],
+   [
+    1795946400,
+    0.0
+   ],
+   [
+    1795950000,
+    183.0508474576271
+   ],
+   [
+    1795953600,
+    0.0
+   ],
+   [
+    1795957200,
+    5.084745475438173
+   ],
+   [
+    1795960800,
+    0.0
+   ],
+   [
+    1795964400,
+    26336.89781858256
+   ],
+   [
+    1795968000,
+    0.0
+   ],
+   [
+    1795971600,
+    0.0
+   ],
+   [
+    1795975200,
+    0.0
+   ],
+   [
+    1795978800,
+    0.0
+   ],
+   [
+    1795982400,
+    0.0
+   ],
+   [
+    1795986000,
+    0.0
+   ],
+   [
+    1795989600,
+    0.0
+   ],
+   [
+    1795993200,
+    0.0
+   ],
+   [
+    1795996800,
+    177.5984816384181
+   ],
+   [
+    1796000400,
+    22.39669787952202
+   ],
+   [
+    1796004000,
+    56062.03890997807
+   ],
+   [
+    1796007600,
+    2465.0834470062528
+   ],
+   [
+    1796011200,
+    48.813559322033896
+   ],
+   [
+    1796014800,
+    8.135590060328871
+   ],
+   [
+    1796018400,
+    0.0
+   ],
+   [
+    1796022000,
+    0.0
+   ],
+   [
+    1796025600,
+    87.47318949794646
+   ],
+   [
+    1796029200,
+    36.49790235628317
+   ],
+   [
+    1796032800,
+    0.0
+   ],
+   [
+    1796036400,
+    0.0
+   ],
+   [
+    1796040000,
+    0.0
+   ],
+   [
+    1796043600,
+    0.0
+   ],
+   [
+    1796047200,
+    0.0
+   ],
+   [
+    1796050800,
+    0.0
+   ],
+   [
+    1796054400,
+    0.0
+   ],
+   [
+    1796058000,
+    0.0
+   ],
+   [
+    1796061600,
+    0.0
+   ],
+   [
+    1796065200,
+    0.0
+   ],
+   [
+    1796068800,
+    7.118644929618169
+   ],
+   [
+    1796072400,
+    3.050847170353428
+   ],
+   [
+    1796076000,
+    0.0
+   ],
+   [
+    1796079600,
+    0.0
+   ],
+   [
+    1796083200,
+    0.0
+   ],
+   [
+    1796086800,
+    0.0
+   ],
+   [
+    1796090400,
+    4.067794311980615
+   ],
+   [
+    1796094000,
+    14.247660444330474
+   ],
+   [
+    1796097600,
+    6.101690318880865
+   ],
+   [
+    1796101200,
+    2.0338983050847457
+   ],
+   [
+    1796104800,
+    0.0
+   ],
+   [
+    1796108400,
+    0.0
+   ],
+   [
+    1796112000,
+    1.0169491525423728
+   ],
+   [
+    1796115600,
+    54.94951286238229
+   ],
+   [
+    1796119200,
+    106.77967193335556
+   ],
+   [
+    1796122800,
+    1.0169491525423728
+   ],
+   [
+    1796126400,
+    0.0
+   ],
+   [
+    1796130000,
+    20.46843317016062
+   ],
+   [
+    1796133600,
+    0.0
+   ],
+   [
+    1796137200,
+    0.0
+   ],
+   [
+    1796140800,
+    0.0
+   ],
+   [
+    1796144400,
+    0.0
+   ],
+   [
+    1796148000,
+    0.0
+   ],
+   [
+    1796151600,
+    0.0
+   ],
+   [
+    1796155200,
+    0.0
+   ],
+   [
+    1796158800,
+    0.0
+   ],
+   [
+    1796162400,
+    0.0
+   ],
+   [
+    1796166000,
+    3.099405101502705
+   ],
+   [
+    1796169600,
+    0.0
+   ],
+   [
+    1796173200,
+    8.135595805803984
+   ],
+   [
+    1796176800,
+    246.80635747712608
+   ],
+   [
+    1796180400,
+    1.0169488652686822
+   ],
+   [
+    1796184000,
+    0.0
+   ],
+   [
+    1796187600,
+    10.169491238150037
+   ],
+   [
+    1796191200,
+    279.6607020974533
+   ],
+   [
+    1796194800,
+    322.3726957771843
+   ],
+   [
+    1796198400,
+    1.016947141629946
+   ],
+   [
+    1796202000,
+    25.423572538475025
+   ],
+   [
+    1796205600,
+    0.0
+   ]
+  ]
+ },
+ "posthog": {
+  "event_counts_30d": {
+   "columns": [
+    "event",
+    "n",
+    "users"
+   ],
+   "results": [
+    [
+     "alternative_opened",
+     6,
+     3
+    ],
+    [
+     "alternative_searched",
+     5,
+     3
+    ],
+    [
+     "conversation_started",
+     4,
+     3
+    ],
+    [
+     "conversation_cards_received",
+     3,
+     2
+    ],
+    [
+     "conversation_confirmed",
+     1,
+     1
+    ],
+    [
+     "share_link_created",
+     1,
+     1
+    ],
+    [
+     "place_saved",
+     1,
+     1
+    ],
+    [
+     "trip_draft_requested",
+     1,
+     1
+    ],
+    [
+     "trip_created",
+     1,
+     1
+    ],
+    [
+     "alternative_replaced",
+     1,
+     1
+    ],
+    [
+     "video_analysis_succeeded",
+     1,
+     1
+    ],
+    [
+     "video_analysis_requested",
+     1,
+     1
+    ]
+   ]
+  },
+  "daily_users_30d": {
+   "columns": [
+    "d",
+    "users",
+    "n"
+   ],
+   "results": [
+    [
+     "2026-11-26",
+     3,
+     26
+    ]
+   ]
+  },
+  "events_per_user_day_30d": {
+   "columns": [
+    "user_days",
+    "avg_events",
+    "p50",
+    "p90",
+    "max_events"
+   ],
+   "results": [
+    [
+     3,
+     8.666666666666666,
+     11.0,
+     11.8,
+     12
+    ]
+   ]
+  },
+  "next_event_pairs_30d": {
+   "columns": [
+    "event",
+    "next_event",
+    "n"
+   ],
+   "results": [
+    [
+     "alternative_opened",
+     "alternative_searched",
+     5
+    ],
+    [
+     "alternative_searched",
+     "conversation_started",
+     3
+    ],
+    [
+     "conversation_started",
+     "conversation_cards_received",
+     3
+    ],
+    [
+     "conversation_cards_received",
+     "alternative_opened",
+     2
+    ],
+    [
+     "trip_created",
+     "alternative_opened",
+     1
+    ],
+    [
+     "place_saved",
+     "trip_draft_requested",
+     1
+    ],
+    [
+     "conversation_confirmed",
+     "share_link_created",
+     1
+    ],
+    [
+     "video_analysis_succeeded",
+     "place_saved",
+     1
+    ],
+    [
+     "alternative_replaced",
+     "conversation_started",
+     1
+    ],
+    [
+     "conversation_started",
+     "",
+     1
+    ],
+    [
+     "alternative_searched",
+     "alternative_replaced",
+     1
+    ],
+    [
+     "share_link_created",
+     "",
+     1
+    ],
+    [
+     "trip_draft_requested",
+     "trip_created",
+     1
+    ],
+    [
+     "conversation_cards_received",
+     "conversation_confirmed",
+     1
+    ],
+    [
+     "alternative_searched",
+     "alternative_opened",
+     1
+    ],
+    [
+     "alternative_opened",
+     "",
+     1
+    ],
+    [
+     "video_analysis_requested",
+     "video_analysis_succeeded",
+     1
+    ]
+   ]
+  }
+ }
+}

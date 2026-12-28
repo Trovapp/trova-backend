@@ -1,0 +1,3 @@
+check-u1: users=1 sse=1 sessions=3 reqs=51 p95=315ms ok=51 4xx=0 429=0 503=0 5xx=0 timeout=0 sse_held=2
+time="2026-12-15T11:28:18Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-15T11:29:12Z" level=warning msg="Request Failed" error="request timeout"

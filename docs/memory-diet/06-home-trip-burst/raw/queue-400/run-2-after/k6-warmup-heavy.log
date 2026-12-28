@@ -1,0 +1,5 @@
+ Container trova-memdiet-t69-k6-run-5c360d009864 Creating 
+ Container trova-memdiet-t69-k6-run-5c360d009864 Created 
+time="2026-12-05T11:39:14Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-05T11:39:31Z" level=warning msg="Request Failed" error="request timeout"
+click-warmup-heavy: users=3 sse=2 sessions=7 reqs=114 p95=2011ms ok=105 4xx=0 429=0 503=9 5xx=0 timeout=0 sse_held=2

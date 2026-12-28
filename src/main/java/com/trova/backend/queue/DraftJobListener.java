@@ -15,14 +15,21 @@ import org.springframework.stereotype.Component;
 public class DraftJobListener {
 
     private final TripPlannerService tripPlannerService;
+    private final QueuedJobs queuedJobs;
 
-    public DraftJobListener(TripPlannerService tripPlannerService) {
+    public DraftJobListener(TripPlannerService tripPlannerService, QueuedJobs queuedJobs) {
         this.tripPlannerService = tripPlannerService;
+        this.queuedJobs = queuedJobs;
     }
 
     @KafkaListener(topics = KafkaDraftJobQueue.TOPIC, groupId = "trova-draft-jobs",
             concurrency = "${app.queue.kafka.draft-concurrency:1}")
     public void onMessage(String draftId) {
-        tripPlannerService.processNow(Long.valueOf(draftId));
+        Long id = Long.valueOf(draftId);
+        try {
+            tripPlannerService.processNow(id);
+        } finally {
+            queuedJobs.remove(QueuedJobs.Kind.DRAFT, id);
+        }
     }
 }

@@ -1,0 +1,1442 @@
+{
+ "meta": {
+  "mode": "run",
+  "plan": "limit",
+  "order": [
+   "before"
+  ],
+  "db_latency_ms": 31,
+  "started": 1797004831.153663,
+  "started_kst": "2026-12-12 01:00",
+  "jars": {
+   "before": "main.jar"
+  },
+  "app_env": {},
+  "head": "2df8148ed712294b201459706f6c9c88a4a4e279",
+  "gate_total_start": {
+   "gemini_forwarded": 0,
+   "gemini_blocked": 2,
+   "google_attempts": 0,
+   "kakao_forwarded": 6
+  },
+  "toxiproxy": "lat\ttype=latency\tstream=downstream\ttoxicity=1.00\tattributes=[\tjitter=0\tlatency=31\t]",
+  "seed": [
+   " trips       |   300",
+   " itineraries |   600",
+   " trip_places |  2700",
+   " places      |    40",
+   "(5 rows)"
+  ],
+  "versions": {
+   "yt_dlp": "2026.08.19",
+   "python": "Python 3.14.4",
+   "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers"
+  },
+  "gate_total_end": {
+   "gemini_forwarded": 58,
+   "gemini_blocked": 2,
+   "google_attempts": 0,
+   "kakao_forwarded": 79
+  },
+  "finished": 1797007072.399549
+ },
+ "rows": [
+  {
+   "run": "r1-before",
+   "jar": "before",
+   "rep": 1,
+   "stage": "u10-a1-p1",
+   "users": 10,
+   "analyses": 1,
+   "photos": 1,
+   "gemini_allowance": 7,
+   "window": "한국 시간 01:02, 최대 01:20에 끝남(07:00 전)",
+   "budget": "단계 몫 7 ≤ 남은 전체 몫 120",
+   "t0": 1797004976.9531388,
+   "t1": 1797005221.256768,
+   "seconds": 244,
+   "k6": {
+    "browse": {
+     "ok": 1107,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 605,
+     "max_ms": 7040,
+     "total": 1107,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 0,
+     "c503": 2,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 2,
+     "p95_ms": 9834,
+     "max_ms": 10204,
+     "total": 2,
+     "no_response_ratio": 0.0
+    }
+   },
+   "jobs": [
+    {
+     "user": 201,
+     "url": "https://www.instagram.com/reel/DeBanBWpxgq/",
+     "status": 202,
+     "jobId": 1,
+     "alreadyAnalyzed": false,
+     "submitted": 1797004991.544585,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 106.1
+    }
+   ],
+   "analysis_done": 1,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": {
+    "min": 106.1,
+    "median": 106.1,
+    "max": 106.1
+   },
+   "gate": {
+    "gemini_forwarded": 4,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 4,
+    "google_attempts": 0,
+    "by_caller": {
+     "java": 2,
+     "python": 2
+    },
+    "experiment_total_after": 4
+   },
+   "api_call_logs": [
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 3
+    },
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 3
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-11T16:00:40.541381553Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 43,
+    "mem_current_max_mib": 545.9,
+    "mem_peak_mib": 560.9,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 306.0,
+    "vm_mem_available_min_mib": 6066.7,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 94.88,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.073,
+    "cpu_throttled_pct": 64.8,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 439.3,
+    "python_count_max": 1,
+    "python_rss_sum_max_mib": 31.4,
+    "ffmpeg_count_max": 1
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "200"
+      },
+      "value": "1104.0861989225136"
+     },
+     {
+      "metric": {
+       "status": "503"
+      },
+      "value": "1.050543210212488"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "2.0259496756290547"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "1"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r1-before",
+   "jar": "before",
+   "rep": 1,
+   "stage": "u25-a2-p2",
+   "users": 25,
+   "analyses": 2,
+   "photos": 2,
+   "gemini_allowance": 14,
+   "window": "한국 시간 01:08, 최대 01:31에 끝남(07:00 전)",
+   "budget": "단계 몫 14 ≤ 남은 전체 몫 116",
+   "t0": 1797005311.6049879,
+   "t1": 1797005557.320749,
+   "seconds": 246,
+   "k6": {
+    "browse": {
+     "ok": 2842,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 474,
+     "max_ms": 3005,
+     "total": 2842,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 1,
+     "c503": 3,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 3,
+     "p95_ms": 3142,
+     "max_ms": 3200,
+     "total": 4,
+     "no_response_ratio": 0.0
+    }
+   },
+   "jobs": [
+    {
+     "user": 202,
+     "url": "https://www.instagram.com/reel/DTum25dgZEX/",
+     "status": 202,
+     "jobId": 2,
+     "alreadyAnalyzed": false,
+     "submitted": 1797005322.570566,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 109.8
+    },
+    {
+     "user": 203,
+     "url": "https://www.youtube.com/shorts/gh-njZcrDJQ",
+     "status": 202,
+     "jobId": 3,
+     "alreadyAnalyzed": false,
+     "submitted": 1797005323.048048,
+     "job_status": "FAILED",
+     "analysis_status": "FAILED",
+     "error": "파이프라인 실행 실패(exit=1): ERROR: [youtube] gh-njZcrDJQ: This video is unavailable",
+     "done_s": 36.6
+    }
+   ],
+   "analysis_done": 1,
+   "analysis_failed": 1,
+   "analysis_unfinished": 0,
+   "analysis_done_s": {
+    "min": 109.8,
+    "median": 109.8,
+    "max": 109.8
+   },
+   "gate": {
+    "gemini_forwarded": 6,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 5,
+    "google_attempts": 0,
+    "by_caller": {
+     "python": 3,
+     "java": 3
+    },
+    "experiment_total_after": 10
+   },
+   "api_call_logs": [
+    {
+     "provider": "gemini",
+     "success": false,
+     "count": 1
+    },
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 3
+    },
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 3
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-11T16:00:40.541381553Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 44,
+    "mem_current_max_mib": 622.2,
+    "mem_peak_mib": 643.3,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 229.4,
+    "vm_mem_available_min_mib": 5964.9,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 92.26,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.084,
+    "cpu_throttled_pct": 67.8,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 441.8,
+    "python_count_max": 2,
+    "python_rss_sum_max_mib": 61.0,
+    "ffmpeg_count_max": 1
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "200"
+      },
+      "value": "2850.0528968821955"
+     },
+     {
+      "metric": {
+       "status": "503"
+      },
+      "value": "3.2671603709004913"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "3.2671603709004913"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "1"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r1-before",
+   "jar": "before",
+   "rep": 1,
+   "stage": "u50-a2-p2",
+   "users": 50,
+   "analyses": 2,
+   "photos": 2,
+   "gemini_allowance": 14,
+   "window": "한국 시간 01:14, 최대 01:37에 끝남(07:00 전)",
+   "budget": "단계 몫 14 ≤ 남은 전체 몫 110",
+   "t0": 1797005647.6888268,
+   "t1": 1797005893.337915,
+   "seconds": 246,
+   "k6": {
+    "browse": {
+     "ok": 5784,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 392,
+     "max_ms": 1488,
+     "total": 5784,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 0,
+     "c503": 4,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 4,
+     "p95_ms": 3431,
+     "max_ms": 3461,
+     "total": 4,
+     "no_response_ratio": 0.0
+    }
+   },
+   "jobs": [
+    {
+     "user": 204,
+     "url": "https://www.instagram.com/reel/DfWYZGAq7Ft/",
+     "status": 202,
+     "jobId": 4,
+     "alreadyAnalyzed": false,
+     "submitted": 1797005658.313335,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 53.8
+    },
+    {
+     "user": 205,
+     "url": "https://www.instagram.com/reel/DJ_ep7OyQJq/",
+     "status": 202,
+     "jobId": 5,
+     "alreadyAnalyzed": false,
+     "submitted": 1797005658.71118,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 115.2
+    }
+   ],
+   "analysis_done": 2,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": {
+    "min": 53.8,
+    "median": 84.5,
+    "max": 115.2
+   },
+   "gate": {
+    "gemini_forwarded": 8,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 18,
+    "google_attempts": 0,
+    "by_caller": {
+     "java": 2,
+     "python": 6
+    },
+    "experiment_total_after": 18
+   },
+   "api_call_logs": [
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 7
+    },
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 16
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-11T16:00:40.541381553Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 43,
+    "mem_current_max_mib": 564.5,
+    "mem_peak_mib": 643.3,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 276.5,
+    "vm_mem_available_min_mib": 6015.0,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 87.86,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.099,
+    "cpu_throttled_pct": 61.7,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 446.0,
+    "python_count_max": 1,
+    "python_rss_sum_max_mib": 31.3,
+    "ffmpeg_count_max": 1
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "200"
+      },
+      "value": "5769.7740407251695"
+     },
+     {
+      "metric": {
+       "status": "202"
+      },
+      "value": "2.041675173646557"
+     },
+     {
+      "metric": {
+       "status": "503"
+      },
+      "value": "4.083350347293114"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "15"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "4.083350347293114"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "2"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r1-before",
+   "jar": "before",
+   "rep": 1,
+   "stage": "u50-a3-p2",
+   "users": 50,
+   "analyses": 3,
+   "photos": 2,
+   "gemini_allowance": 19,
+   "window": "한국 시간 01:19, 최대 01:47에 끝남(07:00 전)",
+   "budget": "단계 몫 19 ≤ 남은 전체 몫 102",
+   "t0": 1797005983.694305,
+   "t1": 1797006225.75981,
+   "seconds": 242,
+   "k6": {
+    "browse": {
+     "ok": 5613,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 498,
+     "max_ms": 1376,
+     "total": 5613,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 1,
+     "c503": 3,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 3,
+     "p95_ms": 2774,
+     "max_ms": 2788,
+     "total": 4,
+     "no_response_ratio": 0.0
+    }
+   },
+   "jobs": [
+    {
+     "user": 206,
+     "url": "https://www.youtube.com/shorts/YrN-JLPp0wg",
+     "status": 202,
+     "jobId": 6,
+     "alreadyAnalyzed": false,
+     "submitted": 1797005994.203678,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 28.5
+    },
+    {
+     "user": 207,
+     "url": "https://www.instagram.com/reel/DQRNtv2kvpJ/",
+     "status": 202,
+     "jobId": 7,
+     "alreadyAnalyzed": false,
+     "submitted": 1797005994.7059531,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 70.6
+    },
+    {
+     "user": 208,
+     "url": "https://www.instagram.com/reel/DPP3OZvjiXN/",
+     "status": 202,
+     "jobId": 8,
+     "alreadyAnalyzed": false,
+     "submitted": 1797005995.802065,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 157.6
+    }
+   ],
+   "analysis_done": 3,
+   "analysis_failed": 0,
+   "analysis_unfinished": 0,
+   "analysis_done_s": {
+    "min": 28.5,
+    "median": 70.6,
+    "max": 157.6
+   },
+   "gate": {
+    "gemini_forwarded": 9,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 10,
+    "google_attempts": 0,
+    "by_caller": {
+     "python": 7,
+     "java": 2
+    },
+    "experiment_total_after": 27
+   },
+   "api_call_logs": [
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 8
+    },
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 8
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-11T16:00:40.541381553Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 41,
+    "mem_current_max_mib": 570.6,
+    "mem_peak_mib": 643.3,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 277.2,
+    "vm_mem_available_min_mib": 5981.2,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 90.99,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.107,
+    "cpu_throttled_pct": 91.1,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 447.1,
+    "python_count_max": 2,
+    "python_rss_sum_max_mib": 57.9,
+    "ffmpeg_count_max": 1
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "200"
+      },
+      "value": "5574.703550285339"
+     },
+     {
+      "metric": {
+       "status": "503"
+      },
+      "value": "3.226724030649434"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "2"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "3.226724030649434"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "1"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r1-before",
+   "jar": "before",
+   "rep": 1,
+   "stage": "u100-a3-p2",
+   "users": 100,
+   "analyses": 3,
+   "photos": 2,
+   "gemini_allowance": 19,
+   "window": "한국 시간 01:25, 최대 01:53에 끝남(07:00 전)",
+   "budget": "단계 몫 19 ≤ 남은 전체 몫 93",
+   "t0": 1797006316.096823,
+   "t1": 1797006576.5045881,
+   "seconds": 260,
+   "k6": {
+    "browse": {
+     "ok": 9668,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 2013,
+     "max_ms": 3358,
+     "total": 9668,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 0,
+     "c503": 4,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 4,
+     "p95_ms": 2890,
+     "max_ms": 2891,
+     "total": 4,
+     "no_response_ratio": 0.0
+    }
+   },
+   "jobs": [
+    {
+     "user": 209,
+     "url": "https://www.youtube.com/shorts/NvdrCwcTnlE",
+     "status": 202,
+     "jobId": 9,
+     "alreadyAnalyzed": false,
+     "submitted": 1797006327.39962,
+     "job_status": "FAILED",
+     "analysis_status": "FAILED",
+     "error": "영상에서 장소를 찾지 못했어요",
+     "done_s": 24.0
+    },
+    {
+     "user": 210,
+     "url": "https://www.instagram.com/reel/DNiEGWWyo3I/",
+     "status": 202,
+     "jobId": 10,
+     "alreadyAnalyzed": false,
+     "submitted": 1797006329.005138,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 161.3
+    },
+    {
+     "user": 211,
+     "url": "https://www.instagram.com/reel/C-4TpS0yLzJ/",
+     "status": 202,
+     "jobId": 11,
+     "alreadyAnalyzed": false,
+     "submitted": 1797006331.20519,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 240.9
+    }
+   ],
+   "analysis_done": 2,
+   "analysis_failed": 1,
+   "analysis_unfinished": 0,
+   "analysis_done_s": {
+    "min": 161.3,
+    "median": 201.10000000000002,
+    "max": 240.9
+   },
+   "gate": {
+    "gemini_forwarded": 11,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 9,
+    "google_attempts": 0,
+    "by_caller": {
+     "python": 9,
+     "java": 2
+    },
+    "experiment_total_after": 38
+   },
+   "api_call_logs": [
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 9
+    },
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 7
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-11T16:00:40.541381553Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 39,
+    "mem_current_max_mib": 588.2,
+    "mem_peak_mib": 643.3,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 258.8,
+    "vm_mem_available_min_mib": 5931.1,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 94.8,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.124,
+    "cpu_throttled_pct": 155.3,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 460.3,
+    "python_count_max": 2,
+    "python_rss_sum_max_mib": 58.1,
+    "ffmpeg_count_max": 1
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "200"
+      },
+      "value": "9534.61530448551"
+     },
+     {
+      "metric": {
+       "status": "202"
+      },
+      "value": "1.0833559032479843"
+     },
+     {
+      "metric": {
+       "status": "503"
+      },
+      "value": "4.333423612991937"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "45"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "4.333423612991937"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "2"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  },
+  {
+   "run": "r1-before",
+   "jar": "before",
+   "rep": 1,
+   "stage": "u100-a5-p2",
+   "users": 100,
+   "analyses": 5,
+   "photos": 2,
+   "gemini_allowance": 29,
+   "window": "한국 시간 01:31, 최대 02:04에 끝남(07:00 전)",
+   "budget": "단계 몫 29 ≤ 남은 전체 몫 82",
+   "t0": 1797006664.882138,
+   "t1": 1797006975.5672278,
+   "seconds": 311,
+   "k6": {
+    "browse": {
+     "ok": 11933,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 0,
+     "p95_ms": 2088,
+     "max_ms": 5907,
+     "total": 11933,
+     "no_response_ratio": 0.0
+    },
+    "photo": {
+     "ok": 0,
+     "c503": 4,
+     "c5xx": 0,
+     "timeout": 0,
+     "other": 0,
+     "retry_after": 4,
+     "p95_ms": 3589,
+     "max_ms": 3604,
+     "total": 4,
+     "no_response_ratio": 0.0
+    }
+   },
+   "jobs": [
+    {
+     "user": 212,
+     "url": "https://www.youtube.com/shorts/wD3lTewRoLE",
+     "status": 202,
+     "jobId": 12,
+     "alreadyAnalyzed": false,
+     "submitted": 1797006675.547442,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 41.5
+    },
+    {
+     "user": 213,
+     "url": "https://www.instagram.com/reel/De8yxjYgqqU/",
+     "status": 202,
+     "jobId": 13,
+     "alreadyAnalyzed": false,
+     "submitted": 1797006676.740927,
+     "job_status": "FAILED",
+     "analysis_status": "FAILED",
+     "error": "여행·맛집을 소개하는 영상이 아닌 것 같아요",
+     "done_s": 116.4
+    },
+    {
+     "user": 214,
+     "url": "https://www.instagram.com/reel/DgrNAYBg0Kq/",
+     "status": 202,
+     "jobId": 14,
+     "alreadyAnalyzed": false,
+     "submitted": 1797006678.334827,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 176.5
+    },
+    {
+     "user": 215,
+     "url": "https://www.youtube.com/shorts/tX7P33Gv0dU",
+     "status": 202,
+     "jobId": 15,
+     "alreadyAnalyzed": false,
+     "submitted": 1797006680.8438962,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 86.7
+    },
+    {
+     "user": 216,
+     "url": "https://www.instagram.com/reel/DErRrFVs9cK/",
+     "status": 202,
+     "jobId": 16,
+     "alreadyAnalyzed": false,
+     "submitted": 1797006688.038707,
+     "job_status": "DONE",
+     "analysis_status": "DONE",
+     "error": null,
+     "done_s": 283.6
+    }
+   ],
+   "analysis_done": 4,
+   "analysis_failed": 1,
+   "analysis_unfinished": 0,
+   "analysis_done_s": {
+    "min": 41.5,
+    "median": 131.6,
+    "max": 283.6
+   },
+   "gate": {
+    "gemini_forwarded": 20,
+    "gemini_blocked": 0,
+    "kakao_forwarded": 27,
+    "google_attempts": 0,
+    "by_caller": {
+     "python": 16,
+     "java": 4
+    },
+    "experiment_total_after": 58
+   },
+   "api_call_logs": [
+    {
+     "provider": "gemini",
+     "success": true,
+     "count": 18
+    },
+    {
+     "provider": "kakao",
+     "success": true,
+     "count": 25
+    }
+   ],
+   "app_state": {
+    "Status": "running",
+    "Running": true,
+    "OOMKilled": false,
+    "ExitCode": 0,
+    "StartedAt": "2026-12-11T16:00:40.541381553Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+   },
+   "samples": {
+    "count": 46,
+    "mem_current_max_mib": 604.8,
+    "mem_peak_mib": 643.3,
+    "mem_max_mib": 764.0,
+    "cgroup_avail_min_mib": 254.8,
+    "vm_mem_available_min_mib": 5893.7,
+    "psi_mem_some_avg10_max": 0.0,
+    "psi_mem_full_avg10_max": 0.0,
+    "psi_mem_some_stall_ms": 0,
+    "psi_mem_full_stall_ms": 0,
+    "psi_cpu_some_avg10_max": 95.37,
+    "vm_psi_mem_some_avg10_max": 0.0,
+    "cpu_cores_avg": 0.123,
+    "cpu_throttled_pct": 154.8,
+    "oom_kill": 0,
+    "mem_events_max": 0,
+    "java_rss_max_mib": 465.2,
+    "python_count_max": 2,
+    "python_rss_sum_max_mib": 58.2,
+    "ffmpeg_count_max": 1
+   },
+   "prom": {
+    "status_count": [
+     {
+      "metric": {
+       "status": "200"
+      },
+      "value": "11810.08476751434"
+     },
+     {
+      "metric": {
+       "status": "202"
+      },
+      "value": "5.166718333850005"
+     },
+     {
+      "metric": {
+       "status": "503"
+      },
+      "value": "4.133374667080004"
+     }
+    ],
+    "admission_rejected": [
+     {
+      "metric": {
+       "reason": "interrupted"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "queue_full"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "reason": "wait_timeout"
+      },
+      "value": "0"
+     }
+    ],
+    "admission_waiting_max": [
+     {
+      "metric": {},
+      "value": "63"
+     }
+    ],
+    "hikari_pending_max": [
+     {
+      "metric": {},
+      "value": "0"
+     }
+    ],
+    "heavy_rejected": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "backfill_running"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "busy"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "executor_closed"
+      },
+      "value": "0"
+     },
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo",
+       "reason": "wait_timeout"
+      },
+      "value": "4.133374667080004"
+     }
+    ],
+    "heavy_active_max": [
+     {
+      "metric": {
+       "application": "trova-backend",
+       "lane": "photo"
+      },
+      "value": "2"
+     }
+    ]
+   },
+   "stopped": null,
+   "verdict": "통과"
+  }
+ ]
+}

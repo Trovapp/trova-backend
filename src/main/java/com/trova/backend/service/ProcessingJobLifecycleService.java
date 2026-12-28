@@ -45,7 +45,11 @@ public class ProcessingJobLifecycleService {
      * 끝난/삭제된 작업은 null, 재시작 후 중단된 PROCESSING은 다시 분석할 URL을 반환한다.
      * 일정 생성도 쓰는 markProcessing은 별도 유지한다.
      */
-    public record AnalysisStart(String sourceUrl, LocalDateTime createdAt) { }
+    public record AnalysisStart(String sourceUrl, LocalDateTime createdAt, boolean freshAnalysisRequested) {
+        public AnalysisStart(String sourceUrl, LocalDateTime createdAt) {
+            this(sourceUrl, createdAt, false);
+        }
+    }
 
     @Transactional
     public String startAnalysis(Long jobId) {
@@ -62,7 +66,7 @@ public class ProcessingJobLifecycleService {
             return null;
         }
         job.markProcessing();
-        return new AnalysisStart(job.getSourceUrl(), job.getCreatedAt());
+        return new AnalysisStart(job.getSourceUrl(), job.getCreatedAt(), job.isFreshAnalysisRequested());
     }
 
     @Transactional
@@ -117,6 +121,34 @@ public class ProcessingJobLifecycleService {
         inheritRelocations(places, relocatedBefore);
         savedPlaceRepository.saveAll(places);
         job.markAnalysisDone();
+        return true;
+    }
+
+    /**
+     * 같은 영상의 다른 분석 결과(영상에서 뽑은 공개 정보만)로 이 작업을 끝낸다(#601, ADR 0067). 장소는 이 작업의
+     * 사용자 것으로 새로 만들고, 재사용 표시와 완료를 한 트랜잭션으로 커밋한다.
+     */
+    @Transactional
+    public boolean completeReusedAnalysis(Long jobId, List<ExtractedPlace> extracted, List<GeocodingResult> geocoded,
+                                          Map<Integer, String> nearbyBranches, Long sourceJobId) {
+        if (!completeAnalysis(jobId, extracted, geocoded, nearbyBranches)) {
+            return false;
+        }
+        getJob(jobId).markReusedFrom(sourceJobId);
+        return true;
+    }
+
+    /**
+     * 같은 영상 분석에 합류해 기다리던 작업을, 원본의 결정적 실패(비공개·장소 아님·미디어 없음)와 같은 문구로 끝낸다(#601).
+     * 아직 분석 진행 중인 작업만 바꾼다 — 그 사이 다른 경로가 끝냈으면 그대로 둔다. 완료 저장과 같은 행 잠금으로 직렬화한다.
+     */
+    @Transactional
+    public boolean failAnalysisIfInProgress(Long jobId, String rawMessage) {
+        ProcessingJob job = processingJobRepository.findForAnalysisCompletion(jobId).orElse(null);
+        if (job == null || job.getStatus() != JobStatus.PROCESSING || job.getAnalysisStatus() != null) {
+            return false;
+        }
+        job.markAnalysisFailed(truncate(rawMessage));
         return true;
     }
 

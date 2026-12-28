@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-public interface PlaceRepository extends JpaRepository<Place, Long> {
+public interface PlaceRepository extends JpaRepository<Place, Long>, PlaceReviewUpdates, PlaceCatalogUpdates {
     // reviewSnippets(@ElementCollection, LAZY)를 findById 시점에 같이 조회한다.
     // PlaceReviewService가 이 결과를 짧게 읽고 바로 반환한 뒤 트랜잭션이 끝나므로,
     // 여기서 미리 fetch해두지 않으면(open-in-view: false 환경에서) 호출 측이

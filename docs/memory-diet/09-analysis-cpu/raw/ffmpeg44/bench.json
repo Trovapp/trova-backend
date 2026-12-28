@@ -1,0 +1,516 @@
+{
+  "task": "T87",
+  "platform": "Linux-6.12.54-linuxkit-aarch64-with-glibc2.35",
+  "python": "3.10.12",
+  "ffmpeg": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+  "method": "영상마다 전·후 각 워밍업 1 + 측정 3회, 회차마다 순서 바꿈(짝수 전→후, 홀수 후→전), 동시 1",
+  "videos": [
+    {
+      "video": "h264-540-17s",
+      "bytes": 5907026,
+      "codec": "h264",
+      "duration": 17.0,
+      "keyframes": 4,
+      "interval": 2.125,
+      "beforeMode": "full",
+      "afterMode": "unchanged",
+      "keyframeSlots": null,
+      "maxShiftSec": null,
+      "samples": {
+        "before": [
+          {
+            "audioCpuMs": 62.8,
+            "audioBytes": 137236,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 626.6,
+            "frames": 8,
+            "framesBytes": 489102,
+            "totalCpuMs": 689.4,
+            "wallMs": 689.8,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 64.9,
+            "audioBytes": 137236,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 628.9,
+            "frames": 8,
+            "framesBytes": 489102,
+            "totalCpuMs": 693.7,
+            "wallMs": 694.9,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 64.6,
+            "audioBytes": 137236,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 638.3,
+            "frames": 8,
+            "framesBytes": 489102,
+            "totalCpuMs": 702.9,
+            "wallMs": 703.5,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          }
+        ],
+        "after": [
+          {
+            "audioCpuMs": 39.5,
+            "audioBytes": 170839,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 625.2,
+            "frames": 8,
+            "framesBytes": 489102,
+            "totalCpuMs": 664.7,
+            "wallMs": 665.5,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 40.6,
+            "audioBytes": 170839,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 634.3,
+            "frames": 8,
+            "framesBytes": 489102,
+            "totalCpuMs": 674.8,
+            "wallMs": 675.5,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 39.8,
+            "audioBytes": 170839,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 627.4,
+            "frames": 8,
+            "framesBytes": 489102,
+            "totalCpuMs": 667.2,
+            "wallMs": 668.0,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          }
+        ]
+      },
+      "beforeMedianAudioCpuMs": 64.6,
+      "beforeMedianFramesCpuMs": 628.9,
+      "beforeMedianTotalCpuMs": 693.7,
+      "beforeMedianWallMs": 694.9,
+      "afterMedianAudioCpuMs": 39.8,
+      "afterMedianFramesCpuMs": 627.4,
+      "afterMedianTotalCpuMs": 667.2,
+      "afterMedianWallMs": 668.0,
+      "totalCpuChange": -0.038,
+      "afterKeyframeCalls": 0,
+      "afterKeyframeFallbacks": 0
+    },
+    {
+      "video": "h264-540-32s",
+      "bytes": 11115220,
+      "codec": "h264",
+      "duration": 32.0,
+      "keyframes": 7,
+      "interval": 4.0,
+      "beforeMode": "full",
+      "afterMode": "mixed",
+      "keyframeSlots": 7,
+      "maxShiftSec": 1.967,
+      "samples": {
+        "before": [
+          {
+            "audioCpuMs": 84.2,
+            "audioBytes": 257332,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 1124.1,
+            "frames": 8,
+            "framesBytes": 461892,
+            "totalCpuMs": 1208.2,
+            "wallMs": 1209.4,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 84.4,
+            "audioBytes": 257332,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 1129.3,
+            "frames": 8,
+            "framesBytes": 461892,
+            "totalCpuMs": 1213.7,
+            "wallMs": 1214.8,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 83.9,
+            "audioBytes": 257332,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 1178.7,
+            "frames": 8,
+            "framesBytes": 461892,
+            "totalCpuMs": 1262.7,
+            "wallMs": 1263.7,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          }
+        ],
+        "after": [
+          {
+            "audioCpuMs": 40.6,
+            "audioBytes": 317824,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 257.8,
+            "frames": 8,
+            "framesBytes": 427434,
+            "totalCpuMs": 298.4,
+            "wallMs": 299.6,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 40.6,
+            "audioBytes": 317824,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 258.6,
+            "frames": 8,
+            "framesBytes": 427434,
+            "totalCpuMs": 299.2,
+            "wallMs": 300.6,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 41.0,
+            "audioBytes": 317824,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 258.0,
+            "frames": 8,
+            "framesBytes": 427434,
+            "totalCpuMs": 299.0,
+            "wallMs": 300.4,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          }
+        ]
+      },
+      "beforeMedianAudioCpuMs": 84.2,
+      "beforeMedianFramesCpuMs": 1129.3,
+      "beforeMedianTotalCpuMs": 1213.7,
+      "beforeMedianWallMs": 1214.8,
+      "afterMedianAudioCpuMs": 40.6,
+      "afterMedianFramesCpuMs": 258.0,
+      "afterMedianTotalCpuMs": 299.0,
+      "afterMedianWallMs": 300.4,
+      "totalCpuChange": -0.754,
+      "afterKeyframeCalls": 3,
+      "afterKeyframeFallbacks": 0
+    },
+    {
+      "video": "h264-720-46s",
+      "bytes": 30870830,
+      "codec": "h264",
+      "duration": 46.0,
+      "keyframes": 10,
+      "interval": 5.75,
+      "beforeMode": "seek",
+      "afterMode": "mixed",
+      "keyframeSlots": 8,
+      "maxShiftSec": 2.367,
+      "samples": {
+        "before": [
+          {
+            "audioCpuMs": 109.9,
+            "audioBytes": 369364,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 1577.3,
+            "frames": 8,
+            "framesBytes": 246450,
+            "totalCpuMs": 1687.2,
+            "wallMs": 1681.3,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 111.6,
+            "audioBytes": 369364,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 1588.8,
+            "frames": 8,
+            "framesBytes": 246450,
+            "totalCpuMs": 1700.4,
+            "wallMs": 1694.0,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 111.4,
+            "audioBytes": 369364,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 1573.0,
+            "frames": 8,
+            "framesBytes": 246450,
+            "totalCpuMs": 1684.4,
+            "wallMs": 1678.4,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          }
+        ],
+        "after": [
+          {
+            "audioCpuMs": 48.8,
+            "audioBytes": 459808,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 209.3,
+            "frames": 8,
+            "framesBytes": 445047,
+            "totalCpuMs": 258.1,
+            "wallMs": 259.6,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 47.7,
+            "audioBytes": 459808,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 211.8,
+            "frames": 8,
+            "framesBytes": 445047,
+            "totalCpuMs": 259.5,
+            "wallMs": 261.0,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 48.0,
+            "audioBytes": 459808,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 207.7,
+            "frames": 8,
+            "framesBytes": 445047,
+            "totalCpuMs": 255.7,
+            "wallMs": 257.2,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          }
+        ]
+      },
+      "beforeMedianAudioCpuMs": 111.4,
+      "beforeMedianFramesCpuMs": 1577.3,
+      "beforeMedianTotalCpuMs": 1687.2,
+      "beforeMedianWallMs": 1681.3,
+      "afterMedianAudioCpuMs": 48.0,
+      "afterMedianFramesCpuMs": 209.3,
+      "afterMedianTotalCpuMs": 258.1,
+      "afterMedianWallMs": 259.6,
+      "totalCpuChange": -0.847,
+      "afterKeyframeCalls": 3,
+      "afterKeyframeFallbacks": 0
+    },
+    {
+      "video": "vp9-720-32s",
+      "bytes": 6890441,
+      "codec": "vp9",
+      "duration": 32.0,
+      "keyframes": 7,
+      "interval": 4.0,
+      "beforeMode": "full",
+      "afterMode": "mixed",
+      "keyframeSlots": 7,
+      "maxShiftSec": 1.967,
+      "samples": {
+        "before": [
+          {
+            "audioCpuMs": 114.9,
+            "audioBytes": 257328,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 896.6,
+            "frames": 8,
+            "framesBytes": 338474,
+            "totalCpuMs": 1011.5,
+            "wallMs": 1012.4,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 114.5,
+            "audioBytes": 257328,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 906.8,
+            "frames": 8,
+            "framesBytes": 338474,
+            "totalCpuMs": 1021.3,
+            "wallMs": 1022.5,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 116.1,
+            "audioBytes": 257328,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 896.9,
+            "frames": 8,
+            "framesBytes": 338474,
+            "totalCpuMs": 1013.0,
+            "wallMs": 1014.3,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          }
+        ],
+        "after": [
+          {
+            "audioCpuMs": 72.8,
+            "audioBytes": 317824,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 300.8,
+            "frames": 8,
+            "framesBytes": 297962,
+            "totalCpuMs": 373.6,
+            "wallMs": 375.1,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 71.9,
+            "audioBytes": 317824,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 299.9,
+            "frames": 8,
+            "framesBytes": 297962,
+            "totalCpuMs": 371.7,
+            "wallMs": 373.0,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 74.7,
+            "audioBytes": 317824,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 300.4,
+            "frames": 8,
+            "framesBytes": 297962,
+            "totalCpuMs": 375.1,
+            "wallMs": 376.4,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          }
+        ]
+      },
+      "beforeMedianAudioCpuMs": 114.9,
+      "beforeMedianFramesCpuMs": 896.9,
+      "beforeMedianTotalCpuMs": 1013.0,
+      "beforeMedianWallMs": 1014.3,
+      "afterMedianAudioCpuMs": 72.8,
+      "afterMedianFramesCpuMs": 300.4,
+      "afterMedianTotalCpuMs": 373.6,
+      "afterMedianWallMs": 375.1,
+      "totalCpuChange": -0.631,
+      "afterKeyframeCalls": 3,
+      "afterKeyframeFallbacks": 0
+    },
+    {
+      "video": "vp9-540-60s",
+      "bytes": 12577998,
+      "codec": "vp9",
+      "duration": 60.0,
+      "keyframes": 12,
+      "interval": 7.5,
+      "beforeMode": "seek",
+      "afterMode": "mixed",
+      "keyframeSlots": 8,
+      "maxShiftSec": 1.267,
+      "samples": {
+        "before": [
+          {
+            "audioCpuMs": 140.6,
+            "audioBytes": 481104,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 737.8,
+            "frames": 8,
+            "framesBytes": 243734,
+            "totalCpuMs": 878.4,
+            "wallMs": 873.8,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 139.8,
+            "audioBytes": 481104,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 729.0,
+            "frames": 8,
+            "framesBytes": 243734,
+            "totalCpuMs": 868.8,
+            "wallMs": 864.2,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 140.3,
+            "audioBytes": 481104,
+            "audioFile": "audio.mp3",
+            "framesCpuMs": 729.4,
+            "frames": 8,
+            "framesBytes": 243734,
+            "totalCpuMs": 869.7,
+            "wallMs": 865.3,
+            "keyframeCalls": 0,
+            "keyframeFallbacks": 0
+          }
+        ],
+        "after": [
+          {
+            "audioCpuMs": 59.4,
+            "audioBytes": 600385,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 177.5,
+            "frames": 8,
+            "framesBytes": 446387,
+            "totalCpuMs": 236.9,
+            "wallMs": 238.5,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 59.4,
+            "audioBytes": 600385,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 177.4,
+            "frames": 8,
+            "framesBytes": 446387,
+            "totalCpuMs": 236.9,
+            "wallMs": 238.3,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          },
+          {
+            "audioCpuMs": 59.8,
+            "audioBytes": 600385,
+            "audioFile": "audio.aac",
+            "framesCpuMs": 176.1,
+            "frames": 8,
+            "framesBytes": 446387,
+            "totalCpuMs": 236.0,
+            "wallMs": 237.6,
+            "keyframeCalls": 1,
+            "keyframeFallbacks": 0
+          }
+        ]
+      },
+      "beforeMedianAudioCpuMs": 140.3,
+      "beforeMedianFramesCpuMs": 729.4,
+      "beforeMedianTotalCpuMs": 869.7,
+      "beforeMedianWallMs": 865.3,
+      "afterMedianAudioCpuMs": 59.4,
+      "afterMedianFramesCpuMs": 177.4,
+      "afterMedianTotalCpuMs": 236.9,
+      "afterMedianWallMs": 238.3,
+      "totalCpuChange": -0.728,
+      "afterKeyframeCalls": 3,
+      "afterKeyframeFallbacks": 0
+    }
+  ],
+  "keyframeSyncOption": "-vsync",
+  "keyframeSyncRetried": false
+}

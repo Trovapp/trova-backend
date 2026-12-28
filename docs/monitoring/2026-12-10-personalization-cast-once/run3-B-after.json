@@ -1,0 +1,89 @@
+{
+  "placesRows" : 4130,
+  "explain" : [ {
+    "signals" : 10,
+    "candidates" : 5,
+    "n" : 20,
+    "medianMs" : 1.284,
+    "p95Ms" : 1.439,
+    "minMs" : 1.179,
+    "maxMs" : 1.864,
+    "rowsHash" : 962861451
+  }, {
+    "signals" : 10,
+    "candidates" : 20,
+    "n" : 20,
+    "medianMs" : 5.179,
+    "p95Ms" : 6.334,
+    "minMs" : 4.857,
+    "maxMs" : 7.914,
+    "rowsHash" : -231268117
+  }, {
+    "signals" : 100,
+    "candidates" : 5,
+    "n" : 20,
+    "medianMs" : 5.207,
+    "p95Ms" : 6.456,
+    "minMs" : 4.768,
+    "maxMs" : 7.522,
+    "rowsHash" : 1251441978
+  }, {
+    "signals" : 100,
+    "candidates" : 20,
+    "n" : 20,
+    "medianMs" : 20.408,
+    "p95Ms" : 23.237,
+    "minMs" : 17.836,
+    "maxMs" : 25.613,
+    "rowsHash" : 644085399
+  }, {
+    "signals" : 1000,
+    "candidates" : 5,
+    "n" : 20,
+    "medianMs" : 21.264,
+    "p95Ms" : 22.445,
+    "minMs" : 19.508,
+    "maxMs" : 23.507,
+    "rowsHash" : -1033181819
+  }, {
+    "signals" : 1000,
+    "candidates" : 20,
+    "n" : 20,
+    "medianMs" : 81.01,
+    "p95Ms" : 83.804,
+    "minMs" : 77.755,
+    "maxMs" : 85.003,
+    "rowsHash" : -401097166
+  } ],
+  "label" : "after",
+  "fakeDelaysMs" : {
+    "googleNearby" : 270,
+    "geminiEmbedBatch" : 990
+  },
+  "apiSignals" : 100,
+  "api" : [ {
+    "scenario" : "gap1-candidates20",
+    "dbLatencyMs" : 30,
+    "n" : 20,
+    "meanMs" : 654.262,
+    "p50Ms" : 654.625,
+    "p95Ms" : 660.946,
+    "sqlPerRequest" : 6.0
+  }, {
+    "scenario" : "gap3-candidates20each",
+    "dbLatencyMs" : 30,
+    "n" : 20,
+    "meanMs" : 1811.445,
+    "p50Ms" : 1810.237,
+    "p95Ms" : 1826.115,
+    "sqlPerRequest" : 16.0
+  }, {
+    "scenario" : "alternatives-candidates20",
+    "dbLatencyMs" : 30,
+    "n" : 20,
+    "meanMs" : 778.015,
+    "p50Ms" : 777.927,
+    "p95Ms" : 781.73,
+    "sqlPerRequest" : 7.0
+  } ]
+}

@@ -1,0 +1,2140 @@
+[
+ {
+  "run": "run-c1-base-1",
+  "config": "c1-base",
+  "rep": 1,
+  "stopped": "25명에서 5xx+응답 없음 42% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "JDK_JAVA_OPTIONS=-XX:+UseG1GC",
+  "vm_flags_check": {
+   "UseG1GC": true,
+   "UseSerialGC": false,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": false,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 28.14077091217041,
+  "startup": {
+   "rss_mib": 452.9140625,
+   "nmt_mib": 438.0185546875,
+   "outside_nmt_mib": 14.8955078125,
+   "힙": 144.0,
+   "클래스·메타": 135.0546875,
+   "코드 캐시": 29.958984375,
+   "스레드": 6.6474609375,
+   "GC": 40.314453125,
+   "JIT": 11.6328125,
+   "기타": 70.41015625,
+   "cgroup_mib": 509.08984375,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "67",
+   "metaspace_used_mib": 130.513671875
+  },
+  "warm_idle": {
+   "rss_mib": 511.37890625,
+   "nmt_mib": 468.365234375,
+   "outside_nmt_mib": 43.013671875,
+   "힙": 144.0,
+   "클래스·메타": 155.076171875,
+   "코드 캐시": 45.2431640625,
+   "스레드": 8.3291015625,
+   "GC": 40.177734375,
+   "JIT": 0.46875,
+   "기타": 75.0703125,
+   "cgroup_mib": 568.9140625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "77",
+   "metaspace_used_mib": 150.4921875
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 190,
+    "sessions": 13,
+    "p50_ms": 3291.6158485,
+    "p95_ms": 29237.834430799998,
+    "p99_ms": 30002.90419776,
+    "c5xx": 0,
+    "timeout": 25,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 8,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 521.51953125,
+    "nmt_mib": 478.8984375,
+    "container_max_mib": 550.8,
+    "cpu_pct_avg": 12.217714285714285,
+    "threads": "123",
+    "app_running": true,
+    "gc_count": 36,
+    "gc_max_ms": 8197.934,
+    "gc_sum_ms": 36481.486,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 14843.326661149995,
+      "count": 104,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 22303.320360749996,
+      "count": 50,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30004.3728958,
+      "count": 15,
+      "c5xx": 0,
+      "timeout": 5,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10004.8236879,
+      "count": 15,
+      "c5xx": 0,
+      "timeout": 15,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 15950.4894854,
+      "count": 2,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 29153.7768128,
+      "count": 2,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": 30000.135916,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 30000.89125,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   },
+   {
+    "users": 25,
+    "requests": 344,
+    "sessions": 38,
+    "p50_ms": 25833.42554,
+    "p95_ms": 30003.08501245,
+    "p99_ms": 30007.44621413,
+    "c5xx": 0,
+    "timeout": 144,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 21,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 537.375,
+    "nmt_mib": 496.7529296875,
+    "container_max_mib": 678.9,
+    "cpu_pct_avg": 12.556944444444445,
+    "threads": "230",
+    "app_running": true,
+    "gc_count": 33,
+    "gc_max_ms": 10907.654,
+    "gc_sum_ms": 51412.796,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 30002.1277276,
+      "count": 232,
+      "c5xx": 0,
+      "timeout": 66,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30007.2918412,
+      "count": 95,
+      "c5xx": 0,
+      "timeout": 61,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30003.1108499,
+      "count": 7,
+      "c5xx": 0,
+      "timeout": 7,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10003.481379500001,
+      "count": 7,
+      "c5xx": 0,
+      "timeout": 7,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 1625.677251,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 30000.888167,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 30001.215083,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 74,
+   "max_ms": 10907.654,
+   "sum_ms": 90195.359
+  },
+  "rss_max_load_mib": 537.375,
+  "container_max_load_mib": 678.9,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 180,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 2,
+   "API 오류 status=5": 44,
+   "HikariPool": 544,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 0,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c1-base-2",
+  "config": "c1-base",
+  "rep": 2,
+  "stopped": "25명에서 5xx+응답 없음 21% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "JDK_JAVA_OPTIONS=-XX:+UseG1GC",
+  "vm_flags_check": {
+   "UseG1GC": true,
+   "UseSerialGC": false,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": false,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 15.851175785064697,
+  "startup": {
+   "rss_mib": 452.01171875,
+   "nmt_mib": 439.462890625,
+   "outside_nmt_mib": 12.548828125,
+   "힙": 144.0,
+   "클래스·메타": 134.8505859375,
+   "코드 캐시": 29.5029296875,
+   "스레드": 6.6591796875,
+   "GC": 40.0751953125,
+   "JIT": 14.1962890625,
+   "기타": 70.1787109375,
+   "cgroup_mib": 508.1015625,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "67",
+   "metaspace_used_mib": 130.3447265625
+  },
+  "warm_idle": {
+   "rss_mib": 506.953125,
+   "nmt_mib": 465.8330078125,
+   "outside_nmt_mib": 41.1201171875,
+   "힙": 144.0,
+   "클래스·메타": 155.4599609375,
+   "코드 캐시": 41.306640625,
+   "스레드": 9.1533203125,
+   "GC": 40.197265625,
+   "JIT": 0.5576171875,
+   "기타": 75.158203125,
+   "cgroup_mib": 566.62109375,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "78",
+   "metaspace_used_mib": 150.8095703125
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 196,
+    "sessions": 15,
+    "p50_ms": 3499.803689,
+    "p95_ms": 19316.923682749995,
+    "p99_ms": 30003.1374681,
+    "c5xx": 0,
+    "timeout": 22,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 9,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 515.78515625,
+    "nmt_mib": 475.4912109375,
+    "container_max_mib": 659.6,
+    "cpu_pct_avg": 12.60774193548387,
+    "threads": "132",
+    "app_running": true,
+    "gc_count": 41,
+    "gc_max_ms": 5600.569,
+    "gc_sum_ms": 32850.824,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 6745.107533999999,
+      "count": 96,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30002.2233381,
+      "count": 60,
+      "c5xx": 0,
+      "timeout": 4,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 24888.201380999995,
+      "count": 17,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10005.9499964,
+      "count": 17,
+      "c5xx": 0,
+      "timeout": 17,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 16999.907941399997,
+      "count": 4,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 17093.744619,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": 14399.236951,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   },
+   {
+    "users": 25,
+    "requests": 392,
+    "sessions": 30,
+    "p50_ms": 10002.487393,
+    "p95_ms": 30002.7600022,
+    "p99_ms": 30006.901004249998,
+    "c5xx": 0,
+    "timeout": 81,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 22,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 527.39453125,
+    "nmt_mib": 492.140625,
+    "container_max_mib": 560.2,
+    "cpu_pct_avg": 12.5271875,
+    "threads": "186",
+    "app_running": true,
+    "gc_count": 50,
+    "gc_max_ms": 6897.047,
+    "gc_sum_ms": 39172.691,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 26849.63486354998,
+      "count": 232,
+      "c5xx": 0,
+      "timeout": 9,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30002.869096299997,
+      "count": 115,
+      "c5xx": 0,
+      "timeout": 27,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30006.95400175,
+      "count": 22,
+      "c5xx": 0,
+      "timeout": 22,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10003.9155047,
+      "count": 22,
+      "c5xx": 0,
+      "timeout": 22,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 29998.343209,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 100,
+   "max_ms": 8596.974,
+   "sum_ms": 81922.214
+  },
+  "rss_max_load_mib": 527.39453125,
+  "container_max_load_mib": 659.6,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 141,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 16,
+   "API 오류 status=5": 52,
+   "HikariPool": 523,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 0,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c4-caps-1",
+  "config": "c4-caps",
+  "rep": 1,
+  "stopped": "50명에서 5xx+응답 없음 42% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m",
+  "vm_flags_check": {
+   "UseG1GC": false,
+   "UseSerialGC": true,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": true,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 15.889319896697998,
+  "startup": {
+   "rss_mib": 438.64453125,
+   "nmt_mib": 390.22265625,
+   "outside_nmt_mib": 48.421875,
+   "힙": 144.0,
+   "클래스·메타": 135.5927734375,
+   "코드 캐시": 29.140625,
+   "스레드": 6.4365234375,
+   "GC": 0.4951171875,
+   "JIT": 4.494140625,
+   "기타": 70.0634765625,
+   "cgroup_mib": 494.85546875,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "61",
+   "metaspace_used_mib": 130.6328125
+  },
+  "warm_idle": {
+   "rss_mib": 491.48828125,
+   "nmt_mib": 431.6689453125,
+   "outside_nmt_mib": 59.8193359375,
+   "힙": 144.0,
+   "클래스·메타": 155.1552734375,
+   "코드 캐시": 48.326171875,
+   "스레드": 8.2900390625,
+   "GC": 0.4951171875,
+   "JIT": 0.373046875,
+   "기타": 75.029296875,
+   "cgroup_mib": 548.76171875,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "72",
+   "metaspace_used_mib": 150.3857421875
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 216,
+    "sessions": 16,
+    "p50_ms": 2125.706855,
+    "p95_ms": 23464.100257749997,
+    "p99_ms": 30000.87423135,
+    "c5xx": 0,
+    "timeout": 18,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 7,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 506.4453125,
+    "nmt_mib": 446.0478515625,
+    "container_max_mib": 527.4,
+    "cpu_pct_avg": 11.535769230769231,
+    "threads": "120",
+    "app_running": true,
+    "gc_count": 8,
+    "gc_max_ms": 9904.927,
+    "gc_sum_ms": 17807.224,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 6597.459927999995,
+      "count": 128,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 25360.79918959999,
+      "count": 55,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 29347.69002215,
+      "count": 14,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10003.95445775,
+      "count": 14,
+      "c5xx": 0,
+      "timeout": 14,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 20255.5723389,
+      "count": 4,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 30001.574458,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   },
+   {
+    "users": 25,
+    "requests": 428,
+    "sessions": 32,
+    "p50_ms": 2633.3833975,
+    "p95_ms": 30001.8587567,
+    "p99_ms": 30003.08652627,
+    "c5xx": 0,
+    "timeout": 80,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 21,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 515.00390625,
+    "nmt_mib": 445.642578125,
+    "container_max_mib": 525.6,
+    "cpu_pct_avg": 12.552307692307693,
+    "threads": "175",
+    "app_running": true,
+    "gc_count": 8,
+    "gc_max_ms": 24504.261,
+    "gc_sum_ms": 30807.615999999998,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 8857.783985299995,
+      "count": 240,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30002.304075,
+      "count": 120,
+      "c5xx": 0,
+      "timeout": 24,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30003.175330949998,
+      "count": 30,
+      "c5xx": 0,
+      "timeout": 21,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10004.5665835,
+      "count": 30,
+      "c5xx": 0,
+      "timeout": 30,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 28118.2829446,
+      "count": 7,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": 30001.898292,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   },
+   {
+    "users": 50,
+    "requests": 669,
+    "sessions": 83,
+    "p50_ms": 22760.224247,
+    "p95_ms": 30004.330192,
+    "p99_ms": 30006.03800944,
+    "c5xx": 0,
+    "timeout": 279,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 45,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 542.125,
+    "nmt_mib": 477.83203125,
+    "container_max_mib": 558.8,
+    "cpu_pct_avg": 12.540000000000001,
+    "threads": "243",
+    "app_running": true,
+    "gc_count": 9,
+    "gc_max_ms": 25095.377,
+    "gc_sum_ms": 54116.01,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 30002.8282061,
+      "count": 432,
+      "c5xx": 0,
+      "timeout": 80,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30004.7811166,
+      "count": 225,
+      "c5xx": 0,
+      "timeout": 187,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30004.063941599998,
+      "count": 5,
+      "c5xx": 0,
+      "timeout": 5,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10004.8594012,
+      "count": 5,
+      "c5xx": 0,
+      "timeout": 5,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 4140.268529,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 30000.060125,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 26,
+   "max_ms": 25095.377,
+   "sum_ms": 103333.092
+  },
+  "rss_max_load_mib": 542.125,
+  "container_max_load_mib": 558.8,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 216,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 40,
+   "API 오류 status=5": 47,
+   "HikariPool": 666,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 1,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c4-caps-2",
+  "config": "c4-caps",
+  "rep": 2,
+  "stopped": "50명에서 5xx+응답 없음 48% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m",
+  "vm_flags_check": {
+   "UseG1GC": false,
+   "UseSerialGC": true,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": true,
+   "TieredStopAtLevel": false
+  },
+  "startup_s_1cpu": 15.953620910644531,
+  "startup": {
+   "rss_mib": 435.59375,
+   "nmt_mib": 391.4482421875,
+   "outside_nmt_mib": 44.1455078125,
+   "힙": 139.80859375,
+   "클래스·메타": 135.154296875,
+   "코드 캐시": 28.6015625,
+   "스레드": 6.4404296875,
+   "GC": 0.4833984375,
+   "JIT": 10.9560546875,
+   "기타": 70.00390625,
+   "cgroup_mib": 491.8984375,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "61",
+   "metaspace_used_mib": 130.4228515625
+  },
+  "warm_idle": {
+   "rss_mib": 481.7578125,
+   "nmt_mib": 424.8544921875,
+   "outside_nmt_mib": 56.9033203125,
+   "힙": 144.0,
+   "클래스·메타": 155.0771484375,
+   "코드 캐시": 41.455078125,
+   "스레드": 8.39453125,
+   "GC": 0.4951171875,
+   "JIT": 0.548828125,
+   "기타": 74.8837890625,
+   "cgroup_mib": 539.30859375,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "73",
+   "metaspace_used_mib": 150.322265625
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 183,
+    "sessions": 13,
+    "p50_ms": 3497.604835,
+    "p95_ms": 30002.0599244,
+    "p99_ms": 30006.16154194,
+    "c5xx": 0,
+    "timeout": 26,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 7,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 485.578125,
+    "nmt_mib": 435.189453125,
+    "container_max_mib": 585.8,
+    "cpu_pct_avg": 12.21774193548387,
+    "threads": "91",
+    "app_running": true,
+    "gc_count": 6,
+    "gc_max_ms": 12605.515,
+    "gc_sum_ms": 18296.857,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 6778.763915599999,
+      "count": 104,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30004.7944414,
+      "count": 45,
+      "c5xx": 0,
+      "timeout": 8,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30004.179012499997,
+      "count": 14,
+      "c5xx": 0,
+      "timeout": 3,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10005.3866165,
+      "count": 14,
+      "c5xx": 0,
+      "timeout": 14,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 21974.500122299996,
+      "count": 2,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 30002.35425,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": 9168.471317399999,
+      "count": 3,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   },
+   {
+    "users": 25,
+    "requests": 408,
+    "sessions": 28,
+    "p50_ms": 6287.257482,
+    "p95_ms": 30003.17802095,
+    "p99_ms": 30015.237497439997,
+    "c5xx": 0,
+    "timeout": 76,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 21,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 493.765625,
+    "nmt_mib": 440.1015625,
+    "container_max_mib": 536.4,
+    "cpu_pct_avg": 12.584,
+    "threads": "146",
+    "app_running": true,
+    "gc_count": 7,
+    "gc_max_ms": 5899.502,
+    "gc_sum_ms": 13397.735,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 17716.12840109999,
+      "count": 224,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30014.9042002,
+      "count": 125,
+      "c5xx": 0,
+      "timeout": 25,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30015.4148832,
+      "count": 25,
+      "c5xx": 0,
+      "timeout": 21,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10016.5811406,
+      "count": 25,
+      "c5xx": 0,
+      "timeout": 25,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 30001.79449195,
+      "count": 4,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 30003.235516599998,
+      "count": 5,
+      "c5xx": 0,
+      "timeout": 3,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   },
+   {
+    "users": 50,
+    "requests": 688,
+    "sessions": 73,
+    "p50_ms": 23971.6975525,
+    "p95_ms": 30004.1895648,
+    "p99_ms": 30005.567410289997,
+    "c5xx": 0,
+    "timeout": 328,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 43,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 515.203125,
+    "nmt_mib": 456.298828125,
+    "container_max_mib": 533.2,
+    "cpu_pct_avg": 12.416428571428572,
+    "threads": "265",
+    "app_running": true,
+    "gc_count": 7,
+    "gc_max_ms": 36809.007,
+    "gc_sum_ms": 57021.594,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 30003.89487525,
+      "count": 416,
+      "c5xx": 0,
+      "timeout": 119,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30004.5105526,
+      "count": 230,
+      "c5xx": 0,
+      "timeout": 167,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30003.6610535,
+      "count": 19,
+      "c5xx": 0,
+      "timeout": 19,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10004.7706988,
+      "count": 19,
+      "c5xx": 0,
+      "timeout": 19,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 29884.582417,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 30002.5930333,
+      "count": 3,
+      "c5xx": 0,
+      "timeout": 3,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 21,
+   "max_ms": 36809.007,
+   "sum_ms": 89318.64899999999
+  },
+  "rss_max_load_mib": 515.203125,
+  "container_max_load_mib": 585.8,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 360,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 58,
+   "API 오류 status=5": 80,
+   "HikariPool": 990,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 1,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c5-c1only-1",
+  "config": "c5-c1only",
+  "rep": 1,
+  "stopped": "50명에서 5xx+응답 없음 41% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1",
+  "vm_flags_check": {
+   "UseG1GC": false,
+   "UseSerialGC": true,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": true,
+   "TieredStopAtLevel": true
+  },
+  "startup_s_1cpu": 9.474321126937866,
+  "startup": {
+   "rss_mib": 398.8359375,
+   "nmt_mib": 369.205078125,
+   "outside_nmt_mib": 29.630859375,
+   "힙": 144.0,
+   "클래스·메타": 128.0283203125,
+   "코드 캐시": 19.990234375,
+   "스레드": 6.5263671875,
+   "GC": 0.4951171875,
+   "JIT": 0.5634765625,
+   "기타": 69.6015625,
+   "cgroup_mib": 456.375,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "61",
+   "metaspace_used_mib": 123.193359375
+  },
+  "warm_idle": {
+   "rss_mib": 440.56640625,
+   "nmt_mib": 404.451171875,
+   "outside_nmt_mib": 36.115234375,
+   "힙": 144.0,
+   "클래스·메타": 143.0224609375,
+   "코드 캐시": 33.5546875,
+   "스레드": 8.556640625,
+   "GC": 0.4951171875,
+   "JIT": 0.6787109375,
+   "기타": 74.1435546875,
+   "cgroup_mib": 499.64453125,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "72",
+   "metaspace_used_mib": 136.6240234375
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 205,
+    "sessions": 13,
+    "p50_ms": 2002.228792,
+    "p95_ms": 20337.419479,
+    "p99_ms": 30003.13088864,
+    "c5xx": 0,
+    "timeout": 26,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 9,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 451.78125,
+    "nmt_mib": 408.5166015625,
+    "container_max_mib": 461.2,
+    "cpu_pct_avg": 11.328181818181818,
+    "threads": "128",
+    "app_running": true,
+    "gc_count": 13,
+    "gc_max_ms": 17103.201,
+    "gc_sum_ms": 31326.598,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 4711.591581399999,
+      "count": 104,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 20073.042553499978,
+      "count": 50,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30003.184292,
+      "count": 21,
+      "c5xx": 0,
+      "timeout": 3,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10009.36188,
+      "count": 21,
+      "c5xx": 0,
+      "timeout": 21,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 17923.63156075,
+      "count": 6,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 18328.026286,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": 30001.361917,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": 17550.132661,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   },
+   {
+    "users": 25,
+    "requests": 415,
+    "sessions": 31,
+    "p50_ms": 6375.71067,
+    "p95_ms": 30001.9311295,
+    "p99_ms": 30005.20478426,
+    "c5xx": 0,
+    "timeout": 53,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 22,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 461.765625,
+    "nmt_mib": 418.3154296875,
+    "container_max_mib": 474.2,
+    "cpu_pct_avg": 12.442142857142857,
+    "threads": "171",
+    "app_running": true,
+    "gc_count": 14,
+    "gc_max_ms": 14093.802,
+    "gc_sum_ms": 36001.542,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 12441.02629165,
+      "count": 224,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30003.1266082,
+      "count": 125,
+      "c5xx": 0,
+      "timeout": 14,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30005.09302905,
+      "count": 28,
+      "c5xx": 0,
+      "timeout": 8,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10009.67987375,
+      "count": 28,
+      "c5xx": 0,
+      "timeout": 28,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 20358.153395799996,
+      "count": 4,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 11048.142746599999,
+      "count": 3,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": 30006.88406905,
+      "count": 2,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": 30001.225291,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   },
+   {
+    "users": 50,
+    "requests": 675,
+    "sessions": 75,
+    "p50_ms": 22722.785594,
+    "p95_ms": 30005.7293623,
+    "p99_ms": 30009.821997,
+    "c5xx": 0,
+    "timeout": 280,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 44,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 475.8828125,
+    "nmt_mib": 431.1533203125,
+    "container_max_mib": 562.6,
+    "cpu_pct_avg": 12.575833333333334,
+    "threads": "262",
+    "app_running": true,
+    "gc_count": 11,
+    "gc_max_ms": 22694.051,
+    "gc_sum_ms": 62007.229,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 30004.1138455,
+      "count": 424,
+      "c5xx": 0,
+      "timeout": 83,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30008.040850200003,
+      "count": 225,
+      "c5xx": 0,
+      "timeout": 171,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30009.1691795,
+      "count": 12,
+      "c5xx": 0,
+      "timeout": 12,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10005.77144905,
+      "count": 12,
+      "c5xx": 0,
+      "timeout": 12,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 30008.088416,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": 30005.830625,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 43,
+   "max_ms": 22694.051,
+   "sum_ms": 137643.692
+  },
+  "rss_max_load_mib": 475.8828125,
+  "container_max_load_mib": 562.6,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 190,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 8,
+   "API 오류 status=5": 41,
+   "HikariPool": 518,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 1,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ },
+ {
+  "run": "run-c5-c1only-2",
+  "config": "c5-c1only",
+  "rep": 2,
+  "stopped": "50명에서 5xx+응답 없음 56% — 이후 단계 생략",
+  "error": null,
+  "app_memory": "764m",
+  "thp_mode": "off",
+  "app_extra_env": "MALLOC_ARENA_MAX=2\nJDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1",
+  "vm_flags_check": {
+   "UseG1GC": false,
+   "UseSerialGC": true,
+   "ReservedCodeCacheSize": true,
+   "MaxMetaspaceSize": true,
+   "TieredStopAtLevel": true
+  },
+  "startup_s_1cpu": 9.570242643356323,
+  "startup": {
+   "rss_mib": 402.1015625,
+   "nmt_mib": 369.349609375,
+   "outside_nmt_mib": 32.751953125,
+   "힙": 144.0,
+   "클래스·메타": 127.8505859375,
+   "코드 캐시": 20.412109375,
+   "스레드": 6.4287109375,
+   "GC": 0.4951171875,
+   "JIT": 0.59375,
+   "기타": 69.5693359375,
+   "cgroup_mib": 459.5703125,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "61",
+   "metaspace_used_mib": 123.0791015625
+  },
+  "warm_idle": {
+   "rss_mib": 443.625,
+   "nmt_mib": 404.1923828125,
+   "outside_nmt_mib": 39.4326171875,
+   "힙": 144.0,
+   "클래스·메타": 142.919921875,
+   "코드 캐시": 33.9638671875,
+   "스레드": 8.373046875,
+   "GC": 0.4951171875,
+   "JIT": 0.2978515625,
+   "기타": 74.142578125,
+   "cgroup_mib": 502.63671875,
+   "anon_huge_kb": 0,
+   "thp_enabled": "0",
+   "threads": "71",
+   "metaspace_used_mib": 136.619140625
+  },
+  "stages": [
+   {
+    "users": 10,
+    "requests": 240,
+    "sessions": 17,
+    "p50_ms": 3518.0880225,
+    "p95_ms": 25090.789479599996,
+    "p99_ms": 30003.281307629997,
+    "c5xx": 0,
+    "timeout": 24,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 10,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 451.67578125,
+    "nmt_mib": 411.916015625,
+    "container_max_mib": 464.8,
+    "cpu_pct_avg": 11.480799999999999,
+    "threads": "124",
+    "app_running": true,
+    "gc_count": 12,
+    "gc_max_ms": 19490.987,
+    "gc_sum_ms": 25505.853,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 8491.849921249997,
+      "count": 136,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 25189.9046269,
+      "count": 55,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30003.0069998,
+      "count": 17,
+      "c5xx": 0,
+      "timeout": 3,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10007.826404399999,
+      "count": 17,
+      "c5xx": 0,
+      "timeout": 16,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 8373.5735288,
+      "count": 7,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 25702.641022399992,
+      "count": 5,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": 30003.526091699998,
+      "count": 3,
+      "c5xx": 0,
+      "timeout": 3,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   },
+   {
+    "users": 25,
+    "requests": 422,
+    "sessions": 34,
+    "p50_ms": 3868.3016895,
+    "p95_ms": 30003.7142857,
+    "p99_ms": 30006.207205,
+    "c5xx": 0,
+    "timeout": 79,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 18,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "rss_mib": 460.3125,
+    "nmt_mib": 425.1376953125,
+    "container_max_mib": 582.2,
+    "cpu_pct_avg": 12.183157894736842,
+    "threads": "165",
+    "app_running": true,
+    "gc_count": 10,
+    "gc_max_ms": 28996.22,
+    "gc_sum_ms": 58612.967000000004,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 7956.527869549997,
+      "count": 240,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30004.6790268,
+      "count": 120,
+      "c5xx": 0,
+      "timeout": 27,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30022.4591957,
+      "count": 27,
+      "c5xx": 0,
+      "timeout": 21,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10003.6583668,
+      "count": 27,
+      "c5xx": 0,
+      "timeout": 27,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": 30006.5852661,
+      "count": 3,
+      "c5xx": 0,
+      "timeout": 3,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 29328.872533349997,
+      "count": 2,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": 9156.625023999999,
+      "count": 3,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     }
+    }
+   },
+   {
+    "users": 50,
+    "requests": 660,
+    "sessions": 86,
+    "p50_ms": 29999.1088955,
+    "p95_ms": 30007.9552854,
+    "p99_ms": 30009.76750609,
+    "c5xx": 0,
+    "timeout": 370,
+    "c429": 0,
+    "c503": 0,
+    "c4xx": 0,
+    "sse_held": 44,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 2
+    },
+    "rss_mib": 477.41796875,
+    "nmt_mib": 433.6640625,
+    "container_max_mib": 502.7,
+    "cpu_pct_avg": 12.848,
+    "threads": "259",
+    "app_running": true,
+    "gc_count": 10,
+    "gc_max_ms": 19601.196,
+    "gc_sum_ms": 64815.843,
+    "server_5xx": null,
+    "by_step": {
+     "home": {
+      "p95_ms": 30007.58222325,
+      "count": 440,
+      "c5xx": 0,
+      "timeout": 170,
+      "c4xx": 0
+     },
+     "trip": {
+      "p95_ms": 30008.45467715,
+      "count": 210,
+      "c5xx": 0,
+      "timeout": 190,
+      "c4xx": 0
+     },
+     "place_detail": {
+      "p95_ms": 30003.4026631,
+      "count": 3,
+      "c5xx": 0,
+      "timeout": 3,
+      "c4xx": 0
+     },
+     "photo": {
+      "p95_ms": 10014.9840466,
+      "count": 3,
+      "c5xx": 0,
+      "timeout": 3,
+      "c4xx": 0
+     },
+     "memo": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "order": {
+      "p95_ms": 30008.770417,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     },
+     "gap": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "count": 0,
+      "c5xx": 0,
+      "timeout": 0,
+      "c4xx": 0
+     },
+     "share": {
+      "p95_ms": 30004.708288949998,
+      "count": 2,
+      "c5xx": 0,
+      "timeout": 2,
+      "c4xx": 0
+     },
+     "pending": {
+      "p95_ms": 30002.383958,
+      "count": 1,
+      "c5xx": 0,
+      "timeout": 1,
+      "c4xx": 0
+     }
+    }
+   }
+  ],
+  "load_gc": {
+   "count": 33,
+   "max_ms": 28996.22,
+   "sum_ms": 162633.974
+  },
+  "rss_max_load_mib": 477.41796875,
+  "container_max_load_mib": 582.2,
+  "max_clean_users": null,
+  "died_at_users": null,
+  "log_counts": {
+   "OutOfMemoryError": 0,
+   "Terminating due to": 0,
+   "Connection is not available": 491,
+   "TaskRejectedException": 0,
+   "RejectedExecutionException": 0,
+   "AsyncRequestTimeoutException": 0,
+   "SocketTimeoutException": 24,
+   "API 오류 status=5": 121,
+   "HikariPool": 1489,
+   "Killed": 0,
+   "CodeCache is full": 0,
+   "Metaspace": 1,
+   "thp_off_exec": 1,
+   "Picked up JDK_JAVA_OPTIONS": 1
+  }
+ }
+]
