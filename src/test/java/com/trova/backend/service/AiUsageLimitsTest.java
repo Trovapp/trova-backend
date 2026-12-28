@@ -8,6 +8,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -23,6 +25,7 @@ import java.util.concurrent.Future;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
@@ -33,6 +36,9 @@ class AiUsageLimitsTest {
 
     @Autowired
     private UsageCounter counter;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     private final GeminiDailyBudget budget = mock(GeminiDailyBudget.class);
 
@@ -140,5 +146,59 @@ class AiUsageLimitsTest {
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    @Test
+    void 접수_트랜잭션이_롤백되면_초안_횟수를_돌려주고_커밋되면_남긴다() {
+        AiUsageLimits limits = limits(20, 5, "2026-12-28T03:00:00Z");
+        TransactionTemplate tx = new TransactionTemplate(transactionManager);
+
+        tx.executeWithoutResult(status -> {
+            limits.consumeDraft(1L);
+            status.setRollbackOnly();
+        });
+        assertThat(counter.used("draft-u:2026-12-28:1")).isZero();
+
+        tx.executeWithoutResult(status -> limits.consumeDraft(1L));
+        assertThat(counter.used("draft-u:2026-12-28:1")).isEqualTo(1);
+    }
+
+    @Test
+    void 부르지_못한_대화_턴은_횟수를_돌려준다() {
+        AiUsageLimits limits = limits(1, 5, "2026-12-28T03:00:00Z");
+        limits.consumeChatTurn(1L);
+        limits.refundChatTurn(1L);
+
+        limits.consumeChatTurn(1L);
+        assertThat(counter.used("chat-u:2026-12-28:1")).isEqualTo(1);
+    }
+
+    @Test
+    void 부가_몫을_잡지_못하면_429_문장이고_돌려주기는_잡은_만큼_되돌린다() {
+        AiUsageLimits limits = limits(1, 1, "2026-12-28T03:00:00Z");
+        when(budget.tryReserveExtra(1)).thenReturn(false);
+        assertThatThrownBy(() -> limits.reserveExtraCalls(1))
+                .isInstanceOf(QuotaExceededException.class)
+                .hasMessage("오늘 AI 사용량이 모두 찼어요. 오늘 오후 5시 뒤에 다시 시도해주세요.");
+
+        limits.releaseExtraCalls(1);
+        verify(budget).settleExtra(1, 0);
+    }
+
+    @Test
+    void 이틀_넘게_지난_사용자별_줄만_지우고_서버_전체_줄은_남긴다() {
+        counter.add("chat-u:2026-12-25:1", 3);
+        counter.add("draft-u:2026-12-25:12", 1);
+        counter.add("chat-u:2026-12-26:1", 2);
+        counter.add("chat-u:2026-12-28:1", 1);
+        counter.add("gemini:2026-12-20", 100);
+
+        int deleted = limits(20, 5, "2026-12-28T03:00:00Z").purgeOldUserKeys();
+
+        assertThat(deleted).isEqualTo(2);
+        assertThat(counter.used("chat-u:2026-12-25:1")).isZero();
+        assertThat(counter.used("chat-u:2026-12-26:1")).isEqualTo(2);
+        assertThat(counter.used("chat-u:2026-12-28:1")).isEqualTo(1);
+        assertThat(counter.used("gemini:2026-12-20")).isEqualTo(100);
     }
 }

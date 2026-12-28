@@ -10,6 +10,8 @@ import com.trova.backend.repository.ProcessingJobRepository;
 import com.trova.backend.repository.SavedPlaceRepository;
 import com.trova.backend.repository.SavedPlaceListRow;
 import com.trova.backend.repository.VideoHistoryRow;
+import com.trova.backend.pipeline.ItineraryPipelineRunner;
+import com.trova.backend.service.AiUsageLimits;
 import com.trova.backend.service.CurrentUserService;
 import com.trova.backend.service.FoundPlaceNameStore;
 import com.trova.backend.service.ItineraryEditService;
@@ -29,6 +31,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.core.task.TaskRejectedException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -50,6 +53,7 @@ public class PlacesController {
 
     private final FoundPlaceNameStore foundPlaceNameStore;
     private final PlaceRelocateService placeRelocateService;
+    private final AiUsageLimits aiUsageLimits;
 
     public PlacesController(
             CurrentUserService currentUserService,
@@ -59,8 +63,10 @@ public class PlacesController {
             ItineraryEditService itineraryEditService,
             FoundPlaceNameStore foundPlaceNameStore,
             PlaceRelocateService placeRelocateService,
-            UserListReads listReads
+            UserListReads listReads,
+            AiUsageLimits aiUsageLimits
     ) {
+        this.aiUsageLimits = aiUsageLimits;
         this.listReads = listReads;
         this.currentUserService = currentUserService;
         this.savedPlaceRepository = savedPlaceRepository;
@@ -332,7 +338,15 @@ public class PlacesController {
                 .filter(job -> job.getUser().getId().equals(user.getId()))
                 .filter(job -> job.getStatus() == JobStatus.DONE)
                 .map(job -> {
-                    itineraryGenerationService.generate(jobId);
+                    // 일정 생성은 파이썬이 Gemini를 부르는 부가 기능이다(ADR 0079). 받기 전에 부가 몫을 잡고 없으면 429와 안내 문장.
+                    int reserved = ItineraryPipelineRunner.EXPECTED_GEMINI_CALLS;
+                    aiUsageLimits.reserveExtraCalls(reserved);
+                    try {
+                        itineraryGenerationService.generate(jobId);
+                    } catch (TaskRejectedException rejected) {
+                        aiUsageLimits.releaseExtraCalls(reserved);
+                        throw rejected;
+                    }
                     return ResponseEntity.accepted().<Void>build();
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());

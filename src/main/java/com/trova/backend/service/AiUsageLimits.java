@@ -6,6 +6,8 @@ import com.trova.backend.service.DailyQuotaService.QuotaExceededException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -55,12 +57,52 @@ public class AiUsageLimits {
         }
     }
 
-    /** 일정 초안 만들기 한 번을 쓴다. 한 번에 Gemini를 최대 4번 부른다. 접수 트랜잭션 안에서 부르면 접수가 취소될 때 함께 돌아간다. */
+    /** 서버 몫이 없어 Gemini를 부르지 않은 대화 턴의 횟수를 돌려준다. */
+    public void refundChatTurn(Long userId) {
+        counter.release(userKey("chat-u:", userId), 1);
+    }
+
+    /**
+     * 일정 초안 만들기 한 번을 쓴다. 한 번에 Gemini를 최대 4번 부른다.
+     * 횟수는 따로 커밋되므로(UsageCounter) 접수 트랜잭션 안에서 부르면 그 트랜잭션이 롤백될 때 돌려준다.
+     */
     public void consumeDraft(Long userId) {
         requireServerRoom();
-        if (!counter.tryReserve(userKey("draft-u:", userId), 1, draftsPerDay)) {
+        String key = userKey("draft-u:", userId);
+        if (!counter.tryReserve(key, 1, draftsPerDay)) {
             throw new QuotaExceededException("오늘 일정 만들기를 " + draftsPerDay + "번 모두 사용했어요. 내일 다시 시도해주세요.");
         }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status == STATUS_ROLLED_BACK) {
+                        counter.release(key, 1);
+                    }
+                }
+            });
+        }
+    }
+
+    /** Gemini를 부르는 부가 기능 count번을 서버 몫에서 잡는다. 몫이 없으면 429와 안내 문장. */
+    public void reserveExtraCalls(int count) {
+        if (!geminiBudget.tryReserveExtra(count)) {
+            throw new QuotaExceededException(serverBusyMessage());
+        }
+    }
+
+    /** 잡아 둔 부가 몫을 부르지 못했을 때 돌려준다. */
+    public void releaseExtraCalls(int count) {
+        geminiBudget.settleExtra(count, 0);
+    }
+
+    /**
+     * 이틀 넘게 지난 사용자별 하루 횟수 줄을 지운다. 사용자 키는 날마다 새로 생겨 쌓인다. 날짜가 같은 길이라 글자 비교로 고른다.
+     * 서버 전체 줄(gemini:날짜 등)은 하루 한두 줄이라 남긴다(관리 화면에서 지난 사용량을 볼 수 있게).
+     */
+    public int purgeOldUserKeys() {
+        LocalDate cutoff = LocalDate.now(clock.withZone(KOREA)).minusDays(2);
+        return counter.deleteBefore("chat-u:", "chat-u:" + cutoff) + counter.deleteBefore("draft-u:", "draft-u:" + cutoff);
     }
 
     private void requireServerRoom() {

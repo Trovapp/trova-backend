@@ -59,7 +59,7 @@ public class GooglePhotoMonthlyCap {
     }
 
     public int usedThisMonth() {
-        return usageRepository.findById(currentKey()).map(u -> u.getUsed()).orElse(0);
+        return usageRepository.findUsed(currentKey()).orElse(0);
     }
 
     String currentKey() {

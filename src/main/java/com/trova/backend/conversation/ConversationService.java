@@ -4,6 +4,7 @@ import com.trova.backend.entity.User;
 import com.trova.backend.limits.GeminiDailyBudget;
 import com.trova.backend.recommendation.AlternativeCandidate;
 import com.trova.backend.service.AiTextSanitizer;
+import com.trova.backend.service.AiUsageLimits;
 import com.trova.backend.service.ApiCallLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -35,13 +36,24 @@ public class ConversationService {
     private final ApiCallLogService apiCallLogService;
     // 서버 전체 하루 몫(ADR 0079). 대화는 부가 기능이다. null이면 세지 않는다(단위 테스트).
     private final GeminiDailyBudget budget;
+    // 서버 몫이 없어 Gemini를 부르지 않은 턴은 사용자 하루 횟수를 돌려준다. null이면 돌려주지 않는다(단위 테스트).
+    private final AiUsageLimits usageLimits;
 
     ConversationService(
             GeminiChatClient geminiChatClient,
             ConversationToolExecutor toolExecutor,
             ApiCallLogService apiCallLogService
     ) {
-        this(geminiChatClient, toolExecutor, apiCallLogService, null);
+        this(geminiChatClient, toolExecutor, apiCallLogService, null, null);
+    }
+
+    ConversationService(
+            GeminiChatClient geminiChatClient,
+            ConversationToolExecutor toolExecutor,
+            ApiCallLogService apiCallLogService,
+            GeminiDailyBudget budget
+    ) {
+        this(geminiChatClient, toolExecutor, apiCallLogService, budget, null);
     }
 
     @Autowired
@@ -49,8 +61,10 @@ public class ConversationService {
             GeminiChatClient geminiChatClient,
             ConversationToolExecutor toolExecutor,
             ApiCallLogService apiCallLogService,
-            GeminiDailyBudget budget
+            GeminiDailyBudget budget,
+            AiUsageLimits usageLimits
     ) {
+        this.usageLimits = usageLimits;
         this.geminiChatClient = geminiChatClient;
         this.toolExecutor = toolExecutor;
         this.apiCallLogService = apiCallLogService;
@@ -99,7 +113,11 @@ public class ConversationService {
 
         List<GeminiChatClient.ToolDeclaration> tools = toolsFor(state);
         if (!reserveCall()) {
-            // 받기 전에 몫을 확인했지만 그 사이 다른 요청이 마지막 몫을 썼다. 부르지 않았으니 기록도 턴도 남기지 않는다.
+            // 받기 전에 몫을 확인했지만 그 사이 다른 요청이 마지막 몫을 썼다. 부르지 않았으니 기록도 턴도 남기지 않고
+            // 받을 때 깎은 사용자 하루 횟수도 돌려준다.
+            if (usageLimits != null) {
+                usageLimits.refundChatTurn(user.getId());
+            }
             return new TurnResult(FALLBACK_REPLY, null, state.getTurnCount(), false);
         }
         long firstStart = System.currentTimeMillis();

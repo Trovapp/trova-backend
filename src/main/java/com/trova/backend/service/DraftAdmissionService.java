@@ -101,8 +101,8 @@ public class DraftAdmissionService {
                 return new Admission(Outcome.LEGACY_BUSY, null);
             }
         }
-        // 새로 만들 때만 하루 횟수를 쓴다(재생·충돌·대기는 Gemini를 부르지 않는다). 같은 트랜잭션이라 접수가 취소되면 함께 돌아가고,
-        // 넘으면 아무것도 바꾸지 않고 429로 끝난다.
+        // 새로 만들 때만 하루 횟수를 쓴다(재생·충돌·대기는 Gemini를 부르지 않는다). 횟수는 따로 커밋되지만 이 트랜잭션이 롤백되면
+        // AiUsageLimits가 돌려주고, 넘으면 아무것도 바꾸지 않고 429로 끝난다.
         aiUsageLimits.consumeDraft(userId);
         open.forEach(previous -> previous.markFailed("같은 원본에서 새 일정을 요청해 이 질문을 종료했어요."));
         legacy.forEach(previous -> previous.markFailed("24시간 동안 답변이 없어 이전 버전의 질문이 만료됐어요."));

@@ -222,8 +222,34 @@ public class ApiCallLogService {
      * 경고만 남기고 건너뛴다(다른 줄 처리에는 영향 없음).
      */
     public void recordFromStderr(String stderrContent, Long jobId) {
+        int geminiAttempts = recordLines(stderrContent, jobId);
+        if (geminiBudget != null && geminiAttempts > 0) {
+            try {
+                geminiBudget.recordAnalysis(geminiAttempts);
+            } catch (Exception e) {
+                log.warn("Gemini 하루 몫에 파이프라인 호출 {}회를 더하지 못함", geminiAttempts, e);
+            }
+        }
+    }
+
+    /**
+     * 부가 기능(태깅·리뷰 요약·일정 생성)의 파이썬 기록을 남기고, 시작 전에 부가 몫으로 잡아 둔 reservedCalls와 실제 Gemini 시도 수의
+     * 차이를 맞춘다(ADR 0079). 기록이 없으면(stderr가 비었으면) 부르지 못한 것으로 보고 잡아 둔 몫을 돌려준다.
+     */
+    public void recordExtraFromStderr(String stderrContent, Long jobId, int reservedCalls) {
+        int geminiAttempts = recordLines(stderrContent, jobId);
+        if (geminiBudget != null) {
+            try {
+                geminiBudget.settleExtra(reservedCalls, geminiAttempts);
+            } catch (Exception e) {
+                log.warn("Gemini 부가 몫 맞추기 실패: 잡음 {}회, 실제 {}회", reservedCalls, geminiAttempts, e);
+            }
+        }
+    }
+
+    private int recordLines(String stderrContent, Long jobId) {
         if (stderrContent == null || stderrContent.isBlank()) {
-            return;
+            return 0;
         }
 
         int geminiAttempts = 0;
@@ -246,13 +272,7 @@ public class ApiCallLogService {
                 log.warn("API 호출 로그 줄 파싱 실패, 건너뜁니다: {}", json, e);
             }
         }
-        if (geminiBudget != null && geminiAttempts > 0) {
-            try {
-                geminiBudget.recordAnalysis(geminiAttempts);
-            } catch (Exception e) {
-                log.warn("Gemini 하루 몫에 파이프라인 호출 {}회를 더하지 못함", geminiAttempts, e);
-            }
-        }
+        return geminiAttempts;
     }
 
     private record LogLinePayload(

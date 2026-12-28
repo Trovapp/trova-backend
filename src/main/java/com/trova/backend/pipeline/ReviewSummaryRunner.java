@@ -21,6 +21,8 @@ public class ReviewSummaryRunner {
     private static final Logger log = LoggerFactory.getLogger(ReviewSummaryRunner.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final long TIMEOUT_MINUTES = 2;
+    // summarize_reviews.py는 Gemini를 한 번 부르고, 형식이 틀리면 한 번 더 부른다. 시작 전에는 보통 경우인 1번을 잡는다.
+    static final int EXPECTED_GEMINI_CALLS = 1;
 
     private final String scriptPath;
     private final String workDirBase;
@@ -63,8 +65,9 @@ public class ReviewSummaryRunner {
     }
 
     public ReviewSummary run(List<String> reviewTexts, Long requestId) {
-        if (geminiBudget != null && !geminiBudget.extraHasRoom()) {
-            // 요약 실패와 같은 길로 끝난다. 파이썬은 부른 뒤에야 셀 수 있어 시작 전에 남은 몫만 본다.
+        int reserved = geminiBudget == null ? 0 : EXPECTED_GEMINI_CALLS;
+        if (geminiBudget != null && !geminiBudget.tryReserveExtra(reserved)) {
+            // 요약 실패와 같은 길로 끝난다. 시작 전에 예상 호출 수를 잡고 끝난 뒤 실제 시도 수와 차이를 맞춘다.
             throw new PipelineException("리뷰 요약 건너뜀: Gemini 하루 몫 소진");
         }
         Path workDir = Path.of(workDirBase, "review-summary-" + requestId);
@@ -74,7 +77,7 @@ public class ReviewSummaryRunner {
             String inputJson = MAPPER.writeValueAsString(reviewTexts);
             JsonPythonProcessRunner.Output output = processRunner.run(
                     scriptPath, geminiApiKey, inputFile, inputJson, "리뷰 요약", requestId);
-            apiCallLogService.recordFromStderr(output.stderr(), requestId);
+            apiCallLogService.recordExtraFromStderr(output.stderr(), requestId, reserved);
             if (output.exitCode() != 0) {
                 log.error("리뷰 요약 {} 실행 실패(exit={}): {}", requestId, output.exitCode(), output.stderr());
                 throw new PipelineException("리뷰 요약 실행 실패(exit=" + output.exitCode() + "): " + output.stderr());

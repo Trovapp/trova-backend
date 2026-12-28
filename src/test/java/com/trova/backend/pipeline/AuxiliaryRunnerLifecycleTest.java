@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
@@ -52,6 +53,15 @@ class AuxiliaryRunnerLifecycleTest {
             }
             default -> throw new IllegalArgumentException(kind);
         };
+    }
+
+    /** 태깅·리뷰 요약·일정 생성은 부가 기능이라 부가 몫 맞추기로 남긴다(ADR 0079). 몫을 잡지 않은 실행이라 잡은 수는 0이다. */
+    private void verifyApiRecord(String kind) {
+        if (List.of("review-summary", "tag", "itinerary").contains(kind)) {
+            verify(logs).recordExtraFromStderr(contains("fixture-api-record"), eq(1L), eq(0));
+        } else {
+            verify(logs).recordFromStderr(contains("fixture-api-record"), eq(1L));
+        }
     }
 
     private Path script(String body) throws Exception {
@@ -93,7 +103,7 @@ class AuxiliaryRunnerLifecycleTest {
             case "itinerary" -> assertThat(output).isEqualTo(List.of(new ItineraryAssignment(7L, 1, 1)));
             default -> throw new IllegalArgumentException(kind);
         }
-        verify(logs).recordFromStderr(contains("fixture-api-record"), eq(1L));
+        verifyApiRecord(kind);
         assertThat(root.resolve("work/" + kind + "-1")).doesNotExist();
     }
 
@@ -181,7 +191,7 @@ class AuxiliaryRunnerLifecycleTest {
         Path script = script("import sys\nprint('fixture-api-record',file=sys.stderr)\nsys.exit(7)\n");
         assertThatThrownBy(() -> invoke(kind, script, Duration.ofSeconds(5)))
                 .isInstanceOf(PipelineException.class).hasMessageContaining("exit=7");
-        verify(logs).recordFromStderr(contains("fixture-api-record"), eq(1L));
+        verifyApiRecord(kind);
         assertThat(root.resolve("work/" + kind + "-1")).doesNotExist();
     }
 
@@ -240,7 +250,7 @@ class AuxiliaryRunnerLifecycleTest {
     @Test
     void API기록_실패_시점에도_프로세스와_파일은_이미_정리돼_있다() throws Exception {
         Path script = script("print('{\"highlights\":\"완료\"}')\n");
-        doThrow(new IllegalStateException("audit failure")).when(logs).recordFromStderr(any(), anyLong());
+        doThrow(new IllegalStateException("audit failure")).when(logs).recordExtraFromStderr(any(), anyLong(), anyInt());
         assertThatThrownBy(() -> invoke("review-summary", script, Duration.ofSeconds(5)))
                 .isInstanceOf(IllegalStateException.class).hasMessage("audit failure");
         assertThat(root.resolve("work/review-summary-1")).doesNotExist();

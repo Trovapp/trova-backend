@@ -10,6 +10,7 @@ import com.trova.backend.repository.ProcessingJobRepository;
 import com.trova.backend.repository.SavedPlaceRepository;
 import com.trova.backend.repository.UserRepository;
 import com.trova.backend.service.ItineraryGenerationService;
+import com.trova.backend.limits.GeminiDailyBudget;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -60,6 +63,9 @@ class PlacesControllerTest {
 
     @MockitoBean
     private ItineraryGenerationService itineraryGenerationService;
+
+    @Autowired
+    private GeminiDailyBudget geminiBudget;
 
     private ClientRegistration googleRegistration() {
         return ClientRegistration.withRegistrationId("google")
@@ -561,6 +567,52 @@ class PlacesControllerTest {
                         .with(loginAs("gen-full", "생성꽉참")))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.message").value("지금 처리 요청이 많아요. 잠시 후 다시 시도해주세요."));
+    }
+
+    @Test
+    void 일정_생성은_부가_몫을_한_번_잡고_대기열이_거절하면_돌려준다() throws Exception {
+        User me = userRepository.save(new User("google", "gen-quota", "생성몫", null));
+        ProcessingJob job = processingJobRepository.save(new ProcessingJob(me, "https://youtu.be/gen-quota", SourcePlatform.YOUTUBE));
+        job.markDone();
+        processingJobRepository.save(job);
+        // 몫은 따로 커밋돼 같은 시험 문맥의 다른 시험이 남긴 값이 있을 수 있다. 0에서 시작하고 끝나면 원래 값으로 되돌린다.
+        int original = geminiBudget.usedToday();
+        geminiBudget.settleExtra(original, 0);
+        try {
+            mockMvc.perform(post("/api/places/videos/" + job.getId() + "/itinerary")
+                            .with(loginAs("gen-quota", "생성몫")))
+                    .andExpect(status().isAccepted());
+            assertThat(geminiBudget.usedToday()).isEqualTo(1);
+
+            doThrow(new TaskRejectedException("queue full")).when(itineraryGenerationService).generate(anyLong());
+            mockMvc.perform(post("/api/places/videos/" + job.getId() + "/itinerary")
+                            .with(loginAs("gen-quota", "생성몫")))
+                    .andExpect(status().isServiceUnavailable());
+            assertThat(geminiBudget.usedToday()).isEqualTo(1);
+        } finally {
+            geminiBudget.settleExtra(geminiBudget.usedToday(), original);
+        }
+    }
+
+    @Test
+    void 서버_AI_몫이_바닥나면_일정_생성은_429와_안내_문장이고_시작하지_않는다() throws Exception {
+        User me = userRepository.save(new User("google", "gen-busy", "생성바닥", null));
+        ProcessingJob job = processingJobRepository.save(new ProcessingJob(me, "https://youtu.be/gen-busy", SourcePlatform.YOUTUBE));
+        job.markDone();
+        processingJobRepository.save(job);
+        int before = geminiBudget.usedToday();
+        // 부가 몫 상한까지만 채운다. markExhausted로 전체를 채우면 같은 문맥에서 뒤에 도는 영상 분석도 막혀
+        // 그 실패가 다시 전체를 채우며 다른 시험에 번진다.
+        geminiBudget.settleExtra(before, geminiBudget.extraLimit());
+        try {
+            mockMvc.perform(post("/api/places/videos/" + job.getId() + "/itinerary")
+                            .with(loginAs("gen-busy", "생성바닥")))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.startsWith("오늘 AI 사용량이 모두 찼어요.")));
+            verify(itineraryGenerationService, never()).generate(anyLong());
+        } finally {
+            geminiBudget.settleExtra(geminiBudget.usedToday(), before);
+        }
     }
 
     @Test

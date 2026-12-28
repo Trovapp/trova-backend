@@ -68,6 +68,18 @@ public class GeminiDailyBudget {
         counter.add(generationKey(), attempts);
     }
 
+    /**
+     * 부가 기능이 시작 전에 reserved번 잡아 두고 실제로 actual번 보냈을 때 차이를 맞춘다. 더 보냈으면 상한 없이 더하고
+     * (이미 일어난 호출), 덜 보냈으면 돌려준다. 파이썬 자식 프로세스는 끝난 뒤에야 시도 수를 알 수 있어서다.
+     */
+    public void settleExtra(int reserved, int actual) {
+        if (actual > reserved) {
+            counter.add(generationKey(), actual - reserved);
+        } else if (actual < reserved) {
+            counter.release(generationKey(), reserved - actual);
+        }
+    }
+
     /** 구글이 하루 한도 소진을 알려 왔다. 오늘 남은 몫을 0으로 만들어 다른 요청이 헛되이 부르지 않게 한다. */
     public void markExhausted() {
         counter.raiseTo(generationKey(), dailyLimit);

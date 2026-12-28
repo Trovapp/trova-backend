@@ -25,7 +25,10 @@ import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -71,6 +74,8 @@ class HeavyPhotoLimitControllerTest {
     @Autowired
     private PhotoApiUsageRepository usageRepository;
     @Autowired
+    private PlatformTransactionManager transactionManager;
+    @Autowired
     private HeavyWorkLimiter photoWorkLimiter;
     @Autowired
     private MeterRegistry meterRegistry;
@@ -93,7 +98,10 @@ class HeavyPhotoLimitControllerTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        usageRepository.deleteAll();
+        // 사용량 줄은 따로 커밋되므로(ADR 0079) 지우기도 시험 트랜잭션 밖에서 커밋해야 다른 시험이 남긴 값이 사라진다.
+        TransactionTemplate committed = new TransactionTemplate(transactionManager);
+        committed.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        committed.executeWithoutResult(status -> usageRepository.deleteAll());
         when(kakaoLocalApiClient.searchKeywordNear(anyString(), anyDouble(), anyDouble(), anyInt()))
                 .thenReturn(new KakaoKeywordSearchResponse(List.of()));
         List<KakaoImage> images = new ArrayList<>();

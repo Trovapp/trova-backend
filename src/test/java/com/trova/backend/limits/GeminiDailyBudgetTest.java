@@ -133,4 +133,22 @@ class GeminiDailyBudgetTest {
             pool.shutdownNow();
         }
     }
+
+    @Test
+    void 부가_기능이_잡은_몫과_실제_시도_수의_차이를_맞춘다() {
+        GeminiDailyBudget budget = budget(10, 4, 100, "2026-12-28T12:00:00Z");
+
+        assertThat(budget.tryReserveExtra(1)).isTrue();
+        // 형식이 틀려 한 번 더 불렀다: 더 쓴 1번을 상한 없이 더한다.
+        budget.settleExtra(1, 2);
+        assertThat(budget.usedToday()).isEqualTo(2);
+
+        assertThat(budget.tryReserveExtra(1)).isTrue();
+        // 파이썬이 Gemini를 부르기 전에 끝났다: 잡은 몫을 돌려준다.
+        budget.settleExtra(1, 0);
+        assertThat(budget.usedToday()).isEqualTo(2);
+
+        budget.settleExtra(1, 1);
+        assertThat(budget.usedToday()).isEqualTo(2);
+    }
 }

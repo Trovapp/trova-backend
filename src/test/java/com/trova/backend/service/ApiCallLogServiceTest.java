@@ -59,6 +59,24 @@ class ApiCallLogServiceTest {
     }
 
     @Test
+    void 부가_기능의_파이썬_기록은_잡아_둔_몫과_실제_시도_수의_차이를_맞추고_분석으로_세지_않는다() {
+        GeminiDailyBudget budget = org.mockito.Mockito.mock(GeminiDailyBudget.class);
+        ApiCallLogService service = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository,
+                new SimpleMeterRegistry(), separateWriter, budget);
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"generate_itinerary","latencyMs":1,"success":true,"attempts":2}
+                """;
+
+        service.recordExtraFromStderr(stderr, 1L, 1);
+        // 기록이 없으면 부르지 못한 것이라 잡은 몫을 모두 돌려준다.
+        service.recordExtraFromStderr("", 2L, 1);
+
+        verify(budget).settleExtra(1, 2);
+        verify(budget).settleExtra(1, 0);
+        verify(budget, org.mockito.Mockito.never()).recordAnalysis(org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
     void 마커_줄_하나를_파싱해서_저장한다() {
         String stderr = """
                 [extract_places] 진행 중...

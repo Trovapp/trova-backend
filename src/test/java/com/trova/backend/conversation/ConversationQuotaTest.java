@@ -151,4 +151,21 @@ class ConversationQuotaTest {
         assertThat(state.getTurnCount()).isZero();
         verifyNoInteractions(gemini, logs);
     }
+
+    @Test
+    void 첫_호출_몫이_없어_부르지_못하면_받을_때_깎은_사용자_횟수를_돌려준다() {
+        GeminiDailyBudget budget = mock(GeminiDailyBudget.class);
+        when(budget.tryReserveExtra(1)).thenReturn(false);
+        com.trova.backend.service.AiUsageLimits limits = mock(com.trova.backend.service.AiUsageLimits.class);
+        ConversationService service = new ConversationService(gemini, mock(ConversationToolExecutor.class),
+                mock(ApiCallLogService.class), budget, limits);
+        ConversationState state = sessions.create("u", 1L, 10L, 100L, null, null);
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(42L);
+
+        service.sendMessage(user, state, "찾아줘");
+
+        verify(limits).refundChatTurn(42L);
+        verifyNoInteractions(gemini);
+    }
 }
