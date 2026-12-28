@@ -4021,3 +4021,11 @@ ffmpeg 4.4 확인(2026-12-13 02시, 맥 Docker `ubuntu:22.04` arm64, 매니저 �
 - 시험 범위: 담기와 삭제 경합 시험은 `lockForDelete`를 빼도 통과했다(PostgreSQL 판). 담기가 멈춘 동안 아무 행도 쥐지 않기 때문이다. 주석을 실제 범위대로 고치고, 편집이 변경 기록으로 여행 행 공유 잠금을 쥔 순간 삭제를 보내는 순서 고정 시험을 PostgreSQL 판에 더했다. `lockForDelete`를 뺀 판에서 새 시험은 교착 1→2로 실패했다.
 - 확인(로컬, 맥): 새 `ApiCallLogRollbackTest` 4건 통과. `TripCollabConcurrencyPostgresTest` 세 번 모두 20건 통과, 실패 0, 건너뜀 0(결과 XML). 전체 `./gradlew cleanTest test` 한 번, 시험 2303건, 실패 0.
 - 남은 것: 롤백된 임베딩 벡터는 저장하지 않아 다음 검색에서 다시 계산하고 다시 호출한다. 임베딩 확인을 커밋 뒤 비동기로 옮기는 7.5 선택지 3은 그대로 남는다.
+
+## 2026-12-28 PR마다 테스트가 자동으로 돌게 하기 (T110)
+
+- 범위: 매니저 지시로 `.github/workflows/test.yml`을 더했다. PR과 main push에서 ubuntu-latest·JDK 21(temurin)로 `./gradlew test`를 돈다. setup-java의 Gradle 캐시를 쓰고 권한은 `contents: read`뿐이다. 외부 action은 커밋 해시로 고정했고 같은 PR의 이전 실행은 취소한다. 실패하면 테스트 보고서를 3일 남긴다. 비밀값은 넣지 않았다(테스트 설정이 가짜 키와 메모리 H2를 쓴다).
+- 첫 실행: 시험 2303건, 실패 1, 건너뜀 16. 원인의 핵심을 찾았다. `HeavyPhotoLimitControllerTest`는 사진 자리 상한 1을 먼저 잡고 503을 기대한다. 그런데 남은 메모리를 보고 주는 추가 자리(memory-aware, hard-max 4)가 기본으로 켜져 있다. 실행기는 cgroup을 읽을 수 있고 메모리가 넉넉해 자리를 더 줬다. 맥에는 cgroup 파일이 없어 통과했다. 실패 보고서 로그에 새 검색이 실제로 돈 기록이 남아 있다.
+- 고친 것: 그 시험에서만 memory-aware를 껐다(매니저 승인). 같은 원인을 찾아봤다. 다른 한도 시험은 직접 만든 한도나 가짜 경로를 써서 실제 호스트 파일을 읽지 않는다.
+- 건너뜀 16: 모두 의도한 것이다. 벤치·측정·실제 외부 확인 시험 15건은 환경 변수나 ENABLE 파일이 있을 때만 돈다. `TripCollabConcurrencyTest` 1건은 H2에서 건너뛰고 PostgreSQL 판이 대신 돈다. Testcontainers 시험 5개 클래스 39건은 실행기 도커에서 모두 돌았다.
+- 하지 않은 것: 보호 규칙에 필수 검사로 넣기(매니저가 사용자에게 따로 묻는다).
