@@ -1,0 +1,239 @@
+{
+  "submittedAt": 1796822721.934217,
+  "allDoneAt": 1796823066.240027,
+  "drainS": 344.3,
+  "jobs": [
+    {
+      "id": 6309,
+      "status": "DONE",
+      "analysis": "DONE",
+      "created": 1796822722.738621,
+      "updated": 1796822822.472163,
+      "finished": 1796822822.472163,
+      "error": null
+    },
+    {
+      "id": 6310,
+      "status": "DONE",
+      "analysis": "DONE",
+      "created": 1796822726.405592,
+      "updated": 1796822967.402589,
+      "finished": 1796822967.402589,
+      "error": null
+    },
+    {
+      "id": 6311,
+      "status": "DONE",
+      "analysis": "DONE",
+      "created": 1796822728.263321,
+      "updated": 1796823036.706096,
+      "finished": 1796823036.706096,
+      "error": null
+    },
+    {
+      "id": 6312,
+      "status": "FAILED",
+      "analysis": "FAILED",
+      "created": 1796822729.298639,
+      "updated": 1796823045.373392,
+      "finished": 1796823045.373392,
+      "error": "인스타그램이 잠시 요청을 막았어요"
+    },
+    {
+      "id": 6313,
+      "status": "FAILED",
+      "analysis": "FAILED",
+      "created": 1796822730.869599,
+      "updated": 1796823061.416831,
+      "finished": 1796823061.416831,
+      "error": "인스타그램이 잠시 요청을 막았어요"
+    }
+  ],
+  "submitted": [
+    {
+      "user": 1,
+      "url": "https://www.instagram.com/reel/DeBanBWpxgq/",
+      "status": 202,
+      "jobId": 6309,
+      "alreadyAnalyzed": false,
+      "error": null
+    },
+    {
+      "user": 2,
+      "url": "https://www.instagram.com/reel/DTum25dgZEX/",
+      "status": 202,
+      "jobId": 6310,
+      "alreadyAnalyzed": false,
+      "error": null
+    },
+    {
+      "user": 3,
+      "url": "https://www.instagram.com/reel/DfWYZGAq7Ft/",
+      "status": 202,
+      "jobId": 6311,
+      "alreadyAnalyzed": false,
+      "error": null
+    },
+    {
+      "user": 4,
+      "url": "https://www.instagram.com/reel/DJ_ep7OyQJq/",
+      "status": 202,
+      "jobId": 6312,
+      "alreadyAnalyzed": false,
+      "error": null
+    },
+    {
+      "user": 5,
+      "url": "https://www.instagram.com/reel/DQRNtv2kvpJ/",
+      "status": 202,
+      "jobId": 6313,
+      "alreadyAnalyzed": false,
+      "error": null
+    }
+  ],
+  "apiCalls": [
+    {
+      "provider": "gemini",
+      "operation": "extract_places.collect",
+      "jobId": 6309,
+      "success": true,
+      "latencyMs": 16679,
+      "attempts": 2,
+      "waitedMs": 5000,
+      "at": 1796822817.288446,
+      "error": null
+    },
+    {
+      "provider": "gemini",
+      "operation": "extract_places.filter",
+      "jobId": 6309,
+      "success": true,
+      "latencyMs": 4380,
+      "attempts": 1,
+      "waitedMs": 0,
+      "at": 1796822817.403155,
+      "error": null
+    },
+    {
+      "provider": "kakao",
+      "operation": "address_search",
+      "jobId": 6309,
+      "success": true,
+      "latencyMs": 617,
+      "attempts": null,
+      "waitedMs": null,
+      "at": 1796822818.680205,
+      "error": null
+    },
+    {
+      "provider": "kakao",
+      "operation": "keyword_search_near",
+      "jobId": 6309,
+      "success": true,
+      "latencyMs": 423,
+      "attempts": null,
+      "waitedMs": null,
+      "at": 1796822819.387382,
+      "error": null
+    },
+    {
+      "provider": "gemini",
+      "operation": "trip-plan.draft",
+      "jobId": null,
+      "success": true,
+      "latencyMs": 8816,
+      "attempts": 1,
+      "waitedMs": 0,
+      "at": 1796822835.182399,
+      "error": null
+    },
+    {
+      "provider": "gemini",
+      "operation": "extract_places.collect",
+      "jobId": 6310,
+      "success": true,
+      "latencyMs": 7416,
+      "attempts": 1,
+      "waitedMs": 0,
+      "at": 1796822964.778463,
+      "error": null
+    },
+    {
+      "provider": "gemini",
+      "operation": "extract_places.filter",
+      "jobId": 6310,
+      "success": true,
+      "latencyMs": 3442,
+      "attempts": 1,
+      "waitedMs": 0,
+      "at": 1796822964.848056,
+      "error": null
+    },
+    {
+      "provider": "kakao",
+      "operation": "keyword_search",
+      "jobId": 6310,
+      "success": true,
+      "latencyMs": 301,
+      "attempts": null,
+      "waitedMs": null,
+      "at": 1796822965.578405,
+      "error": null
+    },
+    {
+      "provider": "gemini",
+      "operation": "trip-plan.draft",
+      "jobId": null,
+      "success": true,
+      "latencyMs": 779,
+      "attempts": 1,
+      "waitedMs": 0,
+      "at": 1796822969.877392,
+      "error": null
+    },
+    {
+      "provider": "gemini",
+      "operation": "extract_places.collect",
+      "jobId": 6311,
+      "success": true,
+      "latencyMs": 19998,
+      "attempts": 2,
+      "waitedMs": 5000,
+      "at": 1796823034.078354,
+      "error": null
+    },
+    {
+      "provider": "gemini",
+      "operation": "extract_places.filter",
+      "jobId": 6311,
+      "success": true,
+      "latencyMs": 6507,
+      "attempts": 1,
+      "waitedMs": 0,
+      "at": 1796823034.184365,
+      "error": null
+    },
+    {
+      "provider": "kakao",
+      "operation": "keyword_search",
+      "jobId": 6311,
+      "success": true,
+      "latencyMs": 435,
+      "attempts": null,
+      "waitedMs": null,
+      "at": 1796823035.066294,
+      "error": null
+    },
+    {
+      "provider": "gemini",
+      "operation": "trip-plan.draft",
+      "jobId": null,
+      "success": true,
+      "latencyMs": 4722,
+      "attempts": 2,
+      "waitedMs": 2004,
+      "at": 1796823043.493276,
+      "error": null
+    }
+  ]
+}
