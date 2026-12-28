@@ -34,10 +34,12 @@ public class KafkaReplanJobQueue implements ReplanJobQueue {
     private final TripReplanJobService tripReplanJobService;
     private final Counter fallbackCounter;
     private final Clock clock;
+    private final QueuedJobs queuedJobs;
     private volatile Instant kafkaSkippedUntil = Instant.MIN;
 
     public KafkaReplanJobQueue(KafkaTemplate<String, String> kafkaTemplate, TripReplanJobService tripReplanJobService,
-                              MeterRegistry meterRegistry, Clock clock) {
+                              MeterRegistry meterRegistry, Clock clock, QueuedJobs queuedJobs) {
+        this.queuedJobs = queuedJobs;
         this.kafkaTemplate = kafkaTemplate;
         this.tripReplanJobService = tripReplanJobService;
         this.fallbackCounter = Counter.builder("trova.queue.replan.fallback")
@@ -53,6 +55,7 @@ public class KafkaReplanJobQueue implements ReplanJobQueue {
             return;
         }
         String id = String.valueOf(jobId);
+        queuedJobs.add(QueuedJobs.Kind.REPLAN, jobId);
         try {
             kafkaTemplate.send(TOPIC, id, id).get(SEND_TIMEOUT_SECONDS, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
@@ -71,6 +74,6 @@ public class KafkaReplanJobQueue implements ReplanJobQueue {
 
     private void fallBack(Long jobId) {
         fallbackCounter.increment();
-        tripReplanJobService.process(jobId);
+        queuedJobs.submit(QueuedJobs.Kind.REPLAN, jobId, () -> tripReplanJobService.process(jobId));
     }
 }

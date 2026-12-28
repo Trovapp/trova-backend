@@ -35,10 +35,12 @@ public class KafkaShareJobQueue implements ShareJobQueue {
     private final PlaceExtractionService placeExtractionService;
     private final Counter fallbackCounter;
     private final Clock clock;
+    private final QueuedJobs queuedJobs;
     private volatile Instant kafkaSkippedUntil = Instant.MIN;
 
     public KafkaShareJobQueue(KafkaTemplate<String, String> kafkaTemplate, PlaceExtractionService placeExtractionService,
-                              MeterRegistry meterRegistry, Clock clock) {
+                              MeterRegistry meterRegistry, Clock clock, QueuedJobs queuedJobs) {
+        this.queuedJobs = queuedJobs;
         this.kafkaTemplate = kafkaTemplate;
         this.placeExtractionService = placeExtractionService;
         this.fallbackCounter = Counter.builder("trova.queue.fallback")
@@ -54,6 +56,8 @@ public class KafkaShareJobQueue implements ShareJobQueue {
             return;
         }
         String id = String.valueOf(jobId);
+        // 토픽에서 기다리는 동안 멈춘 작업으로 오인되지 않게. 리스너가 처리를 마치면 지운다(ADR 0081).
+        queuedJobs.add(QueuedJobs.Kind.SHARE, jobId);
         try {
             // 키를 작업 id로 — 같은 작업의 메시지는 같은 파티션으로 가서 순서가 지켜진다.
             kafkaTemplate.send(TOPIC, id, id).get(SEND_TIMEOUT_SECONDS, TimeUnit.SECONDS);
@@ -73,6 +77,6 @@ public class KafkaShareJobQueue implements ShareJobQueue {
 
     private void fallBack(Long jobId) {
         fallbackCounter.increment();
-        placeExtractionService.process(jobId);
+        queuedJobs.submit(QueuedJobs.Kind.SHARE, jobId, () -> placeExtractionService.process(jobId));
     }
 }

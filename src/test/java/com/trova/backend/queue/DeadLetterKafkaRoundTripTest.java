@@ -86,7 +86,7 @@ class DeadLetterKafkaRoundTripTest {
 
         @Bean
         DraftJobListener draftJobListener(TripPlannerService planner) {
-            return new DraftJobListener(planner);
+            return new DraftJobListener(planner, QueueTestSupport.queuedJobs());
         }
     }
 

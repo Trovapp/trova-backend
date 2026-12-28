@@ -28,8 +28,10 @@ public interface TripDraftRepository extends JpaRepository<TripDraft, Long> {
 
     @Modifying
     @Query("update TripDraft d set d.status = FAILED, d.errorMessage = :message, d.updatedAt = :now "
-            + "where d.status in :statuses and d.updatedAt < :threshold")
-    int failStale(List<TripDraftStatus> statuses, LocalDateTime threshold, LocalDateTime now, String message);
+            + "where d.status in :statuses and d.updatedAt < :threshold "
+            + "and not (d.status = PENDING and d.id in :queuedPending)")
+    int failStale(List<TripDraftStatus> statuses, LocalDateTime threshold, LocalDateTime now, String message,
+                  List<Long> queuedPending);
 
     // 답변 후 다시 PROCESSING이 되어도 이전 회차의 결과는 기록하지 않는다.
     @Modifying

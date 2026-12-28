@@ -16,15 +16,22 @@ import org.springframework.stereotype.Component;
 public class ShareJobListener {
 
     private final PlaceExtractionService placeExtractionService;
+    private final QueuedJobs queuedJobs;
 
-    public ShareJobListener(PlaceExtractionService placeExtractionService) {
+    public ShareJobListener(PlaceExtractionService placeExtractionService, QueuedJobs queuedJobs) {
         this.placeExtractionService = placeExtractionService;
+        this.queuedJobs = queuedJobs;
     }
 
     @KafkaListener(topics = KafkaShareJobQueue.TOPIC, groupId = "trova-share-jobs", concurrency = "${app.queue.kafka.concurrency:2}")
     public void onMessage(String jobId) {
         Long id = Long.valueOf(jobId);
-        // 완료/실패/삭제 확인은 서비스의 작업 잠금 안에서 한 번만 한다(ADR0024).
-        placeExtractionService.processNow(id, QueuePath.KAFKA);
+        try {
+            // 완료/실패/삭제 확인은 서비스의 작업 잠금 안에서 한 번만 한다(ADR0024).
+            placeExtractionService.processNow(id, QueuePath.KAFKA);
+        } finally {
+            // 토픽에서 꺼내 처리했으니 줄에 없다(ADR 0081). 실패로 다시 받으면 그때는 멈춘 작업 판단이 다시 넣을 수 있다.
+            queuedJobs.remove(QueuedJobs.Kind.SHARE, id);
+        }
     }
 }

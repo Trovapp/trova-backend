@@ -67,12 +67,13 @@ class ReplanJobKafkaRoundTripTest {
 
         @Bean
         KafkaReplanJobQueue replanJobQueue(KafkaTemplate<String, String> kafkaTemplate, TripReplanJobService planner) {
-            return new KafkaReplanJobQueue(kafkaTemplate, planner, new SimpleMeterRegistry(), Clock.systemUTC());
+            return new KafkaReplanJobQueue(kafkaTemplate, planner, new SimpleMeterRegistry(), Clock.systemUTC(),
+                    QueueTestSupport.queuedJobs());
         }
 
         @Bean
         ReplanJobListener replanJobListener(TripReplanJobService planner) {
-            return new ReplanJobListener(planner);
+            return new ReplanJobListener(planner, QueueTestSupport.queuedJobs());
         }
     }
 
