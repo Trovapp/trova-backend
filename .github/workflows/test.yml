@@ -1,0 +1,57 @@
+# PR과 main push마다 ./gradlew test를 돈다. 깨진 테스트가 자동 병합으로 main에 들어가지 않게 하는 검사다.
+# 비밀값을 쓰지 않는다: 테스트 설정(src/test/resources/application.yml)이 가짜 키와 메모리 H2를 쓰고,
+# build.gradle이 외부 지표 키를 비운다. Testcontainers 테스트는 ubuntu 실행기의 도커로 돈다.
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: 테스트
+        run: ./gradlew test --no-daemon
+
+      - name: 건너뛴 테스트 수
+        if: always()
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(build/test-results/test/*.xml)
+          if [ ${#files[@]} -eq 0 ]; then echo "결과 파일 없음"; exit 0; fi
+          # 파일마다 첫 <testsuite> 줄의 속성 하나를 더한다.
+          sum() { grep -h -m1 "<testsuite " "${files[@]}" | grep -o " $1=\"[0-9]*\"" | grep -o "[0-9]*" | awk '{ t += $1 } END { print t + 0 }'; }
+          line="전체 $(sum tests) · 실패 $(sum failures) · 오류 $(sum errors) · 건너뜀 $(sum skipped)"
+          echo "$line"
+          echo "### 테스트 결과: $line" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 실패 보고서 올리기
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-report
+          path: |
+            build/reports/tests/test
+            build/test-results/test
+          retention-days: 3
