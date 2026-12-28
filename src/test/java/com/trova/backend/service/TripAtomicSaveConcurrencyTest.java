@@ -45,6 +45,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -71,8 +72,9 @@ class TripAtomicSaveConcurrencyTest {
     @Autowired private UserRepository userRepository;
     @Autowired private TripRepository tripRepository;
     @Autowired private SavedPlaceRepository savedPlaceRepository;
-    @Autowired private NotificationRepository notificationRepository;
     @Autowired private JdbcTemplate jdbc;
+
+    @MockitoSpyBean private NotificationRepository notificationRepository;
 
     @MockitoSpyBean private ItineraryRepository itineraryRepository;
     @MockitoSpyBean private TripPlaceRepository tripPlaceRepository;
@@ -202,6 +204,66 @@ class TripAtomicSaveConcurrencyTest {
         assertThat(tripService.deleteTrip(user, day.getTrip().getId())).isTrue();
 
         assertThat(tripRepository.findById(day.getTrip().getId())).isEmpty();
+        assertThat(notificationRepository.findByItinerary(day)).isEmpty();
+    }
+
+    @Test
+    void 날씨를_보는_사이_여행_날짜를_바꾸면_옛_날짜_비_알림이_남지_않는다() {
+        User user = newUser();
+        Itinerary day = rainyDay(user);
+        LocalDate oldDate = day.getDate();
+        // 날씨 호출이 도는 동안 다른 기기에서 날짜를 바꿔 커밋한다. 예보는 옛 날짜 기준이라 비가 온다.
+        OpenWeatherForecastResponse rain = forecast(oldDate, 0.9);
+        doAnswer(inv -> {
+            tripService.setDates(user, day.getTrip().getId(), oldDate.plusDays(3));
+            return rain;
+        }).when(openWeatherApiClient).forecast(anyDouble(), anyDouble());
+
+        WeatherRecoveryService.Check check = weatherRecoveryService.check(day);
+
+        assertThat(check.outcome()).isEqualTo(WeatherRecoveryService.Outcome.DATE_CHANGED);
+        assertThat(notificationRepository.findByItinerary(day)).isEmpty();
+    }
+
+    @Test
+    void 날짜_변경이_알림을_읽은_뒤_비_알림이_끼어들어도_옛_날짜_알림이_남지_않는다() throws Exception {
+        User user = newUser();
+        Itinerary day = rainyDay(user);
+        LocalDate oldDate = day.getDate();
+        Long tripId = day.getTrip().getId();
+        // 날짜 변경이 지울 알림을 읽은 직후 멈추고, 그 사이 날씨 확인이 저장까지 가게 한다. 날짜 변경이 여행 행을 먼저 잡지
+        // 않으면 날씨 확인은 아직 커밋 전인 옛 날짜를 보고 저장하고, 날짜 변경은 그 알림을 못 본 채 커밋한다.
+        CountDownLatch datesRead = new CountDownLatch(1);
+        CountDownLatch weatherDone = new CountDownLatch(1);
+        AtomicBoolean paused = new AtomicBoolean();
+        // 저장소는 인터페이스라 진짜 메서드를 부를 수 없어, 읽은 알림을 지우는 자리에서 멈춘 뒤 같은 줄을 직접 지운다.
+        doAnswer(inv -> {
+            if (paused.compareAndSet(false, true)) {
+                datesRead.countDown();
+                weatherDone.await(LOCKED_BARRIER_WAIT_MS, TimeUnit.MILLISECONDS);
+            }
+            Iterable<Notification> read = inv.getArgument(0);
+            for (Notification notification : read) {
+                jdbc.update("delete from notifications where id=?", notification.getId());
+            }
+            return null;
+        }).when(notificationRepository).deleteAll(any(Iterable.class));
+        OpenWeatherForecastResponse rain = forecast(oldDate, 0.9);
+        doAnswer(inv -> {
+            datesRead.await(5, TimeUnit.SECONDS);
+            return rain;
+        }).when(openWeatherApiClient).forecast(anyDouble(), anyDouble());
+
+        List<Object> results = race(
+                () -> {
+                    WeatherRecoveryService.Check check = weatherRecoveryService.check(day);
+                    weatherDone.countDown();
+                    return check;
+                },
+                () -> tripService.setDates(user, tripId, oldDate.plusDays(3)));
+
+        assertThat(((WeatherRecoveryService.Check) results.get(0)).outcome())
+                .isEqualTo(WeatherRecoveryService.Outcome.DATE_CHANGED);
         assertThat(notificationRepository.findByItinerary(day)).isEmpty();
     }
 

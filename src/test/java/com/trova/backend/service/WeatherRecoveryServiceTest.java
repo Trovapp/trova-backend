@@ -1,23 +1,29 @@
 package com.trova.backend.service;
 
-import com.trova.backend.entity.*;
+import com.trova.backend.entity.Itinerary;
+import com.trova.backend.entity.Notification;
+import com.trova.backend.entity.PlaceSource;
+import com.trova.backend.entity.Trip;
+import com.trova.backend.entity.TripPlace;
+import com.trova.backend.entity.User;
 import com.trova.backend.pipeline.PlaceTag;
 import com.trova.backend.pipeline.PlaceTaggingRunner;
+import com.trova.backend.push.RainNotificationCreatedEvent;
 import com.trova.backend.repository.ItineraryRepository;
 import com.trova.backend.repository.NotificationRepository;
 import com.trova.backend.repository.TripPlaceRepository;
 import com.trova.backend.repository.TripRepository;
-import org.springframework.transaction.PlatformTransactionManager;
 import com.trova.backend.weather.OpenWeatherApiClient;
 import com.trova.backend.weather.OpenWeatherForecastResponse;
-import com.trova.backend.push.RainNotificationCreatedEvent;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.PlatformTransactionManager;
 
+import java.lang.reflect.Field;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,7 +37,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class WeatherRecoveryServiceTest {
@@ -65,7 +75,7 @@ class WeatherRecoveryServiceTest {
                 tripRepository, itineraryRepository, transactionManager);
         // 저장 직전 잠금 확인: 여행과 일차가 그대로 있다. 알림을 만들지 않는 시험은 이 확인까지 가지 않는다.
         lenient().when(tripRepository.lockById(any())).thenReturn(Optional.of(trip));
-        lenient().when(itineraryRepository.existsById(any())).thenReturn(true);
+        lenient().when(itineraryRepository.findById(any())).thenReturn(Optional.of(itinerary));
     }
 
     /**
@@ -80,7 +90,7 @@ class WeatherRecoveryServiceTest {
 
     private void setId(Object entity, Long id) {
         try {
-            var field = entity.getClass().getDeclaredField("id");
+            Field field = entity.getClass().getDeclaredField("id");
             field.setAccessible(true);
             field.set(entity, id);
         } catch (Exception e) {
@@ -313,7 +323,42 @@ class WeatherRecoveryServiceTest {
                 forecastAtKst("2026-10-01T12:00", 0.8))));
         when(tripRepository.lockById(any())).thenReturn(Optional.empty());
 
-        assertThat(service.check(itinerary).notification()).isNull();
+        WeatherRecoveryService.Check check = service.check(itinerary);
+
+        assertThat(check.outcome()).isEqualTo(WeatherRecoveryService.Outcome.GONE);
+        assertThat(check.notification()).isNull();
+        assertThat(check.message()).isEqualTo("그사이 여행이나 일정이 지워졌어요.");
         verify(notificationRepository, never()).save(any());
+    }
+
+    @Test
+    void 날씨를_보는_사이_일차가_지워졌으면_지워졌다고_알려준다() {
+        setUp();
+        when(notificationRepository.findByItinerary(itinerary)).thenReturn(List.of());
+        when(tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary)).thenReturn(List.of(outdoorPlace("OUTDOOR")));
+        when(openWeatherApiClient.forecast(35.15, 129.16)).thenReturn(new OpenWeatherForecastResponse(List.of(
+                forecastAtKst("2026-10-01T12:00", 0.8))));
+        when(itineraryRepository.findById(any())).thenReturn(Optional.empty());
+
+        assertThat(service.check(itinerary).outcome()).isEqualTo(WeatherRecoveryService.Outcome.GONE);
+        verify(notificationRepository, never()).save(any());
+    }
+
+    @Test
+    void 날씨를_보는_사이_여행_날짜가_바뀌었으면_옛_날짜_알림을_저장하지_않는다() {
+        setUp();
+        when(notificationRepository.findByItinerary(itinerary)).thenReturn(List.of());
+        when(tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary)).thenReturn(List.of(outdoorPlace("OUTDOOR")));
+        when(openWeatherApiClient.forecast(35.15, 129.16)).thenReturn(new OpenWeatherForecastResponse(List.of(
+                forecastAtKst("2026-10-01T12:00", 0.8))));
+        Itinerary moved = new Itinerary(trip, 1, LocalDate.of(2026, 10, 5));
+        when(itineraryRepository.findById(any())).thenReturn(Optional.of(moved));
+
+        WeatherRecoveryService.Check check = service.check(itinerary);
+
+        assertThat(check.outcome()).isEqualTo(WeatherRecoveryService.Outcome.DATE_CHANGED);
+        assertThat(check.message()).isEqualTo("그사이 여행 날짜가 바뀌었어요. 날씨를 다시 확인해 주세요.");
+        verify(notificationRepository, never()).save(any());
+        verify(events, never()).publishEvent(any());
     }
 }

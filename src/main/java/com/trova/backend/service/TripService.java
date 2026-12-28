@@ -235,10 +235,12 @@ public class TripService {
      * 여행 날짜를 정하거나 바꾼다(#181). 시작일만 받고 종료일은 지금 일차 수로 계산해 일차마다 날짜를 채운다 —
      * 자동 초안으로 만든 여행은 날짜가 없어 날씨 확인·비 알림·다가오는/지난 여행 구분이 안 됐다.
      * 예전 날짜 기준으로 만든 비 알림은 틀린 안내가 되므로 지운다(새 날짜로 다음 날씨 검사에서 다시 만든다).
+     * 여행 행을 먼저 잠근다(T111 검수). 비 알림 저장도 같은 행을 잠근 뒤 일차 날짜를 다시 보므로, 알림을 읽고 지우는 사이에
+     * 옛 날짜 알림이 끼어들지 못하고 날짜를 바꾼 뒤에는 옛 날짜 알림이 저장되지 않는다.
      */
     @Transactional
     public Optional<Trip> setDates(User user, Long tripId, LocalDate startDate) {
-        return tripRepository.findById(tripId)
+        return tripRepository.lockById(tripId)
                 .filter(trip -> requireTripEdit(trip, user))
                 .map(trip -> {
                     List<Itinerary> days = itineraryRepository.findByTripOrderByDay(trip);
