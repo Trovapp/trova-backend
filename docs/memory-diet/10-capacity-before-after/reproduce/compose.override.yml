@@ -1,0 +1,21 @@
+# 서버 메모리 아끼기 10단계(T88) — 메모리 개선 전(3563c703)·후(ffcd1fa5)의 버티는 동시 사용자 수.
+# 3단계 compose(../../03-heavy-limits/reproduce/compose.yml)를 그대로 쓰고 이 파일로 몇 곳만 덮는다(6단계 compose.override.yml과 같은 역할).
+#   docker compose -f ../../03-heavy-limits/reproduce/compose.yml -f compose.override.yml -p trova-memdiet-t88 ...
+# 6단계와 다른 점:
+# - 프로젝트·이미지 이름 t88(다른 단계와 겹치지 않게). 빌드 내용은 같다(0단계 Dockerfile).
+# - k6에 이 폴더를 /flow10으로 더 붙인다(flow.js — 1단계 사용자 흐름 복사본, 흐름 안 영상 공유 비율만 환경 변수로 끌 수 있게).
+# - /burst와 /seed4는 4단계 폴더(burst.js의 동시 공유·seed_burst.sql) 그대로.
+# - JVM 설정(env_file)은 회차마다 다르다: 전 = 1단계 c1(G1), 후 = 3단계 c5(운영). run_capacity.py가 APP_EXTRA_ENV로 준다.
+# 경로는 run_all.sh가 절대 경로(윈도우에서는 C:/... 모양)로 준다. 실행은 run_all.sh가 한다(직접 up 하지 말 것).
+# 포트는 3~6단계와 같은 127.0.0.1:19196·19197만 쓰므로 그 측정들과 동시에 돌리지 않는다.
+name: trova-memdiet-t88
+services:
+  app:
+    image: trova-memdiet-t88-app
+  db:
+    volumes:
+      - ${SEED4_DIR:?run_all.sh가 정한다}:/seed4:ro
+  k6:
+    volumes:
+      - ${BURST_DIR:?run_all.sh가 정한다}:/burst:ro
+      - ${FLOW10_DIR:?run_all.sh가 정한다}:/flow10:ro
