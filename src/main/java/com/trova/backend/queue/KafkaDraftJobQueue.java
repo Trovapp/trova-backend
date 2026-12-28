@@ -34,10 +34,12 @@ public class KafkaDraftJobQueue implements DraftJobQueue {
     private final TripPlannerService tripPlannerService;
     private final Counter fallbackCounter;
     private final Clock clock;
+    private final QueuedJobs queuedJobs;
     private volatile Instant kafkaSkippedUntil = Instant.MIN;
 
     public KafkaDraftJobQueue(KafkaTemplate<String, String> kafkaTemplate, TripPlannerService tripPlannerService,
-                              MeterRegistry meterRegistry, Clock clock) {
+                              MeterRegistry meterRegistry, Clock clock, QueuedJobs queuedJobs) {
+        this.queuedJobs = queuedJobs;
         this.kafkaTemplate = kafkaTemplate;
         this.tripPlannerService = tripPlannerService;
         this.fallbackCounter = Counter.builder("trova.queue.draft.fallback")
@@ -53,6 +55,7 @@ public class KafkaDraftJobQueue implements DraftJobQueue {
             return;
         }
         String id = String.valueOf(draftId);
+        queuedJobs.add(QueuedJobs.Kind.DRAFT, draftId);
         try {
             kafkaTemplate.send(TOPIC, id, id).get(SEND_TIMEOUT_SECONDS, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
@@ -71,6 +74,6 @@ public class KafkaDraftJobQueue implements DraftJobQueue {
 
     private void fallBack(Long draftId) {
         fallbackCounter.increment();
-        tripPlannerService.process(draftId);
+        queuedJobs.submit(QueuedJobs.Kind.DRAFT, draftId, () -> tripPlannerService.process(draftId));
     }
 }
