@@ -1,0 +1,2 @@
+pa1-11-s3: mode=shape sent=42 dropped=950 p95=74ms
+time="2026-12-29T09:58:22Z" level=warning msg="Insufficient VUs, reached 10 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=main

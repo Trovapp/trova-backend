@@ -1,0 +1,34 @@
+18:58:51 [local] 호스트: 남은 메모리 7015.0MB, 에뮬레이터 0개
+18:58:51 [local] 앱 다시 만들기: accept-count 1024, 기록 evidence-pb1
+18:59:19 [local] 앱 설정: accept-count 환경 변수 1024, somaxconn 4096, 듣는 소켓 (ss 없음)
+18:59:40 [local] pb1-warm: 보냄 1600, 성공 1600, 503 0(빠른 0·10초 0), 응답 없음 0, p95 77ms(연결 포함 78.354ms), 발생기 정상(흔들림 p99 1.5ms), 처음/마지막 10초 p95 107/36ms, 통과 True
+19:00:00 [local] pb1-01-s1: {'mode': 'shape', 'n': 496, 'window_ms': 1000, 'vus': 0, 'scenario': 'S1'}
+19:00:11 [local] pb1-01-s1: 보냄 496, 성공 326, 503 170(빠른 170·10초 0), 응답 없음 0, p95 681ms(연결 포함 681.247ms), 발생기 정상(흔들림 p99 1.9ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:00:14 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:00:34 [local] pb1-02-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:00:44 [local] pb1-02-s2: 보냄 496, 성공 118, 503 378(빠른 378·10초 0), 응답 없음 0, p95 478ms(연결 포함 478.191ms), 발생기 정상(흔들림 p99 1.1ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:00:48 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:01:08 [local] pb1-03-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:01:18 [local] pb1-03-s2: 보냄 496, 성공 116, 503 380(빠른 380·10초 0), 응답 없음 0, p95 461ms(연결 포함 461.171ms), 발생기 정상(흔들림 p99 1.2ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:01:21 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:01:41 [local] pb1-04-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:01:52 [local] pb1-04-s2: 보냄 496, 성공 115, 503 381(빠른 381·10초 0), 응답 없음 0, p95 462ms(연결 포함 462.183ms), 발생기 정상(흔들림 p99 1.1ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:01:55 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:02:15 [local] pb1-05-s1: {'mode': 'shape', 'n': 496, 'window_ms': 1000, 'vus': 0, 'scenario': 'S1'}
+19:02:25 [local] pb1-05-s1: 보냄 496, 성공 326, 503 170(빠른 170·10초 0), 응답 없음 0, p95 467ms(연결 포함 467.257ms), 발생기 정상(흔들림 p99 1.9ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:02:28 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:02:48 [local] pb1-06-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:02:59 [local] pb1-06-s2: 보냄 496, 성공 121, 503 375(빠른 375·10초 0), 응답 없음 0, p95 475ms(연결 포함 475.168ms), 발생기 정상(흔들림 p99 1.3ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:03:02 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:03:22 [local] pb1-07-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:03:32 [local] pb1-07-s2: 보냄 496, 성공 120, 503 376(빠른 376·10초 0), 응답 없음 0, p95 481ms(연결 포함 481.247ms), 발생기 정상(흔들림 p99 1.1ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:03:35 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:03:55 [local] pb1-08-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:04:06 [local] pb1-08-s2: 보냄 496, 성공 114, 503 382(빠른 382·10초 0), 응답 없음 0, p95 448ms(연결 포함 448.185ms), 발생기 정상(흔들림 p99 1.1ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:04:09 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:04:29 [local] pb1-09-s1: {'mode': 'shape', 'n': 496, 'window_ms': 1000, 'vus': 0, 'scenario': 'S1'}
+19:04:40 [local] pb1-09-s1: 보냄 496, 성공 323, 503 173(빠른 173·10초 0), 응답 없음 0, p95 487ms(연결 포함 487.32099999999997ms), 발생기 정상(흔들림 p99 1.9ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:04:43 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:05:03 [local] pb1-10-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:05:14 [local] pb1-10-s2: 보냄 496, 성공 114, 503 382(빠른 382·10초 0), 응답 없음 0, p95 449ms(연결 포함 449.191ms), 발생기 정상(흔들림 p99 1.1ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:05:17 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0

@@ -1,0 +1,13 @@
+18:43:27 [local] 호스트: 남은 메모리 6933.0MB, 에뮬레이터 0개
+18:43:27 [local] 앱 다시 만들기: accept-count 100, 기록 evidence-tune1
+18:43:55 [local] 앱 설정: accept-count 환경 변수 100, somaxconn 4096, 듣는 소켓 (ss 없음)
+18:44:16 [local] tune1-warm: 보냄 1600, 성공 1600, 503 0(빠른 0·10초 0), 응답 없음 0, p95 73ms(연결 포함 74.388ms), 발생기 정상(흔들림 p99 1.5ms), 처음/마지막 10초 p95 104/36ms, 통과 True
+18:44:36 [local] tune1-01-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+18:44:45 [local] tune1-01-s2: 보냄 496, 성공 223, 503 273(빠른 273·10초 0), 응답 없음 0, p95 479ms(연결 포함 2377.9210000000003ms), 발생기 예정과의 차이 흔들림 p99 56.7ms > 10ms(흔들림 p99 56.7ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+18:44:49 [local]   앱 ListenOverflows 90, ListenDrops 90, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 88
+18:45:09 [local] tune1-02-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+18:45:17 [local] tune1-02-s2: 보냄 496, 성공 124, 503 372(빠른 372·10초 0), 응답 없음 0, p95 506ms(연결 포함 513.187ms), 발생기 예정과의 차이 흔들림 p99 36.5ms > 10ms(흔들림 p99 36.5ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+18:45:20 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+18:45:40 [local] tune1-03-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+18:45:49 [local] tune1-03-s2: 보냄 496, 성공 134, 503 362(빠른 362·10초 0), 응답 없음 0, p95 453ms(연결 포함 536.642ms), 발생기 예정과의 차이 흔들림 p99 30.8ms > 10ms(흔들림 p99 30.8ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+18:45:52 [local]   앱 ListenOverflows 18, ListenDrops 18, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 18

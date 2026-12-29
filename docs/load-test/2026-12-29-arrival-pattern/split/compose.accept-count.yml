@@ -1,0 +1,11 @@
+# 몰림 때 1초 늦은 도착 원인 확인(#702). 연결 대기열(Tomcat accept-count = listen backlog) 크기만 바꾸는 시험용 덮개.
+#   run_local.py가 server.py의 compose 명령(T89 compose + compose.access-log.yml) 뒤에 -f로 붙여 앱만 다시 만든다(직접 up 하지 말 것).
+# 앱 코드와 운영 설정(application.yml)은 바꾸지 않는다. Spring Boot 기본값은 100이고 ACCEPT_COUNT를 주지 않으면 그 값 그대로다.
+# 실제 backlog = min(accept-count, net.core.somaxconn). 앱 컨테이너의 somaxconn은 4096(WSL2 커널 6.18, 2026-12-29 확인)이라 1024는 그대로 들어간다.
+services:
+  app:
+    # #702: 한 대 구성에서 k6와 앱이 같은 가상 머신 CPU를 나눠 쓰지 않게 앱을 정한 CPU에 묶는다(CPU 2개 상한 cpus: 2는 그대로).
+    # 두 구성(100·1024)에 같은 값을 쓴다. 기본은 가상 머신 CPU 2·3번.
+    cpuset: ${APP_CPUSET:-2-3}
+    environment:
+      SERVER_TOMCAT_ACCEPT_COUNT: ${ACCEPT_COUNT:-100}
