@@ -1,0 +1,15 @@
+# 요청 도착 모양 시험(#698). T89 분리 시험 compose(../../2026-12-split-machine/reproduce/compose.yml)는 고치지 않고 이 파일로만 덮는다.
+#   server.py가 -f <T89 compose.yml> -f <이 파일>로 붙인다(직접 up 하지 말 것).
+# 더하는 것: Tomcat 접근 기록. 와이파이 때문에 맥에서 정한 시각과 서버에 닿은 시각이 다를 수 있어, 서버가 요청을 읽기 시작한 시각(ms)을
+# 요청마다 남긴다. 앱 코드·입장 제한(동시 8·대기 100·대기 10초) 등 서버 설정은 바꾸지 않는다. 기록은 결과 폴더 evidence/access.log.
+# 형식: <시작 ms> <끝 ms> <상태> <메서드> <경로?질의>. 질의의 t·i·a는 맥 arrival_mac.js가 붙인 경우 이름·번호·시도.
+services:
+  app:
+    environment:
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: 'true'
+      SERVER_TOMCAT_ACCESSLOG_DIRECTORY: /evidence
+      SERVER_TOMCAT_ACCESSLOG_PREFIX: access
+      SERVER_TOMCAT_ACCESSLOG_SUFFIX: .log
+      SERVER_TOMCAT_ACCESSLOG_ROTATE: 'false'
+      SERVER_TOMCAT_ACCESSLOG_BUFFERED: 'true'
+      SERVER_TOMCAT_ACCESSLOG_PATTERN: '%{begin:msec}t %{end:msec}t %s %m %U%q'

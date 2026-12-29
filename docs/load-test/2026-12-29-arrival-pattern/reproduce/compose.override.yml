@@ -1,0 +1,14 @@
+# 요청 도착 모양 시험(#698). 6단계와 같은 복제(3단계 compose: 앱 0.125 CPU·상한 764m·-Xmx144m + c5·가짜 외부 API·DB 연결 10개)를
+# 그대로 쓰고 이 파일로 이름과 k6 스크립트 폴더만 덮는다. 서버 설정(동시 8·대기 100·대기 10초)은 바꾸지 않는다.
+#   docker compose -f ../../../memory-diet/03-heavy-limits/reproduce/compose.yml -f compose.override.yml -p trova-arrival-698 ...
+# 실행은 run_all.sh가 한다(직접 up 하지 말 것). 포트는 3~6단계와 같은 127.0.0.1:19196·19197이라 그 측정들과 동시에 돌리지 않는다.
+name: trova-arrival-698
+services:
+  app:
+    image: trova-arrival-698-app
+  db:
+    volumes:
+      - ${SEED4_DIR:?run_all.sh가 정한다}:/seed4:ro
+  k6:
+    volumes:
+      - ${ARRIVAL_DIR:?run_all.sh가 정한다}:/arrival:ro
