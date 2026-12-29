@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
 import java.time.LocalDateTime;
@@ -68,12 +67,11 @@ public class ServerMetricSnapshotRecorder {
     }
 
     @Scheduled(cron = "0 30 4 * * *")
-    @Transactional
     public void purgeOld() {
         repository.deleteOlderThan(LocalDateTime.now().minusDays(30));
         if (aiUsageLimits != null) {
             try {
-                // 따로 커밋한다(REQUIRES_NEW). 실패해도 위 정리는 그대로 커밋되고 다음 날 다시 지운다.
+                // 위 정리와 따로 커밋한다. 실패해도 위 정리는 그대로 남고 다음 날 다시 지운다.
                 aiUsageLimits.purgeOldUserKeys();
             } catch (RuntimeException e) {
                 log.warn("지난 사용자별 AI 횟수 줄 정리 실패", e);

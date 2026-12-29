@@ -35,6 +35,7 @@ class UsageCounterTransactionTest {
 
     @BeforeEach
     void clean() {
+        assertThat(counter.awaitPendingWrites(5_000)).isTrue();
         usageRepository.deleteAll();
     }
 
@@ -86,5 +87,21 @@ class UsageCounterTransactionTest {
         });
 
         assertThat(counter.used(KEY)).isEqualTo(3);
+    }
+
+    @Test
+    void 바깥_트랜잭션_안에서_돌려준_몫은_바로_다시_잡을_수_있다() {
+        TransactionTemplate outer = new TransactionTemplate(transactionManager);
+
+        outer.executeWithoutResult(status -> {
+            assertThat(counter.tryReserve(KEY, 1, 1)).isTrue();
+            assertThat(counter.tryReserve(KEY, 1, 1)).isFalse();
+            counter.release(KEY, 1);
+            assertThat(counter.used(KEY)).isZero();
+            assertThat(counter.tryReserve(KEY, 1, 1)).isTrue();
+        });
+
+        assertThat(counter.awaitPendingWrites(5_000)).isTrue();
+        assertThat(usageRepository.findUsed(KEY)).contains(1);
     }
 }

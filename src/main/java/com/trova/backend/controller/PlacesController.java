@@ -338,13 +338,14 @@ public class PlacesController {
                 .filter(job -> job.getUser().getId().equals(user.getId()))
                 .filter(job -> job.getStatus() == JobStatus.DONE)
                 .map(job -> {
-                    // 일정 생성은 파이썬이 Gemini를 부르는 부가 기능이다(ADR 0079). 받기 전에 부가 몫을 잡고 없으면 429와 안내 문장.
+                    // 일정 생성은 파이썬이 Gemini를 부르는 부가 기능이다(ADR 0079). 받기 전에 사용자 하루 횟수와 부가 몫을 잡고
+                    // 없으면 429와 안내 문장.
                     int reserved = ItineraryPipelineRunner.EXPECTED_GEMINI_CALLS;
-                    aiUsageLimits.reserveExtraCalls(reserved);
+                    aiUsageLimits.consumeVideoItinerary(user.getId(), reserved);
                     try {
                         itineraryGenerationService.generate(jobId);
                     } catch (TaskRejectedException rejected) {
-                        aiUsageLimits.releaseExtraCalls(reserved);
+                        aiUsageLimits.refundVideoItinerary(user.getId(), reserved);
                         throw rejected;
                     }
                     return ResponseEntity.accepted().<Void>build();

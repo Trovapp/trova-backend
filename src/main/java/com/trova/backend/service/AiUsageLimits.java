@@ -15,7 +15,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 /**
- * Gemini를 부르는 부가 기능(대화·일정 초안)의 받기 전 확인(ADR 0079).
+ * Gemini를 부르는 부가 기능(대화·일정 초안·영상 일정 생성)의 받기 전 확인(ADR 0079).
  * 사용자별 하루 횟수는 한국 날짜로 DB에 세어 서버를 다시 띄워도 남는다. 서버 전체 몫이 바닥났으면
  * 사용자 횟수를 깎기 전에 먼저 막는다. 넘으면 QuotaExceededException이라 429와 안내 문장으로 답한다.
  */
@@ -28,6 +28,7 @@ public class AiUsageLimits {
     private final GeminiDailyBudget geminiBudget;
     private final int chatTurnsPerDay;
     private final int draftsPerDay;
+    private final int itinerariesPerDay;
     private final Clock clock;
 
     @Autowired
@@ -35,17 +36,19 @@ public class AiUsageLimits {
             UsageCounter counter,
             GeminiDailyBudget geminiBudget,
             @Value("${app.quota.chat-turns-per-day:20}") int chatTurnsPerDay,
-            @Value("${app.quota.drafts-per-day:5}") int draftsPerDay
+            @Value("${app.quota.drafts-per-day:5}") int draftsPerDay,
+            @Value("${app.quota.itineraries-per-day:10}") int itinerariesPerDay
     ) {
-        this(counter, geminiBudget, chatTurnsPerDay, draftsPerDay, Clock.systemUTC());
+        this(counter, geminiBudget, chatTurnsPerDay, draftsPerDay, itinerariesPerDay, Clock.systemUTC());
     }
 
     AiUsageLimits(UsageCounter counter, GeminiDailyBudget geminiBudget, int chatTurnsPerDay, int draftsPerDay,
-                  Clock clock) {
+                  int itinerariesPerDay, Clock clock) {
         this.counter = counter;
         this.geminiBudget = geminiBudget;
         this.chatTurnsPerDay = chatTurnsPerDay;
         this.draftsPerDay = draftsPerDay;
+        this.itinerariesPerDay = itinerariesPerDay;
         this.clock = clock;
     }
 
@@ -84,16 +87,26 @@ public class AiUsageLimits {
         }
     }
 
-    /** Gemini를 부르는 부가 기능 count번을 서버 몫에서 잡는다. 몫이 없으면 429와 안내 문장. */
-    public void reserveExtraCalls(int count) {
-        if (!geminiBudget.tryReserveExtra(count)) {
+    /**
+     * 영상 일정 생성(POST /api/places/videos/{jobId}/itinerary) 한 번을 쓴다. 사용자 하루 횟수를 먼저 잡고, 그다음 서버 부가 몫
+     * extraCalls번을 잡는다. 사용자 상한에 걸리면 서버 몫은 건드리지 않아 다른 사용자 몫이 남는다. 서버 몫이 없으면 사용자 횟수를 돌려준다.
+     */
+    public void consumeVideoItinerary(Long userId, int extraCalls) {
+        requireServerRoom();
+        String key = userKey("itin-u:", userId);
+        if (!counter.tryReserve(key, 1, itinerariesPerDay)) {
+            throw new QuotaExceededException("오늘 영상 일정 만들기를 " + itinerariesPerDay + "번 모두 사용했어요. 내일 다시 시도해주세요.");
+        }
+        if (!geminiBudget.tryReserveExtra(extraCalls)) {
+            counter.release(key, 1);
             throw new QuotaExceededException(serverBusyMessage());
         }
     }
 
-    /** 잡아 둔 부가 몫을 부르지 못했을 때 돌려준다. */
-    public void releaseExtraCalls(int count) {
-        geminiBudget.settleExtra(count, 0);
+    /** 받은 영상 일정 생성을 시작하지 못했을 때(대기열 거절) 사용자 횟수와 서버 몫을 돌려준다. */
+    public void refundVideoItinerary(Long userId, int extraCalls) {
+        counter.release(userKey("itin-u:", userId), 1);
+        geminiBudget.settleExtra(extraCalls, 0);
     }
 
     /**
@@ -102,7 +115,8 @@ public class AiUsageLimits {
      */
     public int purgeOldUserKeys() {
         LocalDate cutoff = LocalDate.now(clock.withZone(KOREA)).minusDays(2);
-        return counter.deleteBefore("chat-u:", "chat-u:" + cutoff) + counter.deleteBefore("draft-u:", "draft-u:" + cutoff);
+        return counter.deleteBefore("chat-u:", "chat-u:" + cutoff) + counter.deleteBefore("draft-u:", "draft-u:" + cutoff)
+                + counter.deleteBefore("itin-u:", "itin-u:" + cutoff);
     }
 
     private void requireServerRoom() {

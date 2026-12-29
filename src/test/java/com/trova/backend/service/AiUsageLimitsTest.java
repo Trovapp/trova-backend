@@ -25,6 +25,7 @@ import java.util.concurrent.Future;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -40,16 +41,25 @@ class AiUsageLimitsTest {
     @Autowired
     private PlatformTransactionManager transactionManager;
 
+    @Autowired
+    private GeminiDailyBudget realBudget;
+
     private final GeminiDailyBudget budget = mock(GeminiDailyBudget.class);
 
     @BeforeEach
     void clean() {
+        assertThat(counter.awaitPendingWrites(5_000)).isTrue();
         usageRepository.deleteAll();
         when(budget.extraHasRoom()).thenReturn(true);
     }
 
     private AiUsageLimits limits(int chatTurns, int drafts, String instant) {
-        return new AiUsageLimits(counter, budget, chatTurns, drafts, Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
+        return limits(chatTurns, drafts, 10, instant);
+    }
+
+    private AiUsageLimits limits(int chatTurns, int drafts, int itineraries, String instant) {
+        return new AiUsageLimits(counter, budget, chatTurns, drafts, itineraries,
+                Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
     }
 
     @Test
@@ -157,6 +167,8 @@ class AiUsageLimitsTest {
             limits.consumeDraft(1L);
             status.setRollbackOnly();
         });
+        // 바깥 트랜잭션 안에서 잡은 몫과 돌려주기는 바깥이 끝난 뒤 DB에 쓴다(UsageCounter).
+        assertThat(counter.awaitPendingWrites(5_000)).isTrue();
         assertThat(counter.used("draft-u:2026-12-28:1")).isZero();
 
         tx.executeWithoutResult(status -> limits.consumeDraft(1L));
@@ -174,15 +186,57 @@ class AiUsageLimitsTest {
     }
 
     @Test
-    void 부가_몫을_잡지_못하면_429_문장이고_돌려주기는_잡은_만큼_되돌린다() {
-        AiUsageLimits limits = limits(1, 1, "2026-12-28T03:00:00Z");
+    void 한_사용자의_21번째_대화_턴은_429_문장이고_다른_사용자의_영상_분석은_시작할_수_있다() {
+        AiUsageLimits limits = new AiUsageLimits(counter, realBudget, 20, 5, 10,
+                Clock.fixed(Instant.parse("2026-12-28T03:00:00Z"), ZoneOffset.UTC));
+        for (int i = 0; i < 20; i++) {
+            limits.consumeChatTurn(1L);
+            // 서비스가 한 턴마다 부르기 전에 잡는 서버 몫(첫 호출 1회).
+            assertThat(realBudget.tryReserveExtra(1)).isTrue();
+        }
+
+        assertThatThrownBy(() -> limits.consumeChatTurn(1L))
+                .isInstanceOf(QuotaExceededException.class)
+                .hasMessage("오늘 AI 대화를 20번 모두 사용했어요. 내일 다시 시도해주세요.");
+        assertThat(realBudget.usedToday()).isEqualTo(20);
+        assertThat(realBudget.analysisHasRoom()).isTrue();
+        assertThat(realBudget.extraHasRoom()).isTrue();
+    }
+
+    @Test
+    void 영상_일정_생성은_사용자_상한에서_멈추고_넘친_요청은_서버_몫을_잡지_않는다() {
+        AiUsageLimits limits = limits(20, 5, 3, "2026-12-28T03:00:00Z");
+        when(budget.tryReserveExtra(1)).thenReturn(true);
+
+        for (int i = 0; i < 3; i++) {
+            limits.consumeVideoItinerary(1L, 1);
+        }
+        assertThatThrownBy(() -> limits.consumeVideoItinerary(1L, 1))
+                .isInstanceOf(QuotaExceededException.class)
+                .hasMessage("오늘 영상 일정 만들기를 3번 모두 사용했어요. 내일 다시 시도해주세요.");
+
+        // 넘친 네 번째는 서버 부가 몫을 건드리지 않는다. 다른 사용자는 자기 상한을 그대로 쓴다.
+        verify(budget, times(3)).tryReserveExtra(1);
+        assertThat(counter.used("itin-u:2026-12-28:1")).isEqualTo(3);
+        limits.consumeVideoItinerary(2L, 1);
+        assertThat(counter.used("itin-u:2026-12-28:2")).isEqualTo(1);
+    }
+
+    @Test
+    void 서버_몫이_없으면_영상_일정_생성은_429_문장이고_사용자_횟수를_돌려준다() {
+        AiUsageLimits limits = limits(20, 5, 1, "2026-12-28T03:00:00Z");
         when(budget.tryReserveExtra(1)).thenReturn(false);
-        assertThatThrownBy(() -> limits.reserveExtraCalls(1))
+
+        assertThatThrownBy(() -> limits.consumeVideoItinerary(1L, 1))
                 .isInstanceOf(QuotaExceededException.class)
                 .hasMessage("오늘 AI 사용량이 모두 찼어요. 오늘 오후 5시 뒤에 다시 시도해주세요.");
+        assertThat(counter.used("itin-u:2026-12-28:1")).isZero();
 
-        limits.releaseExtraCalls(1);
+        when(budget.tryReserveExtra(1)).thenReturn(true);
+        limits.consumeVideoItinerary(1L, 1);
+        limits.refundVideoItinerary(1L, 1);
         verify(budget).settleExtra(1, 0);
+        assertThat(counter.used("itin-u:2026-12-28:1")).isZero();
     }
 
     @Test
@@ -192,10 +246,11 @@ class AiUsageLimitsTest {
         counter.add("chat-u:2026-12-26:1", 2);
         counter.add("chat-u:2026-12-28:1", 1);
         counter.add("gemini:2026-12-20", 100);
+        counter.add("itin-u:2026-12-25:3", 1);
 
         int deleted = limits(20, 5, "2026-12-28T03:00:00Z").purgeOldUserKeys();
 
-        assertThat(deleted).isEqualTo(2);
+        assertThat(deleted).isEqualTo(3);
         assertThat(counter.used("chat-u:2026-12-25:1")).isZero();
         assertThat(counter.used("chat-u:2026-12-26:1")).isEqualTo(2);
         assertThat(counter.used("chat-u:2026-12-28:1")).isEqualTo(1);

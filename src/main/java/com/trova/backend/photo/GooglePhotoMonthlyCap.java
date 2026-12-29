@@ -1,6 +1,6 @@
 package com.trova.backend.photo;
 
-import com.trova.backend.repository.PhotoApiUsageRepository;
+import com.trova.backend.limits.UsageCounter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -21,36 +21,27 @@ public class GooglePhotoMonthlyCap {
     static final ZoneId BILLING_ZONE = ZoneId.of("America/Los_Angeles");
     private static final String PREFIX = "google-photo:";
 
-    private final PhotoApiUsageRepository usageRepository;
+    private final UsageCounter counter;
     private final int monthlyCap;
     private final Clock clock;
 
     @Autowired
     public GooglePhotoMonthlyCap(
-            PhotoApiUsageRepository usageRepository,
+            UsageCounter counter,
             @Value("${app.photos.google-monthly-cap:500}") int monthlyCap
     ) {
-        this(usageRepository, monthlyCap, Clock.systemUTC());
+        this(counter, monthlyCap, Clock.systemUTC());
     }
 
-    GooglePhotoMonthlyCap(PhotoApiUsageRepository usageRepository, int monthlyCap, Clock clock) {
-        this.usageRepository = usageRepository;
+    GooglePhotoMonthlyCap(UsageCounter counter, int monthlyCap, Clock clock) {
+        this.counter = counter;
         this.monthlyCap = monthlyCap;
         this.clock = clock;
     }
 
     /** 사진 파일 요청 count회를 미리 잡는다. 상한을 넘게 되면 하나도 잡지 않고 false. */
     public boolean tryReserve(int count) {
-        if (count <= 0) {
-            return true;
-        }
-        String key = currentKey();
-        if (usageRepository.reserve(key, count, monthlyCap) == 1) {
-            return true;
-        }
-        // 이번 달 첫 요청이면 행이 없어서 0이다 — 행을 만들고 한 번만 다시 시도한다.
-        usageRepository.insertIfAbsent(key);
-        return usageRepository.reserve(key, count, monthlyCap) == 1;
+        return counter.tryReserve(currentKey(), count, monthlyCap);
     }
 
     /** 잡지 않고 남은 양만 본다 — 상한에 닿았으면 사용자 한도를 깎기 전에 멈추려고. */
@@ -59,7 +50,7 @@ public class GooglePhotoMonthlyCap {
     }
 
     public int usedThisMonth() {
-        return usageRepository.findUsed(currentKey()).orElse(0);
+        return counter.used(currentKey());
     }
 
     String currentKey() {

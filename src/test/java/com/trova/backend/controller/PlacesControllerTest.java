@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.never;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -589,6 +590,36 @@ class PlacesControllerTest {
                             .with(loginAs("gen-quota", "생성몫")))
                     .andExpect(status().isServiceUnavailable());
             assertThat(geminiBudget.usedToday()).isEqualTo(1);
+        } finally {
+            geminiBudget.settleExtra(geminiBudget.usedToday(), original);
+        }
+    }
+
+    @Test
+    void 한_사용자가_일정_생성을_반복하면_자기_하루_상한에서_429이고_서버_부가_몫은_남는다() throws Exception {
+        User me = userRepository.save(new User("google", "gen-repeat", "생성반복", null));
+        ProcessingJob job = processingJobRepository.save(new ProcessingJob(me, "https://youtu.be/gen-repeat", SourcePlatform.YOUTUBE));
+        job.markDone();
+        processingJobRepository.save(job);
+        doNothing().when(itineraryGenerationService).generate(anyLong());
+        int original = geminiBudget.usedToday();
+        geminiBudget.settleExtra(original, 0);
+        try {
+            // 기본 상한 10번(app.quota.itineraries-per-day)까지는 받는다.
+            for (int i = 0; i < 10; i++) {
+                mockMvc.perform(post("/api/places/videos/" + job.getId() + "/itinerary")
+                                .with(loginAs("gen-repeat", "생성반복")))
+                        .andExpect(status().isAccepted());
+            }
+            mockMvc.perform(post("/api/places/videos/" + job.getId() + "/itinerary")
+                            .with(loginAs("gen-repeat", "생성반복")))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(jsonPath("$.message").value("오늘 영상 일정 만들기를 10번 모두 사용했어요. 내일 다시 시도해주세요."));
+
+            // 서버 부가 몫은 받은 10번만큼만 줄고 나머지는 다른 사용자에게 남는다.
+            assertThat(geminiBudget.usedToday()).isEqualTo(10);
+            assertThat(geminiBudget.extraHasRoom()).isTrue();
+            verify(itineraryGenerationService, times(10)).generate(job.getId());
         } finally {
             geminiBudget.settleExtra(geminiBudget.usedToday(), original);
         }

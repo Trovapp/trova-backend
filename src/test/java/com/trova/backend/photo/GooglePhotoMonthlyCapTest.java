@@ -1,5 +1,6 @@
 package com.trova.backend.photo;
 
+import com.trova.backend.limits.UsageCounter;
 import com.trova.backend.repository.PhotoApiUsageRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,8 @@ class GooglePhotoMonthlyCapTest {
 
     @Autowired
     private PhotoApiUsageRepository usageRepository;
+    @Autowired
+    private UsageCounter counter;
 
     @BeforeEach
     void clean() {
@@ -31,7 +34,7 @@ class GooglePhotoMonthlyCapTest {
     }
 
     private GooglePhotoMonthlyCap cap(int limit, String instant) {
-        return new GooglePhotoMonthlyCap(usageRepository, limit, Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
+        return new GooglePhotoMonthlyCap(counter, limit, Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
     }
 
     @Test

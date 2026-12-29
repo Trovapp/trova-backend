@@ -161,10 +161,12 @@ app:
   quota:
     shares-per-week: ${QUOTA_SHARES_PER_WEEK:10}
     place-calls-per-day: ${QUOTA_PLACE_CALLS_PER_DAY:100}
-    # AI 대화 턴과 일정 초안 만들기의 사용자별 하루 상한(한국 날짜, DB에 세어 재시작해도 남음, ADR 0079).
-    # 대화 한 턴은 Gemini 최대 2회, 초안 하나는 최대 4회라 상한이면 사용자 한 명이 대화 40회·초안 20회까지 쓴다.
+    # AI 대화 턴, 일정 초안 만들기, 영상 일정 생성의 사용자별 하루 상한(한국 날짜, DB에 세어 재시작해도 남음, ADR 0079).
+    # 대화 한 턴은 Gemini 최대 2회, 초안 하나는 최대 4회, 영상 일정 생성 한 번은 최대 2회라
+    # 상한이면 사용자 한 명이 대화 40회·초안 20회·영상 일정 20회, 합 80회까지 쓴다(부가 몫 300 중).
     chat-turns-per-day: ${QUOTA_CHAT_TURNS_PER_DAY:20}
     drafts-per-day: ${QUOTA_DRAFTS_PER_DAY:5}
+    itineraries-per-day: ${QUOTA_ITINERARIES_PER_DAY:10}
   # Gemini 무료 하루 한도를 서버 전체에서 지킨다(ADR 0079). 실제 한도는 약 455회(2026-12-15 실측)이고 태평양 자정(한국 17시)에 다시 찬다.
   # 대화·초안·사진·태깅·리뷰 요약은 daily-limit에서 analysis-reserve를 뺀 300회에서 먼저 멈추고, 나머지는 영상 분석 몫으로 남긴다.
   # 임베딩은 모델이 달라 구글 한도도 따로라 문장 수로 따로 센다.

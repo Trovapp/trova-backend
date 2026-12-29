@@ -11,6 +11,7 @@ import com.trova.backend.photo.GooglePlacePhotoClient.Author;
 import com.trova.backend.photo.GooglePlacePhotoClient.GooglePhotoRef;
 import com.trova.backend.photo.KakaoImageSearchClient.KakaoImage;
 import com.trova.backend.planner.GeminiJsonClient;
+import com.trova.backend.limits.UsageCounter;
 import com.trova.backend.repository.PhotoApiUsageRepository;
 import com.trova.backend.repository.PlacePhotoRepository;
 import com.trova.backend.repository.PlacePhotoSearchRepository;
@@ -71,6 +72,8 @@ class PlacePhotoServiceTest {
     private PlacePhotoSearchRepository searchRepository;
     @Autowired
     private PhotoApiUsageRepository usageRepository;
+    @Autowired
+    private UsageCounter counter;
     @Autowired
     private AiDashboardService aiDashboardService;
     @Autowired
@@ -151,8 +154,8 @@ class PlacePhotoServiceTest {
         };
         KakaoPhotoSelector selector = new KakaoPhotoSelector(kakaoLocal, kakaoImages, imageFetcher,
                 new GeminiPhotoPicker(gemini), apiCallLogService);
-        GooglePhotoMonthlyCap cap = new GooglePhotoMonthlyCap(usageRepository, googleCap, clock);
-        PhotoDailyLimits limits = new PhotoDailyLimits(usageRepository, userDailyLimit, geminiShare, clock);
+        GooglePhotoMonthlyCap cap = new GooglePhotoMonthlyCap(counter, googleCap, clock);
+        PhotoDailyLimits limits = new PhotoDailyLimits(counter, userDailyLimit, geminiShare, clock);
         return new PlacePhotoService(store, selector, google, cap, dailyQuota, aiDashboardService, apiCallLogService,
                 limits, limiter, backfill, searchExecutor, geminiDailyLimit, Duration.ofDays(30), Duration.ofDays(3),
                 Duration.ofMinutes(60), requestWait, backfillWait, clock);
