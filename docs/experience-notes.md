@@ -4115,3 +4115,11 @@ ffmpeg 4.4 확인(2026-12-13 02시, 맥 Docker `ubuntu:22.04` arm64, 매니저 �
 - 걸린 것: `PlacesControllerTest`는 클래스가 `@Transactional`이라 컨트롤러가 시험 트랜잭션 안에서 돌았다. 돌려주기를 바깥이 끝난 뒤로 미루자 거절 뒤 값이 1이 아니라 2였다. 돌려주기는 메모리에서 바로 빼고 DB에만 뒤에 쓰도록 바꿨다. 같은 스레드의 더하기와 돌려주기는 쓰기 스레드 하나에 넣은 순서대로 쓰인다.
 - 시험: 새 `UsageCounterPoolTest` 2건(풀 10개가 모두 바깥 트랜잭션, 안과 밖 24개가 상한 7을 동시에 잡음). 언제나 새 트랜잭션을 여는 판으로 바꾸면 첫 시험이 20초 안에 끝나지 않아 실패했고, 되돌린 뒤 통과했다. 영상 일정 반복 11번(10번 202, 11번째 429, 부가 몫 10만 줄어듦), 서버 몫이 없을 때 사용자 횟수 돌려주기, 실제 하루 몫으로 대화 21번째 턴, 바깥 트랜잭션 안에서 돌려준 몫을 바로 다시 잡기.
 - 확인(로컬 윈도): `./gradlew build` 통과, 시험 2397건, 실패 0, 건너뜀 80. M2 시험은 0.027초. 도커가 없어 `UsageCounterTransactionPostgresTest`는 건너뛰었다.
+
+## 2026-12-29 줄바꿈을 LF로 고정 (#684)
+
+- 범위: `.gitattributes`와 이 기록만 바꿨다. 운영 서버·DB·환경 파일과 Gemini·Google에는 닿지 않았다.
+- 읽고 안 것: 인덱스는 이미 거의 LF였다(LF 4,834, 바이너리 1,412, 줄바꿈 없음 950). CRLF는 측정 CSV 10개와 `gradlew.bat`뿐이었다. 윈도 `core.autocrlf=true`에서는 `gradlew`까지 CRLF로 풀렸다.
+- 한 것: `* text=auto eol=lf`를 넣었다. 바이너리는 git이 내용으로 가린다. `gradlew.bat`은 `text eol=crlf`로 두어 체크아웃은 CRLF, 인덱스는 LF로 다시 맞췄다(이 PR에서 내용이 바뀐 듯 보이는 파일은 이것 하나고, 줄바꿈 말고는 같다). CRLF CSV 10개는 `-text`로 원본 그대로 둔다. 기존 `docs/bench/reports/*.pdf binary` 줄은 남겼다.
+- 확인: `git add --renormalize .`에서 바뀐 것은 `gradlew.bat` 하나. `git ls-files --eol`에서 CRLF는 예외 CSV 10개뿐이고 mixed는 0. `core.autocrlf=true`로 새로 클론하니 `gradlew`와 소스가 LF, `gradlew.bat`과 CSV 10개만 CRLF였다. main과 비교해 CSV 10개와 바이너리 1,412개의 blob 해시가 모두 같았다.
+- ADR은 쓰지 않았다. 저장소 설정 하나라 근거는 `.gitattributes` 주석에 두었다.
