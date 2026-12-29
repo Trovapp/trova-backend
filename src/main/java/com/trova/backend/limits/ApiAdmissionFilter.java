@@ -18,8 +18,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.IntUnaryOperator;
 import java.util.regex.Pattern;
 
 /**
@@ -33,6 +35,8 @@ import java.util.regex.Pattern;
  * 홈·목록까지 줄을 서므로 뺀다(PR #621 검수 M1). 단일 JVM 범위.
  * 빈 시간 추천은 공용 자리 중 최대 몇 개(칸)만 쓴다(T92, ADR 0075). 칸을 먼저 잡고 공용 자리를 잡으므로 서버 전체 동시 처리는
  * 공용 자리 수 그대로다. 칸이 차면 같은 503 + Retry-After.
+ * Retry-After는 retry-after-seconds부터 retry-after-jitter-seconds만큼 넓힌 정수 초 중 무작위다(#703, ADR 0070). 같은 순간 거절된
+ * 앱들이 모두 같은 초 뒤에 다시 몰려 또 거절되지 않게 흩는다. 폭이 0이면 예전처럼 retry-after-seconds 고정.
  * 순서: Spring Security 체인 안 CorsFilter 바로 뒤(SecurityConfig.addFilterAfter). IP 한도(IpRateLimitFilter)는 체인보다 앞이라
  * 한 IP가 대기 줄을 채우지 못하고, 503에도 CORS 머리가 붙으며, 사전 요청(OPTIONS)은 CorsFilter가 답해 여기까지 오지 않는다.
  * 인증 필터보다는 앞이라 거절에 드는 일은 여전히 작다. 서블릿 필터 자동 등록은 SecurityConfig에서 끈다(두 번 돌지 않게).
@@ -81,7 +85,9 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
     private final int maxConcurrent;
     private final long maxWaitMs;
     private final int maxQueue;
-    private final String retryAfter;
+    private final int retryAfterSeconds;
+    private final int retryAfterJitterSeconds;
+    private final IntUnaryOperator randomBelow;
     private final Semaphore slots;
     private final AtomicInteger waiting = new AtomicInteger();
     private final Counter rejectedQueueFull;
@@ -95,6 +101,13 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
         this(enabled, maxConcurrent, maxWaitMs, maxQueue, retryAfterSeconds, false, 1, 0, registry);
     }
 
+    /** Retry-After를 흩지 않고(폭 0) 고정 값으로. */
+    public ApiAdmissionFilter(boolean enabled, int maxConcurrent, long maxWaitMs, int maxQueue, int retryAfterSeconds,
+                              boolean gapLaneEnabled, int gapLaneMaxConcurrent, long gapLaneWaitMs, MeterRegistry registry) {
+        this(enabled, maxConcurrent, maxWaitMs, maxQueue, retryAfterSeconds, 0, gapLaneEnabled, gapLaneMaxConcurrent,
+                gapLaneWaitMs, registry);
+    }
+
     @Autowired
     public ApiAdmissionFilter(
             @Value("${app.admission.enabled:true}") boolean enabled,
@@ -102,11 +115,20 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
             @Value("${app.admission.max-wait-ms:10000}") long maxWaitMs,
             @Value("${app.admission.max-queue:100}") int maxQueue,
             @Value("${app.admission.retry-after-seconds:5}") int retryAfterSeconds,
+            @Value("${app.admission.retry-after-jitter-seconds:5}") int retryAfterJitterSeconds,
             @Value("${app.gap-recommendations.lane.enabled:true}") boolean gapLaneEnabled,
             @Value("${app.gap-recommendations.lane.max-concurrent:3}") int gapLaneMaxConcurrent,
             @Value("${app.gap-recommendations.lane.wait-ms:1000}") long gapLaneWaitMs,
             MeterRegistry registry
     ) {
+        this(enabled, maxConcurrent, maxWaitMs, maxQueue, retryAfterSeconds, retryAfterJitterSeconds, gapLaneEnabled,
+                gapLaneMaxConcurrent, gapLaneWaitMs, registry, bound -> ThreadLocalRandom.current().nextInt(bound));
+    }
+
+    /** randomBelow: 1 이상인 bound를 받아 0 이상 bound 미만 정수를 준다. 테스트는 정해진 값을 넣는다. */
+    ApiAdmissionFilter(boolean enabled, int maxConcurrent, long maxWaitMs, int maxQueue, int retryAfterSeconds,
+                       int retryAfterJitterSeconds, boolean gapLaneEnabled, int gapLaneMaxConcurrent, long gapLaneWaitMs,
+                       MeterRegistry registry, IntUnaryOperator randomBelow) {
         this.enabled = enabled;
         this.maxConcurrent = Math.max(1, maxConcurrent);
         // 빈 시간 추천 칸(T92, ADR 0075). 공용 자리 안에서 나눈 몫이라 공용 자리보다 하나 적게까지만 둔다(다른 요청 몫을 남김).
@@ -117,7 +139,9 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
                 : null;
         this.maxWaitMs = Math.max(0, maxWaitMs);
         this.maxQueue = Math.max(0, maxQueue);
-        this.retryAfter = String.valueOf(Math.max(1, retryAfterSeconds));
+        this.retryAfterSeconds = Math.max(1, retryAfterSeconds);
+        this.retryAfterJitterSeconds = Math.max(0, retryAfterJitterSeconds);
+        this.randomBelow = randomBelow;
         // 공정: 먼저 기다린 요청이 먼저 자리를 받는다(새로 온 요청이 끼어들지 않음).
         this.slots = new Semaphore(this.maxConcurrent, true);
         // 꺼져 있어도 max 등은 나오므로, 대시보드가 켜짐 여부를 따로 보게 한다(검수 L5).
@@ -231,8 +255,16 @@ public class ApiAdmissionFilter extends OncePerRequestFilter {
         return false;
     }
 
+    /** 이번 거절의 Retry-After 초: retry-after-seconds 이상 retry-after-seconds + 폭 이하 정수. 앱은 정수 초만 읽는다. */
+    int nextRetryAfterSeconds() {
+        if (retryAfterJitterSeconds == 0) {
+            return retryAfterSeconds;
+        }
+        return retryAfterSeconds + randomBelow.applyAsInt(retryAfterJitterSeconds + 1);
+    }
+
     private void reject(HttpServletResponse response) throws IOException {
-        response.setHeader("Retry-After", retryAfter);
+        response.setHeader("Retry-After", String.valueOf(nextRetryAfterSeconds()));
         ApiErrors.write(response, 503, Map.of("code", CODE, "message", MESSAGE));
     }
 }
