@@ -170,4 +170,9 @@ class HeavyPhotoLimitControllerTest {
         ImageIO.write(new BufferedImage(400, 300, BufferedImage.TYPE_INT_RGB), "jpg", out);
         return out.toByteArray();
     }
+
+    @Test
+    void 임시_실패_시험_CI가_실패로_표시하는지_확인() {
+        assertThat(1).isEqualTo(2);
+    }
 }
