@@ -7,7 +7,10 @@
   python extract_apis.py --json apis.json      → JSON으로
   python extract_apis.py --check catalog.json  → 시험 짝 표(catalog.json)와 비교. 짝이 없거나(빠짐) 코드에 없는 짝(낡음)이 있으면 1로 끝남
 
-한계: 한 줄짜리 어노테이션과 "경로" 문자열 상수만 읽는다(상수 이름으로 준 경로는 읽지 못하고 'UNRESOLVED'로 남겨 비교에서 실패한다).
+여러 줄에 걸친 어노테이션은 괄호가 닫힐 때까지 이어 읽고, 완전한 이름(@org.springframework...GetMapping)도 읽는다.
+같은 키를 서로 다른 메서드가 만들면(겹침) --check가 1로 끝난다. 괄호를 닫지 못한 어노테이션도 1로 끝난다.
+한계: "경로" 문자열 상수만 읽는다(상수 이름으로 준 경로는 읽지 못하고 'UNRESOLVED'로 남겨 비교에서 실패한다).
+시험: python -m unittest test_extract_apis (이 폴더에서)
 """
 import argparse
 import json
@@ -17,7 +20,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
 SRC = REPO / "src" / "main" / "java"
-MAP_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|Request)Mapping\b(\((?P<args>[^)]*)\))?")
+MAP_RE = re.compile(r"@(?:[\w.]+\.)?(Get|Post|Put|Patch|Delete|Request)Mapping\b(\((?P<args>[^)]*)\))?")
+MAP_START_RE = re.compile(r"@(?:[\w.]+\.)?(Get|Post|Put|Patch|Delete|Request)Mapping\s*\(")
+PROBLEMS = []  # 괄호를 닫지 못한 어노테이션 등, --check를 실패시킬 것
 CLASS_RE = re.compile(r"\b(class|record)\s+(?P<name>\w+)")
 METHOD_RE = re.compile(r"\b(public|protected|private)?\s*[\w<>\[\]?, ]+\s+(?P<name>\w+)\s*\(")
 
@@ -45,11 +50,46 @@ def paths_of(args):
     return s or (["UNRESOLVED"] if args.strip() else [""])
 
 
+def open_parens(s):
+    """문자열 밖의 ( 수 - ) 수."""
+    depth = 0
+    in_str = False
+    prev = ""
+    for ch in s:
+        if ch == '"' and prev != "\\":
+            in_str = not in_str
+        elif not in_str:
+            depth += (ch == "(") - (ch == ")")
+        prev = ch
+    return depth
+
+
+def join_annotations(lines, where):
+    """매핑 어노테이션이 여러 줄이면 괄호가 닫힐 때까지 한 줄로 잇는다. 빈 줄로 채워 줄 번호를 지킨다."""
+    out = list(lines)
+    i = 0
+    while i < len(out):
+        m = MAP_START_RE.search(out[i])
+        if m:
+            tail = out[i][m.start():]
+            j = i
+            while open_parens(tail) > 0 and j + 1 < len(out):
+                j += 1
+                tail += " " + out[j].strip()
+                out[j] = ""
+            if open_parens(tail) > 0:
+                PROBLEMS.append(f"괄호를 닫지 못한 매핑: {where}:{i + 1}")
+            out[i] = out[i][:m.start()] + tail
+            i = j
+        i += 1
+    return out
+
+
 def parse(path):
     text = path.read_text(encoding="utf-8")
-    if not re.search(r"@(Rest)?Controller\b", text):
+    if not re.search(r"@(?:[\w.]+\.)?(Rest)?Controller\b", text):
         return []
-    lines = text.splitlines()
+    lines = join_annotations(text.splitlines(), path.name)
     base = [""]
     out = []
     pending = None
@@ -84,9 +124,16 @@ def parse(path):
                         out.append({"method": pending["verb"], "path": full,
                                     "params": pending["params"], "produces": pending["produces"],
                                     "controller": path.stem, "handler": mm.group("name"),
-                                    "file": str(path.relative_to(REPO)).replace("\\", "/") + ":" + str(pending["line"])})
+                                    "file": rel(path) + ":" + str(pending["line"])})
                 pending = None
     return out
+
+
+def rel(path):
+    try:
+        return str(path.relative_to(REPO)).replace("\\", "/")
+    except ValueError:
+        return path.name
 
 
 def key(api):
@@ -98,14 +145,17 @@ def key(api):
     return k
 
 
-def collect():
+def collect(src=SRC):
     apis = []
-    for f in sorted(SRC.rglob("*.java")):
+    for f in sorted(Path(src).rglob("*.java")):
         apis.extend(parse(f))
     seen = {}
     for a in apis:
         a["key"] = key(a)
-        seen.setdefault(a["key"], a)
+        if a["key"] in seen:
+            PROBLEMS.append(f"겹침(같은 키를 두 메서드가 만듦): {a['key']} {seen[a['key']]['file']} / {a['file']}")
+            continue
+        seen[a["key"]] = a
     return sorted(seen.values(), key=lambda a: (a["path"], a["method"], a["key"]))
 
 
@@ -113,8 +163,9 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--json", default="")
     p.add_argument("--check", default="")
+    p.add_argument("--src", default=str(SRC), help="읽을 자바 소스 폴더(시험용)")
     a = p.parse_args()
-    apis = collect()
+    apis = collect(a.src)
     if a.json:
         Path(a.json).write_text(json.dumps(apis, ensure_ascii=False, indent=1), encoding="utf-8")
     if a.check:
@@ -133,7 +184,9 @@ def main():
             print(f"낡음(짝 표에 있고 코드에 없음): {k}")
         for k in bad:
             print(f"시험도 뺀 까닭도 없음: {k}")
-        sys.exit(1 if missing or stale or bad else 0)
+        for pr in PROBLEMS:
+            print(pr)
+        sys.exit(1 if missing or stale or bad or PROBLEMS else 0)
     if not a.json:
         print("| # | API | 컨트롤러 | 위치 |")
         print("|---|---|---|---|")
