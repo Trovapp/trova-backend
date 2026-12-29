@@ -56,6 +56,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** 무거운 경로(장소 사진 새 검색)의 동시 처리 상한(#593, ADR 0066) — HTTP 응답 모양과 가벼운 경로에 대한 영향. */
 @SpringBootTest(properties = {
         "app.heavy-limits.photo.max-concurrent=1",
+        // 남은 메모리를 보고 주는 추가 자리를 끈다. 켜 두면 cgroup을 읽을 수 있는 리눅스 실행기에서 자리가 더 나와 거절이 안 된다.
+        "app.heavy-limits.photo.memory-aware.enabled=false",
         "app.heavy-limits.photo.wait-ms=10",
         "app.heavy-limits.retry-after-seconds=7",
         // 뒤에서 찾기 작업자가 테스트 트랜잭션 밖에서 돌지 않게 끈다(대기열 동작은 PlacePhotoServiceTest가 본다).

@@ -5,7 +5,6 @@ import com.trova.backend.service.TripMembershipService;
 import com.trova.backend.service.DailyQuotaService;
 import com.trova.backend.entity.Itinerary;
 import com.trova.backend.entity.Place;
-import com.trova.backend.entity.SavedPlace;
 import com.trova.backend.entity.TransportMode;
 import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripPlace;
@@ -19,7 +18,6 @@ import com.trova.backend.recommendation.GapRecommendationService;
 import com.trova.backend.recommendation.PlaceReviewService;
 import com.trova.backend.repository.ItineraryRepository;
 import com.trova.backend.repository.ProcessingJobRepository;
-import com.trova.backend.repository.SavedPlaceRepository;
 import com.trova.backend.repository.TripDetailHeader;
 import com.trova.backend.repository.TripDetailRow;
 import com.trova.backend.repository.TripPlaceRepository;
@@ -63,7 +61,6 @@ public class TripController {
     private final CurrentUserService currentUserService;
     private final DailyQuotaService dailyQuotaService;
     private final ProcessingJobRepository processingJobRepository;
-    private final SavedPlaceRepository savedPlaceRepository;
     private final TripService tripService;
     private final ItineraryRepository itineraryRepository;
     private final TripRepository tripRepository;
@@ -76,7 +73,6 @@ public class TripController {
     public TripController(
             CurrentUserService currentUserService,
             ProcessingJobRepository processingJobRepository,
-            SavedPlaceRepository savedPlaceRepository,
             TripService tripService,
             ItineraryRepository itineraryRepository,
             TripRepository tripRepository,
@@ -92,7 +88,6 @@ public class TripController {
         this.currentUserService = currentUserService;
         this.dailyQuotaService = dailyQuotaService;
         this.processingJobRepository = processingJobRepository;
-        this.savedPlaceRepository = savedPlaceRepository;
         this.tripService = tripService;
         this.itineraryRepository = itineraryRepository;
         this.tripRepository = tripRepository;
@@ -564,11 +559,9 @@ public class TripController {
         return processingJobRepository.findById(jobId)
                 .filter(job -> job.getUser().getId().equals(user.getId()))
                 .map(job -> {
-                    List<SavedPlace> places = savedPlaceRepository.findByProcessingJob(job);
                     // 같은 영상을 다시 추출한 작업이어도 이미 만든 여행이 있으면 새로 만들지 않는다(#19).
-                    Trip trip = tripService.findExistingTripForVideo(user, job)
-                            .orElseGet(() -> tripService.confirmVideoPlacesIntoTrip(
-                                    user, request.title(), places, request.startDate()));
+                    // 확인과 만들기를 잠금 하나 안에서 해 두 번 눌러도 여행이 하나다(T111).
+                    Trip trip = tripService.confirmVideoTrip(user, job, request.title(), request.startDate());
                     return ResponseEntity.ok(TripResponse.from(trip));
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());

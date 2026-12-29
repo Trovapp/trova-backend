@@ -15,14 +15,21 @@ import org.springframework.stereotype.Component;
 public class ReplanJobListener {
 
     private final TripReplanJobService tripReplanJobService;
+    private final QueuedJobs queuedJobs;
 
-    public ReplanJobListener(TripReplanJobService tripReplanJobService) {
+    public ReplanJobListener(TripReplanJobService tripReplanJobService, QueuedJobs queuedJobs) {
         this.tripReplanJobService = tripReplanJobService;
+        this.queuedJobs = queuedJobs;
     }
 
     @KafkaListener(topics = KafkaReplanJobQueue.TOPIC, groupId = "trova-replan-jobs",
             concurrency = "${app.queue.kafka.replan-concurrency:1}")
     public void onMessage(String jobId) {
-        tripReplanJobService.processNow(Long.valueOf(jobId));
+        Long id = Long.valueOf(jobId);
+        try {
+            tripReplanJobService.processNow(id);
+        } finally {
+            queuedJobs.remove(QueuedJobs.Kind.REPLAN, id);
+        }
     }
 }

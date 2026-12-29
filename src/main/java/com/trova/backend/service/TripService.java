@@ -31,6 +31,7 @@ import com.trova.backend.repository.TripReplanJobRepository;
 import com.trova.backend.repository.TripRepository;
 import com.trova.backend.repository.TripShareLinkRepository;
 import com.trova.backend.repository.UserPreferenceSignalRepository;
+import com.trova.backend.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -83,6 +84,7 @@ public class TripService {
     private final TripReplanJobRepository tripReplanJobRepository;
     private final ProcessingJobRepository processingJobRepository;
     private final SavedPlaceRepository savedPlaceRepository;
+    private final UserRepository userRepository;
 
     public TripService(
             TripChanges changes, TripRepository tripRepository,
@@ -96,8 +98,10 @@ public class TripService {
             TripReplanJobRepository tripReplanJobRepository,
             ProcessingJobRepository processingJobRepository,
             SavedPlaceRepository savedPlaceRepository,
-            TripShareLinkRepository tripShareLinkRepository
+            TripShareLinkRepository tripShareLinkRepository,
+            UserRepository userRepository
     ) {
+        this.userRepository = userRepository;
         this.changes = changes;
         this.tripRepository = tripRepository;
         this.tripShareLinkRepository = tripShareLinkRepository;
@@ -144,7 +148,7 @@ public class TripService {
                     changes.checkVersion(trip, trip.getVersion());
                     List<Itinerary> itineraries = itineraryRepository.findByTripOrderByDay(trip);
                     for (Itinerary itinerary : itineraries) {
-                        notificationRepository.findByItinerary(itinerary).ifPresent(notificationRepository::delete);
+                        notificationRepository.deleteAll(notificationRepository.findByItinerary(itinerary));
                         tripPlaceRepository.deleteAll(tripPlaceRepository.findByItineraryOrderByVisitOrder(itinerary));
                     }
                     itineraryRepository.deleteAll(itineraries);
@@ -192,7 +196,12 @@ public class TripService {
                 .toList();
     }
 
-    /** 사용자가 직접 새 Trip을 만든다 — 기간(startDate~endDate) 기준으로 일차를 자동 생성한다. */
+    /**
+     * 사용자가 직접 새 Trip을 만든다. 기간(startDate~endDate) 기준으로 일차를 자동 생성한다.
+     * 여행과 일차(최대 30개)를 한 트랜잭션으로 저장한다(T111). 저장마다 따로 커밋하면 중간 오류에 일차가 빠진 여행이 남았다.
+     * 외부 호출이 없어 트랜잭션이 길어지지 않는다.
+     */
+    @Transactional
     public Trip createTrip(User user, String title, LocalDate startDate, LocalDate endDate) {
         Trip trip = tripRepository.save(new Trip(user, title, startDate, endDate));
         long totalDays = ChronoUnit.DAYS.between(startDate, endDate) + 1;
@@ -226,10 +235,12 @@ public class TripService {
      * 여행 날짜를 정하거나 바꾼다(#181). 시작일만 받고 종료일은 지금 일차 수로 계산해 일차마다 날짜를 채운다 —
      * 자동 초안으로 만든 여행은 날짜가 없어 날씨 확인·비 알림·다가오는/지난 여행 구분이 안 됐다.
      * 예전 날짜 기준으로 만든 비 알림은 틀린 안내가 되므로 지운다(새 날짜로 다음 날씨 검사에서 다시 만든다).
+     * 여행 행을 먼저 잠근다(T111 검수). 비 알림 저장도 같은 행을 잠근 뒤 일차 날짜를 다시 보므로, 알림을 읽고 지우는 사이에
+     * 옛 날짜 알림이 끼어들지 못하고 날짜를 바꾼 뒤에는 옛 날짜 알림이 저장되지 않는다.
      */
     @Transactional
     public Optional<Trip> setDates(User user, Long tripId, LocalDate startDate) {
-        return tripRepository.findById(tripId)
+        return tripRepository.lockById(tripId)
                 .filter(trip -> requireTripEdit(trip, user))
                 .map(trip -> {
                     List<Itinerary> days = itineraryRepository.findByTripOrderByDay(trip);
@@ -941,10 +952,26 @@ public class TripService {
     }
 
     /**
+     * 영상 확정(confirm-trip). 같은 영상으로 이미 만든 여행이 있으면 그것을, 없으면 새로 만든다(#19).
+     * 확인과 만들기 사이가 비어 있어 두 번 누르면 여행이 둘 생겼다(T111). 사용자 행을 잠근 뒤 확인하므로 같은 사용자의 확정은
+     * 차례로 돌고, 뒤에 온 요청은 앞 요청이 커밋한 여행을 찾는다. 다시 분석한 다른 작업도 같은 영상이면 잡아야 해서
+     * 작업 행이 아니라 사용자 행을 잠근다. 외부 호출이 없어 잠금은 저장하는 동안만 쥔다.
+     */
+    @Transactional
+    public Trip confirmVideoTrip(User user, ProcessingJob job, String title, LocalDate startDate) {
+        userRepository.lockById(user.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        return findExistingTripForVideo(user, job)
+                .orElseGet(() -> confirmVideoPlacesIntoTrip(
+                        user, title, savedPlaceRepository.findByProcessingJob(job), startDate));
+    }
+
+    /**
      * startDate가 있으면 각 Itinerary에 실제 날짜(startDate + (day-1))를 계산해서
      * 넣는다 — 날씨 자동복구가 이 날짜를 기준으로 예보를 조회한다. startDate가 없으면
      * (날짜 모르는 여행) 지금까지처럼 date는 null로 남는다.
+     * 여행·일차·장소를 한 트랜잭션으로 저장한다(T111). 중간 오류에 일부만 남은 여행이 생기지 않게.
      */
+    @Transactional
     public Trip confirmVideoPlacesIntoTrip(User user, String title, List<SavedPlace> places, LocalDate startDate) {
         Map<Integer, List<SavedPlace>> byDay = places.stream()
                 .filter(place -> place.getDayNumber() != null)

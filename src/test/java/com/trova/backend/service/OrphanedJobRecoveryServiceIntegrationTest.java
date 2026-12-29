@@ -8,6 +8,7 @@ import com.trova.backend.entity.TripDraft;
 import com.trova.backend.entity.TripDraftStatus;
 import com.trova.backend.entity.TripReplanJob;
 import com.trova.backend.entity.User;
+import com.trova.backend.queue.QueuedJobs;
 import com.trova.backend.repository.ProcessingJobRepository;
 import com.trova.backend.repository.TripDraftRepository;
 import com.trova.backend.repository.TripReplanJobRepository;
@@ -41,6 +42,7 @@ class OrphanedJobRecoveryServiceIntegrationTest {
     @Autowired private TripRepository tripRepository;
     @Autowired private TripReplanJobRepository tripReplanJobRepository;
     @Autowired private TripDraftRepository tripDraftRepository;
+    @Autowired private QueuedJobs queuedJobs;
 
     @AfterEach
     void tearDown() {
@@ -123,5 +125,38 @@ class OrphanedJobRecoveryServiceIntegrationTest {
         assertThat(failed.getErrorMessage()).isEqualTo(OrphanedJobRecoveryService.STALE_MESSAGE);
         assertThat(tripDraftRepository.findById(waiting.getId()).orElseThrow().getStatus()).isEqualTo(TripDraftStatus.NEEDS_INPUT);
         assertThat(tripDraftRepository.findById(recent.getId()).orElseThrow().getStatus()).isEqualTo(TripDraftStatus.PENDING);
+    }
+
+    @Test
+    void 이_서버_대기열에서_차례를_기다리는_PENDING은_15분이_지나도_실패로_바꾸지_않는다() {
+        User user = user();
+        ProcessingJob waitingJob = processingJob(user, JobStatus.PENDING, 20);
+        ProcessingJob lostJob = processingJob(user, JobStatus.PENDING, 20);
+        TripDraft waitingDraft = new TripDraft(user, List.of(1L), "1박 2일");
+        ReflectionTestUtils.setField(waitingDraft, "updatedAt", LocalDateTime.now().minusMinutes(20));
+        waitingDraft = tripDraftRepository.save(waitingDraft);
+        TripDraft lostDraft = new TripDraft(user, List.of(1L), "1박 2일");
+        ReflectionTestUtils.setField(lostDraft, "updatedAt", LocalDateTime.now().minusMinutes(20));
+        lostDraft = tripDraftRepository.save(lostDraft);
+        Trip trip = tripRepository.save(new Trip(user, "여행", LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 1)));
+        TripReplanJob waitingReplan = new TripReplanJob(user, trip, false);
+        ReflectionTestUtils.setField(waitingReplan, "updatedAt", LocalDateTime.now().minusMinutes(20));
+        waitingReplan = tripReplanJobRepository.save(waitingReplan);
+        queuedJobs.add(QueuedJobs.Kind.SHARE, waitingJob.getId());
+        queuedJobs.add(QueuedJobs.Kind.DRAFT, waitingDraft.getId());
+        queuedJobs.add(QueuedJobs.Kind.REPLAN, waitingReplan.getId());
+        try {
+            recoveryService.failStaleJobs();
+        } finally {
+            queuedJobs.remove(QueuedJobs.Kind.SHARE, waitingJob.getId());
+            queuedJobs.remove(QueuedJobs.Kind.DRAFT, waitingDraft.getId());
+            queuedJobs.remove(QueuedJobs.Kind.REPLAN, waitingReplan.getId());
+        }
+
+        assertThat(processingJobRepository.findById(waitingJob.getId()).orElseThrow().getStatus()).isEqualTo(JobStatus.PENDING);
+        assertThat(processingJobRepository.findById(lostJob.getId()).orElseThrow().getStatus()).isEqualTo(JobStatus.FAILED);
+        assertThat(tripDraftRepository.findById(waitingDraft.getId()).orElseThrow().getStatus()).isEqualTo(TripDraftStatus.PENDING);
+        assertThat(tripDraftRepository.findById(lostDraft.getId()).orElseThrow().getStatus()).isEqualTo(TripDraftStatus.FAILED);
+        assertThat(tripReplanJobRepository.findById(waitingReplan.getId()).orElseThrow().getStatus()).isEqualTo(JobStatus.PENDING);
     }
 }
