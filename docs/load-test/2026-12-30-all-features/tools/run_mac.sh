@@ -189,8 +189,9 @@ case "$BUNDLE" in
     run_k6 s1-admin_once "--mode solo --feature admin_once --rate 1 --duration-s 1" -e MODE=solo -e FEATURE=admin_once -e RATE=1 -e DURATION_S=1
     sleep "$COOLDOWN"
     say "s1-withdraw: 탈퇴 10명(사용자 701~710, 한 번만)"
-    run_k6 s1-withdraw "--mode solo --feature withdraw --rate 0.25 --duration-s 40" \
-      -e MODE=solo -e FEATURE=withdraw -e RATE=0.25 -e DURATION_S=40
+    # k6 rate는 정수만 받는다. 2026-12-30 밤 측정은 0.25라 이 경우가 시작되지 않았다.
+    run_k6 s1-withdraw "--mode solo --feature withdraw --rate 1 --duration-s 10" \
+      -e MODE=solo -e FEATURE=withdraw -e RATE=1 -e DURATION_S=10
     ;;
   solo-a|solo-b)
     list="$SOLO_A"; [ "$BUNDLE" = solo-b ] && list="$SOLO_B"

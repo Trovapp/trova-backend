@@ -551,7 +551,8 @@ export function analysis() {
   const v = exec.vu.idInTest;
   const u = 1 + ((v * 37) % READ_USERS);
   const t0 = Date.now();
-  const id = `t7a${RUN_ID.slice(-5)}${String(v).padStart(3, '0')}`.slice(0, 11);
+  // 경우(N)마다 다른 영상이어야 앞 경우의 결과를 다시 쓰지 않는다(ADR 0067 재사용). 2026-12-30 밤 측정은 이 줄 전이라 analysis-2~8이 앞 영상을 다시 썼다.
+  const id = `t7a${String(N).padStart(2, '0')}${RUN_ID.slice(-3)}${String(v).padStart(3, '0')}`.slice(0, 11);
   const r = call('POST /api/shares', 'POST', '/api/shares', {u, f: 'analysis', keepBody: true, body: {url: `https://www.youtube.com/shorts/${id}`}});
   const j = json(r);
   if (!j || !j.jobId) return;
