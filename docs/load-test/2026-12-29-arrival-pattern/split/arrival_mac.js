@@ -44,6 +44,9 @@ const sent = new Counter('n_sent');
 // 마지막 값은 R 아래(회복 보기). 앱 health가 3번 잇달아 실패하면 시험을 멈춘다(그 단계를 한계로 적는다).
 const STRESS_RATES = (__ENV.STRESS_RATES || '').split(',').filter((x) => x).map(Number);
 const HOLD_S = Number(__ENV.HOLD_S || 60);
+// 몰림 전 데우기(#702): WARM_URL이 있으면 몰림 전 PRE_S - 1초 동안 초당 WARM_RATE건을 그 주소로 보낸다(새 연결, 결과는 남기지 않음).
+const WARM_URL = __ENV.WARM_URL || '';
+const WARM_RATE = Number(__ENV.WARM_RATE || 300);
 // 스파이크: 몰림 모양(shape)에 평소 부하(BASE_RATE, 초당)를 깐다. 0이면 몰림만.
 const BASE_RATE = Number(__ENV.BASE_RATE || 0);
 
@@ -75,6 +78,12 @@ if (MODE === 'rate') {
   if (PROBE_S > 0) { // #702 한 대 시험은 탐침 없이(PROBE_S=0) 몰림만 본다
     scenarios.probe = {executor: 'constant-arrival-rate', exec: 'probe', rate: 1, timeUnit: '1s', duration: `${PROBE_S}s`,
       preAllocatedVUs: 40, maxVUs: 40, startTime: '500ms', gracefulStop: '35s'};
+  }
+  if (WARM_URL) {
+    // #702 한 대 구성: 몰림 시작 약 16ms 뒤 k6가 10~35ms 한 번 멈췄다. 몰림 전에 다른 주소(앱이 아님)로 요청을 보내
+    // Go 힙·고루틴 스택·연결 버퍼를 미리 키워 둔다. 몰림 1초 전에 끝난다. 앱 카운터에는 들어가지 않는다.
+    scenarios.warm = {executor: 'constant-arrival-rate', exec: 'warm', rate: WARM_RATE, timeUnit: '1s',
+      duration: `${Math.max(1, PRE_S - 1)}s`, preAllocatedVUs: N + 20, maxVUs: N + 20, startTime: '0s', gracefulStop: '0s'};
   }
   if (BASE_RATE > 0) {
     scenarios.base = {executor: 'constant-arrival-rate', exec: 'base', rate: BASE_RATE, timeUnit: '1s', duration: `${PROBE_S}s`,
@@ -128,6 +137,10 @@ export function base() {
   const u = (i % (USERS - 1)) + 1;
   const r = http.get(`${BASE}${PATH}?t=${LABEL}-base&i=${i}&a=1`, params(u));
   baseReq.add(r.timings.duration, {sent: String(t - burstStart), st: String(r.status), ...timingTags(r, t)});
+}
+
+export function warm() {
+  http.get(WARM_URL, {timeout: '2s', responseType: 'none', tags: {name: 'warm'}});
 }
 
 export function main() {

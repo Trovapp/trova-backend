@@ -145,9 +145,11 @@ def app_env(evidence):
                 GOOGLE_CAP="0"), out
 
 
-def recreate_app(accept_count, evidence):
+def recreate_app(accept_count, evidence, app_cpuset=""):
     env, _ = app_env(evidence)
     env["ACCEPT_COUNT"] = str(accept_count)
+    if app_cpuset:
+        env["APP_CPUSET"] = app_cpuset
     evidence.mkdir(parents=True, exist_ok=True)
     cmd = srv.compose_cmd("a", "fake")
     i = cmd.index("-p")
@@ -188,12 +190,17 @@ def client_down(_a=None):
 
 # ---------- 경우 하나 ----------
 
+K6_DOCKER_ENV = []  # block --k6-env·--k6-cpuset으로 채운다. k6 프로세스 설정이고 판정 기준과는 상관없다
+K6_SCRIPT_ENV = []  # block --warm으로 채운다(몰림 전 데우기, 앱이 아닌 toxiproxy API로)
+WARM_URL = "http://toxiproxy:8474/version"
+
+
 def k6_case(out, tokens_dir, label, spec, pre_s):
     env = ["-e", "BASE=http://app:8080", "-e", "TOKENS=/tokens/tokens.json", "-e", f"USERS={USERS}", "-e", f"LABEL={label}",
            "-e", f"VUS={spec.get('vus', 0)}"]
     if spec["mode"] == "shape":
         env += ["-e", "MODE=shape", "-e", f"N={spec['n']}", "-e", f"WINDOW_MS={spec['window_ms']}", "-e", f"PRE_S={pre_s}",
-                "-e", "PROBE_S=0", "-e", "RETRY=none", "-e", "BASE_RATE=0"]
+                "-e", "PROBE_S=0", "-e", "RETRY=none", "-e", "BASE_RATE=0", *K6_SCRIPT_ENV]
         an = ["--mode", "shape", "--n", str(spec["n"]), "--window-ms", str(spec["window_ms"]), "--name", label,
               "--scenario", spec["scenario"], "--retry", "none", "--plan-rate", "160"]
     elif spec["mode"] == "rate":
@@ -203,7 +210,7 @@ def k6_case(out, tokens_dir, label, spec, pre_s):
     else:
         env += ["-e", "MODE=stress", "-e", f"STRESS_RATES={spec['rates']}", "-e", f"HOLD_S={spec['hold_s']}"]
         an = ["--mode", "stress", "--n", "0", "--stress-rates", spec["rates"], "--hold-s", str(spec["hold_s"]), "--baseline-p95", "0"]
-    cmd = ["docker", "run", "--rm", "--name", "trova-702-k6", "--network", f"container:{CLIENT}",
+    cmd = ["docker", "run", "--rm", "--name", "trova-702-k6", "--network", f"container:{CLIENT}", *K6_DOCKER_ENV,
            "-v", f"{HERE}:/scripts:ro", "-v", f"{tokens_dir}:/tokens:ro", "-v", f"{out}:/out",
            K6_IMAGE, "run", "--quiet", "--out", f"json=/out/points-{label}.json", *env, "/scripts/arrival_mac.js"]
     t0 = time.time()
@@ -227,14 +234,22 @@ def cmd_block(a):
     tokens_dir.mkdir(parents=True, exist_ok=True)
     if not (tokens_dir / "tokens.json").exists() or time.time() - (tokens_dir / "tokens.json").stat().st_mtime > 6 * 3600:
         run([sys.executable, str(srv.T89 / "make_tokens.py"), "--users", str(USERS), "--out", str(tokens_dir / "tokens.json")])
+    for kv in a.k6_env or []:
+        K6_DOCKER_ENV.extend(["-e", kv])
+    if a.k6_cpuset:
+        K6_DOCKER_ENV.extend(["--cpuset-cpus", a.k6_cpuset])
+    if a.warm:
+        K6_SCRIPT_ENV.extend(["-e", f"WARM_URL={WARM_URL}", "-e", "WARM_RATE=300"])
     stop = threading.Event()
     own = {os.getpid()}
     threading.Thread(target=proc_watch, args=(out / "win-procs.log", stop, own), daemon=True).start()
     try:
         evidence = out / "server" / f"evidence-{a.block}"
-        info = recreate_app(a.accept_count, evidence)
+        info = recreate_app(a.accept_count, evidence, a.app_cpuset)
+        info["app_cpuset"] = run(["docker", "inspect", "-f", "{{.HostConfig.CpusetCpus}} {{.HostConfig.NanoCpus}}", APP_CONTAINER],
+                                 check=False).stdout.strip()
         info.update({"block": a.block, "accept_count": a.accept_count, "at": datetime.now().isoformat(timespec="seconds"),
-                     "evidence": evidence.name, "host": hs, "run_local_pid": os.getpid()})
+                     "evidence": evidence.name, "host": hs, "run_local_pid": os.getpid(), "k6_env": a.k6_env or [], "k6_cpuset": a.k6_cpuset, "warm": a.warm})
         with open(out / "blocks.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(info, ensure_ascii=False) + "\n")
         say(f"앱 설정: accept-count 환경 변수 {info['accept_count_env'] or '(없음)'}, somaxconn {info['somaxconn']}, "
@@ -277,6 +292,10 @@ def main():
     b.add_argument("--cooldown", type=int, default=20)
     b.add_argument("--pre-s", type=int, default=3)
     b.add_argument("--no-warm", action="store_true")
+    b.add_argument("--k6-env", action="append", help="k6 컨테이너 환경 변수(예: GOGC=off). blocks.jsonl에 남는다")
+    b.add_argument("--k6-cpuset", default="", help="k6 컨테이너를 묶을 가상 머신 CPU(예: 8-15)")
+    b.add_argument("--app-cpuset", default="2-3", help="앱 컨테이너를 묶을 가상 머신 CPU(compose.accept-count.yml, 두 구성에 같게)")
+    b.add_argument("--warm", action="store_true", help="몰림 전 k6 데우기(toxiproxy API로 초당 300건)")
     sub.add_parser("client-down")
     a = p.parse_args()
     {"block": cmd_block, "client-down": client_down}[a.cmd](a)
