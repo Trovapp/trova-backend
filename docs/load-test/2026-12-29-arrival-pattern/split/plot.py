@@ -129,11 +129,15 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--mac", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--only", nargs="*", help="이 경우 이름표만 그린다(없으면 100ms·500ms 경우 모두)")
     a = p.parse_args()
     mac, out = Path(a.mac), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     made = [plot_stress(mac, out)]
-    for path in sorted(mac.glob("requests-p*-*.csv.gz")):
+    for path in sorted(mac.glob("requests-*.csv.gz")):
+        label = path.name[len("requests-"):-len(".csv.gz")]
+        if a.only is not None and label not in a.only:
+            continue
         if "-w100" in path.name or "-w500" in path.name:
             made.append(plot_spike(mac, out, path))
     for m in made:
