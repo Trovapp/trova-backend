@@ -170,6 +170,8 @@ Google 검색이 후보를 돌려주는 것이다(`PlaceEmbeddingService.ensureE
 4. **바깥 호출이 0이 아니면 Windows가 바로 내리고 전체를 멈춘다**(`NIGHT-STOPPED.txt`). 맥은 다음 준비 신호를 30분 기다린 뒤 끝난다.
 5. 맥에서 앱 health가 5초 간격 3번 잇달아 실패하면 그 묶음의 k6를 멈추고 다음 묶음으로 간다(`ABORT`). 묶음 사이 Windows 다시 띄우기는 약 2분.
 6. s4 사용자 수는 mix 결과에서 정한다(`analyze_features.py knee`: 3절 기준으로 느려지기 시작한 단계의 바로 앞 단계, 못 찾으면 가장 큰 단계 200명).
+7. 연습 묶음 `check`(`check2` 등 check로 시작하는 이름 모두 같음)는 두 기기 사이 전환을 미리 보는 용도다. home·관리자 읽기를 초당 1회 10초씩, 기본 지연 20회만 돈다.
+   기본 목록에 없고 `--bundles check,check2`로만 부른다. **결과로 쓰지 않는다.**
 기록: Windows `<root>/night.jsonl`, 맥 `<root>/night.txt`. 끝나면 맥 결과 폴더를 Windows로 옮겨 `analyze_features.py report`로 합친다.
 
 **토큰**: T89·T16과 같은 격리 시험 전용 공개 값(`2026-12-split-machine/reproduce/make_tokens.py`, T89 compose의 시험 서버 값과 같음, 운영 값 아님)으로

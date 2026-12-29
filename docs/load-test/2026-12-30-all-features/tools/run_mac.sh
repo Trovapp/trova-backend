@@ -19,6 +19,8 @@
 #   analysis  동시 영상 분석 1·2·3·5·8개                                                               약 12분(최대 25분)
 #   mix       섞은 흐름, 사용자 10→25→50→100→150→200명 각 150초(S2)                                  약 17분
 #   s4        섞은 흐름 --vus명(기본 50) 대조 240초 → 같은 흐름에 분석 5개를 겹쳐 600초(S4)            약 15분
+#   check     연습 전용(결과로 쓰지 않음, 기본 목록에 없음, --bundles로만): home·admin_read 초당 1회 10초씩, 기본 지연 20회   약 1분
+#             check2처럼 check로 시작하는 이름은 모두 같은 연습 묶음(묶음 전환 확인용)
 #   prod      운영 한도 서버(server_all.py up --limits prod)에서 섞은 흐름 50명 300초 + 분석 3개        약 7분
 #
 # 토큰: T89·T16과 같은 격리 시험 전용 공개 값(2026-12-split-machine/reproduce/make_tokens.py, 시험 서버에서만 통함, 운영 값 아님)으로
@@ -93,8 +95,10 @@ RUN_ID="$(date +%s)"
 say "시작: 묶음 ${BUNDLE}, 서버 ${BASE}, 결과 ${OUT}"
 { sysctl -n machdep.cpu.brand_string; sysctl -n hw.ncpu; sysctl -n hw.memsize; sw_vers -productVersion; k6 version; python3 --version; bash --version | head -1; } > "$OUT/mac-info.txt" 2>&1
 
-say "기본 지연: /actuator/health 100회"
-for _ in $(seq 1 100); do
+LAT_N=100
+case "$BUNDLE" in check*) LAT_N=20; COOLDOWN=5 ;; esac
+say "기본 지연: /actuator/health ${LAT_N}회"
+for _ in $(seq 1 "$LAT_N"); do
   curl -s -m 5 -o /dev/null -w '%{time_connect} %{time_total}\n' "$BASE/actuator/health" || echo "fail fail"
   sleep 0.2
 done > "$OUT/latency-raw.txt"
@@ -223,6 +227,11 @@ case "$BUNDLE" in
     sleep 30
     say "s4: 섞은 흐름 ${VUS}명 600초, 120초 뒤 영상 분석 5개 동시 시작"
     run_k6 "s4-analysis-$VUS" "--mode mix" -e MODE=mix -e "STAGES=$VUS:600" -e ANALYSIS_N=5 -e ANALYSIS_AT_S=120
+    ;;
+  check*)
+    say "${BUNDLE}: 연습 묶음(결과로 쓰지 않음)"
+    solo "${BUNDLE}-home" home 1 10
+    solo "${BUNDLE}-admin_read" admin_read 1 10
     ;;
   prod)
     say "prod: 운영 한도 서버. 섞은 흐름 50명 300초, 60초 뒤 분석 3개"
