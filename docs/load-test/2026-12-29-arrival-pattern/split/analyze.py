@@ -90,6 +90,7 @@ def read_points(path):
             row = {"sent": int(float(t.get("sent", 0))), "st": int(t.get("st", 0)), "dur": int(float(t.get("dur", data.get("value", 0)))),
                    "conn": opt_float(t.get("conn")), "blk": opt_float(t.get("blk")), "ts": opt_int(t.get("ts"))}
             if m == "req":
+                row["ra"] = opt_int(t.get("ra"))  # #703: 받은 Retry-After 정수 초(없으면 None)
                 row["att"] = int(t.get("att", 1))
                 row["i"] = int(t.get("i", -1))
                 row["lag"] = float(t["lag"]) if t.get("lag") not in (None, "") else None
@@ -110,16 +111,18 @@ def write_csv(path, reqs, probes, bases):
     with gzip.open(path, "wt", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         # connect_ms·blocked_ms·sent_epoch_ms는 #702에서 뒤에 더했다(앞 열 순서는 그대로라 예전 원본을 읽는 도구가 깨지지 않는다).
-        w.writerow(["kind", "i", "attempt", "stage", "sent_ms", "lag_ms", "status", "duration_ms", "connect_ms", "blocked_ms", "sent_epoch_ms"])
+        # retry_after_s는 #703에서 뒤에 더했다(받은 Retry-After 정수 초, req만).
+        w.writerow(["kind", "i", "attempt", "stage", "sent_ms", "lag_ms", "status", "duration_ms", "connect_ms", "blocked_ms", "sent_epoch_ms",
+                    "retry_after_s"])
 
         def extra(r):
             return ["" if r.get(k) is None else (round(r[k], 3) if k != "ts" else r[k]) for k in ("conn", "blk", "ts")]
         for r in reqs:
             w.writerow(["req", r["i"], r["att"], r["stg"], r["sent"], "" if r["lag"] is None else round(r["lag"], 2), r["st"], r["dur"]]
-                       + extra(r))
+                       + extra(r) + ["" if r.get("ra") is None else r["ra"]])
         for kind, rows in (("probe", probes), ("base", bases)):
             for r in rows:
-                w.writerow([kind, "", "", "", r["sent"], "", r["st"], r["dur"]] + extra(r))
+                w.writerow([kind, "", "", "", r["sent"], "", r["st"], r["dur"]] + extra(r) + [""])
 
 
 def per_second(rows, origin_ms=0):
@@ -247,6 +250,34 @@ def predict(n, window_ms, mu):
             "peak_queue": int(round(max(0, in_sys - SLOTS))), "drain_s": round(w + in_sys / mu, 1), "max_wait_s": round(QUEUE / float(mu), 1)}
 
 
+def retry_shape(rej, retries):
+    """#703: 첫 503이 받은 Retry-After 분포, 다시 보낸 것의 재거절 비율, 다시 보낸 시각이 1초·100ms 칸에 가장 많이 몰린 수.
+    정수 초 Retry-After면 같은 초 칸에 다시 오는 무리가 생기므로, 한 칸 최대가 동시 8 + 대기 100 = 108을 넘는지 본다."""
+    hist = {}
+    for r in rej:
+        k = "none" if r.get("ra") is None else str(r["ra"])
+        hist[k] = hist.get(k, 0) + 1
+
+    def peak(step):
+        b = {}
+        for r in retries:
+            b[r["sent"] // step] = b.get(r["sent"] // step, 0) + 1
+        return max(b.values()) if b else 0
+
+    def peak_sliding(width):
+        s = sorted(r["sent"] for r in retries)
+        best, j = 0, 0
+        for k in range(len(s)):
+            while s[k] - s[j] >= width:
+                j += 1
+            best = max(best, k - j + 1)
+        return best
+    c503 = sum(1 for r in retries if r["st"] == 503)
+    return {"first_503_retry_after": dict(sorted(hist.items(), key=lambda kv: (kv[0] == "none", int(kv[0]) if kv[0] != "none" else 0))),
+            "retry_rereject_pct": round(100.0 * c503 / len(retries), 1) if retries else None,
+            "retry_peak_1s": peak(1000), "retry_peak_slide_1s": peak_sliding(1000), "retry_peak_slide_100ms": peak_sliding(100)}
+
+
 def cmd_case(a):
     reqs, probes, bases, dropped = read_points(a.points)
     out = Path(a.out_dir)
@@ -270,6 +301,7 @@ def cmd_case(a):
            "client_fast_503": sum(1 for r in rej if r["dur"] < 1000), "client_slow_503": sum(1 for r in rej if r["dur"] >= MAX_WAIT_MS - 500),
            "first_503_sent_ms": min([r["sent"] for r in rej]) if rej else None,
            "retry_sent_span_ms": [min(r["sent"] for r in retries), max(r["sent"] for r in retries)] if retries else None,
+           **retry_shape(rej, retries),
            "generator": (stress_generator_check(firsts, dropped, [int(x) for x in a.stress_rates.split(",")], a.hold_s)
                          if a.mode == "stress" else generator_check(firsts, dropped, a.n))}
     if a.mode == "rate":
@@ -329,6 +361,9 @@ def cmd_case(a):
     else:
         msg += ", 다시 시도 %d(성공 %d·503 %d), 회복(맥) %s초" % (row["retry_sent"], row["retry"]["ok"], row["retry"]["c503"],
                                                           row["recovery_mac"]["recovered_s"])
+        if row["retry_sent"]:
+            msg += ", 재거절 %s%%, 첫 503 Retry-After %s, 다시 보냄 1초 창 최대 %d·100ms 창 최대 %d" % (
+                row["retry_rereject_pct"], row["first_503_retry_after"], row["retry_peak_slide_1s"], row["retry_peak_slide_100ms"])
         if row.get("base"):
             bo = row["base"]["outcome_after"]
             msg += ", 평소 부하(몰림 뒤) 성공 %d·503 %d·응답 없음 %d, 평소 부하 회복 %s초" % (bo["ok"], bo["c503"], bo["timeout"], row["base"]["recovered_s"])
@@ -584,12 +619,20 @@ def cmd_report(a):
             c["label"], b.get("rate", 0), c["n"], c["window_ms"], c["first"]["ok"], c["first"]["c503"],
             ("%d / %d / %d" % (bo["ok"], bo["c503"], bo["timeout"])) if bo else "-", fmt(b.get("recovered_s")),
             fmt((c.get("recovery_mac") or {}).get("recovered_s"))))
-    lines += ["", "## 다시 시도(S3)", "", "| 경우 | 첫 503 | 다시 보냄 | 다시 보낸 시각 범위 ms | 다시 시도 성공 | 다시 시도 503 | 다시 시도 p95 ms |",
-              "|---|---|---|---|---|---|---|"]
+    # #703 열(재거절 %·Retry-After 분포·몰림 최대)은 그 값을 남긴 원본에서만 붙인다. 예전 #698 요약은 다시 내도 그대로다.
+    new = any("retry_rereject_pct" in c for c in cases if c["mode"] == "shape" and c["retry_mode"] != "none")
+    head = "| 경우 | 첫 503 | 다시 보냄 | 다시 보낸 시각 범위 ms | 다시 시도 성공 | 다시 시도 503 | 다시 시도 p95 ms |"
+    lines += ["", "## 다시 시도(S3)", "", head + (" 재거절 % | 첫 503 Retry-After | 다시 보냄 1초 창 최대 | 100ms 창 최대 |" if new else ""),
+              "|---|---|---|---|---|---|---|" + ("---|---|---|---|" if new else "")]
     for c in cases:
         if c["mode"] == "shape" and c["retry_mode"] != "none":
-            lines.append("| %s | %d | %d | %s | %d | %d | %s |" % (c["label"], c["first"]["c503"], c["retry_sent"], c["retry_sent_span_ms"],
-                                                                 c["retry"]["ok"], c["retry"]["c503"], fmt(c["p95_retry_ms"])))
+            line = "| %s | %d | %d | %s | %d | %d | %s |" % (c["label"], c["first"]["c503"], c["retry_sent"], c["retry_sent_span_ms"],
+                                                         c["retry"]["ok"], c["retry"]["c503"], fmt(c["p95_retry_ms"]))
+            if new:
+                line += " %s | %s | %s | %s |" % (fmt(c.get("retry_rereject_pct")),
+                                                 " ".join("%s:%d" % kv for kv in (c.get("first_503_retry_after") or {}).items()) or "-",
+                                                 fmt(c.get("retry_peak_slide_1s")), fmt(c.get("retry_peak_slide_100ms")))
+            lines.append(line)
     lines += ["", "## 서버에서 본 도착 분포(첫 시도, 첫 도착 기준 ms 칸별 요청 수)", ""]
     for s in summary:
         arr = s["server_arrival"]

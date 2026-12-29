@@ -13,3 +13,6 @@ services:
       SERVER_TOMCAT_ACCESSLOG_ROTATE: 'false'
       SERVER_TOMCAT_ACCESSLOG_BUFFERED: 'true'
       SERVER_TOMCAT_ACCESSLOG_PATTERN: '%{begin:msec}t %{end:msec}t %s %m %U%q'
+      # #703: Retry-After 흩는 폭. 기본 5는 앱 기본값과 같아 바꾸는 것이 없다(예전 JAR는 이 값을 읽지 않음).
+      # 폭 0(S3) 확인 때만 server.py up 앞에 APP_ADMISSION_RETRY_AFTER_JITTER_SECONDS=0을 준다.
+      APP_ADMISSION_RETRY_AFTER_JITTER_SECONDS: ${APP_ADMISSION_RETRY_AFTER_JITTER_SECONDS:-5}

@@ -28,6 +28,25 @@ class 발생기_판정(unittest.TestCase):
         self.assertFalse(A.generator_check(firsts_with_lag([0.0] * 99), 0, 100)["valid"])
 
 
+class 다시_시도_모양(unittest.TestCase):
+    """#703: 서버 Retry-After를 지킨 다시 시도의 분포·재거절·같은 초 무리."""
+
+    def test_Retry_After_분포와_재거절_비율과_창_최대를_낸다(self):
+        rej = [{"ra": 5, "st": 503}, {"ra": 5, "st": 503}, {"ra": 10, "st": 503}, {"ra": None, "st": 503}]
+        retries = [{"sent": 5000, "st": 200}, {"sent": 5050, "st": 503}, {"sent": 5990, "st": 200}, {"sent": 10000, "st": 200}]
+        out = A.retry_shape(rej, retries)
+        self.assertEqual(out["first_503_retry_after"], {"5": 2, "10": 1, "none": 1})
+        self.assertEqual(out["retry_rereject_pct"], 25.0)
+        self.assertEqual(out["retry_peak_1s"], 3)          # 5000·5050·5990이 같은 5초 칸
+        self.assertEqual(out["retry_peak_slide_1s"], 3)
+        self.assertEqual(out["retry_peak_slide_100ms"], 2)  # 5000·5050
+
+    def test_다시_보낸_것이_없으면_비율은_없다(self):
+        out = A.retry_shape([], [])
+        self.assertIsNone(out["retry_rereject_pct"])
+        self.assertEqual(out["retry_peak_slide_1s"], 0)
+
+
 class 스트레스_발생기_판정(unittest.TestCase):
     RATES = [80, 120]
     HOLD = 10
