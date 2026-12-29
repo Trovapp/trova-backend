@@ -9,7 +9,8 @@
 //     probe: 몰림과 상관없는 사용자(PROBE_USER) 한 명이 1초마다 /api/trips(0.5초 어긋나게 시작, 응답을 기다리지 않음).
 // 대상: GET /api/notifications(사용자 1..749. 입장 상한에 묶이고 외부 API를 부르지 않으며 목록 재사용 캐시가 없다).
 // 요청마다 주소에 ?t=<LABEL>&i=<번호>&a=<시도>를 붙인다(앱은 무시). 서버 접근 기록에서 이 경우의 도착 시각을 골라내려고.
-// 요청마다 req·probe_req 점(태그: 보낸 시각 sent = 출발 기준 ms, 예정과의 차이 lag, 상태 st, 시도 att, 걸린 시간 dur)을 남긴다.
+// 요청마다 req·probe_req 점(태그: 보낸 시각 sent = 출발 기준 ms, 예정과의 차이 lag, 상태 st, 시도 att, 걸린 시간 dur,
+// 연결 맺기 conn·막힘 blk ms, 보낸 벽시계 ts)을 남긴다.
 // analyze.py가 --out json에서 이 점과 dropped_iterations만 골라 CSV로 줄인다. 토큰은 시험 앱 전용(운영 값 아님).
 import http from 'k6/http';
 import {sleep} from 'k6';
@@ -71,8 +72,10 @@ if (MODE === 'rate') {
   scenarios.main = {executor: 'ramping-arrival-rate', exec: 'main', startRate: N, timeUnit: `${WINDOW_MS}ms`,
     stages: [{target: N, duration: `${WINDOW_MS + 100}ms`}],
     preAllocatedVUs: vus, maxVUs: vus, startTime: `${PRE_S}s`, gracefulStop: '60s'};
-  scenarios.probe = {executor: 'constant-arrival-rate', exec: 'probe', rate: 1, timeUnit: '1s', duration: `${PROBE_S}s`,
-    preAllocatedVUs: 40, maxVUs: 40, startTime: '500ms', gracefulStop: '35s'};
+  if (PROBE_S > 0) { // #702 한 대 시험은 탐침 없이(PROBE_S=0) 몰림만 본다
+    scenarios.probe = {executor: 'constant-arrival-rate', exec: 'probe', rate: 1, timeUnit: '1s', duration: `${PROBE_S}s`,
+      preAllocatedVUs: 40, maxVUs: 40, startTime: '500ms', gracefulStop: '35s'};
+  }
   if (BASE_RATE > 0) {
     scenarios.base = {executor: 'constant-arrival-rate', exec: 'base', rate: BASE_RATE, timeUnit: '1s', duration: `${PROBE_S}s`,
       preAllocatedVUs: Math.min(1500, BASE_RATE * 12 + 20), maxVUs: Math.min(1500, BASE_RATE * 12 + 20), startTime: '500ms',
@@ -89,6 +92,13 @@ function params(u) {
   return {headers: {Authorization: `Bearer ${rows[u - 1].token}`}, timeout: TIMEOUT, responseType: 'none'};
 }
 
+// #702: timings.duration은 보내기·기다리기·받기만 더한다. 새 연결의 SYN이 버려져 1초 뒤 다시 가면 그 1초는 connecting에 들어가
+// duration에 안 보인다. 그래서 연결 맺기(conn)·막힘(blk, 연결 자리 기다림과 이름 풀기)과 보낸 벽시계 시각(ts, epoch ms)을 함께 남긴다.
+// ts는 같은 도커 가상 머신 안 서버 접근 기록 시각과 바로 뺄 수 있다(한 대 구성. 두 대면 시계가 달라 쓰지 않는다).
+function timingTags(r, t) {
+  return {conn: r.timings.connecting.toFixed(3), blk: r.timings.blocked.toFixed(3), ts: String(t)};
+}
+
 function stageOf(elapsedMs) {
   return Math.min(STRESS_RATES.length - 1, Math.floor(elapsedMs / 1000 / (HOLD_S + 1)));
 }
@@ -99,7 +109,8 @@ function send(u, startMs, i, att, scheduledMs) {
   const tag = MODE === 'stress' ? `${LABEL}-s${stg}` : LABEL;
   const r = http.get(`${BASE}${PATH}?t=${tag}&i=${i}&a=${att}`, params(u));
   req.add(r.timings.duration, {sent: String(t - startMs), lag: scheduledMs === null ? '' : String(t - scheduledMs),
-    st: String(r.status), att: String(att), i: String(i), dur: String(Math.round(r.timings.duration)), stg: String(stg)});
+    st: String(r.status), att: String(att), i: String(i), dur: String(Math.round(r.timings.duration)), stg: String(stg),
+    ...timingTags(r, t)});
   return r.status;
 }
 
@@ -116,7 +127,7 @@ export function base() {
   const t = Date.now();
   const u = (i % (USERS - 1)) + 1;
   const r = http.get(`${BASE}${PATH}?t=${LABEL}-base&i=${i}&a=1`, params(u));
-  baseReq.add(r.timings.duration, {sent: String(t - burstStart), st: String(r.status)});
+  baseReq.add(r.timings.duration, {sent: String(t - burstStart), st: String(r.status), ...timingTags(r, t)});
 }
 
 export function main() {
@@ -138,7 +149,7 @@ export function probe() {
   const t = Date.now();
   const k = Math.round((t - burstStart) / 1000);
   const r = http.get(`${BASE}/api/trips?t=${LABEL}-probe&i=${k}`, params(PROBE_USER));
-  probeReq.add(r.timings.duration, {sent: String(t - burstStart), st: String(r.status)});
+  probeReq.add(r.timings.duration, {sent: String(t - burstStart), st: String(r.status), ...timingTags(r, t)});
 }
 
 export function handleSummary(data) {
