@@ -1,6 +1,6 @@
 package com.trova.backend.photo;
 
-import com.trova.backend.repository.PhotoApiUsageRepository;
+import com.trova.backend.limits.UsageCounter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -21,22 +21,22 @@ public class PhotoDailyLimits {
     private static final ZoneId USER_ZONE = ZoneId.of("Asia/Seoul");
     private static final ZoneId GEMINI_ZONE = ZoneId.of("America/Los_Angeles");
 
-    private final PhotoApiUsageRepository usageRepository;
+    private final UsageCounter counter;
     private final int userDailyLimit;
     private final int geminiDailyShare;
     private final Clock clock;
 
     @Autowired
     public PhotoDailyLimits(
-            PhotoApiUsageRepository usageRepository,
+            UsageCounter counter,
             @Value("${app.photos.user-daily-limit:20}") int userDailyLimit,
             @Value("${app.photos.gemini-daily-share:200}") int geminiDailyShare
     ) {
-        this(usageRepository, userDailyLimit, geminiDailyShare, Clock.systemUTC());
+        this(counter, userDailyLimit, geminiDailyShare, Clock.systemUTC());
     }
 
-    PhotoDailyLimits(PhotoApiUsageRepository usageRepository, int userDailyLimit, int geminiDailyShare, Clock clock) {
-        this.usageRepository = usageRepository;
+    PhotoDailyLimits(UsageCounter counter, int userDailyLimit, int geminiDailyShare, Clock clock) {
+        this.counter = counter;
         this.userDailyLimit = userDailyLimit;
         this.geminiDailyShare = geminiDailyShare;
         this.clock = clock;
@@ -68,14 +68,10 @@ public class PhotoDailyLimits {
     }
 
     private int used(String key) {
-        return usageRepository.findById(key).map(u -> u.getUsed()).orElse(0);
+        return counter.used(key);
     }
 
     private boolean tryReserve(String key, int cap) {
-        if (usageRepository.reserve(key, 1, cap) == 1) {
-            return true;
-        }
-        usageRepository.insertIfAbsent(key);
-        return usageRepository.reserve(key, 1, cap) == 1;
+        return counter.tryReserve(key, 1, cap);
     }
 }

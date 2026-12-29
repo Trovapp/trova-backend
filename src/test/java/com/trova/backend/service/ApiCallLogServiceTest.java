@@ -1,6 +1,7 @@
 package com.trova.backend.service;
 
 import com.trova.backend.entity.ApiCallLog;
+import com.trova.backend.limits.GeminiDailyBudget;
 import com.trova.backend.repository.ApiCallLogJdbcRepository;
 import com.trova.backend.repository.ApiCallLogRepository;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -39,6 +40,40 @@ class ApiCallLogServiceTest {
     @BeforeEach
     void setUp() {
         apiCallLogService = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository, new SimpleMeterRegistry(), separateWriter);
+    }
+
+    @Test
+    void 파이썬이_보낸_Gemini_시도_수를_서버_하루_몫에_더한다() {
+        GeminiDailyBudget budget = org.mockito.Mockito.mock(GeminiDailyBudget.class);
+        ApiCallLogService service = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository,
+                new SimpleMeterRegistry(), separateWriter, budget);
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"extract_places.collect","latencyMs":1,"success":true,"attempts":3}
+                TROVA_API_LOG:{"provider":"kakao","operation":"keyword_search","latencyMs":1,"success":true}
+                TROVA_API_LOG:{"provider":"gemini","operation":"select","latencyMs":1,"success":false}
+                """;
+
+        service.recordFromStderr(stderr, 1L);
+
+        verify(budget).recordAnalysis(4);
+    }
+
+    @Test
+    void 부가_기능의_파이썬_기록은_잡아_둔_몫과_실제_시도_수의_차이를_맞추고_분석으로_세지_않는다() {
+        GeminiDailyBudget budget = org.mockito.Mockito.mock(GeminiDailyBudget.class);
+        ApiCallLogService service = new ApiCallLogService(apiCallLogRepository, apiCallLogJdbcRepository,
+                new SimpleMeterRegistry(), separateWriter, budget);
+        String stderr = """
+                TROVA_API_LOG:{"provider":"gemini","operation":"generate_itinerary","latencyMs":1,"success":true,"attempts":2}
+                """;
+
+        service.recordExtraFromStderr(stderr, 1L, 1);
+        // 기록이 없으면 부르지 못한 것이라 잡은 몫을 모두 돌려준다.
+        service.recordExtraFromStderr("", 2L, 1);
+
+        verify(budget).settleExtra(1, 2);
+        verify(budget).settleExtra(1, 0);
+        verify(budget, org.mockito.Mockito.never()).recordAnalysis(org.mockito.ArgumentMatchers.anyInt());
     }
 
     @Test

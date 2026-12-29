@@ -2,29 +2,44 @@ package com.trova.backend.admin;
 
 import com.trova.backend.entity.ServerMetricSnapshot;
 import com.trova.backend.repository.ServerMetricSnapshotRepository;
+import com.trova.backend.service.AiUsageLimits;
 import com.zaxxer.hikari.HikariDataSource;
 import com.zaxxer.hikari.HikariPoolMXBean;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/** 5분마다 서버 상태 한 줄을 남기고, 하루 한 번 30일 지난 줄을 지운다(#161). */
+/** 5분마다 서버 상태 한 줄을 남기고, 하루 한 번 30일 지난 줄과 지난 날짜의 사용자별 AI 횟수 줄(ADR 0079)을 지운다(#161). */
 @Service
 public class ServerMetricSnapshotRecorder {
+
+    private static final Logger log = LoggerFactory.getLogger(ServerMetricSnapshotRecorder.class);
 
     private final RequestTimingFilter timingFilter;
     private final ServerMetricSnapshotRepository repository;
     private final DataSource dataSource;
     private final String instanceName;
+    // 정기 작업 스레드를 하나 같이 쓰므로 새 작업을 만들지 않고 하루 한 번 정리에 DELETE 한 문장씩만 붙인다. null이면 건너뛴다(단위 테스트).
+    private final AiUsageLimits aiUsageLimits;
 
     public ServerMetricSnapshotRecorder(RequestTimingFilter timingFilter, ServerMetricSnapshotRepository repository,
-                                        DataSource dataSource, @Value("${app.instance-name:local}") String instanceName) {
+                                        DataSource dataSource, String instanceName) {
+        this(timingFilter, repository, dataSource, instanceName, null);
+    }
+
+    @Autowired
+    public ServerMetricSnapshotRecorder(RequestTimingFilter timingFilter, ServerMetricSnapshotRepository repository,
+                                        DataSource dataSource, @Value("${app.instance-name:local}") String instanceName,
+                                        AiUsageLimits aiUsageLimits) {
+        this.aiUsageLimits = aiUsageLimits;
         this.timingFilter = timingFilter;
         this.repository = repository;
         this.dataSource = dataSource;
@@ -52,9 +67,16 @@ public class ServerMetricSnapshotRecorder {
     }
 
     @Scheduled(cron = "0 30 4 * * *")
-    @Transactional
     public void purgeOld() {
         repository.deleteOlderThan(LocalDateTime.now().minusDays(30));
+        if (aiUsageLimits != null) {
+            try {
+                // 위 정리와 따로 커밋한다. 실패해도 위 정리는 그대로 남고 다음 날 다시 지운다.
+                aiUsageLimits.purgeOldUserKeys();
+            } catch (RuntimeException e) {
+                log.warn("지난 사용자별 AI 횟수 줄 정리 실패", e);
+            }
+        }
     }
 
     private Integer activeConnections() {

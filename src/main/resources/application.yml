@@ -161,6 +161,19 @@ app:
   quota:
     shares-per-week: ${QUOTA_SHARES_PER_WEEK:10}
     place-calls-per-day: ${QUOTA_PLACE_CALLS_PER_DAY:100}
+    # AI 대화 턴, 일정 초안 만들기, 영상 일정 생성의 사용자별 하루 상한(한국 날짜, DB에 세어 재시작해도 남음, ADR 0079).
+    # 대화 한 턴은 Gemini 최대 2회, 초안 하나는 최대 4회, 영상 일정 생성 한 번은 최대 2회라
+    # 상한이면 사용자 한 명이 대화 40회·초안 20회·영상 일정 20회, 합 80회까지 쓴다(부가 몫 300 중).
+    chat-turns-per-day: ${QUOTA_CHAT_TURNS_PER_DAY:20}
+    drafts-per-day: ${QUOTA_DRAFTS_PER_DAY:5}
+    itineraries-per-day: ${QUOTA_ITINERARIES_PER_DAY:10}
+  # Gemini 무료 하루 한도를 서버 전체에서 지킨다(ADR 0079). 실제 한도는 약 455회(2026-12-15 실측)이고 태평양 자정(한국 17시)에 다시 찬다.
+  # 대화·초안·사진·태깅·리뷰 요약은 daily-limit에서 analysis-reserve를 뺀 300회에서 먼저 멈추고, 나머지는 영상 분석 몫으로 남긴다.
+  # 임베딩은 모델이 달라 구글 한도도 따로라 문장 수로 따로 센다.
+  gemini:
+    daily-limit: ${APP_GEMINI_DAILY_LIMIT:450}
+    analysis-reserve: ${APP_GEMINI_ANALYSIS_RESERVE:150}
+    embedding-daily-limit: ${APP_GEMINI_EMBEDDING_DAILY_LIMIT:900}
   # IP별 분당 요청 수 제한(#239) — 넘으면 429. 앱 폴링(5초)보다 넉넉하게 감으로 정함(실측 아님), 0이면 끈다. 서버 안(127.0.0.1) 요청은 세지 않는다.
   rate-limit:
     ip-per-minute: ${IP_RATE_LIMIT_PER_MINUTE:300}
@@ -233,9 +246,10 @@ app:
     # 서버가 영상을 내려받는 분석(인스타그램)의 동시 실행 수, 0이면 제한 없음(#345). 몰아 받으면 CPU와 인스타그램 차단이 함께 늘었다.
     download-concurrency: ${PIPELINE_DOWNLOAD_CONCURRENCY:1}
     gemini-api-key: ${GEMINI_API_KEY:}
-  # 장소 상세 사진(T51, ADR 0065). 구글 사진 파일 요청은 월 무료 1,000회 중 900회까지, 국내 카카오 결과는 링크만 저장해 재사용한다.
+  # 장소 상세 사진(T51, ADR 0065). 국내 카카오 결과는 링크만 저장해 재사용한다.
+  # 구글 사진 파일 요청은 장소 검색·상세 월 상한(APP_GOOGLE_PLACES_MONTHLY_CAP 450)과 합쳐 월 무료 1,000회 안에 들게 500회까지(ADR 0079, 예전 900).
   photos:
-    google-monthly-cap: ${APP_PHOTOS_GOOGLE_MONTHLY_CAP:900}
+    google-monthly-cap: ${APP_PHOTOS_GOOGLE_MONTHLY_CAP:500}
     kakao-found-ttl-days: ${APP_PHOTOS_KAKAO_FOUND_TTL_DAYS:30}
     kakao-none-ttl-days: ${APP_PHOTOS_KAKAO_NONE_TTL_DAYS:3}
     kakao-retry-ttl-minutes: ${APP_PHOTOS_KAKAO_RETRY_TTL_MINUTES:60}
@@ -304,6 +318,9 @@ app:
     rest-api-key: ${KAKAO_REST_API_KEY:}
   google:
     places-api-key: ${GOOGLE_PLACES_API_KEY:}
+    # 텍스트·주변 검색·상세 조회의 서버 전체 월 상한(ADR 0079). 한 번 보낸 HTTP 요청마다 센다(다시 보낸 요청 포함).
+    # 사진 파일 상한(APP_PHOTOS_GOOGLE_MONTHLY_CAP 500)과 합쳐 월 무료 1,000회 안(950)에 들게 둔다. 0이면 모두 막는다.
+    places-monthly-cap: ${APP_GOOGLE_PLACES_MONTHLY_CAP:450}
   weather:
     openweather-api-key: ${OPENWEATHER_API_KEY:}
   congestion:

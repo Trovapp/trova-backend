@@ -30,8 +30,9 @@ public class DashboardSummaryService {
 
     public DashboardSummaryService(AiDashboardService aiDashboardService, PipelineDashboardService pipelineDashboardService,
                                    ServerDashboardService serverDashboardService, EntityManager entityManager,
-                                   @Value("${app.admin.dashboard.gemini-alert:800}") long geminiAlert,
-                                   @Value("${app.admin.dashboard.gemini-daily-limit:1000}") long geminiDailyLimit,
+                                   // 실제 하루 한도는 약 455회(2026-12-15 실측)라 서버 상한 450의 80%에서 알린다(ADR 0079).
+                                   @Value("${app.admin.dashboard.gemini-alert:360}") long geminiAlert,
+                                   @Value("${app.admin.dashboard.gemini-daily-limit:${app.gemini.daily-limit:450}}") long geminiDailyLimit,
                                    @Value("${app.admin.dashboard.failures-alert:5}") long failuresAlert,
                                    @Value("${app.admin.dashboard.p90-alert-ms:1000}") long p90AlertMs) {
         this.aiDashboardService = aiDashboardService;

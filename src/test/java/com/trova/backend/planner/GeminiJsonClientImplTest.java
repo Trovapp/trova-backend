@@ -5,6 +5,7 @@ import com.trova.backend.entity.ApiCallLog;
 import org.springframework.ai.chat.metadata.DefaultUsage;
 import org.springframework.ai.google.genai.metadata.GoogleGenAiUsage;
 import com.google.genai.errors.ApiException;
+import com.trova.backend.limits.GeminiDailyBudget;
 import com.trova.backend.service.ApiCallLogService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -32,6 +33,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class GeminiJsonClientImplTest {
@@ -185,5 +187,73 @@ class GeminiJsonClientImplTest {
         assertThat(detail).isEqualTo(new ApiCallLog.TokenDetail(30, 64, null));
         assertThat(GeminiJsonClientImpl.tokenDetail(new DefaultUsage(1, 2))).isNull();
         assertThat(GeminiJsonClientImpl.tokenDetail(null)).isNull();
+    }
+
+    // google-genai는 응답 본문의 error.message만 예외 문장에 남긴다. 아래는 하루 한도 소진 때 오는 문장 꼴이다.
+    private static RuntimeException dailyQuota() {
+        return new RuntimeException("Gemini 호출 실패", new ApiException(429, "RESOURCE_EXHAUSTED",
+                "Quota exceeded for quota metric 'Generate Content API requests per day' and limit "
+                        + "'GenerateRequestsPerDayPerProjectPerModel-FreeTier'"));
+    }
+
+    @Test
+    void 하루_한도_소진_429는_다시_보내지_않고_남은_몫을_0으로_만든다() {
+        ChatModel chatModel = mock(ChatModel.class);
+        when(chatModel.call(any(Prompt.class))).thenThrow(dailyQuota());
+        ApiCallLogService logs = mock(ApiCallLogService.class);
+        GeminiDailyBudget budget = mock(GeminiDailyBudget.class);
+        when(budget.tryReserveExtra(1)).thenReturn(true);
+        List<Long> sleeps = new ArrayList<>();
+        GeminiJsonClientImpl client = new GeminiJsonClientImpl(chatModel, logs, sleeps::add, () -> 0, budget);
+
+        assertThat(client.generateJson("p", "trip-plan.test")).isEmpty();
+
+        verify(chatModel, times(1)).call(any(Prompt.class));
+        assertThat(sleeps).isEmpty();
+        verify(budget).markExhausted();
+        verify(logs).record(eq("gemini"), eq("trip-plan.test"), isNull(), anyLong(), eq(false),
+                eq("Gemini 429 하루 한도 소진"), isNull(), isNull(), isNull(), eq(1), eq(0L));
+    }
+
+    @Test
+    void 분당_한도_429는_지금처럼_다시_보낸다() {
+        ChatModel chatModel = mock(ChatModel.class);
+        when(chatModel.call(any(Prompt.class)))
+                .thenThrow(new RuntimeException("x", new ApiException(429, "RESOURCE_EXHAUSTED",
+                        "Quota exceeded for metric: generate_content_free_tier_requests, limit: 15. Please retry in 43s.")))
+                .thenReturn(ok("{}"));
+        GeminiDailyBudget budget = mock(GeminiDailyBudget.class);
+        when(budget.tryReserveExtra(1)).thenReturn(true);
+        GeminiJsonClientImpl client = new GeminiJsonClientImpl(chatModel, mock(ApiCallLogService.class),
+                millis -> { }, () -> 0, budget);
+
+        assertThat(client.generateJson("p", "trip-plan.test")).contains("{}");
+
+        verify(chatModel, times(2)).call(any(Prompt.class));
+        // 다시 보낸 요청도 구글이 세므로 시도마다 하나씩 잡는다.
+        verify(budget, times(2)).tryReserveExtra(1);
+        verify(budget, times(0)).markExhausted();
+    }
+
+    @Test
+    void 하루_몫이_없으면_부르지도_기록하지도_않는다() {
+        ChatModel chatModel = mock(ChatModel.class);
+        ApiCallLogService logs = mock(ApiCallLogService.class);
+        GeminiDailyBudget budget = mock(GeminiDailyBudget.class);
+        when(budget.tryReserveExtra(1)).thenReturn(false);
+        GeminiJsonClientImpl client = new GeminiJsonClientImpl(chatModel, logs, millis -> { }, () -> 0, budget);
+
+        assertThat(client.generateJson("p", "trip-plan.test")).isEmpty();
+
+        verifyNoInteractions(chatModel, logs);
+    }
+
+    @Test
+    void 하루_한도_문장을_예외_사슬에서_찾는다() {
+        assertThat(GeminiJsonClientImpl.isDailyQuota(dailyQuota())).isTrue();
+        assertThat(GeminiJsonClientImpl.isDailyQuota(new RuntimeException(
+                new ApiException(429, "RESOURCE_EXHAUSTED", "quotaId: GenerateRequestsPerDayPerProjectPerModel")))).isTrue();
+        assertThat(GeminiJsonClientImpl.isDailyQuota(gemini(429))).isFalse();
+        assertThat(GeminiJsonClientImpl.isDailyQuota(new RuntimeException((String) null))).isFalse();
     }
 }

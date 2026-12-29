@@ -3,12 +3,18 @@ package com.trova.backend.recommendation;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.trova.backend.config.PooledHttpClient;
+import com.trova.backend.service.DailyQuotaService.QuotaExceededException;
 import com.trova.backend.support.CountingHttpsServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 
+import java.io.IOException;
+import java.net.ConnectException;
+import java.net.http.HttpConnectTimeoutException;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -16,6 +22,10 @@ import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * 회귀(T85): 클라이언트 전송을 HttpURLConnection에서 JDK HttpClient로 바꿔도 보내는 요청(메서드·경로·키·FieldMask·Content-Type·본문),
@@ -226,5 +236,72 @@ class GooglePlacesApiClientRequestTest {
         assertThatThrownBy(() -> client.searchNearby(37.5, 127.0, 500.0))
                 .isInstanceOf(HttpClientErrorException.BadRequest.class);
         assertThat(server.received()).hasSize(1);
+    }
+
+    private GooglePlacesApiClientImpl client(Function<CountingHttpsServer.Received, CountingHttpsServer.Response> handler,
+                                             Duration readTimeout, GooglePlacesMonthlyCap cap) throws Exception {
+        server = new CountingHttpsServer(handler, Duration.ZERO);
+        return new GooglePlacesApiClientImpl("test-key", server.baseUrl(),
+                PooledHttpClient.create(Duration.ofSeconds(3), CountingHttpsServer.clientSslContext()), readTimeout, cap);
+    }
+
+    @Test
+    void 읽기_시간_초과는_구글이_처리했을_수_있어_다시_보내지_않는다() throws Exception {
+        AtomicInteger calls = new AtomicInteger();
+        GooglePlacesApiClientImpl client = client(request -> {
+            calls.incrementAndGet();
+            try {
+                Thread.sleep(1_500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return CountingHttpsServer.Response.json("{\"places\":[]}");
+        }, Duration.ofMillis(300), null);
+
+        assertThatThrownBy(() -> client.searchText("카페")).isInstanceOf(ResourceAccessException.class);
+        assertThat(calls.get()).isEqualTo(1);
+    }
+
+    @Test
+    void 월_상한에_닿으면_보내지_않고_한도_초과로_끝낸다() throws Exception {
+        GooglePlacesMonthlyCap cap = mock(GooglePlacesMonthlyCap.class);
+        when(cap.tryReserve()).thenReturn(false);
+        AtomicInteger calls = new AtomicInteger();
+        GooglePlacesApiClientImpl client = client(request -> {
+            calls.incrementAndGet();
+            return CountingHttpsServer.Response.json("{\"places\":[]}");
+        }, Duration.ofSeconds(5), cap);
+
+        assertThatThrownBy(() -> client.searchNearby(37.5, 127.0, 500.0))
+                .isInstanceOf(QuotaExceededException.class)
+                .hasMessage("이번 달 장소 검색 사용량이 모두 찼어요. 다음 달에 다시 시도해주세요.");
+        assertThat(calls.get()).isZero();
+    }
+
+    @Test
+    void 다시_보낸_요청도_월_상한에서_하나씩_센다() throws Exception {
+        GooglePlacesMonthlyCap cap = mock(GooglePlacesMonthlyCap.class);
+        when(cap.tryReserve()).thenReturn(true);
+        AtomicInteger calls = new AtomicInteger();
+        GooglePlacesApiClientImpl client = client(request -> calls.incrementAndGet() == 1
+                ? new CountingHttpsServer.Response(429, "{\"error\":{\"code\":429}}")
+                : CountingHttpsServer.Response.json("{\"places\":[{\"id\":\"p1\"}]}"), Duration.ofSeconds(5), cap);
+
+        client.searchText("카페");
+
+        assertThat(calls.get()).isEqualTo(2);
+        verify(cap, times(2)).tryReserve();
+    }
+
+    @Test
+    void 연결을_맺지_못한_오류만_다시_보낸다() {
+        assertThat(GooglePlacesApiClientImpl.retryable(
+                new ResourceAccessException("x", new ConnectException("refused")))).isTrue();
+        assertThat(GooglePlacesApiClientImpl.retryable(
+                new ResourceAccessException("x", new HttpConnectTimeoutException("connect timed out")))).isTrue();
+        assertThat(GooglePlacesApiClientImpl.retryable(
+                new ResourceAccessException("x", new HttpTimeoutException("request timed out")))).isFalse();
+        assertThat(GooglePlacesApiClientImpl.retryable(
+                new ResourceAccessException("x", new IOException("connection reset")))).isFalse();
     }
 }

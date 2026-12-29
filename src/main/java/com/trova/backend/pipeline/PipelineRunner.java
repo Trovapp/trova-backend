@@ -156,6 +156,7 @@ public class PipelineRunner {
         Map<Long, ProcessHandle> descendants = new LinkedHashMap<>();
         boolean terminationAttempted = false;
         boolean terminationConfirmed = false;
+        boolean callsRecorded = false;
         try {
             stderrFile = Files.createTempFile("trova-pipeline-", ".stderr").toFile();
             // stderr는 파이프 대신 임시 파일로 보낸다.
@@ -194,6 +195,7 @@ public class PipelineRunner {
                 throw new InterruptedException("프로세스 정리 중 인터럽트");
             }
             String stderrContent = readStderr(stderrFile);
+            callsRecorded = true;
             apiCallLogService.recordFromStderr(stderrContent, jobId);
 
             int exitCode = process.exitValue();
@@ -216,6 +218,10 @@ public class PipelineRunner {
                 terminationConfirmed = terminateOwnedProcesses(process, descendants, jobId);
             }
             if (terminationConfirmed) {
+                if (!callsRecorded && stderrFile != null) {
+                    // 시간 초과·인터럽트로 끝나도 이미 보낸 Gemini 시도는 구글 하루 한도를 썼다. 지우기 전에 기록과 하루 몫에 더한다(ADR 0079).
+                    recordCallsQuietly(stderrFile, jobId);
+                }
                 deleteTemporaryFile(stderrFile);
                 deleteTemporaryFile(stdoutFile);
                 deleteWorkDir(workDir, jobId);
@@ -337,6 +343,14 @@ public class PipelineRunner {
             });
         } catch (IOException e) {
             log.warn("ProcessingJob {} 작업 폴더 정리 실패: {}", jobId, workDir, e);
+        }
+    }
+
+    private void recordCallsQuietly(File stderrFile, Long jobId) {
+        try {
+            apiCallLogService.recordFromStderr(readStderr(stderrFile), jobId);
+        } catch (RuntimeException e) {
+            log.warn("ProcessingJob {} 끝나지 못한 파이프라인의 호출 기록 저장 실패", jobId, e);
         }
     }
 

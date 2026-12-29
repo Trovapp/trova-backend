@@ -71,9 +71,13 @@ public class TripPlannerService {
         this.processing = processing;
     }
 
+    /** 초안 조건 글자 수 상한(ADR 0079). 대화 한 턴(ConversationController)과 같은 300자다. 자동 초안 문장("1박 2일")은 훨씬 짧다. */
+    public static final int MAX_MESSAGE_LENGTH = 300;
+
     static boolean validDraftInput(List<Long> jobIds, String message) {
         return jobIds != null && !jobIds.isEmpty() && jobIds.size() <= MAX_VIDEOS
-                && jobIds.stream().noneMatch(Objects::isNull) && message != null && !message.isBlank();
+                && jobIds.stream().noneMatch(Objects::isNull) && message != null && !message.isBlank()
+                && message.length() <= MAX_MESSAGE_LENGTH;
     }
 
     /**

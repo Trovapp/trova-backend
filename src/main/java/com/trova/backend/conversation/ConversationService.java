@@ -1,9 +1,12 @@
 package com.trova.backend.conversation;
 
 import com.trova.backend.entity.User;
+import com.trova.backend.limits.GeminiDailyBudget;
 import com.trova.backend.recommendation.AlternativeCandidate;
 import com.trova.backend.service.AiTextSanitizer;
+import com.trova.backend.service.AiUsageLimits;
 import com.trova.backend.service.ApiCallLogService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,18 +29,55 @@ public class ConversationService {
     private static final int MAX_TURNS = 10;
     private static final String FALLBACK_REPLY = "지금 답변을 가져오지 못했어요, 다시 시도해주세요.";
 
+    private static final GeminiChatClient.ChatResult NOT_CALLED = new GeminiChatClient.ChatResult(null, null);
+
     private final GeminiChatClient geminiChatClient;
     private final ConversationToolExecutor toolExecutor;
     private final ApiCallLogService apiCallLogService;
+    // 서버 전체 하루 몫(ADR 0079). 대화는 부가 기능이다. null이면 세지 않는다(단위 테스트).
+    private final GeminiDailyBudget budget;
+    // 서버 몫이 없어 Gemini를 부르지 않은 턴은 사용자 하루 횟수를 돌려준다. null이면 돌려주지 않는다(단위 테스트).
+    private final AiUsageLimits usageLimits;
 
-    public ConversationService(
+    ConversationService(
             GeminiChatClient geminiChatClient,
             ConversationToolExecutor toolExecutor,
             ApiCallLogService apiCallLogService
     ) {
+        this(geminiChatClient, toolExecutor, apiCallLogService, null, null);
+    }
+
+    ConversationService(
+            GeminiChatClient geminiChatClient,
+            ConversationToolExecutor toolExecutor,
+            ApiCallLogService apiCallLogService,
+            GeminiDailyBudget budget
+    ) {
+        this(geminiChatClient, toolExecutor, apiCallLogService, budget, null);
+    }
+
+    @Autowired
+    public ConversationService(
+            GeminiChatClient geminiChatClient,
+            ConversationToolExecutor toolExecutor,
+            ApiCallLogService apiCallLogService,
+            GeminiDailyBudget budget,
+            AiUsageLimits usageLimits
+    ) {
+        this.usageLimits = usageLimits;
         this.geminiChatClient = geminiChatClient;
         this.toolExecutor = toolExecutor;
         this.apiCallLogService = apiCallLogService;
+        this.budget = budget;
+    }
+
+    /** 이 세션이 턴 상한에 닿았는지. 닿았으면 Gemini를 부르지 않으므로 하루 횟수도 쓰지 않는다. */
+    public static boolean turnLimitReached(ConversationState state) {
+        return state.getTurnCount() >= MAX_TURNS;
+    }
+
+    private boolean reserveCall() {
+        return budget == null || budget.tryReserveExtra(1);
     }
 
     public record TurnResult(String reply, List<AlternativeCandidate> candidates, int turnCount, boolean turnLimitReached) {
@@ -67,11 +107,19 @@ public class ConversationService {
 
     private TurnResult processTurn(User user, ConversationState state, String message,
                                   Predicate<List<AlternativeCandidate>> onCards) {
-        if (state.getTurnCount() >= MAX_TURNS) {
+        if (turnLimitReached(state)) {
             return new TurnResult(null, null, state.getTurnCount(), true);
         }
 
         List<GeminiChatClient.ToolDeclaration> tools = toolsFor(state);
+        if (!reserveCall()) {
+            // 받기 전에 몫을 확인했지만 그 사이 다른 요청이 마지막 몫을 썼다. 부르지 않았으니 기록도 턴도 남기지 않고
+            // 받을 때 깎은 사용자 하루 횟수도 돌려준다.
+            if (usageLimits != null) {
+                usageLimits.refundChatTurn(user.getId());
+            }
+            return new TurnResult(FALLBACK_REPLY, null, state.getTurnCount(), false);
+        }
         long firstStart = System.currentTimeMillis();
         GeminiChatClient.ChatResult first = geminiChatClient.sendMessage(state.getHistory(), message, tools);
         long firstLatency = System.currentTimeMillis() - firstStart;
@@ -92,14 +140,19 @@ public class ConversationService {
             if (toolResult.candidates() != null && onCards != null && onCards.test(toolResult.candidates())) {
                 shownCandidates = toolResult.candidates();
             }
+            boolean reserved = reserveCall();
             long secondStart = System.currentTimeMillis();
-            GeminiChatClient.ChatResult second = geminiChatClient.sendFunctionResult(
-                    state.getHistory(), message, first.functionCall(), toolResult.responseForGemini(), tools);
+            GeminiChatClient.ChatResult second = reserved
+                    ? geminiChatClient.sendFunctionResult(
+                            state.getHistory(), message, first.functionCall(), toolResult.responseForGemini(), tools)
+                    : NOT_CALLED;
             long secondLatency = System.currentTimeMillis() - secondStart;
             boolean success = second.text() != null;
-            apiCallLogService.record(
-                    "gemini", "conversation-turn", null, secondLatency,
-                    success, success ? null : "generation failed", null, null, null);
+            if (reserved) {
+                apiCallLogService.record(
+                        "gemini", "conversation-turn", null, secondLatency,
+                        success, success ? null : "generation failed", null, null, null);
+            }
             if (success) {
                 reply = second.text();
                 candidates = toolResult.candidates();

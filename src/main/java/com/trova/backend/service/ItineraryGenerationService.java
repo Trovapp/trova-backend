@@ -35,6 +35,7 @@ public class ItineraryGenerationService {
         this.savedPlaceRepository = savedPlaceRepository;
     }
 
+    /** 부른 쪽(PlacesController)이 부가 몫 ItineraryPipelineRunner.EXPECTED_GEMINI_CALLS번을 미리 잡아 둔다(ADR 0079). */
     @Async("pipelineTaskExecutor")
     public void generate(Long jobId) {
         try {
@@ -43,7 +44,8 @@ public class ItineraryGenerationService {
                     .orElseThrow(() -> new IllegalStateException("ProcessingJob을 찾을 수 없습니다: " + jobId));
             List<SavedPlace> places = savedPlaceRepository.findByProcessingJob(job);
 
-            List<ItineraryAssignment> assignments = itineraryPipelineRunner.run(places, jobId);
+            List<ItineraryAssignment> assignments = itineraryPipelineRunner.run(
+                    places, jobId, ItineraryPipelineRunner.EXPECTED_GEMINI_CALLS);
             lifecycleService.applyItinerary(jobId, assignments);
 
             lifecycleService.markDone(jobId);

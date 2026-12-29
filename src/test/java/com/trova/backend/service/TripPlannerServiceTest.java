@@ -249,6 +249,12 @@ class TripPlannerServiceTest {
         verify(drafts, never()).save(any());
     }
 
+    @Test
+    void 조건_문장은_대화와_같은_300자까지만_받는다() {
+        assertThat(TripPlannerService.validDraftInput(List.of(1L), "가".repeat(300))).isTrue();
+        assertThat(TripPlannerService.validDraftInput(List.of(1L), "가".repeat(301))).isFalse();
+    }
+
     private TripDraft waitingDraft(List<Long> jobIds) {
         TripDraft draft = new TripDraft(user, jobIds, "1박 2일");
         draft.applyRequest(2, null, "CODE");

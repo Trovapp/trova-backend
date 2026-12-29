@@ -39,7 +39,10 @@ import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -80,6 +83,8 @@ class PlacePhotoControllerTest {
     private SavedPlaceRepository savedPlaceRepository;
     @Autowired
     private PhotoApiUsageRepository usageRepository;
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @MockitoBean
     private GooglePlacesApiClient googlePlacesApiClient;
@@ -105,7 +110,10 @@ class PlacePhotoControllerTest {
 
     @BeforeEach
     void setUp() {
-        usageRepository.deleteAll();
+        // 사용량 줄은 따로 커밋되므로(ADR 0079) 지우기도 시험 트랜잭션 밖에서 커밋해야 다른 시험이 남긴 값이 사라진다.
+        TransactionTemplate committed = new TransactionTemplate(transactionManager);
+        committed.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        committed.executeWithoutResult(status -> usageRepository.deleteAll());
     }
 
     private RequestPostProcessor loginAs(String sub) {

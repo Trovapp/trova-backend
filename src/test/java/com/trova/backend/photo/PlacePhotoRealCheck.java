@@ -77,7 +77,7 @@ class PlacePhotoRealCheck {
                 .build();
         KakaoPhotoSelector selector = new KakaoPhotoSelector(kakaoLocal,
                 new KakaoImageSearchClientImpl(env("KAKAO_REST_API_KEY")), new ImageFetcherImpl(),
-                new GeminiPhotoPicker(new GeminiJsonClientImpl(chatModel, log)), log);
+                new GeminiPhotoPicker(new GeminiJsonClientImpl(chatModel, log, null)), log);
 
         StringBuilder rows = new StringBuilder();
         int found = 0;
@@ -114,7 +114,8 @@ class PlacePhotoRealCheck {
 
     @Test
     void 해외_3곳_구글_사진을_확인한다() {
-        GooglePlacesApiClientImpl places = new GooglePlacesApiClientImpl(env("GOOGLE_PLACES_API_KEY"));
+        // 손으로 돌리는 확인이라 서버 월 상한(DB)은 세지 않는다.
+        GooglePlacesApiClientImpl places = new GooglePlacesApiClientImpl(env("GOOGLE_PLACES_API_KEY"), null);
         GooglePlacePhotoClientImpl photos = new GooglePlacePhotoClientImpl(env("GOOGLE_PLACES_API_KEY"));
         int mediaRequests = 0;
         for (String query : OVERSEAS) {
