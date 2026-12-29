@@ -1,0 +1,447 @@
+{
+ "shapes": [
+  {
+   "label": "after-p1-n2-w100-retry-server",
+   "mac_dir": "mac",
+   "scenario": "S3",
+   "n": 496,
+   "window_ms": 100,
+   "retry_mode": "server",
+   "first": {
+    "ok": 124,
+    "c4xx": 0,
+    "c503": 372,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "retry": {
+    "ok": 372,
+    "c4xx": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "retry_sent": 372,
+   "p95_ms": 598,
+   "p95_ok_ms": 637,
+   "p95_retry_ms": 249,
+   "first_503_sent_ms": 31,
+   "retry_sent_span_ms": [
+    5172,
+    10279
+   ],
+   "generator": {
+    "valid": true,
+    "reasons": [],
+    "dropped": 0,
+    "sent": 496,
+    "lag_offset_ms": 14.024169921875,
+    "lag_p50_ms": 0.524169921875,
+    "lag_p99_ms": 1.0322265625,
+    "lag_max_ms": 1.072509765625,
+    "sent_first_ms": 15,
+    "sent_last_ms": 114
+   },
+   "host_bad": [],
+   "predict": {
+    "reject": 372,
+    "reject_ratio": 0.75,
+    "fill_ms": 22,
+    "peak_queue": 100,
+    "drain_s": 0.8,
+    "max_wait_s": 0.6
+   },
+   "server_arrival": {
+    "count": 496,
+    "spread_ms": 214,
+    "p50_ms": 107,
+    "p90_ms": 209,
+    "p99_ms": 214,
+    "within_window": 208,
+    "bucket_ms": 10,
+    "histogram": [
+     [
+      0,
+      8
+     ],
+     [
+      10,
+      16
+     ],
+     [
+      20,
+      33
+     ],
+     [
+      30,
+      35
+     ],
+     [
+      40,
+      42
+     ],
+     [
+      50,
+      47
+     ],
+     [
+      60,
+      12
+     ],
+     [
+      80,
+      15
+     ],
+     [
+      100,
+      105
+     ],
+     [
+      110,
+      50
+     ],
+     [
+      200,
+      101
+     ],
+     [
+      210,
+      32
+     ]
+    ],
+    "t0": 1798544849237
+   },
+   "server_queue": {
+    "max": 100,
+    "first_full_ms": 43
+   },
+   "admission_rejected": {
+    "wait_timeout": 0,
+    "interrupted": 0,
+    "queue_full": 372
+   },
+   "admission_waiting_max_2s": 76.0,
+   "recovery_mac": {
+    "baseline_max_ms": 297,
+    "limit_ms": 594,
+    "recovered_s": 0,
+    "worst": {
+     "s": 0,
+     "dur": 226,
+     "st": 200
+    }
+   },
+   "recovery_server": {
+    "baseline_max_ms": 265,
+    "limit_ms": 530,
+    "recovered_s": 0,
+    "worst": {
+     "s": 0,
+     "dur": 212,
+     "st": 200
+    }
+   }
+  },
+  {
+   "label": "after-p2-n2-w100-retry-server",
+   "mac_dir": "mac",
+   "scenario": "S3",
+   "n": 496,
+   "window_ms": 100,
+   "retry_mode": "server",
+   "first": {
+    "ok": 154,
+    "c4xx": 0,
+    "c503": 342,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "retry": {
+    "ok": 342,
+    "c4xx": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "retry_sent": 342,
+   "p95_ms": 1093,
+   "p95_ok_ms": 1163,
+   "p95_retry_ms": 209,
+   "first_503_sent_ms": 35,
+   "retry_sent_span_ms": [
+    5077,
+    10210
+   ],
+   "generator": {
+    "valid": true,
+    "reasons": [],
+    "dropped": 0,
+    "sent": 496,
+    "lag_offset_ms": 13.25,
+    "lag_p50_ms": 0.572509765625,
+    "lag_p99_ms": 4.072509765625,
+    "lag_max_ms": 4.48388671875,
+    "sent_first_ms": 14,
+    "sent_last_ms": 114
+   },
+   "host_bad": [],
+   "predict": {
+    "reject": 372,
+    "reject_ratio": 0.75,
+    "fill_ms": 22,
+    "peak_queue": 100,
+    "drain_s": 0.8,
+    "max_wait_s": 0.6
+   },
+   "server_arrival": {
+    "count": 496,
+    "spread_ms": 1136,
+    "p50_ms": 75,
+    "p90_ms": 134,
+    "p99_ms": 1136,
+    "within_window": 328,
+    "bucket_ms": 10,
+    "histogram": [
+     [
+      0,
+      10
+     ],
+     [
+      10,
+      11
+     ],
+     [
+      20,
+      24
+     ],
+     [
+      30,
+      61
+     ],
+     [
+      40,
+      56
+     ],
+     [
+      50,
+      30
+     ],
+     [
+      60,
+      10
+     ],
+     [
+      70,
+      52
+     ],
+     [
+      80,
+      34
+     ],
+     [
+      90,
+      38
+     ],
+     [
+      100,
+      16
+     ],
+     [
+      120,
+      15
+     ],
+     [
+      130,
+      109
+     ],
+     [
+      1130,
+      30
+     ]
+    ],
+    "t0": 1798544930393
+   },
+   "server_queue": {
+    "max": 100,
+    "first_full_ms": 40
+   },
+   "admission_rejected": {
+    "wait_timeout": 0,
+    "interrupted": 0,
+    "queue_full": 342
+   },
+   "admission_waiting_max_2s": 100.0,
+   "recovery_mac": {
+    "baseline_max_ms": 119,
+    "limit_ms": 238,
+    "recovered_s": 0,
+    "worst": {
+     "s": 11,
+     "dur": 118,
+     "st": 200
+    }
+   },
+   "recovery_server": {
+    "baseline_max_ms": 111,
+    "limit_ms": 222,
+    "recovered_s": 0,
+    "worst": {
+     "s": 11,
+     "dur": 109,
+     "st": 200
+    }
+   }
+  },
+  {
+   "label": "after-p3-n2-w100-retry-server",
+   "mac_dir": "mac",
+   "scenario": "S3",
+   "n": 496,
+   "window_ms": 100,
+   "retry_mode": "server",
+   "first": {
+    "ok": 125,
+    "c4xx": 0,
+    "c503": 371,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "retry": {
+    "ok": 371,
+    "c4xx": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0
+   },
+   "retry_sent": 371,
+   "p95_ms": 503,
+   "p95_ok_ms": 534,
+   "p95_retry_ms": 235,
+   "first_503_sent_ms": 30,
+   "retry_sent_span_ms": [
+    5083,
+    10199
+   ],
+   "generator": {
+    "valid": true,
+    "reasons": [],
+    "dropped": 0,
+    "sent": 496,
+    "lag_offset_ms": 8.83056640625,
+    "lag_p50_ms": 0.62109375,
+    "lag_p99_ms": 5.435546875,
+    "lag_max_ms": 6.241943359375,
+    "sent_first_ms": 9,
+    "sent_last_ms": 110
+   },
+   "host_bad": [],
+   "predict": {
+    "reject": 372,
+    "reject_ratio": 0.75,
+    "fill_ms": 22,
+    "peak_queue": 100,
+    "drain_s": 0.8,
+    "max_wait_s": 0.6
+   },
+   "server_arrival": {
+    "count": 496,
+    "spread_ms": 142,
+    "p50_ms": 70,
+    "p90_ms": 140,
+    "p99_ms": 142,
+    "within_window": 319,
+    "bucket_ms": 10,
+    "histogram": [
+     [
+      0,
+      25
+     ],
+     [
+      10,
+      74
+     ],
+     [
+      20,
+      52
+     ],
+     [
+      30,
+      25
+     ],
+     [
+      40,
+      4
+     ],
+     [
+      50,
+      23
+     ],
+     [
+      60,
+      33
+     ],
+     [
+      70,
+      26
+     ],
+     [
+      80,
+      3
+     ],
+     [
+      90,
+      50
+     ],
+     [
+      100,
+      63
+     ],
+     [
+      110,
+      47
+     ],
+     [
+      130,
+      21
+     ],
+     [
+      140,
+      50
+     ]
+    ],
+    "t0": 1798545011683
+   },
+   "server_queue": {
+    "max": 100,
+    "first_full_ms": 21
+   },
+   "admission_rejected": {
+    "wait_timeout": 0,
+    "interrupted": 0,
+    "queue_full": 371
+   },
+   "admission_waiting_max_2s": 0.0,
+   "recovery_mac": {
+    "baseline_max_ms": 121,
+    "limit_ms": 242,
+    "recovered_s": 0,
+    "worst": {
+     "s": 11,
+     "dur": 119,
+     "st": 200
+    }
+   },
+   "recovery_server": {
+    "baseline_max_ms": 112,
+    "limit_ms": 224,
+    "recovered_s": 0,
+    "worst": {
+     "s": 11,
+     "dur": 110,
+     "st": 200
+    }
+   }
+  }
+ ],
+ "stress": []
+}
