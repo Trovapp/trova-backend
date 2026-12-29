@@ -1,0 +1,30 @@
+02:14:49 [run_mac] 시작: 묶음 solo-b, 서버 http://<서버>:18080, 결과 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/solo-b
+02:14:50 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 7.7 p95 49.7 최대 157.0
+time_total p50 53.7 p95 94.9 최대 244.7
+02:15:19 [run_mac] solo-trip_share-2: trip_share 초당 2회 60초
+solo-trip_share-2: 요청 840 성공 840 4xx 0 503 0 5xx 0 응답없음 0 p50 362 p95 893ms 발생기 정상
+02:16:38 [run_mac] solo-video_plan-2: video_plan 초당 2회 60초
+solo-video_plan-2: 요청 280 성공 227 4xx 10 503 43 5xx 0 응답없음 0 p50 325 p95 509ms 발생기 정상
+02:18:00 [run_mac] solo-search-2: search 초당 2회 60초
+solo-search-2: 요청 120 성공 120 4xx 0 503 0 5xx 0 응답없음 0 p50 519 p95 7,623ms 발생기 정상
+02:19:21 [run_mac] solo-alternatives-2: alternatives 초당 2회 60초
+solo-alternatives-2: 요청 120 성공 120 4xx 0 503 0 5xx 0 응답없음 0 p50 495 p95 874ms 발생기 정상
+02:20:37 [run_mac] solo-photos-2: photos 초당 2회 60초
+solo-photos-2: 요청 120 성공 110 4xx 0 503 10 5xx 0 응답없음 0 p50 314 p95 2,183ms 발생기 정상
+02:21:57 [run_mac] solo-sse-2: sse 초당 2회 60초
+solo-sse-2: 요청 240 성공 240 4xx 0 503 0 5xx 0 응답없음 0 p50 143 p95 10,002ms 발생기 정상
+02:23:22 [run_mac] solo-chat-2: chat 초당 2회 60초
+solo-chat-2: 요청 240 성공 240 4xx 0 503 0 5xx 0 응답없음 0 p50 163 p95 13,625ms 발생기 정상
+02:24:50 [run_mac] solo-drafts-2: drafts 초당 2회 60초
+solo-drafts-2: 요청 1289 성공 1230 4xx 59 503 0 5xx 0 응답없음 0 p50 77 p95 294ms 발생기 정상
+02:26:31 [run_mac] solo-replan-2: replan 초당 2회 60초
+solo-replan-2: 요청 180 성공 120 4xx 60 503 0 5xx 0 응답없음 0 p50 138 p95 232ms 발생기 정상
+02:27:47 [run_mac] solo-admin_write-1: admin_write 초당 1회 60초
+solo-admin_write-1: 요청 100 성공 100 4xx 0 503 0 5xx 0 응답없음 0 p50 202 p95 272ms 발생기 정상
+02:29:03 [run_mac] solo-auth_exchange-2: auth_exchange 초당 2회 60초
+solo-auth_exchange-2: 요청 120 성공 0 4xx 120 503 0 5xx 0 응답없음 0 p50 20 p95 64ms 발생기 정상
+02:30:19 [run_mac] 끝난 뒤 앱 health 정상
+02:30:19 [run_mac] 끝. 결과 폴더 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/solo-b를 Windows로 옮긴다
+02:30:19 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 409 (넘은 경우는 결과에서 빼고 다시 잰다)

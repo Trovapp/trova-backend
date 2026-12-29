@@ -1,0 +1,10 @@
+02:47:36 [run_mac] 시작: 묶음 mix, 서버 http://<서버>:18080, 결과 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/mix
+02:47:36 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 7.3 p95 17.6 최대 26.4
+time_total p50 52.2 p95 68.9 최대 99.0
+02:48:05 [run_mac] mix: 사용자 10→25→50→100→150→200명, 단계마다 오르는 10초 + 150초, SSE 연결은 사용자의 60%
+mix-ramp: 요청 33019 성공 27767 4xx 880 503 4372 5xx 0 응답없음 0 p50 428 p95 4,884ms 발생기 정상
+03:05:06 [run_mac] 끝난 뒤 앱 health 정상
+03:05:06 [run_mac] 끝. 결과 폴더 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/mix를 Windows로 옮긴다
+03:05:07 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 465 (넘은 경우는 결과에서 빼고 다시 잰다)
