@@ -27,7 +27,7 @@ def mu_estimate(cases):
     """몰림 뒤 줄이 비기 전까지 1초 창별 성공 완료 수의 중앙값(처리량 추정). 줄이 찬 경우만 쓴다."""
     vals = []
     for c in cases:
-        if c.get("kind") != "shape" or not c["generator"]["valid"] or c.get("retry_mode") != "none":
+        if c.get("kind") != "shape" or not c["generator"]["valid"] or c.get("retry_mode") != "none" or c.get("host_ok") is False:
             continue
         if (c["queue"]["max"] or 0) < 50:
             continue
@@ -73,6 +73,8 @@ def main():
             f, g, pr, rec = c["first"], c["generator"], c.get("predict") or {}, c.get("recovery") or {}
             sr = c["server_rejected"]
             gen = f"{'정상' if g['valid'] else '제외: ' + ', '.join(g['reasons'])} ({fmt(g['lag_p99_ms'], 1)})"
+            if c.get("host_ok") is False:
+                gen += f" · 호스트 조건 벗어남(에뮬레이터 {c.get('host_emulators')}, 남은 {c.get('host_avail_mb')}MB) 제외"
             lines.append(f"| {r['dir']} | {c['name']} | {c['scenario']} | {c['n']} | {c['window_ms']} | {gen} | {f['ok']} | {f['c503']} |"
                          f" {sr.get('queue_full', 0)} / {sr.get('wait_timeout', 0)} | {f['timeout']} | {fmt(c['p95_ms'])} | {fmt(c['p95_ok_ms'])} |"
                          f" {c['queue']['max']} | {fmt(c['first_503_sent_ms'])} | {fmt(rec.get('recovered_s'))} |"
@@ -82,9 +84,16 @@ def main():
                                                                       "first_503_sent_ms", "retry_sent_span_ms", "predict"]},
                             "generator": {k: g[k] for k in ["valid", "reasons", "dropped", "sent", "lag_p50_ms", "lag_p99_ms", "lag_max_ms",
                                                             "sent_first_ms", "sent_last_ms"]},
+                            "host_ok": c.get("host_ok"), "host_cpu_pct": c.get("host_cpu_pct"), "host_avail_mb": c.get("host_avail_mb"), "host_emulators": c.get("host_emulators"),
                             "queue_max": c["queue"]["max"], "queue_first_full_ms": c["queue"]["first_full_ms"],
                             "recovered_s": rec.get("recovered_s"), "probe_baseline_ms": rec.get("baseline_max_ms"), "probe_limit_ms": rec.get("limit_ms"),
                             "worst_probe": rec.get("worst_probe")})
+    lines += ["", "## 뺀 경우(다시 잰 앞 시도)", "", "| 회차 | 경우 | 까닭 | 남은 메모리 MB | 에뮬레이터 | 호스트 CPU % |", "|---|---|---|---|---|---|"]
+    for r in runs:
+        for c in r["cases"]:
+            if c.get("kind") == "excluded":
+                why = ", ".join(c["generator"]["reasons"]) or "호스트 조건"
+                lines.append(f"| {r['dir']} | {c['name']} | {why} | {c.get('host_avail_mb')} | {c.get('host_emulators')} | {c.get('host_cpu_pct')} |")
     lines += ["", "## 다시 시도(S3)", "", "| 회차 | 경우 | 첫 503 | 다시 보냄 | 다시 보낸 시각 범위 ms | 다시 시도 성공 | 다시 시도 503 | 다시 시도 p95 ms | 회복 초 |",
               "|---|---|---|---|---|---|---|---|---|"]
     for r in runs:

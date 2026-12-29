@@ -47,6 +47,11 @@ RATE_S = 30
 RATE_P95_MS = 1000
 # 부하 발생기 판정(S4): 빠진 반복 0, 보낸 수 = 정한 수, 예정 시각과의 차이 p99 10ms 이하.
 LAG_P99_MS = 10
+# 결과를 보기 전에 정한 기준(코디네이터 2026-12-29): 띄우기 전 8GB 이상은 run_all.sh가 본다. 측정 중에는 에뮬레이터 0개,
+# 남은 메모리 4.5GB 이상(복제 컨테이너가 약 3.5~4GB를 쓴다). 벗어나거나 k6가 정한 시각에 못 보낸 경우는 빼고 한 번 다시 잰다(S4는 일부러 만든 것이라 다시 재지 않음).
+CASE_MIN_AVAIL_MB = int(os.environ.get("CASE_MIN_AVAIL_MB", "4500"))
+# SMOKE=1: 복제 환경이 처음부터 끝까지 도는지만 본다(초당 요청 수 찾기 없이 R=20으로 두고 가장 짧은 경우 하나). 결과로 쓰지 않는다.
+SMOKE = os.environ.get("SMOKE") == "1"
 
 
 def dc(*args, env=None, check=True, timeout=900):
@@ -194,7 +199,9 @@ def generator_check(k6sum, firsts, n, window_ms):
     """S4 판정: 정한 시각에 보냈는가. 어긋나면 valid=False와 까닭."""
     m = k6sum.get("metrics", {})
     dropped = (m.get("dropped_iterations", {}).get("values", {}) or {}).get("count", 0)
-    lags = [r["lag"] for r in firsts if r["lag"] is not None]
+    # k6의 시나리오 시작 시각과 첫 반복 사이에 몇 ms 일정한 차이가 있어(빈 스크립트로 확인: 모든 반복에 같은 값) 가장 작은 차이를 빼고 흔들림만 본다.
+    raw_lags = [r["lag"] for r in firsts if r["lag"] is not None]
+    lags = [x - min(raw_lags) for x in raw_lags] if raw_lags else []
     sent = [r["sent"] for r in firsts]
     reasons = []
     if dropped:
@@ -208,7 +215,7 @@ def generator_check(k6sum, firsts, n, window_ms):
     for s in sent:
         buckets[s // 10 * 10] = buckets.get(s // 10 * 10, 0) + 1
     return {"valid": not reasons, "reasons": reasons, "dropped": dropped, "sent": len(firsts),
-            "lag_p50_ms": pct(lags, 50), "lag_p99_ms": p99, "lag_max_ms": max(lags) if lags else None,
+            "lag_offset_ms": min(raw_lags) if raw_lags else None, "lag_p50_ms": pct(lags, 50), "lag_p99_ms": p99, "lag_max_ms": max(lags) if lags else None,
             "sent_first_ms": min(sent) if sent else None, "sent_last_ms": max(sent) if sent else None,
             "sent_per_10ms": sorted(buckets.items()) if window_ms <= 1000 else None}
 
@@ -242,7 +249,9 @@ def run_case(env, out, label, extra, n, window_ms):
                                   {k: v for k, v in mock1.items() if isinstance(v, (int, float))}),
            "generator": generator_check(k6sum, firsts, n, window_ms),
            "queue": queue_timeline(reqs, probes), "recovery": recovery(probes) if probes else None,
-           "probe": outcome(probes), "host_avail_mb": rb_host_avail()}
+           "probe": outcome(probes), "host_avail_mb": rb_host_avail(), "host_emulators": host_emulators()}
+    row["host_cpu_pct"] = host_cpu()
+    row["host_ok"] = row["host_emulators"] == 0 and (row["host_avail_mb"] or 0) >= CASE_MIN_AVAIL_MB
     # 1초 창별 처리(성공 응답이 끝난 시각 기준) — 처리량(μ) 추정용.
     done = {}
     for r in reqs:
@@ -251,6 +260,33 @@ def run_case(env, out, label, extra, n, window_ms):
             done[s] = done.get(s, 0) + 1
     row["ok_done_per_s"] = sorted(done.items())
     return row
+
+
+def host_cpu():
+    """호스트 CPU 평균(%, 2초 간격 5번). 경우가 끝난 직후(부하 없는 쉼 동안)에 잰다."""
+    try:
+        r = subprocess.run(["typeperf", r"\Processor(_Total)\% Processor Time", "-si", "2", "-sc", "5"], capture_output=True, timeout=40)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    vals = []
+    for line in (r.stdout or b"").decode("utf-8", errors="replace").splitlines():
+        parts = line.replace('"', "").split(",")
+        if len(parts) == 2:
+            try:
+                vals.append(float(parts[1]))
+            except ValueError:
+                pass
+    return round(sum(vals) / len(vals), 1) if vals else None
+
+
+def host_emulators():
+    """에뮬레이터 프로세스 수(경우 끝마다). 0이 아니면 그 경우를 결과에서 뺀다."""
+    try:
+        r = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    text = (r.stdout or b"").decode("utf-8", errors="replace").lower()
+    return sum(1 for line in text.splitlines() if line.startswith('"qemu-system-x86_64.exe"') or line.startswith('"emulator.exe"'))
 
 
 def rb_host_avail():
@@ -408,11 +444,15 @@ def main():
         for p in out.glob(f"points-r{a.rep}-tame.json"):
             p.unlink()
         time.sleep(COOLDOWN)
+        if SMOKE:
+            state.setdefault("rate", 20)
         if "rate" not in state:
             state["rate"] = find_rate(env, out, a, meta, sampler, cases)
             state["rate_found_in_rep"] = a.rep
             state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
         p = plan(state["rate"], a.order)
+        if SMOKE:
+            p["cases"] = [c for c in p["cases"] if c["name"] == "n1-w100"]
         meta["plan"] = p
         log(f"버티는 초당 요청 수 R={p['rate']}, N1={p['n1']}, N2={p['n2']}")
         for c in p["cases"]:
@@ -426,6 +466,14 @@ def main():
                 extra["VUS"] = c["vus"]
             log(f"경우 {label}: {c['n']}건을 {c['window_ms']}ms에, 다시 시도 {c['retry']}")
             row = run_case(env, out, label, extra, c["n"], c["window_ms"])
+            if c["scenario"] != "S4" and not (row["generator"]["valid"] and row["host_ok"]):
+                row.update({"kind": "excluded", "name": c["name"], "scenario": c["scenario"], "retry_mode": c["retry"]})
+                cases.append(row)
+                save(out, cases)
+                log(f"  뺌(발생기 {row['generator']['reasons'] or '정상'}, 호스트 에뮬레이터 {row['host_emulators']}·남은 {row['host_avail_mb']}MB) — 쉬고 한 번 다시 잼")
+                time.sleep(COOLDOWN)
+                label = label + "-again"
+                row = run_case(env, out, label, extra, c["n"], c["window_ms"])
             row.update({"kind": "shape", "name": c["name"], "scenario": c["scenario"], "retry_mode": c["retry"], "vus": c.get("vus")})
             row["predict"] = predict(c["n"], c["window_ms"], p["rate"])
             state_running = rh.app_state(env)

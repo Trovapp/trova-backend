@@ -1,7 +1,7 @@
 // 요청 도착 모양 시험(#698). 응답을 기다리지 않고 정한 시각에 보낸다(constant-arrival-rate).
 //
 // MODE=rate   초당 RATE건을 DURATION 동안 고르게(버티는 초당 요청 수 찾기).
-// MODE=shape  N건을 WINDOW_MS 안에 고르게(1000 = 1초에 고르게, 500·100 = 그만큼에 몰아서). 출발은 PRE_S초.
+// MODE=shape  N건을 WINDOW_MS 안에 고르게(ramping-arrival-rate, 정한 시각에 보냄)(1000 = 1초에 고르게, 500·100 = 그만큼에 몰아서). 출발은 PRE_S초.
 //   RETRY=none   503을 받아도 다시 보내지 않는다.
 //   RETRY=sync   503을 받으면 정확히 RETRY_S초 뒤 한 번 다시 보낸다(앱이 Retry-After 5초를 그대로 따를 때).
 //   RETRY=jitter 503을 받으면 RETRY_S + 0..JITTER_S초 사이 고르게 흩은 시각에 한 번 다시 보낸다.
@@ -55,8 +55,11 @@ if (MODE === 'rate') {
 } else {
   intervalMs = WINDOW_MS / N;
   // 창 안의 N건이 모두 서로 다른 VU에서 출발해야 한다(응답·다시 시도 동안 VU가 묶인다). 출발 전에 모두 만들어 둔다.
-  const vus = VUS || N + 5;
-  scenarios.main = {executor: 'constant-arrival-rate', exec: 'main', rate: N, timeUnit: `${WINDOW_MS}ms`, duration: `${WINDOW_MS}ms`,
+  const vus = VUS || N + 20;
+  // constant-arrival-rate는 duration이 1초 이상이어야 해서(첫 시험 회차에서 거절됨) 같은 일을 하는 ramping-arrival-rate로 쓴다:
+  // 시작 속도 = 목표 속도 = N / WINDOW_MS(고른 간격). 단계는 5% 길게 두고 N번째 뒤 반복은 보내지 않고 끝낸다(정확히 N건).
+  scenarios.main = {executor: 'ramping-arrival-rate', exec: 'main', startRate: N, timeUnit: `${WINDOW_MS}ms`,
+    stages: [{target: N, duration: `${Math.ceil(WINDOW_MS * 1.05)}ms`}],
     preAllocatedVUs: vus, maxVUs: vus, startTime: `${PRE_S}s`, gracefulStop: '60s'};
   scenarios.probe = {executor: 'constant-arrival-rate', exec: 'probe', rate: 1, timeUnit: '1s', duration: `${PROBE_S}s`,
     preAllocatedVUs: 40, maxVUs: 40, startTime: '500ms', gracefulStop: '35s'};
@@ -93,6 +96,7 @@ function send(u, startMs, att, scheduledMs) {
 
 export function main() {
   const i = exec.scenario.iterationInTest;
+  if (MODE === 'shape' && i >= N) return; // 5% 길게 둔 단계의 덤 반복
   const startMs = exec.scenario.startTime;
   const scheduled = startMs + i * intervalMs;
   const now = Date.now();
