@@ -3,6 +3,11 @@
 # 서버(Windows)는 server.py up으로 미리 떠 있어야 한다. 서버를 띄우고 내리는 일은 하지 않는다.
 #
 #   bash run_mac.sh --base http://<Windows IP>:18080 [--out <폴더>] [--rate R] [--passes 2]
+#   bash run_mac.sh --base http://<Windows IP>:18080 --only-w100 --rate 160   # 100ms 회차만 다시
+#
+# --only-w100: 본 측정(2026-12-29 15:32 끝)에서 100ms 몰림의 뒤쪽 번호가 잘려(k6 늦은 출발, 단계 105ms) 100ms 경우만 다시 잰다.
+#   R은 --rate로 고정(본 측정 R=160)하고 R 찾기·1000ms·500ms·S4·스트레스는 건너뛴다. 경우는 n1, n2, 다시 시도 두 방식,
+#   스파이크 n1·n2(모두 100ms)이고 2회차는 순서를 거꾸로 한다. 이름표는 앞 결과와 겹치지 않게 r2- 를 앞에 붙인다.
 #
 # 차례
 #   1. 기본 지연: /actuator/health 100회(0.2초 간격) → latency.txt. 맥 CPU: top 2초마다 → mac-cpu.log(80% 넘은 표본 수를 끝에 적음).
@@ -26,7 +31,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOKMAKER="$HERE/../../2026-12-split-machine/reproduce/make_tokens.py"
 BASE="" OUT="" PRIVATE="$HOME/.trova-t89" USERS=750 RATE="" START_RATE=10 MAX_RATE=2560 PASSES=2 COOLDOWN=20
-RATE_S=30 PRE_S=10 PROBE_S=60 HOLD=60
+RATE_S=30 PRE_S=10 PROBE_S=60 HOLD=60 ONLY_W100=0 PREFIX=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -40,13 +45,16 @@ while [ $# -gt 0 ]; do
     --passes) PASSES="$2"; shift 2 ;;
     --cooldown) COOLDOWN="$2"; shift 2 ;;
     --hold) HOLD="$2"; shift 2 ;;
+    --only-w100) ONLY_W100=1; PREFIX="r2-"; shift ;;
     *) echo "모르는 인수: $1"; exit 2 ;;
   esac
 done
 [ -n "$BASE" ] || { echo "--base가 필요합니다"; exit 2; }
+if [ "$ONLY_W100" = 1 ] && [ -z "$RATE" ]; then echo "--only-w100에는 --rate가 필요합니다(본 측정 R=160)"; exit 2; fi
 command -v k6 >/dev/null || { echo "k6가 없습니다"; exit 2; }
 command -v python3 >/dev/null || { echo "python3가 없습니다"; exit 2; }
-OUT="${OUT:-$HERE/out/$(date +%Y%m%d-%H%M%S)-arrival}"
+SUFFIX=arrival; [ "$ONLY_W100" = 1 ] && SUFFIX=arrival-w100
+OUT="${OUT:-$HERE/out/$(date +%Y%m%d-%H%M%S)-$SUFFIX}"
 mkdir -p "$OUT" "$PRIVATE"
 chmod 700 "$PRIVATE"
 TOKENS="$PRIVATE/tokens.json"
@@ -124,6 +132,8 @@ if [ -z "$RATE" ]; then
     done
   fi
   RATE="$good"
+elif [ "$ONLY_W100" = 1 ]; then
+  say "100ms 회차만 다시: R=${RATE} 고정(본 측정 값), R 찾기·확인 회차 건너뜀"
 else
   say "주어진 R=${RATE}을 고른 도착 한 번으로 확인(스트레스 회복 기준 p95를 얻으려고)"
   rate_trial "$RATE" || say "주어진 R=${RATE}에서 통과하지 못함(그대로 진행, README에 적는다)"
@@ -132,7 +142,7 @@ BASELINE_P95=$(python3 -c "
 import json,sys
 rows=[json.loads(l) for l in open(sys.argv[1]) if l.strip()]
 ok=[r for r in rows if r.get('mode')=='rate' and r.get('rate')==int(sys.argv[2])]
-print(ok[-1]['p95_ms'] if ok else 0)" "$OUT/cases.jsonl" "$RATE")
+print(ok[-1]['p95_ms'] if ok else 0)" "$OUT/cases.jsonl" "$RATE" 2>/dev/null || echo 0)
 BASE_RATE=$(( (RATE * 3 + 5) / 10 ))
 set -- $(python3 "$HERE/analyze.py" plan --rate "$RATE")
 N1="$1" N2="$2"
@@ -141,7 +151,7 @@ say "버티는 초당 요청 수 R=${RATE}(그 회차 p95 ${BASELINE_P95}ms), N1
 # 모양 경우 하나. 인수: 회차, 이름, 상황, 총수, 창 ms, 다시 시도, VU(0 = 넉넉히), 평소 부하 초당(0 = 없음)
 shape() {
   local pass="$1" name="$2" scen="$3" n="$4" w="$5" retry="$6" vus="$7" base="${8:-0}" label try rc
-  label="p${pass}-${name}"
+  label="${PREFIX}p${pass}-${name}"
   for try in 1 2; do
     say "회차 ${pass} ${name}(${scen}): ${n}건을 ${w}ms에, 다시 시도 ${retry}"
     run_k6 "$label" "--mode shape --n $n --window-ms $w --name $name --scenario $scen --retry $retry --plan-rate $RATE --base-rate $base" \
@@ -156,6 +166,27 @@ shape() {
   done
   return $rc
 }
+
+if [ "$ONLY_W100" = 1 ]; then
+  pass=1
+  while [ "$pass" -le "$PASSES" ]; do
+    cases="n1 n2 sync jitter spike1 spike2"
+    [ $((pass % 2)) -eq 0 ] && cases="spike2 spike1 jitter sync n2 n1"
+    for c in $cases; do
+      case "$c" in
+        n1) shape "$pass" n1-w100 S2 "$N1" 100 none 0 ;;
+        n2) shape "$pass" n2-w100 S2 "$N2" 100 none 0 ;;
+        sync|jitter) shape "$pass" "n2-w100-retry-$c" S3 "$N2" 100 "$c" 0 ;;
+        spike1) shape "$pass" spike-n1-w100 spike "$N1" 100 none 0 "$BASE_RATE" ;;
+        spike2) shape "$pass" spike-n2-w100 spike "$N2" 100 none 0 "$BASE_RATE" ;;
+      esac
+    done
+    pass=$((pass + 1))
+  done
+  curl -s -m 5 -o /dev/null -w '%{http_code}' "$BASE/actuator/health" | grep -q 200 && say "끝난 뒤 앱 health 정상" || say "끝난 뒤 앱 health 실패"
+  say "끝. 결과 폴더 ${OUT}를 Windows로 옮겨 server.py report --mac <본 측정 폴더> <이 폴더>"
+  exit 0
+fi
 
 pass=1
 while [ "$pass" -le "$PASSES" ]; do

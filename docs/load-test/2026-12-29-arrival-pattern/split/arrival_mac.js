@@ -2,8 +2,9 @@
 // 응답을 기다리지 않고 정한 시각에 보낸다.
 //   MODE=rate   초당 RATE건을 DURATION_S초 동안 고르게(constant-arrival-rate). 버티는 초당 요청 수 찾기.
 //   MODE=shape  N건을 WINDOW_MS 안에 고르게. constant-arrival-rate는 duration이 1초 이상이어야 해서(한 대 시험에서 거절됨)
-//               ramping-arrival-rate로 같은 일을 한다: 시작 속도 = 목표 속도 = N / WINDOW_MS, 단계는 5% 길게 두고
-//               N번째 뒤 반복은 보내지 않는다(정확히 N건, 빈 스크립트로 확인: 100·500·1000ms 모두 N건, 흔들림 2ms 이하).
+//               ramping-arrival-rate로 같은 일을 한다: 시작 속도 = 목표 속도 = N / WINDOW_MS, 단계는 창 + 100ms로 두고
+//               N번째 뒤 반복은 보내지 않는다. 처음에는 단계를 5%만 길게 뒀는데, 맥 본 측정에서 k6가 5~37ms 늦게 출발해
+//               100ms 창(단계 105ms)의 뒤쪽 번호가 잘렸다(496건 중 379~493건, 2026-12-29). 창 + 100ms면 늦은 출발을 덮는다.
 //     RETRY=none|sync|jitter  503을 받으면 다시 보내지 않음 | 정확히 RETRY_S초 뒤 한 번 | RETRY_S + 0..JITTER_S초 사이 흩어 한 번.
 //     probe: 몰림과 상관없는 사용자(PROBE_USER) 한 명이 1초마다 /api/trips(0.5초 어긋나게 시작, 응답을 기다리지 않음).
 // 대상: GET /api/notifications(사용자 1..749. 입장 상한에 묶이고 외부 API를 부르지 않으며 목록 재사용 캐시가 없다).
@@ -68,7 +69,7 @@ if (MODE === 'rate') {
   intervalMs = WINDOW_MS / N;
   const vus = VUS || N + 20;
   scenarios.main = {executor: 'ramping-arrival-rate', exec: 'main', startRate: N, timeUnit: `${WINDOW_MS}ms`,
-    stages: [{target: N, duration: `${Math.ceil(WINDOW_MS * 1.05)}ms`}],
+    stages: [{target: N, duration: `${WINDOW_MS + 100}ms`}],
     preAllocatedVUs: vus, maxVUs: vus, startTime: `${PRE_S}s`, gracefulStop: '60s'};
   scenarios.probe = {executor: 'constant-arrival-rate', exec: 'probe', rate: 1, timeUnit: '1s', duration: `${PROBE_S}s`,
     preAllocatedVUs: 40, maxVUs: 40, startTime: '500ms', gracefulStop: '35s'};
