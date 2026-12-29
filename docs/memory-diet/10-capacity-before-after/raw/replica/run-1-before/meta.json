@@ -1,0 +1,82 @@
+{
+ "group": "capacity",
+ "jar": "before",
+ "rep": 1,
+ "started": 1797219176.5087192,
+ "jar_info": "before 3563c703 sha256:6ad40848ce516fd5",
+ "app_memory": "764m",
+ "thp_mode": "off",
+ "app_extra_env": "JDK_JAVA_OPTIONS=-XX:+UseG1GC",
+ "users": [
+  10,
+  20,
+  30,
+  50,
+  75,
+  100
+ ],
+ "stage_s": 180,
+ "cooldown_s": 20,
+ "job_wait_cap_s": 300,
+ "timeout_limit": 0.01,
+ "host_avail_mb_start": 7142,
+ "startup_s_1cpu": 12.462131977081299,
+ "vm_flags_check": {
+  "UseG1GC": true,
+  "UseSerialGC": false,
+  "ReservedCodeCacheSize": true,
+  "MaxMetaspaceSize": false,
+  "TieredStopAtLevel": false
+ },
+ "app_limits": "801112064 801112064 1000000000",
+ "cpus_after_warmup": "125000000",
+ "host_avail_mb_idle": 6665,
+ "stopped": "10명에서 기준 실패: 응답 없음 36/379건(9.5%)",
+ "max_users_passed": 0,
+ "first_fail": {
+  "users": 10,
+  "fails": [
+   "응답 없음 36/379건(9.5%)"
+  ]
+ },
+ "final_state": {
+  "Status": "running",
+  "Running": true,
+  "Paused": false,
+  "Restarting": false,
+  "OOMKilled": false,
+  "Dead": false,
+  "Pid": 60765,
+  "ExitCode": 0,
+  "Error": "",
+  "StartedAt": "2026-12-14T03:33:00.227508881Z",
+  "FinishedAt": "0001-01-01T00:00:00Z"
+ },
+ "log_counts": {
+  "OutOfMemoryError": 0,
+  "Terminating due to": 0,
+  "Connection is not available": 0,
+  "TaskRejectedException": 0,
+  "RejectedExecutionException": 0,
+  "AsyncRequestTimeoutException": 0,
+  "SocketTimeoutException": 1,
+  "API 오류 status=5": 0,
+  "HikariPool": 4,
+  "Killed": 0,
+  "CodeCache is full": 0,
+  "Metaspace": 0,
+  "thp_off_exec": 1,
+  "Picked up JDK_JAVA_OPTIONS": 1
+ },
+ "fake_external_calls": {
+  "png_bytes_full": 501395,
+  "png_bytes_thumb": 34593,
+  "google_places": 208,
+  "kakao_keyword": 35,
+  "kakao_image_search": 31,
+  "image_full": 217,
+  "gemini_generate": 19
+ },
+ "host_avail_mb_end": 6791,
+ "finished": 1797219757.179106
+}

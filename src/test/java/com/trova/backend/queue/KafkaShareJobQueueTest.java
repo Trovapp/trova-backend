@@ -48,7 +48,8 @@ class KafkaShareJobQueueTest {
             return now.get();
         }
     };
-    private final KafkaShareJobQueue queue = new KafkaShareJobQueue(kafkaTemplate, extraction, meters, clock);
+    private final QueuedJobs queuedJobs = QueueTestSupport.queuedJobs();
+    private final KafkaShareJobQueue queue = new KafkaShareJobQueue(kafkaTemplate, extraction, meters, clock, queuedJobs);
 
     private void brokerAccepts(String id) {
         when(kafkaTemplate.send(KafkaShareJobQueue.TOPIC, id, id))
@@ -73,6 +74,8 @@ class KafkaShareJobQueueTest {
         verify(kafkaTemplate).send(KafkaShareJobQueue.TOPIC, "42", "42");
         verify(extraction, never()).process(anyLong());
         assertThat(fallbacks()).isZero();
+        // 리스너가 받을 때까지는 토픽에서 기다리는 작업이다.
+        assertThat(queuedJobs.isQueued(QueuedJobs.Kind.SHARE, 42L)).isTrue();
     }
 
     @Test
@@ -83,6 +86,8 @@ class KafkaShareJobQueueTest {
 
         verify(extraction).process(42L);
         assertThat(fallbacks()).isEqualTo(1);
+        // 서버 안 대기열에 넘어간 작업도 줄에 있다(끝나면 실행기가 지운다, QueuedJobsTest).
+        assertThat(queuedJobs.isQueued(QueuedJobs.Kind.SHARE, 42L)).isTrue();
     }
 
     @Test
@@ -110,6 +115,8 @@ class KafkaShareJobQueueTest {
         doThrow(new TaskRejectedException("full")).when(extraction).process(42L);
 
         assertThatThrownBy(() -> queue.enqueue(42L)).isInstanceOf(TaskRejectedException.class);
+        // 넣지 못한 작업은 줄에 있다고 남기지 않는다. 그래야 멈춘 작업 다시 보내기가 살릴 수 있다.
+        assertThat(queuedJobs.isQueued(QueuedJobs.Kind.SHARE, 42L)).isFalse();
     }
 
     /** 전송 ACK 지연 시나리오 재현. 실제 브로커·DB·Gemini·저장은 실행하지 않는다. */
@@ -135,7 +142,7 @@ class KafkaShareJobQueueTest {
         com.trova.backend.repository.ProcessingJobRepository repository = mock(com.trova.backend.repository.ProcessingJobRepository.class);
         when(repository.findById(42L)).thenReturn(java.util.Optional.of(job));
         // async가 진행 중인 동안 도착한 브로커 메시지를 리스너에 전달한다.
-        new ShareJobListener(extraction).onMessage("42");
+        new ShareJobListener(extraction, queuedJobs).onMessage("42");
         verify(extraction).processNow(42L, QueuePath.KAFKA);
         assertThat(acceptedLate).isTrue();
         assertThat(fallbacks()).isEqualTo(1);

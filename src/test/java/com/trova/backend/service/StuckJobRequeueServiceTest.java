@@ -3,6 +3,7 @@ package com.trova.backend.service;
 import com.trova.backend.entity.JobStatus;
 import com.trova.backend.entity.TripDraftStatus;
 import com.trova.backend.queue.DraftJobQueue;
+import com.trova.backend.queue.QueuedJobs;
 import com.trova.backend.queue.ReplanJobQueue;
 import com.trova.backend.queue.ShareJobQueue;
 import com.trova.backend.repository.ProcessingJobRepository;
@@ -41,6 +42,7 @@ class StuckJobRequeueServiceTest {
     private final ReplanJobQueue replanJobQueue = mock(ReplanJobQueue.class);
     private final AutoDraftPacer autoDraftPacer = mock(AutoDraftPacer.class);
     private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
+    private final QueuedJobs queuedJobs = new QueuedJobs(Clock.systemUTC());
     private StuckJobRequeueService service;
 
     @BeforeEach
@@ -49,7 +51,48 @@ class StuckJobRequeueServiceTest {
         when(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(any(), any(), any())).thenReturn(List.of());
         when(tripReplanJobRepository.findIdsByStatusAndUpdatedAtBetween(any(), any(), any())).thenReturn(List.of());
         service = new StuckJobRequeueService(processingJobRepository, tripDraftRepository, tripReplanJobRepository,
-                shareJobQueue, draftJobQueue, replanJobQueue, autoDraftPacer, meterRegistry);
+                shareJobQueue, draftJobQueue, replanJobQueue, autoDraftPacer, queuedJobs, meterRegistry);
+    }
+
+    @Test
+    void 대기열에서_차례를_기다리는_PENDING은_3분이_지나도_다시_넣지_않는다() {
+        // 분석이 몰려 앞에 14개가 있으면 3분 넘게 기다리는 게 정상이다. 다시 넣으면 대기열 자리를 하나 더 차지한다.
+        queuedJobs.add(QueuedJobs.Kind.SHARE, 1L);
+        queuedJobs.add(QueuedJobs.Kind.DRAFT, 3L);
+        queuedJobs.add(QueuedJobs.Kind.REPLAN, 4L);
+        when(processingJobRepository.findIdsByStatusAndUpdatedAtBetween(eq(JobStatus.PENDING), any(), any())).thenReturn(List.of(1L, 5L));
+        when(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(eq(TripDraftStatus.PENDING), any(), any())).thenReturn(List.of(3L));
+        when(tripReplanJobRepository.findIdsByStatusAndUpdatedAtBetween(eq(JobStatus.PENDING), any(), any())).thenReturn(List.of(4L));
+
+        assertThat(service.requeueStuckJobs(NOW)).isEqualTo(1);
+
+        verify(shareJobQueue, never()).enqueue(1L);
+        verify(shareJobQueue).enqueue(5L);
+        verify(draftJobQueue, never()).enqueue(any());
+        verify(replanJobQueue, never()).enqueue(any());
+    }
+
+    @Test
+    void 재시작으로_대기열_기록을_잃은_PENDING은_다시_넣는다() {
+        // 재시작 전 서버는 줄에 넣었지만, 새로 뜬 서버의 기록은 비어 있다.
+        QueuedJobs beforeRestart = new QueuedJobs(Clock.systemUTC());
+        beforeRestart.add(QueuedJobs.Kind.SHARE, 1L);
+        when(processingJobRepository.findIdsByStatusAndUpdatedAtBetween(eq(JobStatus.PENDING), any(), any())).thenReturn(List.of(1L));
+
+        assertThat(service.requeueStuckJobs(NOW)).isEqualTo(1);
+
+        verify(shareJobQueue).enqueue(1L);
+    }
+
+    @Test
+    void 처리_중에_멈춘_작업은_줄_기록이_있어도_다시_넣는다() {
+        // 줄 기록은 PENDING에만 쓴다. PROCESSING 8분 무갱신은 외부 호출이 걸린 것일 수 있다.
+        queuedJobs.add(QueuedJobs.Kind.SHARE, 2L);
+        when(processingJobRepository.findIdsByStatusAndUpdatedAtBetween(eq(JobStatus.PROCESSING), any(), any())).thenReturn(List.of(2L));
+
+        assertThat(service.requeueStuckJobs(NOW)).isEqualTo(1);
+
+        verify(shareJobQueue).enqueue(2L);
     }
 
     @Test
@@ -94,7 +137,7 @@ class StuckJobRequeueServiceTest {
         verify(pacedQueue).enqueue(7L);
 
         StuckJobRequeueService withRealPacer = new StuckJobRequeueService(processingJobRepository, tripDraftRepository,
-                tripReplanJobRepository, shareJobQueue, draftJobQueue, replanJobQueue, realPacer, meterRegistry);
+                tripReplanJobRepository, shareJobQueue, draftJobQueue, replanJobQueue, realPacer, queuedJobs, meterRegistry);
         when(tripDraftRepository.findIdsByStatusAndUpdatedAtBetween(eq(TripDraftStatus.PENDING), any(), any())).thenReturn(List.of(7L));
 
         assertThat(withRealPacer.requeueStuckJobs(NOW)).isZero();

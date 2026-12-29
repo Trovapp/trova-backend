@@ -16,12 +16,25 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 class ShareJobListenerTest {
     private final PlaceExtractionService extraction = mock(PlaceExtractionService.class);
-    private final ShareJobListener listener = new ShareJobListener(extraction);
+    private final QueuedJobs queuedJobs = QueueTestSupport.queuedJobs();
+    private final ShareJobListener listener = new ShareJobListener(extraction, queuedJobs);
 
     @Test
     void 상태확인을_분석서비스에_위임하고_동기_호출한다() {
         listener.onMessage("42");
         verify(extraction).processNow(42L, QueuePath.KAFKA);
+    }
+
+    @Test
+    void 처리를_마치면_실패해도_줄에_있다는_기록을_지운다() {
+        queuedJobs.add(QueuedJobs.Kind.SHARE, 42L);
+        listener.onMessage("42");
+        assertThat(queuedJobs.isQueued(QueuedJobs.Kind.SHARE, 42L)).isFalse();
+
+        queuedJobs.add(QueuedJobs.Kind.SHARE, 43L);
+        doThrow(new IllegalStateException("fixture")).when(extraction).processNow(43L, QueuePath.KAFKA);
+        assertThatThrownBy(() -> listener.onMessage("43")).isInstanceOf(IllegalStateException.class);
+        assertThat(queuedJobs.isQueued(QueuedJobs.Kind.SHARE, 43L)).isFalse();
     }
 
     @Test

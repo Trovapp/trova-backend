@@ -71,21 +71,36 @@ select coalesce(json_agg(json_build_object('userId', u.id, 'tripId',
 from users u where u.{LT};
 """
 
+# 지우는 순서는 UserAccountService.withdraw와 같다(참조하는 쪽 → 참조되는 쪽).
+# trip_members·trip_share_links·trip_activity·draft_replay_keys·deferred_draft_requests·user_consents는
+# 이 스크립트를 만든 뒤 생긴 표라 빠져 있었다 — 2026-12-09 r28 cleanup이 trips → trip_members FK로 실패(T74).
+# ON DELETE CASCADE가 걸린 표도 운영 DB의 실제 제약(ddl-auto update는 기존 FK를 고치지 않음)에 기대지 않고 직접 지운다.
+# share_keys·push_subscriptions·expo_push_tokens는 FK가 없지만 남지 않게 함께 지운다.
 CLEANUP = f"""
 create temp table lt_users on commit drop as select id from users where {LT};
-delete from notifications where user_id in (select id from lt_users);
+create temp table lt_trips on commit drop as select id from trips where user_id in (select id from lt_users);
+delete from notifications where user_id in (select id from lt_users)
+  or itinerary_id in (select id from itineraries where trip_id in (select id from lt_trips));
 delete from user_preference_signals where user_id in (select id from lt_users);
 delete from user_preferences where user_id in (select id from lt_users);
-delete from trip_replan_jobs where user_id in (select id from lt_users);
+delete from trip_replan_jobs where user_id in (select id from lt_users) or trip_id in (select id from lt_trips);
+delete from draft_replay_keys where draft_id in (select id from trip_drafts where user_id in (select id from lt_users));
 delete from trip_drafts where user_id in (select id from lt_users);
-delete from trip_places where itinerary_id in
-  (select i.id from itineraries i join trips t on t.id = i.trip_id where t.user_id in (select id from lt_users));
-delete from itineraries where trip_id in (select id from trips where user_id in (select id from lt_users));
-delete from trips where user_id in (select id from lt_users);
+delete from deferred_draft_requests where user_id in (select id from lt_users);
+delete from trip_places where itinerary_id in (select id from itineraries where trip_id in (select id from lt_trips));
+delete from itineraries where trip_id in (select id from lt_trips);
+delete from trip_activity where trip_id in (select id from lt_trips);
+delete from trip_share_links where trip_id in (select id from lt_trips);
+delete from trip_members where trip_id in (select id from lt_trips) or user_id in (select id from lt_users);
+delete from trips where id in (select id from lt_trips);
 delete from bookmarks where user_id in (select id from lt_users);
 delete from bookmark_folders where user_id in (select id from lt_users);
 delete from saved_places where user_id in (select id from lt_users);
 delete from processing_jobs where user_id in (select id from lt_users);
+delete from user_consents where user_id in (select id from lt_users);
+delete from share_keys where user_id in (select id from lt_users);
+delete from push_subscriptions where user_id in (select id from lt_users);
+delete from expo_push_tokens where user_id in (select id from lt_users);
 delete from users where id in (select id from lt_users);
 select count(*) as remaining_loadtest_users from users where {LT};
 """

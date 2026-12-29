@@ -1,0 +1,153 @@
+12:32:16 [run_all measure] 시작: 하네스 HEAD 98d78644, 전 3563c703(c1), 후 ffcd1fa5(c5), 순서 'before after after before', 상한 300분, 앱 메모리 764m, THP off
+12:32:28 [run_all measure] 호스트 start: {"t": 1797219136, "label": "start", "host_cpu_pct_avg10s": 19.9, "host_avail_mb": 7108, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+12:32:28 [run_all measure] 메모리 상위 프로세스(MB·이름·개수)
+9990	Google Chrome Helper (Renderer)	115
+3145	claude	10
+726	Google Chrome	2
+535	Google Chrome Helper	8
+529	com.apple.Virtualization.VirtualMachine	1
+456	Orca Helper (Renderer)	1
+418	Orca	1
+319	Orca Helper	4
+299	KakaoTalk	1
+296	Orca Agents	5
+240	com.docker.backend	3
+211	mds_stores	1
+12:32:30 [run_all measure] JAR 빌드 before(3563c703)
+Note: /private<work>/src/before/src/main/java/com/trova/backend/controller/BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+before 3563c703 sha256:6ad40848ce516fd5
+12:32:37 [run_all measure] JAR 빌드 after(ffcd1fa5)
+Note: /private<work>/src/after/src/main/java/com/trova/backend/controller/BookmarkController.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+after ffcd1fa5 sha256:e9148ab44c9237bb
+12:32:42 [run_all measure] Gradle 데몬(빌드 뒤): 0개
+12:32:42 [run_all measure] 이미지 빌드
+ Image trova-memdiet-t88-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 666B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 452B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a
+#5 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:ebfbb18d11ff163ee83b21258acf12248af48d22a0fdfdc68fa1a1516c05976a done
+#5 DONE 0.0s
+
+#6 [2/3] RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/3] WORKDIR /workspace
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:afab97e9f1f46c40faba5fc68dd3bceca6db8650fd80251bf8c4f68150a50006 done
+#8 exporting config sha256:6fda39d82f2349792b067e18999441dd9ef2ea2bfc472d1517d52ddc4511ed58 done
+#8 exporting attestation manifest sha256:6ca501ee8b17be03d92cb6f3b3d8ca463188698c79bb64af18471685134c5fa0 done
+#8 exporting manifest list sha256:2022ab09e295417141d3a9cbe7c15c168b7bf779fcbfdc6d59a8d161d90d871a done
+#8 naming to docker.io/library/trova-memdiet-t88-app:latest done
+#8 unpacking to docker.io/library/trova-memdiet-t88-app:latest done
+#8 DONE 0.0s
+
+#9 resolving provenance for metadata file
+#9 DONE 0.0s
+ Image trova-memdiet-t88-app Built 
+12:32:43 [run_all measure] 도커 VM 커널 THP(시스템 값): [always] madvise never
+Certificate was added to keystore
+토큰 300개 저장
+12:32:56 [run_all measure] 호스트 run-1-before-start: {"t": 1797219164, "label": "run-1-before-start", "host_cpu_pct_avg10s": 9.3, "host_avail_mb": 7151, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+12:32:56 [run_all measure] 회차 1(before) 시작
+12:32:56 회차 1(before): 깨끗이 내림 (상한 764m, THP off, 설정 'JDK_JAVA_OPTIONS=-XX:+UseG1GC')
+12:33:12 기동 완료 12초(1 CPU)
+12:33:13 스냅숏 00-startup: NMT 437MiB, RSS 458892 kB, THP 0, AnonHuge 0kB, 스레드 67, cgroup 505MiB(상한 닿음 0회)
+12:33:14 warmup 150초(1 CPU, 5명)
+12:35:59 warmup-heavy 90초(1 CPU, 3명)
+12:37:45 스냅숏 01a-after-warmup-1cpu: NMT 465MiB, RSS 516592 kB, THP 0, AnonHuge 0kB, 스레드 87, cgroup 562MiB(상한 닿음 0회)
+12:38:53 스냅숏 01-warm-idle: NMT 464MiB, RSS 516852 kB, THP 0, AnonHuge 0kB, 스레드 78, cgroup 562MiB(상한 닿음 0회)
+12:38:53 단계 cap-1-u10: 사용자 흐름 10명 180초 + 영상 분석 1개 동시
+12:42:10   10명: 흐름 요청 378 성공 342 503 0 5xx 0 응답없음 36 p95 11917.201128499999ms | 공유 {'s200': 0, 's202': 1, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 1} 0초 | 컨테이너 최대 602MiB, GC 최대 3.099초·Full 20번 | 호스트 남은 메모리 6330MB → 실패: 응답 없음 36/379건(9.5%)
+12:42:37 스냅숏 99-after: NMT 477MiB, RSS 532176 kB, THP 0, AnonHuge 0kB, 스레드 124, cgroup 581MiB(상한 닿음 0회)
+12:42:40 회차 1(before) 끝: 단계 1개, 버틴 최대 0명, 10명에서 기준 실패: 응답 없음 36/379건(9.5%) 
+12:42:52 [run_all measure] 호스트 run-1-before-end: {"t": 1797219760, "label": "run-1-before-end", "host_cpu_pct_avg10s": 13.5, "host_avail_mb": 6984, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+12:43:05 [run_all measure] 호스트 run-2-after-start: {"t": 1797219772, "label": "run-2-after-start", "host_cpu_pct_avg10s": 19.0, "host_avail_mb": 6511, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+12:43:05 [run_all measure] 회차 2(after) 시작
+12:43:05 회차 2(after): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+12:43:19 기동 완료 9초(1 CPU)
+12:43:20 스냅숏 00-startup: NMT 370MiB, RSS 403024 kB, THP 0, AnonHuge 0kB, 스레드 63, cgroup 451MiB(상한 닿음 0회)
+12:43:20 warmup 150초(1 CPU, 5명)
+12:46:06 warmup-heavy 90초(1 CPU, 3명)
+12:47:52 스냅숏 01a-after-warmup-1cpu: NMT 409MiB, RSS 446720 kB, THP 0, AnonHuge 0kB, 스레드 89, cgroup 496MiB(상한 닿음 0회)
+12:48:59 스냅숏 01-warm-idle: NMT 407MiB, RSS 447176 kB, THP 0, AnonHuge 0kB, 스레드 76, cgroup 496MiB(상한 닿음 0회)
+12:48:59 단계 cap-2-u10: 사용자 흐름 10명 180초 + 영상 분석 1개 동시
+12:52:15   10명: 흐름 요청 647 성공 598 503 49 5xx 0 응답없음 0 p95 2483.651693ms | 공유 {'s200': 0, 's202': 1, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 1} 0초 | 컨테이너 최대 539MiB, GC 최대 0.194초·Full 0번 | 호스트 남은 메모리 5913MB → 통과
+12:52:35 단계 cap-2-u20: 사용자 흐름 20명 180초 + 영상 분석 2개 동시
+12:55:49   20명: 흐름 요청 1275 성공 1199 503 76 5xx 0 응답없음 0 p95 2297.1554885999994ms | 공유 {'s200': 0, 's202': 2, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 2} 0초 | 컨테이너 최대 661MiB, GC 최대 2.869초·Full 1번 | 호스트 남은 메모리 5516MB → 통과
+12:56:09 단계 cap-2-u30: 사용자 흐름 30명 180초 + 영상 분석 3개 동시
+12:59:25   30명: 흐름 요청 1923 성공 1824 503 99 5xx 0 응답없음 0 p95 2224.2909519ms | 공유 {'s200': 0, 's202': 3, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 3} 0초 | 컨테이너 최대 676MiB, GC 최대 2.508초·Full 1번 | 호스트 남은 메모리 5823MB → 통과
+12:59:45 단계 cap-2-u50: 사용자 흐름 50명 180초 + 영상 분석 5개 동시
+13:03:01   50명: 흐름 요청 2167 성공 1915 503 251 5xx 0 응답없음 1 p95 10772.3766007ms | 공유 {'s200': 0, 's202': 5, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 5} 0초 | 컨테이너 최대 686MiB, GC 최대 3.405초·Full 17번 | 호스트 남은 메모리 5387MB → 통과
+13:03:21 단계 cap-2-u75: 사용자 흐름 75명 180초 + 영상 분석 5개 동시
+13:06:37   75명: 흐름 요청 3259 성공 1840 503 1416 5xx 0 응답없음 3 p95 13099.2637467ms | 공유 {'s200': 0, 's202': 5, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 5} 0초 | 컨테이너 최대 722MiB, GC 최대 3.512초·Full 22번 | 호스트 남은 메모리 6001MB → 통과
+13:06:58 단계 cap-2-u100: 사용자 흐름 100명 180초 + 영상 분석 5개 동시
+13:10:17   100명: 흐름 요청 4909 성공 1194 503 3700 5xx 0 응답없음 15 p95 13619.445964599998ms | 공유 {'s200': 0, 's202': 5, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 5} 0초 | 컨테이너 최대 726MiB, GC 최대 3.301초·Full 24번 | 호스트 남은 메모리 5989MB → 통과
+13:10:48 스냅숏 99-after: NMT 454MiB, RSS 506544 kB, THP 0, AnonHuge 0kB, 스레드 277, cgroup 543MiB(상한 닿음 119회)
+13:10:51 회차 2(after) 끝: 단계 6개, 버틴 최대 100명, 모두 완료 
+13:11:04 [run_all measure] 호스트 run-2-after-end: {"t": 1797221451, "label": "run-2-after-end", "host_cpu_pct_avg10s": 15.6, "host_avail_mb": 5940, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+13:11:17 [run_all measure] 호스트 run-3-after-start: {"t": 1797221464, "label": "run-3-after-start", "host_cpu_pct_avg10s": 16.4, "host_avail_mb": 6026, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+13:11:17 [run_all measure] 회차 3(after) 시작
+13:11:17 회차 3(after): 깨끗이 내림 (상한 764m, THP off, 설정 'MALLOC_ARENA_MAX=2
+JDK_JAVA_OPTIONS=-XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1')
+13:11:30 기동 완료 9초(1 CPU)
+13:11:31 스냅숏 00-startup: NMT 370MiB, RSS 402996 kB, THP 0, AnonHuge 0kB, 스레드 64, cgroup 451MiB(상한 닿음 0회)
+13:11:32 warmup 150초(1 CPU, 5명)
+13:14:18 warmup-heavy 90초(1 CPU, 3명)
+13:16:04 스냅숏 01a-after-warmup-1cpu: NMT 410MiB, RSS 449736 kB, THP 0, AnonHuge 0kB, 스레드 102, cgroup 499MiB(상한 닿음 0회)
+13:17:10 스냅숏 01-warm-idle: NMT 406MiB, RSS 449532 kB, THP 0, AnonHuge 0kB, 스레드 76, cgroup 498MiB(상한 닿음 0회)
+13:17:10 단계 cap-3-u10: 사용자 흐름 10명 180초 + 영상 분석 1개 동시
+13:20:26   10명: 흐름 요청 602 성공 561 503 41 5xx 0 응답없음 0 p95 2700.4008596999997ms | 공유 {'s200': 0, 's202': 1, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 1} 0초 | 컨테이너 최대 537MiB, GC 최대 3.298초·Full 1번 | 호스트 남은 메모리 6438MB → 통과
+13:20:46 단계 cap-3-u20: 사용자 흐름 20명 180초 + 영상 분석 2개 동시
+13:24:02   20명: 흐름 요청 1256 성공 1195 503 61 5xx 0 응답없음 0 p95 2258.260969999999ms | 공유 {'s200': 0, 's202': 2, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 2} 0초 | 컨테이너 최대 552MiB, GC 최대 0.201초·Full 0번 | 호스트 남은 메모리 6469MB → 통과
+13:24:22 단계 cap-3-u30: 사용자 흐름 30명 180초 + 영상 분석 3개 동시
+13:27:38   30명: 흐름 요청 1876 성공 1785 503 91 5xx 0 응답없음 0 p95 2815.1972302499958ms | 공유 {'s200': 0, 's202': 3, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 3} 0초 | 컨테이너 최대 681MiB, GC 최대 2.191초·Full 1번 | 호스트 남은 메모리 6312MB → 통과
+13:27:58 단계 cap-3-u50: 사용자 흐름 50명 180초 + 영상 분석 5개 동시
+13:31:15   50명: 흐름 요청 1958 성공 1649 503 305 5xx 0 응답없음 4 p95 13026.246583899996ms | 공유 {'s200': 0, 's202': 5, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 5} 0초 | 컨테이너 최대 723MiB, GC 최대 3.206초·Full 19번 | 호스트 남은 메모리 6490MB → 통과
+13:31:35 단계 cap-3-u75: 사용자 흐름 75명 180초 + 영상 분석 5개 동시
+13:34:52   75명: 흐름 요청 3285 성공 1448 503 1834 5xx 0 응답없음 3 p95 14101.5020988ms | 공유 {'s200': 0, 's202': 5, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 5} 0초 | 컨테이너 최대 736MiB, GC 최대 4.307초·Full 22번 | 호스트 남은 메모리 6359MB → 통과
+13:35:12 단계 cap-3-u100: 사용자 흐름 100명 180초 + 영상 분석 5개 동시
+13:38:29   100명: 흐름 요청 4682 성공 1131 503 3521 5xx 0 응답없음 30 p95 15189.645100049998ms | 공유 {'s200': 0, 's202': 5, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 5} 0초 | 컨테이너 최대 743MiB, GC 최대 3.6초·Full 26번 | 호스트 남은 메모리 6240MB → 통과
+13:38:58 스냅숏 99-after: NMT 455MiB, RSS 506244 kB, THP 0, AnonHuge 0kB, 스레드 287, cgroup 531MiB(상한 닿음 156회)
+13:39:02 회차 3(after) 끝: 단계 6개, 버틴 최대 100명, 모두 완료 
+13:39:15 [run_all measure] 호스트 run-3-after-end: {"t": 1797223142, "label": "run-3-after-end", "host_cpu_pct_avg10s": 19.6, "host_avail_mb": 6327, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+13:39:27 [run_all measure] 호스트 run-4-before-start: {"t": 1797223155, "label": "run-4-before-start", "host_cpu_pct_avg10s": 16.7, "host_avail_mb": 6353, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+13:39:27 [run_all measure] 회차 4(before) 시작
+13:39:28 회차 4(before): 깨끗이 내림 (상한 764m, THP off, 설정 'JDK_JAVA_OPTIONS=-XX:+UseG1GC')
+13:39:44 기동 완료 12초(1 CPU)
+13:39:45 스냅숏 00-startup: NMT 439MiB, RSS 462036 kB, THP 0, AnonHuge 0kB, 스레드 67, cgroup 506MiB(상한 닿음 0회)
+13:39:46 warmup 150초(1 CPU, 5명)
+13:42:31 warmup-heavy 90초(1 CPU, 3명)
+13:44:17 스냅숏 01a-after-warmup-1cpu: NMT 475MiB, RSS 522520 kB, THP 0, AnonHuge 0kB, 스레드 90, cgroup 567MiB(상한 닿음 0회)
+13:45:24 스냅숏 01-warm-idle: NMT 465MiB, RSS 522864 kB, THP 0, AnonHuge 0kB, 스레드 79, cgroup 568MiB(상한 닿음 0회)
+13:45:24 단계 cap-4-u10: 사용자 흐름 10명 180초 + 영상 분석 1개 동시
+13:48:40   10명: 흐름 요청 373 성공 339 503 0 5xx 0 응답없음 34 p95 16085.933291399986ms | 공유 {'s200': 0, 's202': 1, 's4xx': 0, 's429': 0, 's503': 0, 's5xx': 0, 'timeout': 0} 작업 {'DONE': 1} 0초 | 컨테이너 최대 610MiB, GC 최대 3.596초·Full 17번 | 호스트 남은 메모리 6554MB → 실패: 응답 없음 34/374건(9.1%)
+13:49:08 스냅숏 99-after: NMT 480MiB, RSS 538320 kB, THP 0, AnonHuge 0kB, 스레드 124, cgroup 588MiB(상한 닿음 0회)
+13:49:12 회차 4(before) 끝: 단계 1개, 버틴 최대 0명, 10명에서 기준 실패: 응답 없음 34/374건(9.1%) 
+13:49:25 [run_all measure] 호스트 run-4-before-end: {"t": 1797223752, "label": "run-4-before-end", "host_cpu_pct_avg10s": 16.0, "host_avail_mb": 6402, "emulator_procs": 0, "other_containers": 0, "gradle_daemons": 0}
+13:49:25 [run_all measure] 요약 생성
+요약: <repo>/docs/memory-diet/10-capacity-before-after/raw/replica/summary.md
+run-1-before: 버틴 최대 0명, 첫 실패 {'users': 10, 'fails': ['응답 없음 36/379건(9.5%)']}
+run-2-after: 버틴 최대 100명, 첫 실패 None
+run-3-after: 버틴 최대 100명, 첫 실패 None
+run-4-before: 버틴 최대 0명, 첫 실패 {'users': 10, 'fails': ['응답 없음 34/374건(9.1%)']}
+13:49:25 [run_all measure] 끝: 77분, 실패 표시 0. 결과 <repo>/docs/memory-diet/10-capacity-before-after/raw/replica/
+13:49:25 [run_all measure] 정리: 프로젝트 trova-memdiet-t88 내림, 임시 폴더 삭제
