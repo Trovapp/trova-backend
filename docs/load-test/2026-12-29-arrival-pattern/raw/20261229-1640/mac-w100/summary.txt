@@ -1,4 +1,4 @@
-16:52:35 [run_mac] 시작: 서버 http://<서버>:18080, 결과 ~/orca/workspaces/trova-backend/arrival-mac/docs/load-test/2026-12-29-arrival-pattern/split/out/w100b, 회차 2
+16:52:35 [run_mac] 시작: 서버 http://<서버>:18080, 결과 <맥 결과>/w100b, 회차 2
 16:52:35 [run_mac] 기본 지연: /actuator/health 100회
 health 100회 중 성공 100회 (ms)
 time_connect p50 8.8 p95 25.8 최대 49.0
@@ -30,5 +30,5 @@ r2-p2-n2-w100: 보냄 496, 성공 124, 503 372(빠른 372·10초 0), 응답 없�
 17:08:00 [run_mac] 회차 2 n1-w100(S2): 248건을 100ms에, 다시 시도 none
 r2-p2-n1-w100: 보냄 248, 성공 116, 503 132(빠른 132·10초 0), 응답 없음 0, p95 472ms, 발생기 정상(흔들림 p99 3.258056640625ms), 다시 시도 0(성공 0·503 0), 회복(맥) 0초
 17:09:21 [run_mac] 끝난 뒤 앱 health 정상
-17:09:21 [run_mac] 끝. 결과 폴더 ~/orca/workspaces/trova-backend/arrival-mac/docs/load-test/2026-12-29-arrival-pattern/split/out/w100b를 Windows로 옮겨 server.py report --mac <본 측정 폴더> <이 폴더>
+17:09:21 [run_mac] 끝. 결과 폴더 <맥 결과>/w100b를 Windows로 옮겨 server.py report --mac <본 측정 폴더> <이 폴더>
 17:09:21 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 439 (넘은 구간 결과는 믿지 않는다)

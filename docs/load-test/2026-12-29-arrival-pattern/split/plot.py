@@ -100,9 +100,11 @@ def plot_stress(mac, out):
     return out / "stress.svg"
 
 
-def plot_spike(mac, out, path):
+def plot_spike(mac, out, path, rename=None):
     rows = read(path)
     label = path.name[len("requests-"):-len(".csv.gz")]
+    if rename and label.startswith(rename[0]):
+        label = rename[1] + label[len(rename[0]):]
     base = [r for r in rows if r["kind"] == "base"]
     probe = [r for r in rows if r["kind"] == "probe"]
     burst = [r for r in rows if r["kind"] == "req"]
@@ -130,7 +132,9 @@ def main():
     p.add_argument("--mac", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--only", nargs="*", help="이 경우 이름표만 그린다(없으면 100ms·500ms 경우 모두)")
+    p.add_argument("--rename", help="그림 이름·제목의 이름표 앞부분을 바꾼다. 예: r2-:r3-(원본 파일 이름은 그대로 적힘)")
     a = p.parse_args()
+    rename = tuple(a.rename.split(":", 1)) if a.rename else None
     mac, out = Path(a.mac), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     made = [plot_stress(mac, out)]
@@ -139,7 +143,7 @@ def main():
         if a.only is not None and label not in a.only:
             continue
         if "-w100" in path.name or "-w500" in path.name:
-            made.append(plot_spike(mac, out, path))
+            made.append(plot_spike(mac, out, path, rename))
     for m in made:
         if m:
             print(m)

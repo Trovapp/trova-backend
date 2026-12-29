@@ -275,7 +275,18 @@ def read_access(server):
                 row = {"begin": int(m.group(1)), "end": int(m.group(2)), "st": int(m.group(3)), "i": int(q.get("i", -1)),
                        "att": int(q.get("a", 1))}
                 by_label.setdefault(q.get("t", "?"), []).append(row)
-    return by_label
+    return {k: last_run(v) for k, v in by_label.items()}
+
+
+def last_run(rows, gap_ms=30000):
+    """같은 이름표로 앞서 멈춘 실행이 있으면(서버를 내리지 않고 다시 잼) 마지막 실행만 남긴다.
+    한 경우의 요청은 70초 안에 이어서 오므로, 시작 시각 사이가 30초 넘게 빈 곳 앞은 앞선 실행으로 본다."""
+    rows = sorted(rows, key=lambda r: r["begin"])
+    cut = 0
+    for k in range(1, len(rows)):
+        if rows[k]["begin"] - rows[k - 1]["begin"] > gap_ms:
+            cut = k
+    return rows[cut:]
 
 
 def server_arrivals(rows, window_ms):

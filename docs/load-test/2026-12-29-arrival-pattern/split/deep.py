@@ -35,8 +35,14 @@ def load_access(path):
             lab = q.get("t", [""])[0]
             out[lab].append({"b": int(p[0]), "e": int(p[1]), "st": int(p[2]),
                              "i": int(q["i"][0]) if "i" in q else None, "a": int(q.get("a", ["1"])[0])})
-    for v in out.values():
+    for k, v in out.items():
         v.sort(key=lambda r: r["b"])
+        # 같은 이름표로 앞서 멈춘 실행이 있으면 마지막 실행만 남긴다(시작 시각 사이가 30초 넘게 빈 곳 앞을 버림, analyze.py와 같은 규칙)
+        cut = 0
+        for j in range(1, len(v)):
+            if v[j]["b"] - v[j - 1]["b"] > 30000:
+                cut = j
+        out[k] = v[cut:]
     return out
 
 
@@ -110,6 +116,7 @@ def srv_base(acc, label):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
+    ap.add_argument("--recovery-min", type=int, default=30, help="3절에서 볼 회복 초 하한(이 값 이상으로 잡힌 경우만)")
     ap.add_argument("--svg", help="스트레스 0.5R 단계 초별 그림(맥 p95·서버 p95·GC 멈춤)을 여기에 쓴다")
     a = ap.parse_args()
     run = a.run
@@ -124,6 +131,14 @@ def main():
     P(f"원본: `{run}/server/evidence/access.log.gz`, `gc.log.gz`, `server-samples.jsonl.gz`, `host.jsonl`, "
       f"`{run}/mac*/requests-*.csv.gz`, `cases.jsonl`. 다시 내기: `python split/deep.py --run {run}`\n")
 
+    if "rate-160" not in acc:
+        P("(이 원본에는 R 찾기·스트레스 회차가 없어 0~2절을 건너뛴다.)\n")
+    else:
+        stress_sections(P, acc, gc, smp, host, cases, run, a)
+    late_section(P, acc, gc, cases, run, a.recovery_min)
+
+
+def stress_sections(P, acc, gc, smp, host, cases, run, a):
     # 서버 쪽 기준 걸린 시간(경합 없음)
     P("## 0. 서버 쪽 걸린 시간 기준(고른 도착, 서버 접근 기록 end-begin, 200만)\n")
     P("| 경우 | p5 ms | p50 ms | p95 ms |\n|---|---|---|---|")
@@ -250,8 +265,11 @@ def main():
         mac_bad_late = [s for s in range(5, last + 1) if mac_ps.get(s, {}).get("p95_ms") is not None and mac_ps[s]["p95_ms"] > lim_mac]
         P(f"- 5초 뒤 맥이 한계를 넘은 초: {mac_bad_late}\n")
 
+
+
+def late_section(P, acc, gc, cases, run, rmin=30):
     # 3. 스파이크·탐침 회복이 30초 넘게 튄 경우
-    P("## 3. 회복이 30초 넘게 잡힌 스파이크 경우(질문 2)\n")
+    P(f"## 3. 회복이 {rmin}초 넘게 잡힌 스파이크 경우(질문 2)\n")
     P("회복 판정이 늦게 잡힌 까닭은 '그 초부터 끝까지 모두 한계 이하'라는 규칙 때문에, 뒤쪽 한 초만 넘어도 회복이 그 뒤로 밀린다는 점이다. "
       "아래는 몰림 5초 뒤에 한계를 넘은 초를 맥과 서버로 나눠 본 것이다.\n")
     P("| 경우 | 무엇 | 맥 한계 ms | 5초 뒤 맥이 넘은 초(맥 p95 ms) | 같은 초 서버 p95 ms | 같은 초 GC 멈춤 ms(Full) | 그 초 요청 맥 최대 / 서버 최대 ms |")
@@ -261,7 +279,7 @@ def main():
             continue
         rb = (c.get("base") or {}).get("recovered_s")
         rp = (c.get("recovery_mac") or {}).get("recovered_s")
-        if not ((rb is not None and rb >= 30) or (rp is not None and rp >= 30)):
+        if not ((rb is not None and rb >= rmin) or (rp is not None and rp >= rmin)):
             continue
         rows = load_csv(f"{run}/{c['_dir']}/requests-{lab}.csv.gz")
         srv_req = {r["i"]: r for r in acc.get(lab, []) if r["a"] == 1}
@@ -327,9 +345,8 @@ def main():
         P(f"\n- 유효 100ms 회차 {len(spreads)}개: 서버 폭 p90 {p90s[0]}~{p90s[-1]}ms(가운데 {pct(p90s, .5)}ms). "
           f"늦게 닿은 요청이 있는 회차 {sum(1 for x in spreads if x[3])}개.\n")
 
-    # 5. r2-p1-spike-n2-w100 깊이
-    lab = "r2-p1-spike-n2-w100"
-    if lab in cases:
+    # 5. 1초 늦게 닿은 무리가 20건 넘는 경우 깊이(첫 측정에서는 r2-p1-spike-n2-w100)
+    for lab, n_late in [(x[0], x[3]) for x in spreads if x[3] >= 20]:
         c = cases[lab]
         rows = load_csv(f"{run}/{c['_dir']}/requests-{lab}.csv.gz")
         reqs = {int(x["i"]): x for x in rows if x["kind"] == "req" and x["attempt"] == "1"}
