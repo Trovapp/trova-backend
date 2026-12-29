@@ -4,6 +4,12 @@
 #
 #   bash run_mac.sh --base http://<Windows IP>:18080 [--out <폴더>] [--rate R] [--passes 2]
 #   bash run_mac.sh --base http://<Windows IP>:18080 --only-w100 --rate 160   # 100ms 회차만 다시
+#   bash run_mac.sh --base http://<Windows IP>:18080 --only-retry-server --rate 160 --tag before --passes 3   # #703 전후 비교
+#
+# --only-retry-server(#703): 서버가 준 Retry-After를 앱처럼 지켜 다시 보내는 경우만 잰다(RETRY=server). R 찾기는 건너뛰고
+#   S1 확인(고른 도착 초당 round(0.5 × R) 30초, 바쁘지 않을 때 응답이 바뀌지 않는지) 한 번 뒤 N2를 100ms에 보내는 경우를 --passes번.
+#   이름표 앞에 --tag(before·after 등)를 붙인다. 5초마다 CPU를 한 코어의 20% 넘게 쓴 프로그램을 mac-procs.log에 남긴다
+#   (측정·운영체제 관련 이름 말고는 '기타'로 가림).
 #
 # --only-w100: 본 측정(2026-12-29 15:32 끝)에서 100ms 몰림의 뒤쪽 번호가 잘려(k6 늦은 출발, 단계 105ms) 100ms 경우만 다시 잰다.
 #   R은 --rate로 고정(본 측정 R=160)하고 R 찾기·1000ms·500ms·S4·스트레스는 건너뛴다. 경우는 n1, n2, 다시 시도 두 방식,
@@ -31,7 +37,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOKMAKER="$HERE/../../2026-12-split-machine/reproduce/make_tokens.py"
 BASE="" OUT="" PRIVATE="$HOME/.trova-t89" USERS=750 RATE="" START_RATE=10 MAX_RATE=2560 PASSES=2 COOLDOWN=20
-RATE_S=30 PRE_S=10 PROBE_S=60 HOLD=60 ONLY_W100=0 PREFIX=""
+RATE_S=30 PRE_S=10 PROBE_S=60 HOLD=60 ONLY_W100=0 PREFIX="" ONLY_RS=0 TAG=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -46,14 +52,20 @@ while [ $# -gt 0 ]; do
     --cooldown) COOLDOWN="$2"; shift 2 ;;
     --hold) HOLD="$2"; shift 2 ;;
     --only-w100) ONLY_W100=1; PREFIX="r2-"; shift ;;
+    --only-retry-server) ONLY_RS=1; shift ;;
+    --tag) TAG="$2"; shift 2 ;;
     *) echo "모르는 인수: $1"; exit 2 ;;
   esac
 done
 [ -n "$BASE" ] || { echo "--base가 필요합니다"; exit 2; }
 if [ "$ONLY_W100" = 1 ] && [ -z "$RATE" ]; then echo "--only-w100에는 --rate가 필요합니다(본 측정 R=160)"; exit 2; fi
+if [ "$ONLY_RS" = 1 ]; then
+  [ -n "$RATE" ] && [ -n "$TAG" ] || { echo "--only-retry-server에는 --rate와 --tag가 필요합니다"; exit 2; }
+  PREFIX="${TAG}-"
+fi
 command -v k6 >/dev/null || { echo "k6가 없습니다"; exit 2; }
 command -v python3 >/dev/null || { echo "python3가 없습니다"; exit 2; }
-SUFFIX=arrival; [ "$ONLY_W100" = 1 ] && SUFFIX=arrival-w100
+SUFFIX=arrival; [ "$ONLY_W100" = 1 ] && SUFFIX=arrival-w100; [ "$ONLY_RS" = 1 ] && SUFFIX="retry-server-$TAG"
 OUT="${OUT:-$HERE/out/$(date +%Y%m%d-%H%M%S)-$SUFFIX}"
 mkdir -p "$OUT" "$PRIVATE"
 chmod 700 "$PRIVATE"
@@ -88,9 +100,22 @@ tee -a "$SUMMARY" < "$OUT/latency.txt"
     case "$line" in "CPU usage:"*) echo "$(date +%s) $line" ;; esac
   done ) > "$OUT/mac-cpu.log" &
 CPU_PID=$!
+PROCS_PID=""
+if [ "$ONLY_RS" = 1 ]; then
+  # 프로그램 기록(#698 7.1 교훈). 한 코어의 20% 넘게 쓴 것만, 측정·운영체제 관련이 아닌 이름은 '기타'로 가린다.
+  ( while :; do
+      ps -Ao pcpu=,comm= | awk -v t="$(date +%s)" '$1 > 20 {
+        n = $2; sub(".*/", "", n)
+        if (n !~ /^(k6|python3?|bash|top|curl|WindowServer|kernel_task|mds|mds_stores|mdworker.*|mediaanalysisd|mobileassetd|com\.docker.*|Docker.*|com\.apple\.Virtualization.*|java|node|gradle.*|softwareupdated|backupd)$/) n = "기타"
+        printf "%s %s %s\n", t, $1, n }'
+      sleep 5
+    done ) > "$OUT/mac-procs.log" 2>/dev/null &
+  PROCS_PID=$!
+fi
 cleanup() {
   pkill -P "$CPU_PID" 2>/dev/null
   kill "$CPU_PID" 2>/dev/null
+  [ -n "$PROCS_PID" ] && { pkill -P "$PROCS_PID" 2>/dev/null; kill "$PROCS_PID" 2>/dev/null; }
   local hot total
   total=$(wc -l < "$OUT/mac-cpu.log" | tr -d ' ')
   hot=$(awk '{gsub("%","",$0); for(i=1;i<=NF;i++) if($i=="idle") { if ($(i-1)+0 < 20) n++ } } END {print n+0}' "$OUT/mac-cpu.log")
@@ -134,6 +159,8 @@ if [ -z "$RATE" ]; then
   RATE="$good"
 elif [ "$ONLY_W100" = 1 ]; then
   say "100ms 회차만 다시: R=${RATE} 고정(본 측정 값), R 찾기·확인 회차 건너뜀"
+elif [ "$ONLY_RS" = 1 ]; then
+  say "서버 Retry-After 다시 시도만(#703, ${TAG}): R=${RATE} 고정, R 찾기 건너뜀"
 else
   say "주어진 R=${RATE}을 고른 도착 한 번으로 확인(스트레스 회복 기준 p95를 얻으려고)"
   rate_trial "$RATE" || say "주어진 R=${RATE}에서 통과하지 못함(그대로 진행, README에 적는다)"
@@ -166,6 +193,22 @@ shape() {
   done
   return $rc
 }
+
+if [ "$ONLY_RS" = 1 ]; then
+  HALF=$(( (RATE + 1) / 2 ))
+  say "S1: 고른 도착 초당 ${HALF}건 ${RATE_S}초(바쁘지 않을 때)"
+  run_k6 "${PREFIX}s1-rate-$HALF" "--mode rate --n $((HALF * RATE_S)) --duration-s $RATE_S --rate $HALF" \
+    -e MODE=rate -e "RATE=$HALF" -e "DURATION_S=$RATE_S"
+  sleep "$COOLDOWN"
+  pass=1
+  while [ "$pass" -le "$PASSES" ]; do
+    shape "$pass" n2-w100-retry-server S3 "$N2" 100 server 0
+    pass=$((pass + 1))
+  done
+  curl -s -m 5 -o /dev/null -w '%{http_code}' "$BASE/actuator/health" | grep -q 200 && say "끝난 뒤 앱 health 정상" || say "끝난 뒤 앱 health 실패"
+  say "끝. 결과 폴더 ${OUT}를 Windows로 옮긴다"
+  exit 0
+fi
 
 if [ "$ONLY_W100" = 1 ]; then
   pass=1

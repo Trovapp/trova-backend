@@ -6,6 +6,8 @@
 //               N번째 뒤 반복은 보내지 않는다. 처음에는 단계를 5%만 길게 뒀는데, 맥 본 측정에서 k6가 5~37ms 늦게 출발해
 //               100ms 창(단계 105ms)의 뒤쪽 번호가 잘렸다(496건 중 379~493건, 2026-12-29). 창 + 100ms면 늦은 출발을 덮는다.
 //     RETRY=none|sync|jitter  503을 받으면 다시 보내지 않음 | 정확히 RETRY_S초 뒤 한 번 | RETRY_S + 0..JITTER_S초 사이 흩어 한 번.
+//     RETRY=server(#703)       서버가 준 Retry-After를 앱처럼 지켜 한 번: 정수 초만 읽고 30초를 넘으면 30초. 정수가 아니면 RETRY_S.
+//     요청마다 받은 Retry-After 원래 값(정수면 그 수, 없거나 정수가 아니면 빈 값)을 ra 태그로 남긴다.
 //     probe: 몰림과 상관없는 사용자(PROBE_USER) 한 명이 1초마다 /api/trips(0.5초 어긋나게 시작, 응답을 기다리지 않음).
 // 대상: GET /api/notifications(사용자 1..749. 입장 상한에 묶이고 외부 API를 부르지 않으며 목록 재사용 캐시가 없다).
 // 요청마다 주소에 ?t=<LABEL>&i=<번호>&a=<시도>를 붙인다(앱은 무시). 서버 접근 기록에서 이 경우의 도착 시각을 골라내려고.
@@ -35,6 +37,13 @@ const JITTER_S = Number(__ENV.JITTER_S || 5);
 const VUS = Number(__ENV.VUS || 0); // 0이면 넉넉히. S4(부하 발생기가 못 따라감)를 만들 때만 작게 준다.
 const TIMEOUT = __ENV.TIMEOUT || '30s';
 const PATH = '/api/notifications';
+const RETRY_AFTER_CAP_S = 30; // 앱과 같게(#703): 정수만 읽고 30초를 넘으면 30초
+
+// Retry-After 정수 초. 없거나 정수가 아니면(HTTP 날짜 등) null.
+function retryAfterOf(r) {
+  const v = r.headers['Retry-After'];
+  return v !== undefined && /^\d+$/.test(String(v).trim()) ? Number(String(v).trim()) : null;
+}
 
 const req = new Trend('req', true);
 const probeReq = new Trend('probe_req', true);
@@ -117,10 +126,17 @@ function send(u, startMs, i, att, scheduledMs) {
   const stg = MODE === 'stress' ? stageOf(t - startMs) : -1;
   const tag = MODE === 'stress' ? `${LABEL}-s${stg}` : LABEL;
   const r = http.get(`${BASE}${PATH}?t=${tag}&i=${i}&a=${att}`, params(u));
+  const ra = retryAfterOf(r);
   req.add(r.timings.duration, {sent: String(t - startMs), lag: scheduledMs === null ? '' : String(t - scheduledMs),
     st: String(r.status), att: String(att), i: String(i), dur: String(Math.round(r.timings.duration)), stg: String(stg),
-    ...timingTags(r, t)});
-  return r.status;
+    ra: ra === null ? '' : String(ra), ...timingTags(r, t)});
+  return {st: r.status, ra};
+}
+
+function retryWaitS(ra) {
+  if (RETRY === 'jitter') return RETRY_S + Math.random() * JITTER_S;
+  if (RETRY === 'server') return ra === null ? RETRY_S : Math.min(ra, RETRY_AFTER_CAP_S);
+  return RETRY_S;
 }
 
 let watchFails = 0;
@@ -151,9 +167,9 @@ export function main() {
   const scheduled = MODE === 'stress' ? null : startMs + i * intervalMs;
   sent.add(1);
   const u = (i % (USERS - 1)) + 1; // 사용자 1..USERS-1(탐침 사용자는 빼고)
-  const st = send(u, startMs, i, 1, scheduled);
-  if (MODE !== 'shape' || RETRY === 'none' || st !== 503) return;
-  sleep(RETRY === 'jitter' ? RETRY_S + Math.random() * JITTER_S : RETRY_S); // 앱처럼 503을 받은 때부터 센다
+  const first = send(u, startMs, i, 1, scheduled);
+  if (MODE !== 'shape' || RETRY === 'none' || first.st !== 503) return;
+  sleep(retryWaitS(first.ra)); // 앱처럼 503을 받은 때부터 센다
   send(u, startMs, i, 2, null);
 }
 

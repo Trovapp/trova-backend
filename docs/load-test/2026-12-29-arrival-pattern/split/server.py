@@ -2,6 +2,8 @@
 
   python server.py build [--ref cbc63d80]   그 커밋의 소스만 git archive로 꺼내 JAR를 만들고(작업 폴더 변경이 섞이지 않게)
                                             build/libs에 놓은 뒤 앱 이미지를 만든다. 커밋과 JAR 해시는 레포 밖 상태 파일에 남긴다.
+  python server.py build --ref X --save-as before   #703: 위와 같이 빌드한 JAR를 build/libs/trova-backend-before.jar로도 남긴다(전후 두 JAR).
+  python server.py up --jar before          #703: 그 JAR로 띄운다(APP_JAR_PATH). 이름을 주지 않으면 마지막 build의 JAR.
   python server.py up                       구성 A(운영 크기 CPU 2·956MiB·힙 144m)·가짜 외부 API·DB 지연 31ms·seed prod10x로 띄운다.
                                             T89 compose + compose.access-log.yml(접근 기록만 더함). 결과는 raw/<시각>/server.
                                             띄운 뒤 가짜 외부 API·관문 호출 수를 external-before.json에 남긴다.
@@ -137,7 +139,13 @@ def cmd_build(a):
     say("앱 이미지 빌드")
     env = dict(os.environ, CERT_DIR=".", GATE_STATE_DIR=".", EVIDENCE_DIR=".", SECRETS_FILE=str(T89 / "secrets.fake.env"))
     subprocess.run(compose_cmd("a", "fake") + ["build", "app"], env=env, check=True)
-    save({**load(), "ref": a.ref, "ref_short": sha, "jar_sha256_16": digest, "built": datetime.now().isoformat(timespec="seconds")})
+    st = {**load(), "ref": a.ref, "ref_short": sha, "jar_sha256_16": digest, "built": datetime.now().isoformat(timespec="seconds")}
+    if a.save_as:
+        named = h.JAR.with_name(f"trova-backend-{a.save_as}.jar")
+        shutil.copyfile(h.JAR, named)
+        st.setdefault("jars", {})[a.save_as] = {"ref": a.ref, "ref_short": sha, "jar_sha256_16": digest, "file": named.name}
+        say(f"전후 비교용 JAR {named.name}({sha})")
+    save(st)
 
 
 def cmd_up(a):
@@ -149,6 +157,15 @@ def cmd_up(a):
     if hs["emulators"] != 0 or (hs["avail_mb"] or 0) < MIN_AVAIL_MB:
         raise SystemExit(f"측정 조건이 맞지 않아 띄우지 않음(에뮬레이터 0개, 남은 메모리 {MIN_AVAIL_MB}MB 이상이어야 함)")
     out = Path(a.out) if a.out else BASE / "raw" / f"{datetime.now():%Y%m%d-%H%M}" / "server"
+    jar = None
+    if a.jar:
+        jar = (st.get("jars") or {}).get(a.jar)
+        if not jar or not h.JAR.with_name(jar["file"]).exists():
+            raise SystemExit(f"JAR '{a.jar}'가 없습니다. server.py build --ref <커밋> --save-as {a.jar}를 먼저 하세요")
+        # compose의 APP_JAR_PATH(레포가 /workspace에 붙는다). harness는 os.environ을 compose에 넘긴다.
+        os.environ["APP_JAR_PATH"] = "/workspace/build/libs/" + jar["file"]
+        st = {**st, "ref": jar["ref"], "ref_short": jar["ref_short"], "jar_sha256_16": jar["jar_sha256_16"]}
+        say(f"JAR {jar['file']}({jar['ref_short']})로 띄움")
     ns = argparse.Namespace(config="a", external="fake", google_cap=0, db_latency_ms=a.db_latency_ms, bind_ip=a.bind_ip, out=str(out),
                             seed="prod10x", **{k: None for k in h.SEED_KEYS})
     h.cmd_up(ns)
@@ -156,7 +173,9 @@ def cmd_up(a):
     (out / "host-before-up.json").write_text(json.dumps(hs), encoding="utf-8")
     meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
     meta.update({"arrival_698": {"app_ref": st["ref"], "app_ref_short": st["ref_short"], "jar_sha256_16_built": st["jar_sha256_16"],
-                                 "override": OVERRIDE.name, "access_log": "evidence/access.log"}})
+                                 "override": OVERRIDE.name, "access_log": "evidence/access.log",
+                                 "jar_name": a.jar or None, "jar_path": os.environ.get("APP_JAR_PATH") if a.jar else None,
+                                 "retry_after_jitter_env": os.environ.get("APP_ADMISSION_RETRY_AFTER_JITTER_SECONDS")}})
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     save({**st, "out": str(out)})
     say(f"준비 끝. 결과 폴더 {out}. 다른 창에서 python {Path(__file__).name} sampler")
@@ -206,10 +225,12 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--ref", default="cbc63d80")
+    b.add_argument("--save-as", default="", help="#703: JAR를 build/libs/trova-backend-<이름>.jar로도 남김(before·after)")
     u = sub.add_parser("up")
     u.add_argument("--db-latency-ms", type=int, default=31, help="운영 Supabase 왕복(31.5ms, 2026-11-04 실측, ADR 0036)")
     u.add_argument("--bind-ip", default="0.0.0.0")
     u.add_argument("--out", default="")
+    u.add_argument("--jar", default="", help="#703: build --save-as로 남긴 JAR 이름(before·after)")
     sub.add_parser("sampler")
     sub.add_parser("down")
     r = sub.add_parser("report")

@@ -111,7 +111,8 @@ class ApiAdmissionOrderServerTest {
         assertThat(r.statusCode()).isEqualTo(503);
         assertThat(r.headers().firstValue("Access-Control-Allow-Origin")).contains(WEB_APP);
         assertThat(r.headers().firstValue("Access-Control-Expose-Headers").orElse("")).contains("Retry-After");
-        assertThat(r.headers().firstValue("Retry-After")).contains("5");
+        // 기본 설정은 5~10초 정수 중 무작위(#703, ADR 0070).
+        assertThat(Integer.parseInt(r.headers().firstValue("Retry-After").orElseThrow())).isBetween(5, 10);
         assertThat(r.body()).contains("\"code\":\"SERVER_BUSY\"");
     }
 

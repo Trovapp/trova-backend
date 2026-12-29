@@ -8,11 +8,16 @@ import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.function.IntUnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -405,5 +410,86 @@ class ApiAdmissionFilterTest {
         filter(1, 50, 0);
 
         assertThat(registry.get("trova.admission.enabled").gauge().value()).isEqualTo(1.0);
+    }
+
+    /** Retry-After 흩기(#703). 무작위 자리에는 정해진 값(bound를 받아 고른 수)을 넣는다. */
+    private ApiAdmissionFilter withJitter(int jitterSeconds, IntUnaryOperator randomBelow) {
+        return new ApiAdmissionFilter(true, 1, 50, 0, 5, jitterSeconds, false, 1, 0, registry, randomBelow);
+    }
+
+    @Test
+    void 흩는_폭이_5면_무작위_값이_가장_작을_때_Retry_After는_5초다() throws Exception {
+        ApiAdmissionFilter filter = withJitter(5, bound -> 0);
+        holdSlot(filter);
+
+        MockHttpServletResponse response = call(filter, get("/api/places"));
+
+        assertThat(response.getStatus()).isEqualTo(503);
+        assertThat(response.getHeader("Retry-After")).isEqualTo("5");
+    }
+
+    @Test
+    void 흩는_폭이_5면_무작위_값이_가장_클_때_Retry_After는_10초다() throws Exception {
+        ApiAdmissionFilter filter = withJitter(5, bound -> bound - 1);
+        holdSlot(filter);
+
+        MockHttpServletResponse response = call(filter, get("/api/places"));
+
+        assertThat(response.getStatus()).isEqualTo(503);
+        assertThat(response.getHeader("Retry-After")).isEqualTo("10");
+    }
+
+    @Test
+    void 무작위_자리에는_폭_더하기_1을_넘겨_양_끝을_모두_고를_수_있게_한다() {
+        List<Integer> bounds = new ArrayList<>();
+        ApiAdmissionFilter filter = withJitter(5, bound -> {
+            bounds.add(bound);
+            return 0;
+        });
+
+        filter.nextRetryAfterSeconds();
+
+        assertThat(bounds).containsExactly(6);
+    }
+
+    @Test
+    void 흩는_폭이_0이면_무작위를_쓰지_않고_예전처럼_5초_고정이다() throws Exception {
+        ApiAdmissionFilter filter = withJitter(0, bound -> {
+            throw new AssertionError("폭 0이면 무작위를 부르지 않는다");
+        });
+        holdSlot(filter);
+
+        for (int i = 0; i < 20; i++) {
+            assertThat(call(filter, get("/api/places")).getHeader("Retry-After")).isEqualTo("5");
+        }
+    }
+
+    @Test
+    void 실제_무작위로_여러_번_거절하면_Retry_After는_5에서_10_사이_정수로_흩어진다() throws Exception {
+        ApiAdmissionFilter filter = new ApiAdmissionFilter(true, 1, 50, 0, 5, 5, false, 1, 0, registry);
+        holdSlot(filter);
+
+        Set<String> seen = new TreeSet<>();
+        for (int i = 0; i < 300; i++) {
+            MockHttpServletResponse response = call(filter, get("/api/places"));
+            assertThat(response.getStatus()).isEqualTo(503);
+            seen.add(response.getHeader("Retry-After"));
+        }
+
+        assertThat(seen).containsExactlyInAnyOrder("5", "6", "7", "8", "9", "10");
+    }
+
+    @Test
+    void 빈_시간_추천_칸_거절도_같은_방식으로_흩는다() throws Exception {
+        ApiAdmissionFilter filter = new ApiAdmissionFilter(true, 2, 50, 0, 5, 5, true, 1, 50, registry,
+                bound -> bound - 1);
+        CountDownLatch gapEntered = new CountDownLatch(1);
+        holdGap(filter, gapEntered);
+        assertThat(gapEntered.await(5, TimeUnit.SECONDS)).isTrue();
+
+        MockHttpServletResponse rejected = call(filter, get("/api/trips/2/days/3/gap-recommendations"));
+
+        assertThat(rejected.getStatus()).isEqualTo(503);
+        assertThat(rejected.getHeader("Retry-After")).isEqualTo("10");
     }
 }

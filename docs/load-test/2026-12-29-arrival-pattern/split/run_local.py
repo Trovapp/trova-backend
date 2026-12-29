@@ -168,10 +168,12 @@ def recreate_app(accept_count, evidence, app_cpuset=""):
         raise SystemExit("앱이 300초 안에 UP이 되지 않음")
     got = run(["docker", "exec", APP_CONTAINER, "printenv", "SERVER_TOMCAT_ACCEPT_COUNT"], check=False).stdout.strip()
     somax = run(["docker", "exec", APP_CONTAINER, "cat", "/proc/sys/net/core/somaxconn"], check=False).stdout.strip()
-    # 실제로 열린 backlog: 듣는 소켓의 Send-Q가 backlog다(ss가 없으면 /proc/net/tcp로는 알 수 없어 빈 값).
-    ss = run(["docker", "exec", APP_CONTAINER, "sh", "-c", "command -v ss >/dev/null && ss -ltn 'sport = :8080' || true"],
-             check=False).stdout.strip()
-    return {"accept_count_env": got, "somaxconn": somax, "ss_listen": ss}
+    # 실제로 열린 backlog. 앱 이미지에 ss가 없어 예전에는 늘 빈 값이었다(#702 검증 지적). ss의 Send-Q와 같은 값(sock_diag의
+    # idiag_wqueue)을 listen_backlog.py로 읽는다(#703). 키 이름은 예전 blocks.jsonl과 같게 둔다.
+    with open(HERE / "listen_backlog.py", "rb") as f:
+        ss = subprocess.run(["docker", "exec", "-i", APP_CONTAINER, "python3", "-", "8080"], input=f.read(),
+                            capture_output=True, timeout=60).stdout.decode("utf-8", "replace").strip()
+    return {"accept_count_env": got, "somaxconn": somax, "ss_listen": ss or "확인 못함"}
 
 
 def ensure_client():
@@ -210,12 +212,18 @@ def k6_case(out, tokens_dir, label, spec, pre_s):
     else:
         env += ["-e", "MODE=stress", "-e", f"STRESS_RATES={spec['rates']}", "-e", f"HOLD_S={spec['hold_s']}"]
         an = ["--mode", "stress", "--n", "0", "--stress-rates", spec["rates"], "--hold-s", str(spec["hold_s"]), "--baseline-p95", "0"]
-    cmd = ["docker", "run", "--rm", "--name", "trova-702-k6", "--network", f"container:{CLIENT}", *K6_DOCKER_ENV,
-           "-v", f"{HERE}:/scripts:ro", "-v", f"{tokens_dir}:/tokens:ro", "-v", f"{out}:/out",
-           K6_IMAGE, "run", "--quiet", "--out", f"json=/out/points-{label}.json", *env, "/scripts/arrival_mac.js"]
+    # k6 결과(초당 수천 줄 JSON)를 윈도우 폴더 바인드 마운트에 바로 쓰면 Docker Desktop 파일 공유를 거치며 dllhost.exe가 한 코어의
+    # 50~62%를 썼다(#702 검증 재현). 그래서 컨테이너 안(/tmp)에 쓰고, 회차가 끝난 뒤 docker cp로 한 번에 꺼낸다(#703).
+    name = "trova-702-k6"
+    run(["docker", "rm", "-f", name], check=False)
+    cmd = ["docker", "run", "--name", name, "--network", f"container:{CLIENT}", *K6_DOCKER_ENV,
+           "-v", f"{HERE}:/scripts:ro", "-v", f"{tokens_dir}:/tokens:ro",
+           K6_IMAGE, "run", "--quiet", "--out", f"json=/tmp/points-{label}.json", *env, "/scripts/arrival_mac.js"]
     t0 = time.time()
     r = run(cmd, check=False, timeout=900)
     t1 = time.time()
+    run(["docker", "cp", f"{name}:/tmp/points-{label}.json", str(out / f"points-{label}.json")], check=False)
+    run(["docker", "rm", "-f", name], check=False)
     (out / f"k6-{label}.log").write_text((r.stdout or "") + (r.stderr or ""), encoding="utf-8")
     a = run([sys.executable, str(HERE / "analyze.py"), "case", "--points", str(out / f"points-{label}.json"), "--label", label,
              "--out-dir", str(out), *an], check=False, env=dict(os.environ, PYTHONIOENCODING="utf-8"))

@@ -267,6 +267,9 @@ app:
     # 대기 100: 400은 성공은 늘지만 홈 p95 14~16초·Full GC 16~17번으로 돌아가, 빨리 거절하고 앱이 Retry-After 뒤 다시 시도한다(T69 수정 2)
     max-queue: ${APP_ADMISSION_MAX_QUEUE:100}
     retry-after-seconds: ${APP_ADMISSION_RETRY_AFTER_SECONDS:5}
+    # 거절마다 Retry-After를 retry-after-seconds ~ retry-after-seconds + 이 값 사이 정수 초 중 무작위로 준다(#703, ADR 0070).
+    # 같은 순간 거절된 앱들이 같은 초 뒤에 한꺼번에 다시 와 또 거절되지 않게 흩는다. 0이면 예전처럼 retry-after-seconds 고정.
+    retry-after-jitter-seconds: ${APP_ADMISSION_RETRY_AFTER_JITTER_SECONDS:5}
   # 빈 시간 추천 몰림 해결(T92, ADR 0075). 셋 모두 따로 끌 수 있다(전후 측정·되돌리기).
   gap-recommendations:
     # 같은 Google 근처 검색(좌표·반경·종류가 모두 같음)이 진행 중이면 합류한다. 끝나면 바로 지운다(결과 보관 없음, Google 약관).

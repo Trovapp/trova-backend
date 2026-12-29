@@ -100,6 +100,25 @@ class HeavyWorkLimitsYamlTest {
         assertThat(props.getProperty("app.admission.max-queue")).isEqualTo("${APP_ADMISSION_MAX_QUEUE:100}");
         assertThat(props.getProperty("app.admission.retry-after-seconds"))
                 .isEqualTo("${APP_ADMISSION_RETRY_AFTER_SECONDS:5}");
+        assertThat(props.getProperty("app.admission.retry-after-jitter-seconds"))
+                .isEqualTo("${APP_ADMISSION_RETRY_AFTER_JITTER_SECONDS:5}");
+    }
+
+    /** Retry-After 흩는 폭(#703) — 코드의 @Value 기본값도 운영 설정(5, 즉 5~10초)과 같아야 한다. */
+    @Test
+    void Retry_After_흩는_폭_기본값은_코드에서도_5다() {
+        Constructor<?> constructor = Arrays.stream(ApiAdmissionFilter.class.getConstructors())
+                .filter(candidate -> candidate.isAnnotationPresent(Autowired.class))
+                .findFirst().orElseThrow();
+        String jitterDefault = null;
+        for (Parameter parameter : constructor.getParameters()) {
+            Value value = parameter.getAnnotation(Value.class);
+            if (value != null && value.value().startsWith("${app.admission.retry-after-jitter-seconds:")) {
+                jitterDefault = value.value();
+            }
+        }
+
+        assertThat(jitterDefault).isEqualTo("${app.admission.retry-after-jitter-seconds:5}");
     }
 
     /** 대기 줄 기본값 100(#619 T69 수정 2, 400은 비교 측정 뒤 되돌림) — 코드의 @Value 기본값도 운영 설정과 같아야 한다. */
