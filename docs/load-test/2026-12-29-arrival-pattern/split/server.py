@@ -13,11 +13,13 @@
 import argparse
 import gzip
 import hashlib
+import io
 import json
 import os
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -119,7 +121,9 @@ def cmd_build(a):
         say(f"소스 꺼내기 {sha}")
         tar = subprocess.run(["git", "-C", str(REPO), "-c", "core.autocrlf=false", "archive", "--format=tar", a.ref],
                              capture_output=True, check=True).stdout
-        subprocess.run(["tar", "-x", "-C", str(work)], input=tar, check=True)
+        # 윈도우 기본 tar(bsdtar)는 이 묶음 풀기에 실패했다(2026-12-29). 파이썬 tarfile로 푼다.
+        with tarfile.open(fileobj=io.BytesIO(tar)) as tf:
+            tf.extractall(work, filter="data") if hasattr(tarfile, "data_filter") else tf.extractall(work)
         say("JAR 빌드(bootJar)")
         gradle = work / ("gradlew.bat" if os.name == "nt" else "gradlew")
         subprocess.run([str(gradle), "--no-daemon", "-q", "bootJar"], cwd=work, check=True, timeout=1800)
