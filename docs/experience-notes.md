@@ -4087,3 +4087,13 @@ ffmpeg 4.4 확인(2026-12-13 02시, 맥 Docker `ubuntu:22.04` arm64, 매니저 �
 - 시험: `SchedulingPoolIntegrationTest`(실제 설정 스케줄러에서 한 작업이 스레드를 쥔 동안 50ms 주기 작업이 5번 이상 돎), `WeatherCheckSchedulerTest`에 날씨 확인이 정기 작업 스레드를 바로 돌려주고 겹친 회차를 건너뛰는 시험, `QueuedJobsTest` 5건(실제 `pipelineTaskExecutor`와 `@Async`로 줄에 있는 동안만 기록, 실패해도 지움, 거절 시 기록 없음, 60분 뒤 안 믿음), `StuckJobRequeueServiceTest`에 줄에 있는 PENDING은 안 보냄·재시작으로 기록 잃은 PENDING은 보냄·PROCESSING은 기록이 있어도 보냄, `OrphanedJobRecoveryServiceIntegrationTest`에 줄에 있는 영상·초안·재구성 PENDING은 15분이 지나도 실패로 바꾸지 않음. Kafka 시험은 보낸 뒤 줄에 있고 리스너가 마치면 지우는지 더했다.
 - 확인(로컬, 윈도우): 전체 `./gradlew test` 첫 판 2333건 중 1건 실패(새 시험이 `@Async` 프록시의 필드를 읽어 null). 메서드로 고친 뒤 둘째 전체 판은 실패 0으로 통과했다.
 - 남은 것: 재시작 뒤 Kafka 토픽에 남은 메시지는 기록이 없어 3분 뒤 한 번 더 보낼 수 있고 15분 넘게 기다리면 정리될 수 있다(지금과 같음). 다른 서버가 넣은 작업은 시간 기준 그대로다. 단일 JVM 범위.
+
+## 2026-12-28 PR마다 테스트가 자동으로 돌게 하기 (T110)
+
+- 범위: 매니저 지시로 `.github/workflows/test.yml`을 더했다. PR과 main push에서 ubuntu-latest·JDK 21(temurin)로 `./gradlew test`를 돈다. setup-java의 Gradle 캐시를 쓰고 권한은 `contents: read`뿐이다. 외부 action은 커밋 해시로 고정했고 같은 PR의 이전 실행은 취소한다. 실패하면 테스트 보고서를 3일 남긴다. 비밀값은 넣지 않았다(테스트 설정이 가짜 키와 메모리 H2를 쓴다).
+- 첫 실행: 시험 2303건, 실패 1, 건너뜀 16. 원인의 핵심을 찾았다. `HeavyPhotoLimitControllerTest`는 사진 자리 상한 1을 먼저 잡고 503을 기대한다. 그런데 남은 메모리를 보고 주는 추가 자리(memory-aware, hard-max 4)가 기본으로 켜져 있다. 실행기는 cgroup을 읽을 수 있고 메모리가 넉넉해 자리를 더 줬다. 맥에는 cgroup 파일이 없어 통과했다. 실패 보고서 로그에 새 검색이 실제로 돈 기록이 남아 있다.
+- 고친 것: 그 시험에서만 memory-aware를 껐다(매니저 승인). 같은 원인을 찾아봤다. 다른 한도 시험은 직접 만든 한도나 가짜 경로를 써서 실제 호스트 파일을 읽지 않는다.
+- 건너뜀 16: 모두 의도한 것이다. 벤치·측정·실제 외부 확인 시험 15건은 환경 변수나 ENABLE 파일이 있을 때만 돈다. `TripCollabConcurrencyTest` 1건은 H2에서 건너뛰고 PostgreSQL 판이 대신 돈다. Testcontainers 시험 5개 클래스 39건은 실행기 도커에서 모두 돌았다.
+- 하지 않은 것: 보호 규칙에 필수 검사로 넣기(매니저가 사용자에게 따로 묻는다).
+- 이어받기(2026-12-29, #682): 닫은 #676의 브랜치에 main을 병합해 이 기록의 글 충돌을 풀고 강제 push 없이 새 PR #691을 열었다. 로컬(윈도우) `./gradlew build` 통과, 시험 2335건, 실패 0, 건너뜀 76. CI는 2335건, 실패 0, 건너뜀 18이다. 차이 58건은 도커가 없어 건너뛴 Testcontainers 시험과 리눅스에서만 도는 실행기 시험이다. CI 건너뜀은 #676 때 16건에서 main에 들어온 `GapRecommendationTimeBreakdownTest` 2건만큼 늘었다.
+- 일부러 만든 상황: 실패하는 시험을 임시 커밋으로 올리자 검사가 실패로 표시됐고 요약에 실패 1이 나왔다. 그 커밋을 바로 올리자 같은 PR의 앞 실행이 취소됐다. 되돌린 뒤 검사는 다시 통과했다.
