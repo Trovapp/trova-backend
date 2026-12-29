@@ -732,6 +732,8 @@ def cmd_late(a):
         bad_host = [x for x in hosts if n["k6_start"] - 10 <= x["t"] <= n["k6_end"] + 10 and not x.get("ok", True)]
         overlap = win_overlap(run / "win-procs.log", n["k6_start"], n["k6_end"], own)
         excluded = []
+        if a.judge_block and n["block"] not in a.judge_block:
+            excluded.append("판정 밖 블록(시험·조정)")
         if not g["valid"]:
             excluded.append("발생기: " + ", ".join(g["reasons"]))
         if bad_host:
@@ -824,6 +826,7 @@ def main():
     lt.add_argument("--run", required=True)
     lt.add_argument("--out", required=True)
     lt.add_argument("--own-pid", type=int, action="append", help="이 측정의 파이썬(server.py sampler 등) PID. 겹침 판정에서 뺀다")
+    lt.add_argument("--judge-block", action="append", help="판정에 쓰는 블록(주지 않으면 전부). 다른 블록은 표에 남기고 '판정 밖'으로 뺀다")
     a = p.parse_args()
     if a.cmd == "late":
         cmd_late(a)
