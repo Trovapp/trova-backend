@@ -1,1 +1,19 @@
+# 윈도우와 맥에서 같은 줄바꿈(LF)으로 체크아웃한다. 바이너리는 git이 내용으로 알아서 가린다.
+* text=auto eol=lf
+
+# 윈도우 배치 파일은 CRLF로 풀어야 cmd에서 제대로 돈다.
+gradlew.bat text eol=crlf
+
+# CRLF로 저장된 측정 결과 CSV는 원본 그대로 둔다(내용을 바꾸지 않는다).
+docs/memory-diet/00-baseline/raw/prod/grafana-7d.csv -text
+docs/memory-diet/00-baseline/raw/replica/summary.csv -text
+docs/memory-diet/01-jvm-flags/raw/replica-attempts/1-20261202-1930/summary.csv -text
+docs/memory-diet/01-jvm-flags/raw/replica/summary.csv -text
+docs/memory-diet/02-pools/raw/replica/summary.csv -text
+docs/memory-diet/03-heavy-limits/raw/replica-fix1/summary.csv -text
+docs/memory-diet/03-heavy-limits/raw/replica/summary.csv -text
+docs/monitoring/2026-12-14-quality-metrics/results/review_needed.csv -text
+eval/extraction/results/2026-10-03_1703_4a2a802/review_needed.csv -text
+eval/extraction/videos.csv -text
+
 docs/bench/reports/*.pdf binary
