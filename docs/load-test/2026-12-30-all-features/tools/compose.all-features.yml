@@ -43,8 +43,6 @@ services:
       - ${T700_PRIVATE_ENV:?server_all}
     environment:
       ADMIN_USERS: ${T700_ADMIN_USERS:?server_all}
-      # 시험 서버 전용 JWT 비밀값(레포 밖 파일, 커밋 안 함). T89 compose의 격리용 값을 덮는다.
-      JWT_SECRET: ${T700_JWT_SECRET:?server_all}
       AUTO_DRAFT_ENABLED: 'true'
       OPENWEATHER_API_KEY: fake-isolated-t700
       SEOUL_OPENDATA_API_KEY: fake-isolated-t700

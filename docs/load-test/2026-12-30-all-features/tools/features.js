@@ -9,7 +9,7 @@
 //   dur(duration ms), conn, blk, lag(예정과의 차이 ms, 정한 시각에 보내는 모드만), ra(받은 Retry-After), lab(이름표).
 // 503을 받으면 앱처럼 Retry-After(정수 초, 30초 상한)를 지켜 한 번 다시 보낸다(att=2).
 // 요청 주소에 ?t7=<이름표>&k=<API 번호>를 붙인다(앱은 무시). 서버 접근 기록에서 이 시험의 요청과 API를 골라내려고.
-// 토큰은 k6가 시험 서버 전용 비밀값(T700_JWT_SECRET, 레포 밖 파일에서 run_mac.sh가 읽음)으로 그때그때 만든다. 출력하지 않는다.
+// 토큰은 k6가 T89·T16과 같은 격리 시험 전용 공개 값(make_tokens.py, run_mac.sh·smoke.py가 읽어 TEST_JWT_SECRET로 넘김)으로 그때그때 만든다. 토큰 파일을 쓰지 않고 값을 출력하지 않는다.
 import http from 'k6/http';
 import crypto from 'k6/crypto';
 import encoding from 'k6/encoding';
@@ -18,7 +18,7 @@ import {sleep} from 'k6';
 import {Trend, Counter} from 'k6/metrics';
 
 const BASE = __ENV.BASE;
-const SECRET = __ENV.T700_JWT_SECRET;
+const SECRET = __ENV.TEST_JWT_SECRET;
 const MODE = __ENV.MODE || 'solo';
 const LABEL = __ENV.LABEL || 'x';
 const FEATURE = __ENV.FEATURE || 'home';
@@ -490,7 +490,7 @@ const scenarios = {};
 if (MODE === 'solo') {
   const vus = VUS || Math.min(400, Math.max(10, Math.ceil(RATE * 40)));
   scenarios.main = {executor: 'constant-arrival-rate', exec: 'solo', rate: RATE, timeUnit: '1s', duration: `${DURATION_S}s`,
-    preAllocatedVUs: vus, maxVUs: vus, gracefulStop: FEATURE === 'admin_once' ? '600s' : '90s'}; // 임베딩 다시 채우기는 한 요청이 2분 넘게 걸린다
+    preAllocatedVUs: vus, maxVUs: vus, gracefulStop: FEATURE === 'admin_once' ? '600s' : '90s'}; // 한 번짜리 관리자 작업은 오래 걸릴 수 있다
 } else if (MODE === 'burst') {
   scenarios.main = {executor: 'ramping-arrival-rate', exec: 'burst', startRate: N, timeUnit: `${WINDOW_MS}ms`,
     stages: [{target: N, duration: `${WINDOW_MS + 100}ms`}], preAllocatedVUs: N + 20, maxVUs: N + 20, startTime: '2s', gracefulStop: '90s'};

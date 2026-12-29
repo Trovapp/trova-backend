@@ -120,26 +120,19 @@ def private_env():
     return path
 
 
-def jwt_secret():
-    """시험 서버 전용 JWT 비밀값. 레포 밖 jwt.env 한 줄(T700_JWT_SECRET=...). 맥에도 같은 파일을 둔다(사람이 옮김). 출력하지 않는다."""
-    path = PRIVATE / "jwt.env"
-    if not path.exists():
-        import secrets
-        PRIVATE.mkdir(parents=True, exist_ok=True)
-        path.write_text("T700_JWT_SECRET=" + secrets.token_urlsafe(48) + "\n", encoding="utf-8")
-        try:
-            os.chmod(path, 0o600)
-        except OSError:
-            pass
-        say(f"시험 전용 JWT 비밀값을 만들었다(레포 밖 {path.name}, 값은 출력하지 않음)")
-    return path.read_text(encoding="utf-8").strip().split("=", 1)[1]
+def test_jwt_secret():
+    """T89·T16과 같은 격리 시험 전용 JWT 값(make_tokens.py에 공개, T89 compose와 같음, 운영 값 아님). 출력하지 않는다."""
+    sys.path.insert(0, str(t16.T89))
+    import make_tokens
+    s = make_tokens.SECRET
+    return s.decode() if isinstance(s, bytes) else s
 
 
 def dc(*args, check=True, capture=True, timeout=120, input=None):
     """compose 명령. 값이 정해지지 않은 변수는 문법만 맞추는 자리값으로 채우고, 이미 정한 환경 변수가 이긴다."""
     env = {"CERT_DIR": ".", "GATE_STATE_DIR": ".", "EVIDENCE_DIR": load().get("evidence", "."),
            "SECRETS_FILE": str(t16.T89 / "secrets.fake.env"), "T700_PRIVATE_ENV": str(PRIVATE / "private.env"),
-           "T700_ADMIN_USERS": "x", "T700_JWT_SECRET": "x", **LIMITS["prod"]}
+           "T700_ADMIN_USERS": "x", **LIMITS["prod"]}
     env.update(os.environ)
     return subprocess.run(compose_cmd("a", "fake") + list(args), env=env, capture_output=capture, text=True, input=input,
                           encoding="utf-8", errors="replace", check=check, timeout=timeout)
@@ -149,7 +142,6 @@ def cmd_up(a):
     if a.smoke:  # 도구 확인용(측정 아님): 띄우기 전 남은 메모리 조건만 4GB로 낮춘다. 이 결과는 측정에 쓰지 않는다.
         t16.MIN_AVAIL_MB = 4000
     env_file = private_env()
-    os.environ["T700_JWT_SECRET"] = jwt_secret()
     os.environ.update(LIMITS[a.limits])
     os.environ["T700_PRIVATE_ENV"] = h.posix(env_file)
     os.environ["T700_ADMIN_USERS"] = ",".join(f"loadtest-t89:t89-{i}" for i in ADMIN_IDS)
@@ -274,7 +266,7 @@ def cmd_db_check(a):
 
 def compose_placeholders():
     """up 밖의 compose 명령(down·logs)이 덧붙임 변수 없이도 돌게 자리값을 채운다(이미 정한 값이 이긴다)."""
-    for k, v in {"T700_PRIVATE_ENV": str(PRIVATE / "private.env"), "T700_ADMIN_USERS": "x", "T700_JWT_SECRET": "x",
+    for k, v in {"T700_PRIVATE_ENV": str(PRIVATE / "private.env"), "T700_ADMIN_USERS": "x",
                  **LIMITS["prod"]}.items():
         os.environ.setdefault(k, v)
 
@@ -293,6 +285,101 @@ def cmd_down(a):
     if out:
         for p in [Path(out, "netstat.jsonl"), Path(out, "evidence", "egress.jsonl"), Path(out, "db-snapshots.jsonl")]:
             t16.gz(p)
+
+
+NIGHT_ORDER = ["s1", "solo-a", "solo-b", "burst", "analysis", "mix", "s4", "prod"]
+SIGNAL_USER = 750  # night_signal.py와 같음. 다른 시험 블록이 쓰지 않는 지어낸 사용자
+
+
+def psql(sql, timeout=60):
+    r = dc("exec", "-T", "db", "psql", "-U", "loadtest", "-d", "loadtest", "-X", "-q", "-At", "-c", sql, check=False, timeout=timeout)
+    return (r.stdout or "").strip()
+
+
+def app_running():
+    r = subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", "trova-t89-app-1"], capture_output=True, text=True, check=False)
+    return r.stdout.strip() == "true"
+
+
+def stop_tree(proc):
+    """이 도구가 띄운 sampler와 그 자식(T89 sampler.py, verify_db.py)만 PID로 멈춘다. Windows terminate는 자식을 남겨 기록 파일이 잠긴다."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True, check=False)
+    else:
+        proc.terminate()
+    try:
+        proc.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+    time.sleep(2)
+
+
+def cmd_night(a):
+    """묶음 8개를 사람 손 없이 차례로: 묶음마다 시드부터 up → 준비 폴더 → sampler → 맥의 끝남 폴더(또는 시간 초과·앱 꺼짐) → down.
+    바깥 호출이 0이 아니면 전체를 멈춘다. 한 묶음이 중단 조건에 걸리면 그 묶음만 기록하고 다음으로 간다. 기록: <root>/night.jsonl"""
+    root = Path(a.out_root) if a.out_root else BASE / "raw" / f"{datetime.now():%Y%m%d-%H%M}-night"
+    root.mkdir(parents=True, exist_ok=True)
+    log = root / "night.jsonl"
+
+    def note(**kv):
+        kv["t"] = round(time.time(), 1)
+        with open(log, "a", encoding="utf-8") as f:
+            f.write(json.dumps(kv, ensure_ascii=False) + "\n")
+        say(json.dumps(kv, ensure_ascii=False))
+
+    for bundle in a.bundles.split(","):
+        out = root / bundle / "server"
+        limits = "prod" if bundle == "prod" else "relaxed"
+        started = False
+        for attempt in range(1, 4):
+            try:
+                cmd_up(argparse.Namespace(limits=limits, db_latency_ms=31, bind_ip=a.bind_ip, out=str(out), smoke=a.smoke))
+                started = True
+                break
+            except SystemExit as e:
+                note(bundle=bundle, event="up_failed", attempt=attempt, reason=str(e))
+                try:
+                    cmd_down(argparse.Namespace())
+                except Exception as e2:  # noqa: BLE001  다음 시도를 막지 않는다
+                    note(bundle=bundle, event="down_after_up_failed", reason=repr(e2))
+                time.sleep(120)
+        if not started:
+            note(bundle=bundle, event="skipped", reason="up 3번 실패")
+            continue
+        if check_egress(out):
+            note(bundle=bundle, event="STOP_ALL", reason="바깥 호출 0 아님(띄운 직후)")
+            cmd_down(argparse.Namespace())
+            return
+        psql(f"INSERT INTO bookmark_folders(user_id, name, color, created_at) VALUES ({SIGNAL_USER}, 't7r-{bundle}', '#000000', now())")
+        note(bundle=bundle, event="ready", limits=limits, out=str(out))
+        sampler = subprocess.Popen([sys.executable, str(Path(__file__)), "sampler"], stdout=open(out / "sampler.log", "a"),
+                                   stderr=subprocess.STDOUT)
+        end = time.time() + a.bundle_timeout_min * 60
+        result, down_since, stop_all = "timeout", None, False
+        while time.time() < end:
+            time.sleep(10)
+            if (out / "EGRESS-ALERT.txt").exists():
+                result, stop_all = "STOP_ALL 바깥 호출 0 아님", True
+                break
+            if not app_running():
+                down_since = down_since or time.time()
+                if time.time() - down_since > 60:
+                    result = "app_down"
+                    break
+                continue
+            down_since = None
+            if psql(f"SELECT count(*) FROM bookmark_folders WHERE user_id = {SIGNAL_USER} AND name = 't7d-{bundle}'") == "1":
+                result = "done"
+                break
+        stop_tree(sampler)
+        cmd_down(argparse.Namespace())
+        if check_egress(out):
+            result, stop_all = "STOP_ALL 바깥 호출 0 아님", True
+        note(bundle=bundle, event="end", result=result)
+        if stop_all:
+            (root / "NIGHT-STOPPED.txt").write_text(f"{bundle}: {result}\n", encoding="utf-8")
+            return
+    note(event="night_done")
 
 
 def cmd_smoke(a):
@@ -316,15 +403,21 @@ def main():
     c.add_argument("--tag", required=True)
     c.add_argument("--expect", default="")
     sub.add_parser("down")
+    n = sub.add_parser("night", help="묶음을 사람 손 없이 차례로(맥 run_mac.sh --bundle all과 짝)")
+    n.add_argument("--bundles", default=",".join(NIGHT_ORDER))
+    n.add_argument("--bind-ip", default="0.0.0.0")
+    n.add_argument("--out-root", default="")
+    n.add_argument("--bundle-timeout-min", type=int, default=45)
+    n.add_argument("--smoke", action="store_true", help="도구 확인용(측정 아님). 남은 메모리 조건을 낮춘다")
     s = sub.add_parser("smoke")
     s.add_argument("--only", default="")
     a = p.parse_args()
     if a.cmd == "build":  # 이미지 빌드는 덧붙임 값을 쓰지 않는다. compose 문법만 맞추는 자리값
-        for k, v in {"T700_PRIVATE_ENV": str(t16.T89 / "secrets.fake.env"), "T700_ADMIN_USERS": "x", "T700_JWT_SECRET": "x",
+        for k, v in {"T700_PRIVATE_ENV": str(t16.T89 / "secrets.fake.env"), "T700_ADMIN_USERS": "x",
                      **LIMITS["prod"]}.items():
             os.environ.setdefault(k, v)
     {"build": t16.cmd_build, "up": cmd_up, "sampler": cmd_sampler, "db-check": cmd_db_check, "down": cmd_down,
-     "smoke": cmd_smoke}[a.cmd](a)
+     "night": cmd_night, "smoke": cmd_smoke}[a.cmd](a)
 
 
 if __name__ == "__main__":

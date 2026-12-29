@@ -1,33 +1,40 @@
 #!/usr/bin/env bash
 # 모든 기능 부하 시험(#700) 맥 쪽 실행. 맥 기본 bash 3.2, k6 2.2.0, python3(3.8 이상)에서 돈다.
-# 서버(Windows)는 묶음마다 server_all.py up으로 새로 떠 있어야 한다(묶음끼리 데이터가 섞이지 않게 매번 시드부터).
+# 서버(Windows)는 묶음마다 시드부터 새로 뜬다(묶음끼리 데이터가 섞이지 않게).
 #
-#   bash run_mac.sh --base http://<Windows IP>:18080 --bundle <묶음> [--out <폴더>] [--vus N]
+#   bash run_mac.sh --base http://<Windows IP>:18080 --bundle <묶음> [--out <폴더>] [--vus N]   묶음 하나(서버는 미리 up)
+#   bash run_mac.sh --base http://<Windows IP>:18080 --bundle all [--bundles s1,solo-a,...] [--out <폴더>]
+#       밤 연속 실행. Windows의 server_all.py night와 짝이다. 묶음마다 서버의 준비 신호를 기다려(최대 30분) 돌리고 끝남 신호를 보낸다
+#       (night_signal.py, 앱 포트만 씀). 뒤 묶음이 먼저 준비됐으면 앞 묶음은 건너뛴 것으로 적는다. s4의 사용자 수는 mix 결과에서
+#       느려지기 직전 단계로 정한다(analyze_features.py knee, 못 찾으면 가장 큰 단계). 한 묶음이 중단 조건에 걸려도 다음 묶음으로 간다.
+#
+# 중단 조건(묶음 하나): 앱 health가 5초 간격으로 3번 잇달아 실패하면 돌던 k6를 멈추고 그 묶음을 끝낸다(ABORT 파일).
+# 바깥 호출이 0이 아니면 Windows가 서버를 내리고 다음 준비 신호를 보내지 않으므로 맥은 기다리다 끝난다.
 #
 # 묶음(각 30분 이하, 예상 시간은 README 5절)
-#   s1        기본 지연(health 100회) + 기능 23개 낮은 부하(초당 1회 30초, 탈퇴만 10명 한 번)       약 20분(임베딩 다시 채우기 한 번이 약 2분 30초)
+#   s1        기본 지연(health 100회) + 기능 23개 낮은 부하(초당 1회 30초, 탈퇴만 10명 한 번)       약 20분
 #   solo-a    기능별 단독 부하 앞 절반(60초씩)                                                       약 14분
 #   solo-b    기능별 단독 부하 뒤 절반(60초씩)                                                       약 14분
 #   burst     쓰기 순간 몰림 6종 × 1초에 100건·300건(S3)                                              약 10분
 #   analysis  동시 영상 분석 1·2·3·5·8개                                                               약 12분(최대 25분)
-#   mix       섞은 흐름, 사용자 10→25→50→100→150→200명 각 150초(S2)                                  약 20분(임베딩 다시 채우기 한 번이 약 2분 30초)
+#   mix       섞은 흐름, 사용자 10→25→50→100→150→200명 각 150초(S2)                                  약 17분
 #   s4        섞은 흐름 --vus명(기본 50) 대조 240초 → 같은 흐름에 분석 5개를 겹쳐 600초(S4)            약 15분
 #   prod      운영 한도 서버(server_all.py up --limits prod)에서 섞은 흐름 50명 300초 + 분석 3개        약 7분
 #
-# 비밀값: 시험 서버 전용 JWT 비밀값을 담은 jwt.env(T700_JWT_SECRET=...)를 --private 폴더(기본 ~/.trova-t700)에 둔다.
-#   관리자가 Windows의 시험 폴더에서 옮긴다. 이 스크립트는 값을 출력하지 않고 k6 환경 변수로만 넘긴다.
+# 토큰: T89·T16과 같은 격리 시험 전용 공개 값(2026-12-split-machine/reproduce/make_tokens.py, 시험 서버에서만 통함, 운영 값 아님)으로
+#   k6가 그때그때 만든다(관리자 토큰은 조치 실행의 10분 조건 때문에 요청마다 새로). 토큰 파일을 쓰지 않고 값을 출력하지 않는다.
 # 결과: --out(기본 ./out/<시각>-<묶음>)에 cases.jsonl, requests-<경우>.csv.gz, k6-<경우>.log, latency.txt, mac-cpu.log,
 #   mac-procs.log, mac-info.txt, summary.txt. Windows로 옮겨 analyze_features.py report --mac <폴더> --server <서버 폴더>.
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE="" OUT="" PRIVATE="$HOME/.trova-t700" BUNDLE="" VUS=50 COOLDOWN=15
+BASE="" OUT="" BUNDLE="" VUS=50 COOLDOWN=15 BUNDLES="s1,solo-a,solo-b,burst,analysis,mix,s4,prod"
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --base) BASE="$2"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
-    --private) PRIVATE="$2"; shift 2 ;;
+    --bundles) BUNDLES="$2"; shift 2 ;;
     --bundle) BUNDLE="$2"; shift 2 ;;
     --vus) VUS="$2"; shift 2 ;;
     --cooldown) COOLDOWN="$2"; shift 2 ;;
@@ -37,10 +44,45 @@ done
 [ -n "$BASE" ] && [ -n "$BUNDLE" ] || { echo "--base와 --bundle이 필요합니다"; exit 2; }
 command -v k6 >/dev/null || { echo "k6가 없습니다"; exit 2; }
 command -v python3 >/dev/null || { echo "python3가 없습니다"; exit 2; }
-[ -f "$PRIVATE/jwt.env" ] || { echo "$PRIVATE/jwt.env가 없습니다(관리자가 Windows에서 옮김)"; exit 2; }
-T700_JWT_SECRET="$(sed -n 's/^T700_JWT_SECRET=//p' "$PRIVATE/jwt.env")"
-[ -n "$T700_JWT_SECRET" ] || { echo "jwt.env에 T700_JWT_SECRET이 없습니다"; exit 2; }
-export T700_JWT_SECRET
+TEST_JWT_SECRET="$(python3 - "$HERE/../../2026-12-split-machine/reproduce" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1])
+import make_tokens
+s = make_tokens.SECRET
+sys.stdout.write(s.decode() if isinstance(s, bytes) else s)
+PY
+)"
+[ -n "$TEST_JWT_SECRET" ] || { echo "make_tokens.py에서 시험 값을 읽지 못했습니다"; exit 2; }
+export TEST_JWT_SECRET
+
+if [ "$BUNDLE" = all ]; then
+  ROOT="${OUT:-$HERE/out/$(date +%Y%m%d-%H%M%S)-night}"
+  mkdir -p "$ROOT"
+  nsay() { echo "$(date +%H:%M:%S) [night] $*" | tee -a "$ROOT/night.txt"; }
+  nsay "밤 연속 실행 시작: ${BUNDLES}"
+  for b in $(echo "$BUNDLES" | tr ',' ' '); do
+    if [ -f "$ROOT/.done-$b" ]; then continue; fi
+    nsay "${b}: 서버 준비 신호 기다림(최대 30분)"
+    got="$(python3 "$HERE/night_signal.py" wait --base "$BASE" --bundles "$BUNDLES" --current "$b" --timeout-s 1800)"
+    if [ -z "$got" ]; then nsay "${b}: 준비 신호 없음(30분). 서버가 멈췄거나 바깥 호출로 전체를 멈춤. 밤 실행 끝"; exit 3; fi
+    if [ "$got" != "$b" ]; then nsay "${b}: 건너뜀(서버가 ${got}를 먼저 준비함)"; continue; fi
+    extra=""
+    if [ "$b" = s4 ]; then
+      v="$(python3 "$HERE/analyze_features.py" knee --dir "$ROOT/mix" 2>>"$ROOT/night.txt" | tail -1)"
+      [ -n "$v" ] || v=50
+      extra="--vus $v"
+      nsay "s4 사용자 수 ${v}명(mix 결과에서)"
+    fi
+    nsay "${b}: 시작"
+    # shellcheck disable=SC2086
+    bash "$0" --base "$BASE" --bundle "$b" --out "$ROOT/$b" $extra
+    nsay "${b}: 끝(종료 코드 $?). 끝남 신호 $(python3 "$HERE/night_signal.py" done --base "$BASE" --bundle "$b")"
+    touch "$ROOT/.done-$b"
+  done
+  nsay "밤 연속 실행 끝. 결과 폴더 ${ROOT}를 Windows로 옮긴다"
+  exit 0
+fi
+
 OUT="${OUT:-$HERE/out/$(date +%Y%m%d-%H%M%S)-$BUNDLE}"
 mkdir -p "$OUT"
 SUMMARY="$OUT/summary.txt"
@@ -82,7 +124,20 @@ CPU_PID=$!
     sleep 5
   done ) > "$OUT/mac-procs.log" 2>/dev/null &
 PROCS_PID=$!
+# 중단 조건 감시: health 5초마다, 3번 잇달아 실패하면 ABORT를 쓰고 이 묶음의 k6를 멈춘다
+( fails=0
+  while :; do
+    if curl -s -m 5 -o /dev/null -w '%{http_code}' "$BASE/actuator/health" | grep -q 200; then fails=0; else fails=$((fails + 1)); fi
+    if [ "$fails" -ge 3 ] && [ ! -f "$OUT/ABORT" ]; then
+      echo "$(date +%s) 앱 health 3번 잇달아 실패" > "$OUT/ABORT"
+      pkill -f "json=$OUT/" 2>/dev/null
+    fi
+    sleep 5
+  done ) &
+WATCH_PID=$!
 cleanup() {
+  kill "$WATCH_PID" 2>/dev/null
+  [ -f "$OUT/ABORT" ] && say "중단 조건: $(cat "$OUT/ABORT"). 이 묶음은 여기서 끝"
   pkill -P "$CPU_PID" 2>/dev/null; kill "$CPU_PID" 2>/dev/null
   pkill -P "$PROCS_PID" 2>/dev/null; kill "$PROCS_PID" 2>/dev/null
   local hot total
@@ -96,6 +151,7 @@ trap cleanup EXIT
 run_k6() {
   local label="$1" an="$2"
   shift 2
+  if [ -f "$OUT/ABORT" ]; then say "${label}: 건너뜀(중단 조건)"; return 1; fi
   k6 run --quiet --out "json=$OUT/points-$label.json" -e "BASE=$BASE" -e "LABEL=$label" -e "RUN_ID=$RUN_ID" "$@" \
     "$HERE/features.js" > "$OUT/k6-$label.log" 2>&1
   # shellcheck disable=SC2086
@@ -125,7 +181,7 @@ S1_FEATURES="home places_read trip_read admin_read settings push_reg bookmarks p
 case "$BUNDLE" in
   s1)
     for f in $S1_FEATURES; do solo "s1-$f" "$f" 1 30; done
-    say "s1-admin_once: 임베딩 다시 채우기·관리자 로그아웃 한 번씩(관리자 744·745)"
+    say "s1-admin_once: 관리자 한 번짜리 작업(관리자 744·745)"
     run_k6 s1-admin_once "--mode solo --feature admin_once --rate 1 --duration-s 1" -e MODE=solo -e FEATURE=admin_once -e RATE=1 -e DURATION_S=1
     sleep "$COOLDOWN"
     say "s1-withdraw: 탈퇴 10명(사용자 701~710, 한 번만)"

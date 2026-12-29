@@ -326,6 +326,42 @@ def cmd_report(a):
     print(f"썼음: {a.out}")
 
 
+def cmd_knee(a):
+    """S2 단계별 p95와 느려지기 시작한 사용자 수(README 3절 기준: 앞 단계의 2배를 넘거나 1초를 넘은 첫 단계).
+    s4 --vus로 쓸 값(그 앞 단계 사용자 수, 못 찾으면 가장 큰 단계)을 마지막 줄에 찍는다. 단계 = 오르는 10초 + 머무는 초(features.js와 같음)."""
+    stages = [tuple(map(int, x.split(":"))) for x in a.stages.split(",")]
+    rows = []
+    with gzip.open(Path(a.dir, f"requests-{a.label}.csv.gz"), "rt", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["prep"] == "1" or r["att"] != "1" or is_sse(r["api"]) or r["f"] in ("admin_read", "admin_write", "analysis"):
+                continue
+            t = iso_epoch(r["ts"])
+            if t is not None:
+                rows.append((t, float(r["ms"])))
+    if not rows:
+        print(a.default)
+        return
+    t0 = min(t for t, _ in rows)
+    start, prev, knee, out = 0.0, None, None, []
+    for users, secs in stages:
+        vals = [v for t, v in rows if start + 10 <= t - t0 < start + 10 + secs]
+        p95 = pct(vals, 95)
+        out.append((users, len(vals), p95))
+        if knee is None and p95 is not None and (p95 > 1000 or (prev and p95 > 2 * prev)):
+            knee = users
+        prev = p95 if p95 is not None else prev
+        start += 10 + secs
+    for users, n, p95 in out:
+        print(f"# 사용자 {users}명: 요청 {n}, p95 {fmt(p95)}ms", file=sys.stderr)
+    if knee is None:
+        print(f"# 느려지기 시작한 단계 없음: 가장 큰 단계 {stages[-1][0]}명", file=sys.stderr)
+        print(stages[-1][0])
+        return
+    i = [u for u, _ in stages].index(knee)
+    print(f"# 느려지기 시작: {knee}명", file=sys.stderr)
+    print(stages[i - 1][0] if i > 0 else stages[0][0])
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -342,8 +378,13 @@ def main():
     r.add_argument("--mac", action="append", required=True)
     r.add_argument("--server", required=True)
     r.add_argument("--out", required=True)
+    k = sub.add_parser("knee")
+    k.add_argument("--dir", required=True)
+    k.add_argument("--label", default="mix-ramp")
+    k.add_argument("--stages", default="10:150,25:150,50:150,100:150,150:150,200:150")
+    k.add_argument("--default", type=int, default=50)
     a = p.parse_args()
-    {"case": cmd_case, "report": cmd_report}[a.cmd](a)
+    {"case": cmd_case, "report": cmd_report, "knee": cmd_knee}[a.cmd](a)
 
 
 if __name__ == "__main__":

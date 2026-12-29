@@ -3,7 +3,7 @@
   python smoke.py [--only home,bookmarks] [--rate 1] [--duration-s 4]
 
 기능마다 features.js solo를 한 번 돌리고 analyze_features.py case로 줄인 뒤 API별 상태 코드를 찍는다. 결과는 서버 결과 폴더의 smoke/.
-비밀값(JWT)은 레포 밖 파일에서 읽어 환경 변수로만 넘기고 출력하지 않는다.
+토큰은 k6가 T89와 같은 격리 시험 전용 값(make_tokens.py)으로 만든다. 값은 환경 변수로만 넘기고 출력하지 않는다.
 """
 import argparse
 import json
@@ -34,11 +34,11 @@ def main():
     feats += ["auth_exchange"]
     if a.only:
         feats = a.only.split(",")
-    env = dict(os.environ, T700_JWT_SECRET=server_all.jwt_secret())
+    env = dict(os.environ, TEST_JWT_SECRET=server_all.test_jwt_secret())
     for f in feats:
         label = f"smoke-{f}"
         mode_args = ["-e", "MODE=solo", "-e", f"FEATURE={f}", "-e", f"RATE={a.rate}", "-e", f"DURATION_S={a.duration_s}"]
-        cmd = ["docker", "run", "--rm", "--add-host", "host.docker.internal:host-gateway", "-e", "T700_JWT_SECRET",
+        cmd = ["docker", "run", "--rm", "--add-host", "host.docker.internal:host-gateway", "-e", "TEST_JWT_SECRET",
                "-v", f"{server_all.h.posix(HERE)}:/t:ro", "-v", f"{server_all.h.posix(out)}:/out", K6, "run", "--quiet",
                "--out", f"json=/out/points-{label}.json", "-e", "BASE=http://host.docker.internal:18080", "-e", f"LABEL={label}",
                *mode_args, "/t/features.js"]

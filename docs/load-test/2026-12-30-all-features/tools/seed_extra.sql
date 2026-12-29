@@ -6,7 +6,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS vector;
 ALTER TABLE places ADD COLUMN IF NOT EXISTS embedding vector(768);
 -- 운영은 장소 대부분에 임베딩이 있다. 지어낸 값(id로 정한 768개 수)을 넣고, 가장 큰 id 2,000곳만 비워 둔다
--- (관리자 임베딩 다시 채우기가 할 일이 있게. 2,000은 추정, README 3절).
+-- (관리자 작업이 할 일이 있게. 2,000은 추정, README 4.6).
 UPDATE places p SET embedding = (SELECT array_agg(sin(p.id * 0.37 + g * 0.011))::vector(768) FROM generate_series(1, 768) g)
  WHERE p.embedding IS NULL AND p.id <= (SELECT max(id) - 2000 FROM places);
 CREATE INDEX IF NOT EXISTS places_embedding_idx ON places USING ivfflat (embedding vector_cosine_ops);
