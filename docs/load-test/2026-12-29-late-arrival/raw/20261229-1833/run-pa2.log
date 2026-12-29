@@ -1,0 +1,22 @@
+19:05:40 [local] 호스트: 남은 메모리 7502.0MB, 에뮬레이터 0개
+19:05:40 [local] 앱 다시 만들기: accept-count 100, 기록 evidence-pa2
+19:06:09 [local] 앱 설정: accept-count 환경 변수 100, somaxconn 4096, 듣는 소켓 (ss 없음)
+19:06:30 [local] pa2-warm: 보냄 1600, 성공 1600, 503 0(빠른 0·10초 0), 응답 없음 0, p95 76ms(연결 포함 80.399ms), 발생기 정상(흔들림 p99 1.5ms), 처음/마지막 10초 p95 123/36ms, 통과 True
+19:06:50 [local] pa2-01-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:07:01 [local] pa2-01-s2: 보냄 496, 성공 130, 503 366(빠른 366·10초 0), 응답 없음 0, p95 727ms(연결 포함 727.1759999999999ms), 발생기 정상(흔들림 p99 1.0ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:07:04 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:07:24 [local] pa2-02-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:07:35 [local] pa2-02-s2: 보냄 496, 성공 118, 503 378(빠른 378·10초 0), 응답 없음 0, p95 474ms(연결 포함 474.282ms), 발생기 정상(흔들림 p99 1.5ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:07:39 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:07:59 [local] pa2-03-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:08:09 [local] pa2-03-s2: 보냄 496, 성공 118, 503 378(빠른 378·10초 0), 응답 없음 0, p95 443ms(연결 포함 443.187ms), 발생기 정상(흔들림 p99 1.1ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:08:13 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:08:33 [local] pa2-04-s2: {'mode': 'shape', 'n': 496, 'window_ms': 100, 'vus': 0, 'scenario': 'S2'}
+19:08:43 [local] pa2-04-s2: 보냄 496, 성공 121, 503 375(빠른 375·10초 0), 응답 없음 0, p95 445ms(연결 포함 459.163ms), 발생기 정상(흔들림 p99 1.0ms), 다시 시도 0(성공 0·503 0), 회복(맥) None초
+19:08:47 [local]   앱 ListenOverflows 3, ListenDrops 3, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 3
+19:09:07 [local] pa2-05-stress: {'mode': 'stress', 'rates': '80,120', 'hold_s': 10, 'vus': 0, 'scenario': 'stress'}
+19:09:31 [local] pa2-05-stress: 보냄 2177, 성공 2177, 503 0(빠른 0·10초 0), 응답 없음 0, p95 36ms(연결 포함 36.567ms), 발생기 정상(흔들림 p99 1.7ms), 단계 초당 80: 보냄 877 성공 877 503 0 응답 없음 0 p95 37ms | 초당 120: 보냄 1300 성공 1300 503 0 응답 없음 0 p95 36ms, 회복 0초(한계 50ms)
+19:09:34 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0
+19:09:54 [local] pa2-06-stress-vus2: {'mode': 'stress', 'rates': '80,120', 'hold_s': 10, 'vus': 2, 'scenario': 'stress-vus2'}
+19:10:17 [local] pa2-06-stress-vus2: 보냄 1080, 성공 1080, 503 0(빠른 0·10초 0), 응답 없음 0, p95 37ms(연결 포함 37.003ms), 발생기 빠진 반복 1100, 예정과의 차이 흔들림 p99 9034.5ms > 10ms, 보낸 수 1080, 계산한 수 2180(흔들림 p99 9034.5ms), 단계 초당 80: 보냄 562 성공 562 503 0 응답 없음 0 p95 37ms | 초당 120: 보냄 518 성공 518 503 0 응답 없음 0 p95 37ms, 회복 0초(한계 50ms)
+19:10:20 [local]   앱 ListenOverflows 0, ListenDrops 0, SYN-ACK 등 재전송(TCPSynRetrans) 0, k6 쪽 TCPSynRetrans 0

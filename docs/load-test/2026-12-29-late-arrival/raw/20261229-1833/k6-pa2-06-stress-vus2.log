@@ -1,0 +1,2 @@
+pa2-06-stress-vus2: mode=stress sent=1080 dropped=1100 p95=37ms
+time="2026-12-29T10:09:55Z" level=warning msg="Insufficient VUs, reached 2 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=main
