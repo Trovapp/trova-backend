@@ -1,0 +1,10 @@
+04:42:17 [run_mac] 시작: 묶음 withdraw, 서버 http://<서버>:18080, 결과 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-043051-fix/withdraw
+04:42:17 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 7.3 p95 19.8 최대 143.4
+time_total p50 53.9 p95 69.7 최대 193.9
+04:42:47 [run_mac] withdraw: 탈퇴 10명(사용자 701~710, 한 번만). 2026-12-30 밤에 재지 못한 경우를 따로 잰다
+withdraw: 요청 10 성공 10 4xx 0 503 0 5xx 0 응답없음 0 p50 4,062 p95 4,347ms 발생기 정상
+04:43:00 [run_mac] 끝난 뒤 앱 health 정상
+04:43:00 [run_mac] 끝. 결과 폴더 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-043051-fix/withdraw를 Windows로 옮긴다
+04:43:00 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 6 (넘은 경우는 결과에서 빼고 다시 잰다)
