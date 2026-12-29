@@ -19,6 +19,7 @@
 #   analysis  동시 영상 분석 1·2·3·5·8개                                                               약 12분(최대 25분)
 #   mix       섞은 흐름, 사용자 10→25→50→100→150→200명 각 150초(S2)                                  약 17분
 #   s4        섞은 흐름 --vus명(기본 50) 대조 240초 → 같은 흐름에 분석 5개를 겹쳐 600초(S4)            약 15분
+#   withdraw  탈퇴 10명만(기본 목록에 없음, --bundles로만). s1-withdraw를 따로 다시 잴 때                    약 1분
 #   check     연습 전용(결과로 쓰지 않음, 기본 목록에 없음, --bundles로만): home·admin_read 초당 1회 10초씩, 기본 지연 20회   약 1분
 #             check2처럼 check로 시작하는 이름은 모두 같은 연습 묶음(묶음 전환 확인용)
 #   prod      운영 한도 서버(server_all.py up --limits prod)에서 섞은 흐름 50명 300초 + 분석 3개        약 7분
@@ -210,6 +211,11 @@ case "$BUNDLE" in
         done
       done
     done
+    ;;
+  withdraw)
+    say "withdraw: 탈퇴 10명(사용자 701~710, 한 번만). 2026-12-30 밤에 재지 못한 경우를 따로 잰다"
+    run_k6 withdraw "--mode solo --feature withdraw --rate 1 --duration-s 10" \
+      -e MODE=solo -e FEATURE=withdraw -e RATE=1 -e DURATION_S=10
     ;;
   analysis)
     for n in 1 2 3 5 8; do

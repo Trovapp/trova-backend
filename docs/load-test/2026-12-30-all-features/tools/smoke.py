@@ -26,6 +26,7 @@ def main():
     p.add_argument("--rate", type=float, default=1)
     p.add_argument("--duration-s", type=int, default=4)
     p.add_argument("--extra", default="", help="admin_once·withdraw 같은 한 번짜리도 돌릴 때 쉼표로")
+    p.add_argument("--analysis-n", type=int, default=0, help="0보다 크면 기능 대신 영상 분석 n개 동시(MODE=analysis)만 돈다")
     a = p.parse_args()
     out = Path(server_all.load()["out"]) / "smoke" / datetime.now().strftime("%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
@@ -34,10 +35,17 @@ def main():
     feats += ["auth_exchange"]
     if a.only:
         feats = a.only.split(",")
+    if a.analysis_n > 0:
+        feats = ["analysis"]
     env = dict(os.environ, TEST_JWT_SECRET=server_all.test_jwt_secret())
     for f in feats:
         label = f"smoke-{f}"
-        mode_args = ["-e", "MODE=solo", "-e", f"FEATURE={f}", "-e", f"RATE={a.rate}", "-e", f"DURATION_S={a.duration_s}"]
+        mode_args = ["-e", "MODE=solo", "-e", f"FEATURE={f}", "-e", f"RATE={a.rate:g}", "-e", f"DURATION_S={a.duration_s}"]
+        case_args = ["--mode", "solo", "--feature", f, "--rate", str(a.rate), "--duration-s", str(a.duration_s)]
+        if a.analysis_n > 0:
+            label = f"smoke-analysis-{a.analysis_n}"
+            mode_args = ["-e", "MODE=analysis", "-e", f"N={a.analysis_n}"]
+            case_args = ["--mode", "analysis", "--n", str(a.analysis_n)]
         cmd = ["docker", "run", "--rm", "--add-host", "host.docker.internal:host-gateway", "-e", "TEST_JWT_SECRET",
                "-v", f"{server_all.h.posix(HERE)}:/t:ro", "-v", f"{server_all.h.posix(out)}:/out", K6, "run", "--quiet",
                "--out", f"json=/out/points-{label}.json", "-e", "BASE=http://host.docker.internal:18080", "-e", f"LABEL={label}",
@@ -48,8 +56,7 @@ def main():
             print(f"{label}: k6 실패 {r.returncode} {(r.stderr or '')[-400:]}")
             continue
         subprocess.run([sys.executable, str(HERE / "analyze_features.py"), "case", "--points", str(out / f"points-{label}.json"),
-                        "--label", label, "--mode", "solo", "--feature", f, "--rate", str(a.rate), "--duration-s", str(a.duration_s),
-                        "--out-dir", str(out)], check=False)
+                        "--label", label, *case_args, "--out-dir", str(out)], check=False)
     for line in (out / "cases.jsonl").read_text(encoding="utf-8").splitlines():
         c = json.loads(line)
         for k, v in sorted(c["by_api"].items()):
