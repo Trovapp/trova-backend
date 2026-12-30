@@ -162,6 +162,28 @@ def server_window(samples, ev, a, b):
             "full_gc": g["full"], "gc_pause_pct": g["pause_pct"], "samples": s.get("samples")}
 
 
+def per_api_server(samples, a, z, apis):
+    """여행 쓰기 API(메서드 + uri)별 서버 처리 시간 평균과 요청당 DB 문장 수. 앱 지표 두 개 모두 method·uri 꼬리표가 있다.
+    uri 이름은 앱 쪽({tripId} 등)이라 자리표시를 x로 바꿔 맞춘다."""
+    w = [x for x in samples if a <= x["t"] <= z and x.get("app")]
+    if len(w) < 2:
+        return {}
+    f, l = w[0]["app"], w[-1]["app"]
+    norm = lambda u: re.sub(r"\{[^}]+\}", "x", u)
+    out = {}
+    for api in apis:
+        method, path = api.split(" ", 1)
+        key = norm(path.split("?")[0])
+        def tot(prefix):
+            return sum((l.get(k) or 0) - (f.get(k) or 0) for k in l
+                       if k.startswith(prefix) and f'method="{method}"' in k
+                       and any(norm(u) == key for u in re.findall(r'uri="([^"]+)"', k)))
+        hn, hs = tot("http_server_requests_seconds_count"), tot("http_server_requests_seconds_sum")
+        cn, cs = tot("trova_db_queries_per_request_count"), tot("trova_db_queries_per_request_sum")
+        out[api] = {"n": hn, "server_ms_mean": round(hs / hn * 1000) if hn else None, "db_q_per_req": round(cs / cn, 1) if cn else None}
+    return out
+
+
 def knee(stages):
     """느려지기 시작(지난 시험 3절): 단계 p95(전체)가 앞 단계의 2배를 넘거나 1초를 넘은 첫 사용자 수."""
     prev = None
@@ -185,7 +207,6 @@ def m2(mac, server, bundles):
         sd = server_dir(server, b)
         samples, ev = load_samples(sd), gc_events(sd)
         trip_apis = sorted({r["api"] for r in R if r["f"] in TRIP_FEATURES})
-        uris = sorted({a.split(" ", 1)[1].split("?")[0] for a in trip_apis})
         t = min(r["t"] for r in R)
         stages = {}
         for users, secs in M2_STAGES:
@@ -197,11 +218,10 @@ def m2(mac, server, bundles):
             arr_rps = len(arrived) / secs
             srv["adm_hold_ms_est"] = round(1000 * srv["adm_active_mean"] / adm_rps) if adm_rps and srv["adm_active_mean"] is not None else None
             srv["adm_wait_ms_est"] = round(1000 * srv["adm_waiting_mean"] / arr_rps) if arr_rps and srv["adm_waiting_mean"] is not None else None
-            per_uri = (dig_server.summarize(samples, a, z, uris) or {}).get("uris", {}) if samples else {}
             stages[users] = {"req": summ(w), "srv": srv,
                              "by_f": {f: summ([r for r in w if r["f"] == f]) for f in sorted({r["f"] for r in w})},
                              "trip_api": {api: summ([r for r in w if r["api"] == api and r["f"] in TRIP_FEATURES]) for api in trip_apis},
-                             "trip_uri_server": per_uri}
+                             "trip_uri_server": per_api_server(samples, a, z, trip_apis)}
             t += 10 + secs
         out[b] = {"stages": stages, "knee": knee(stages)}
     return out
@@ -350,7 +370,7 @@ def ba_md(m):
         a = [st(x, users)["req"].get("p95_ok") for x in BA_AFTER]
         L.append(f"| {users} | 전체 성공만 p95 ms | {b} | {a} | {differs(b, a)} |")
     L += ["", "### 여행 쓰기 API 서버 처리 시간과 DB 문장 수(사용자 100명, 앱 지표)", "",
-          "| uri | before-1, before-2 서버 ms | real-1, real-2 서버 ms | before DB 문장/요청 | real DB 문장/요청 |", "|---|---|---|---|---|"]
+          "| API | before-1, before-2 서버 ms | real-1, real-2 서버 ms | before DB 문장/요청 | real DB 문장/요청 |", "|---|---|---|---|---|"]
     uris = sorted({u for b in BA_BEFORE + BA_AFTER for u in st(b, 100)["trip_uri_server"]})
     for u in uris:
         g = lambda b, k: (st(b, 100)["trip_uri_server"].get(u) or {}).get(k)
