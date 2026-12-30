@@ -6,6 +6,9 @@ import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.User;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -27,4 +30,9 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     // 여행 날짜를 바꾸면 예전 날짜 기준 비 알림을 지운다(#181).
     List<Notification> findByItinerary_Trip(Trip trip);
+
+    // 여행 삭제용(ADR 0082) — 일차마다 읽고 하나씩 지우던 것을 문장 하나로. 여행 행을 for update로 잡은 뒤에만 부른다.
+    @Modifying
+    @Query("delete from Notification n where n.itinerary in (select i from Itinerary i where i.trip = :trip)")
+    int deleteAllOfTrip(@Param("trip") Trip trip);
 }

@@ -7,6 +7,7 @@ import com.trova.backend.entity.Trip;
 import com.trova.backend.entity.TripReplanJob;
 import com.trova.backend.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -18,6 +19,11 @@ public interface TripReplanJobRepository extends JpaRepository<TripReplanJob, Lo
     Optional<TripReplanJob> findById(Long id);
 
     void deleteByUser(User user);
+
+    // 여행 삭제용(ADR 0082) — 읽고 하나씩 지우던 것을 문장 하나로.
+    @Modifying
+    @Query("delete from TripReplanJob j where j.trip = :trip")
+    int deleteAllOfTrip(@Param("trip") Trip trip);
 
     List<TripReplanJob> findByTrip(Trip trip);
 

@@ -30,6 +30,28 @@ public interface TripPlaceRepository extends JpaRepository<TripPlace, Long> {
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     Optional<TripPlace> findById(Long id);
 
+    /**
+     * 쓰기용(ADR 0082): 장소와 여행, 주인, 멤버의 사용자 행까지 한 번에 읽는다. findById의 그래프("members.user")는 멤버의
+     * user_id만 읽고 사용자 행은 join하지 않아, 고치는 사람이 멤버이면 기록을 남길 때 사용자 행을 한 번 더 읽었다.
+     */
+    @Query("select tp from TripPlace tp join fetch tp.itinerary i join fetch i.trip t join fetch t.user "
+            + "left join fetch t.members m left join fetch m.user where tp.id = :id")
+    Optional<TripPlace> findForEdit(@Param("id") Long id);
+
+    /**
+     * 이 장소가 든 일차의 장소 전부를 화면 순서(방문 순서, 같으면 id)로, 여행·주인·멤버와 함께 한 번에 읽는다(ADR 0082).
+     * findForEdit와 findByItineraryOrderByVisitOrder를 따로 읽던 두 번을 하나로. 장소가 없으면 빈 목록.
+     */
+    @Query("select tp from TripPlace tp join fetch tp.itinerary i join fetch i.trip t join fetch t.user "
+            + "left join fetch t.members m left join fetch m.user "
+            + "where i.id = (select p.itinerary.id from TripPlace p where p.id = :id) order by tp.visitOrder, tp.id")
+    List<TripPlace> findDayOfPlace(@Param("id") Long id);
+
+    // 여행 삭제용(ADR 0082) — 일차마다 읽고 하나씩 지우던 것을 문장 하나로. 여행 행을 for update로 잡은 뒤에만 부른다.
+    @Modifying
+    @Query("delete from TripPlace tp where tp.itinerary in (select i from Itinerary i where i.trip = :trip)")
+    int deleteAllOfTrip(@Param("trip") Trip trip);
+
     // 방문 순서 값이 겹친 예전 데이터(T103)에서도 화면·다시 매기기·한 칸 옮기기가 같은 순서를 보도록 동순위는 id로 고정한다.
     @Query("select tp from TripPlace tp where tp.itinerary = :itinerary order by tp.visitOrder, tp.id")
     List<TripPlace> findByItineraryOrderByVisitOrder(@Param("itinerary") Itinerary itinerary);

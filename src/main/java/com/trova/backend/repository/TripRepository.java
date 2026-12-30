@@ -25,6 +25,22 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
     Optional<Trip> lockById(Long id);
 
     /**
+     * lockById와 같은 잠금(여행 행 하나)에 주인을 함께 읽는다(ADR 0082). lockById는 여행과 주인(EAGER)을 두 번에 읽었다.
+     * 멤버까지 outer join으로 붙이면 Hibernate가 읽은 뒤 따로 잠그는 follow-on 잠금으로 바꿔(PostgreSQL에서도) 잠그기 전 값을
+     * 읽게 되므로 붙이지 않는다. 주인은 inner join이라 PostgreSQL에서 "for no key update of t1_0" 한 문장이다.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Trip t join fetch t.user where t.id = :id")
+    Optional<Trip> lockWithOwner(@Param("id") Long id);
+
+    /**
+     * 쓰기용(ADR 0082): 여행과 주인, 멤버의 사용자 행까지 한 번에 읽는다. findById의 그래프("members.user")는 멤버의
+     * user_id만 읽고 사용자 행은 join하지 않아, 고치는 사람이 멤버이면 기록을 남길 때 사용자 행을 한 번 더 읽었다.
+     */
+    @Query("select t from Trip t join fetch t.user left join fetch t.members m left join fetch m.user where t.id = :id")
+    Optional<Trip> findWithMembers(@Param("id") Long id);
+
+    /**
      * 여행 삭제용 잠금. PostgreSQL에서 PESSIMISTIC_WRITE(lockById)는 "for no key update"라서 편집이 변경 기록을 넣을 때
      * 외래 키 검사로 잡는 공유 잠금(FOR KEY SHARE)을 막지 못한다. 그러면 편집이 여행 행 공유 잠금을 쥔 채 여행 버전을
      * 올리려고 삭제를 기다리고, 삭제는 여행 행을 지우려고 편집을 기다려 교착이 났다(T103). "for update"는 그 공유 잠금과
