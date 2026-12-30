@@ -1,0 +1,10 @@
+22:06:48 [run_mac_real] 시작: 묶음 fixed-2, 서버 http://<서버>:18080, 씨앗 712, 결과 <맥>/20261230-212136-night/fixed-2
+22:06:48 [run_mac_real] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 8.6 p95 20.7 최대 32.5
+time_total p50 54.4 p95 71.1 최대 76.8
+22:07:17 [run_mac_real] fixed-2: 섞은 흐름 50:150,100:150,150:150,200:150(사용자:초, 단계마다 오르는 10초 더함), SSE 연결은 사용자의 60%
+fixed-2-ramp: 요청 30294 성공 25192 4xx 694 503 4408 5xx 0 응답없음 0 p50 485 p95 5,335ms 발생기 정상
+22:18:58 [run_mac_real] 끝난 뒤 앱 health 정상
+22:18:58 [run_mac_real] 끝. 결과 폴더 <맥>/20261230-212136-night/fixed-2를 Windows로 옮긴다
+22:18:58 [run_mac_real] 맥 CPU 80% 넘은 표본: 0 / 319 (넘은 경우는 결과에서 빼고 다시 잰다)

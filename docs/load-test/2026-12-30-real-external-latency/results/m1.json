@@ -1,0 +1,427 @@
+{
+ "n": 2000,
+ "seed": "712",
+ "threads": 200,
+ "took_s": 763,
+ "kinds": {
+  "gemini place-embedding-batch": {
+   "records": 1733,
+   "table_p50": 1336,
+   "table_p95": 1655,
+   "p50": 1338,
+   "p95": 1657,
+   "diff_p50_pct": 0.1,
+   "diff_p95_pct": 0.1,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 14.1
+  },
+  "gemini conversation-query-embedding": {
+   "records": 54,
+   "table_p50": 351,
+   "table_p95": 498,
+   "p50": 354,
+   "p95": 500,
+   "diff_p50_pct": 0.8,
+   "diff_p95_pct": 0.4,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 4.1
+  },
+  "gemini trip-plan.draft": {
+   "records": 334,
+   "table_p50": 1419,
+   "table_p95": 13315,
+   "p50": 1428,
+   "p95": 13314,
+   "diff_p50_pct": 0.6,
+   "diff_p95_pct": -0.0,
+   "fail_pct": 15.05,
+   "want_fail_pct": 15.07,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 1699,
+    "503": 301
+   },
+   "wall_s": 88.7
+  },
+  "gemini select_place_match": {
+   "records": 293,
+   "table_p50": 1047,
+   "table_p95": 7378,
+   "p50": 1048,
+   "p95": 7332,
+   "diff_p50_pct": 0.1,
+   "diff_p95_pct": -0.6,
+   "fail_pct": 4.4,
+   "want_fail_pct": 4.4,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 1912,
+    "503": 88
+   },
+   "wall_s": 54.0
+  },
+  "gemini conversation-turn": {
+   "records": 173,
+   "table_p50": 873,
+   "table_p95": 4096,
+   "p50": 875,
+   "p95": 4069,
+   "diff_p50_pct": 0.2,
+   "diff_p95_pct": -0.7,
+   "fail_pct": 1.7,
+   "want_fail_pct": 1.7,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 1966,
+    "503": 34
+   },
+   "wall_s": 25.9
+  },
+  "gemini recommendation-explanation": {
+   "records": 152,
+   "table_p50": 964,
+   "table_p95": 8658,
+   "p50": 966,
+   "p95": 8624,
+   "diff_p50_pct": 0.2,
+   "diff_p95_pct": -0.4,
+   "fail_pct": 10.05,
+   "want_fail_pct": 10.06,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 1799,
+    "503": 201
+   },
+   "wall_s": 32.5
+  },
+  "gemini tag_places": {
+   "records": 102,
+   "table_p50": 1991,
+   "table_p95": 4892,
+   "p50": 1993,
+   "p95": 4890,
+   "diff_p50_pct": 0.1,
+   "diff_p95_pct": -0.0,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 75.1
+  },
+  "gemini verify_places": {
+   "records": 91,
+   "table_p50": 862,
+   "table_p95": 8387,
+   "p50": 868,
+   "p95": 8282,
+   "diff_p50_pct": 0.7,
+   "diff_p95_pct": -1.3,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 53.6
+  },
+  "gemini summarize_reviews": {
+   "records": 83,
+   "table_p50": 1912,
+   "table_p95": 15929,
+   "p50": 1914,
+   "p95": 15857,
+   "diff_p50_pct": 0.1,
+   "diff_p95_pct": -0.5,
+   "fail_pct": 16.65,
+   "want_fail_pct": 16.67,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 1667,
+    "503": 333
+   },
+   "wall_s": 127.3
+  },
+  "gemini generate_itinerary": {
+   "records": 17,
+   "table_p50": 1245,
+   "table_p95": 23207,
+   "p50": 1248,
+   "p95": 23107,
+   "diff_p50_pct": 0.2,
+   "diff_p95_pct": -0.4,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": true,
+   "verdict": "추정(판정 밖)",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 56.9
+  },
+  "gemini place-photo-pick": {
+   "records": 14,
+   "table_p50": 2572,
+   "table_p95": 5809,
+   "p50": 2574,
+   "p95": 5810,
+   "diff_p50_pct": 0.1,
+   "diff_p95_pct": 0.0,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": true,
+   "verdict": "추정(판정 밖)",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 34.6
+  },
+  "google nearby-search-alternative": {
+   "records": 1087,
+   "table_p50": 106,
+   "table_p95": 379,
+   "p50": 109,
+   "p95": 383,
+   "diff_p50_pct": 3.2,
+   "diff_p95_pct": 1.2,
+   "fail_pct": 0.05,
+   "want_fail_pct": 0.09,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 1999,
+    "503": 1
+   },
+   "wall_s": 2.8
+  },
+  "google text-search-hours": {
+   "records": 194,
+   "table_p50": 198,
+   "table_p95": 416,
+   "p50": 201,
+   "p95": 419,
+   "diff_p50_pct": 1.4,
+   "diff_p95_pct": 0.7,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 2.9
+  },
+  "google place-details": {
+   "records": 96,
+   "table_p50": 155,
+   "table_p95": 414,
+   "p50": 158,
+   "p95": 415,
+   "diff_p50_pct": 1.8,
+   "diff_p95_pct": 0.2,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 2.3
+  },
+  "kakao keyword_search": {
+   "records": 1750,
+   "table_p50": 157,
+   "table_p95": 1076,
+   "p50": 160,
+   "p95": 1072,
+   "diff_p50_pct": 1.8,
+   "diff_p95_pct": -0.4,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 9.2
+  },
+  "kakao keyword_search_near": {
+   "records": 529,
+   "table_p50": 75,
+   "table_p95": 304,
+   "p50": 79,
+   "p95": 309,
+   "diff_p50_pct": 5.2,
+   "diff_p95_pct": 1.8,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 2.3
+  },
+  "kakao address_search": {
+   "records": 259,
+   "table_p50": 254,
+   "table_p95": 2696,
+   "p50": 257,
+   "p95": 2662,
+   "diff_p50_pct": 1.3,
+   "diff_p95_pct": -1.3,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 10.0
+  },
+  "kakao image-search": {
+   "records": 16,
+   "table_p50": 85,
+   "table_p95": 217,
+   "p50": 87,
+   "p95": 217,
+   "diff_p50_pct": 2.8,
+   "diff_p95_pct": 0.2,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": true,
+   "verdict": "추정(판정 밖)",
+   "how": "HTTP",
+   "statuses": {
+    "200": 2000
+   },
+   "wall_s": 1.3
+  },
+  "gemini extract_places.collect": {
+   "records": 526,
+   "table_p50": 4142,
+   "table_p95": 12718,
+   "p50": 4139,
+   "p95": 12655,
+   "diff_p50_pct": -0.1,
+   "diff_p95_pct": -0.5,
+   "fail_pct": 9.7,
+   "want_fail_pct": 9.73,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "/__draw(기다리지 않음)"
+  },
+  "gemini extract_places.filter": {
+   "records": 473,
+   "table_p50": 3892,
+   "table_p95": 11336,
+   "p50": 3887,
+   "p95": 11298,
+   "diff_p50_pct": -0.1,
+   "diff_p95_pct": -0.3,
+   "fail_pct": 16.85,
+   "want_fail_pct": 16.87,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "/__draw(기다리지 않음)"
+  },
+  "gemini place-embedding": {
+   "records": 513,
+   "table_p50": 391,
+   "table_p95": 560,
+   "p50": 391,
+   "p95": 559,
+   "diff_p50_pct": -0.0,
+   "diff_p95_pct": -0.2,
+   "fail_pct": 0.0,
+   "want_fail_pct": 0.0,
+   "estimated": false,
+   "verdict": "통과",
+   "how": "/__draw(기다리지 않음)",
+   "note": "지금 코드가 부르지 않음"
+  }
+ },
+ "analysis": {
+  "n": 2000,
+  "p10_s": 23.0,
+  "p50_s": 27.9,
+  "p90_s": 43.4,
+  "p95_s": 52.4,
+  "p99_s": 92.2,
+  "max_s": 137.1,
+  "fail_pct": 0.0,
+  "with_retry_pct": 25.7,
+  "other_ms": 17240,
+  "fixed_before_s": 25
+ },
+ "server_counts": {
+  "gemini place-embedding-batch": 2000,
+  "gemini conversation-query-embedding": 2000,
+  "gemini trip-plan.draft": 2000,
+  "gemini select_place_match": 2000,
+  "gemini conversation-turn": 2000,
+  "gemini recommendation-explanation": 2000,
+  "gemini tag_places": 2000,
+  "gemini verify_places": 2000,
+  "gemini summarize_reviews": 2000,
+  "gemini generate_itinerary": 2000,
+  "gemini place-photo-pick": 2000,
+  "google nearby-search-alternative": 2000,
+  "google text-search-hours": 2000,
+  "google place-details": 2000,
+  "kakao keyword_search": 2000,
+  "kakao keyword_search_near": 2000,
+  "kakao address_search": 2000,
+  "kakao image-search": 2000,
+  "gemini extract_places.collect": 2000,
+  "gemini extract_places.filter": 2000,
+  "gemini place-embedding": 2000
+ },
+ "no_record_fixed_ms": {
+  "gemini trip-plan.parse-request": 6000,
+  "expo push": 300,
+  "web push": 200,
+  "openweather": 200,
+  "seoul citydata": 300,
+  "image download": 150,
+  "kakao login/telemetry": 100,
+  "google photo media": 250
+ }
+}

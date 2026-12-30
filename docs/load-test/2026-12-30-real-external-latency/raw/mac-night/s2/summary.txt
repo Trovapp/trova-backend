@@ -1,0 +1,12 @@
+22:47:06 [run_mac_real] 시작: 묶음 s2, 서버 http://<서버>:18080, 씨앗 712, 결과 <맥>/20261230-212136-night/s2
+22:47:06 [run_mac_real] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 8.6 p95 24.1 최대 38.4
+time_total p50 55.3 p95 75.2 최대 103.5
+22:47:36 [run_mac_real] 시작 신호 s2: ok 1798638456
+22:47:36 [run_mac_real] s2: 섞은 흐름 100:900. 서버가 시작 신호를 본 순간부터 310~610초에 상황을 넣는다
+s2-100: 요청 41423 성공 39504 4xx 1873 503 45 5xx 0 응답없음 1 p50 170 p95 820ms 발생기 정상
+  5xx·응답 없음이 난 API: GET /api/places/{id}/details
+23:03:47 [run_mac_real] 끝난 뒤 앱 health 정상
+23:03:47 [run_mac_real] 끝. 결과 폴더 <맥>/20261230-212136-night/s2를 Windows로 옮긴다
+23:03:47 [run_mac_real] 맥 CPU 80% 넘은 표본: 0 / 442 (넘은 경우는 결과에서 빼고 다시 잰다)

@@ -1,0 +1,144 @@
+{
+ "mode": "fixed",
+ "seed": "712",
+ "kinds": {
+  "google nearby-search-alternative": {
+   "n": 3111,
+   "delay_ms_sum": 777750.0,
+   "status": {
+    "200": 3111
+   },
+   "by_phase": {
+    "none": {
+     "200": 3111
+    }
+   }
+  },
+  "gemini place-embedding-batch": {
+   "n": 19,
+   "delay_ms_sum": 5700.0,
+   "status": {
+    "200": 19
+   },
+   "by_phase": {
+    "none": {
+     "200": 19
+    }
+   }
+  },
+  "gemini conversation-turn": {
+   "n": 110,
+   "delay_ms_sum": 660000.0,
+   "status": {
+    "200": 110
+   },
+   "by_phase": {
+    "none": {
+     "200": 110
+    }
+   }
+  },
+  "gemini conversation-query-embedding": {
+   "n": 55,
+   "delay_ms_sum": 16500.0,
+   "status": {
+    "200": 55
+   },
+   "by_phase": {
+    "none": {
+     "200": 55
+    }
+   }
+  },
+  "google text-search-hours": {
+   "n": 506,
+   "delay_ms_sum": 126500.0,
+   "status": {
+    "200": 506
+   },
+   "by_phase": {
+    "none": {
+     "200": 506
+    }
+   }
+  },
+  "kakao keyword_search": {
+   "n": 152,
+   "delay_ms_sum": 26600.0,
+   "status": {
+    "200": 152
+   },
+   "by_phase": {
+    "none": {
+     "200": 152
+    }
+   }
+  },
+  "gemini generate_itinerary": {
+   "n": 15,
+   "delay_ms_sum": 90000.0,
+   "status": {
+    "200": 15
+   },
+   "by_phase": {
+    "none": {
+     "200": 15
+    }
+   }
+  },
+  "gemini tag_places": {
+   "n": 7,
+   "delay_ms_sum": 42000.0,
+   "status": {
+    "200": 7
+   },
+   "by_phase": {
+    "none": {
+     "200": 7
+    }
+   }
+  },
+  "gemini trip-plan.draft": {
+   "n": 20,
+   "delay_ms_sum": 120000.0,
+   "status": {
+    "200": 20
+   },
+   "by_phase": {
+    "none": {
+     "200": 20
+    }
+   }
+  },
+  "google place-details": {
+   "n": 10,
+   "delay_ms_sum": 2500.0,
+   "status": {
+    "200": 10
+   },
+   "by_phase": {
+    "none": {
+     "200": 10
+    }
+   }
+  },
+  "gemini summarize_reviews": {
+   "n": 10,
+   "delay_ms_sum": 60000.0,
+   "status": {
+    "200": 10
+   },
+   "by_phase": {
+    "none": {
+     "200": 10
+    }
+   }
+  }
+ },
+ "scenario": {
+  "t0": null,
+  "phases": [],
+  "set_at": null
+ },
+ "now": 1798636741.6682353
+}
