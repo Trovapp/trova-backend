@@ -303,18 +303,18 @@ def wait_jobs(job_ids, timeout):
 
 
 def runs_since(t):
-    p = out_dir() / "shared" / "runs.jsonl"
-    if not p.exists():
+    d = out_dir() / "shared" / "runs"
+    if not d.exists():
         return []
     rows = []
-    for line in p.read_text(encoding="utf-8").splitlines():
+    for f in d.glob("*.json"):
         try:
-            r = json.loads(line)
-        except ValueError:
+            r = json.loads(f.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
             continue
         if r["at"] >= t:
             rows.append(r)
-    return rows
+    return sorted(rows, key=lambda r: r["at"])
 
 
 def phase_s1(tag):

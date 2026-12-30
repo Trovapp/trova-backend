@@ -118,7 +118,14 @@ def count(run_dir):
     # kills.jsonl에는 다시 띄움·회차 끝 줄도 있다. event가 없고 서버·시각이 있는 줄만 강제 종료다.
     kill_log = jsonl(run_dir / "kills.jsonl")
     kills = [k for k in kill_log if "event" not in k and k.get("server") and k.get("at")]
-    runs = build_runs(jsonl(run_dir / "shared" / "runs.jsonl"), kills)
+    # 기록 하나당 파일(shared/runs/*.json). 예전 시도는 한 파일(shared/runs.jsonl)이라 줄이 빠졌을 수 있다(README).
+    run_rows = jsonl(run_dir / "shared" / "runs.jsonl")
+    for f in sorted((run_dir / "shared" / "runs").glob("*.json")) if (run_dir / "shared" / "runs").exists() else []:
+        try:
+            run_rows.append(json.loads(f.read_text(encoding="utf-8")))
+        except ValueError:
+            pass
+    runs = build_runs(run_rows, kills)
     ai = jsonl(run_dir / "shared" / "ai.jsonl")
     jobs = {str(j["id"]): j for j in load_json(run_dir / "db" / "jobs.json", [])}
     places = {str(k): v for k, v in load_json(run_dir / "db" / "places.json", {}).items()}

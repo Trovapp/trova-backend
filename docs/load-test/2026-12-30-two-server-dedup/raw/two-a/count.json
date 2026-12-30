@@ -85,6 +85,20 @@
    ]
   }
  ],
+ "takeovers": [
+  {
+   "phase": "m2",
+   "round": 1,
+   "killed": "app2",
+   "job": "67",
+   "handled_by": "app1",
+   "how": "reused",
+   "takeover_s": 43.7,
+   "reran_analysis": 0,
+   "ai_after_kill": 0,
+   "final_status": "DONE"
+  }
+ ],
  "per_link": [
   {
    "phase": "s1",
