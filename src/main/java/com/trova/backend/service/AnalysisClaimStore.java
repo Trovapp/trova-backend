@@ -105,6 +105,9 @@ public class AnalysisClaimStore {
         }
         Long leader = found.get().getLeaderJobId();
         claims.delete(found.get());
+        // 지운 순간부터 대기 줄 기준 시간을 다시 센다. 그러지 않으면 오래 기다린 줄이 바로 "대표 없는 줄"이 되어,
+        // 끊긴 대표 작업이 다시 맡기 전에 기다리던 작업이 먼저 분석을 시작했다(#718 M2 첫 측정 회차 6).
+        waiters.touchByVideoKey(videoKey, now);
         return Optional.of(leader);
     }
 

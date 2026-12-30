@@ -214,6 +214,9 @@ class SharedAnalysisClaimIntegrationTest {
         // 아직 임대 안: 청소는 건드리지 않는다.
         assertThat(claimService.sweep(LocalDateTime.now())).isZero();
 
+        // 오래 기다린 줄이어도, 대표를 지운 같은 차례에 "대표 없는 줄"로 깨우지 않는다(끊긴 대표가 먼저 다시 맡게).
+        jdbcTemplate.update("update video_analysis_waiters set parked_at = ? where video_key = ?",
+                LocalDateTime.now().minusMinutes(2), videoKey);
         expireLease();
         assertThat(claimService.sweep(LocalDateTime.now())).isEqualTo(1);
 

@@ -18,6 +18,11 @@ public interface VideoAnalysisWaiterRepository extends JpaRepository<VideoAnalys
     @Query("delete from VideoAnalysisWaiter w where w.jobId = :jobId and w.parkToken = :token")
     int deleteParked(@Param("jobId") Long jobId, @Param("token") String parkToken);
 
+    // 임대가 끝난 대표를 지울 때 그 영상의 대기 줄 시각을 새로 한다 — 끊긴 대표 작업이 다시 맡을 시간(대기 줄 기준)을 준다.
+    @Modifying
+    @Query("update VideoAnalysisWaiter w set w.parkedAt = :now where w.videoKey = :key")
+    int touchByVideoKey(@Param("key") String videoKey, @Param("now") LocalDateTime now);
+
     // 대표 행이 없는데 남은 대기 줄 — 대표가 풀다가 죽었거나 깨우기가 실패한 경우.
     @Query("select w from VideoAnalysisWaiter w where w.parkedAt < :before and not exists "
             + "(select c.videoKey from VideoAnalysisClaim c where c.videoKey = w.videoKey)")
