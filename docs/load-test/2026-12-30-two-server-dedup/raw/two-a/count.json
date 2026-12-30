@@ -1,0 +1,2034 @@
+{
+ "phases": {
+  "s1": {
+   "links": 20,
+   "jobs": 20,
+   "analysis_starts": 20,
+   "runs": 20,
+   "ai_calls": 20,
+   "allowed": 20,
+   "links_with_wrong_duplicate": 0,
+   "wrong_duplicates": 0,
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "unfinished_jobs": 0,
+   "jobs_with_duplicate_places": 0,
+   "result_rows_over_allowed": 0,
+   "reused_jobs": 0,
+   "parked_events": 0,
+   "links_split_servers": 0,
+   "wrong_duplicates_when_split": 0,
+   "wrong_duplicates_when_one_server": 0
+  },
+  "m1": {
+   "links": 20,
+   "jobs": 45,
+   "analysis_starts": 32,
+   "runs": 32,
+   "ai_calls": 32,
+   "allowed": 25,
+   "links_with_wrong_duplicate": 7,
+   "wrong_duplicates": 7,
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 6,
+   "unfinished_jobs": 0,
+   "jobs_with_duplicate_places": 0,
+   "result_rows_over_allowed": 7,
+   "reused_jobs": 13,
+   "parked_events": 0,
+   "links_split_servers": 11,
+   "wrong_duplicates_when_split": 7,
+   "wrong_duplicates_when_one_server": 0
+  },
+  "m2 회차 1": {
+   "links": 4,
+   "jobs": 8,
+   "analysis_starts": 5,
+   "runs": 5,
+   "ai_calls": 5,
+   "allowed": 4,
+   "links_with_wrong_duplicate": 1,
+   "wrong_duplicates": 1,
+   "interrupted_runs": 1,
+   "recovery_reruns": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 1,
+   "unfinished_jobs": 0,
+   "jobs_with_duplicate_places": 0,
+   "result_rows_over_allowed": 0,
+   "reused_jobs": 4,
+   "parked_events": 0,
+   "links_split_servers": 1,
+   "wrong_duplicates_when_split": 1,
+   "wrong_duplicates_when_one_server": 0
+  }
+ },
+ "runs_by_server": {
+  "app1": 30,
+  "app2": 27
+ },
+ "ai_calls_unmarked": 0,
+ "ai_calls_marked": 57,
+ "kills": [
+  {
+   "phase": "m2",
+   "round": 1,
+   "server": "app2",
+   "at": 1798602327.204134,
+   "victimJob": "67",
+   "openJobs": [
+    "67"
+   ]
+  }
+ ],
+ "takeovers": [
+  {
+   "phase": "m2",
+   "round": 1,
+   "killed": "app2",
+   "job": "67",
+   "handled_by": "app1",
+   "how": "reused",
+   "takeover_s": 43.7,
+   "reran_analysis": 0,
+   "ai_after_kill": 0,
+   "final_status": "DONE"
+  }
+ ],
+ "per_link": [
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00000x",
+   "jobs": [
+    "1"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "1": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "1": "DONE"
+   },
+   "parked": {
+    "1": 0
+   },
+   "reused": {
+    "1": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00001x",
+   "jobs": [
+    "2"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "2": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "2": "DONE"
+   },
+   "parked": {
+    "2": 0
+   },
+   "reused": {
+    "2": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00002x",
+   "jobs": [
+    "3"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "3": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "3": "DONE"
+   },
+   "parked": {
+    "3": 0
+   },
+   "reused": {
+    "3": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00003x",
+   "jobs": [
+    "4"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "4": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "4": "DONE"
+   },
+   "parked": {
+    "4": 0
+   },
+   "reused": {
+    "4": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00004x",
+   "jobs": [
+    "5"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "5": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "5": "DONE"
+   },
+   "parked": {
+    "5": 0
+   },
+   "reused": {
+    "5": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00005x",
+   "jobs": [
+    "6"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "6": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "6": "DONE"
+   },
+   "parked": {
+    "6": 0
+   },
+   "reused": {
+    "6": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00006x",
+   "jobs": [
+    "7"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "7": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "7": "DONE"
+   },
+   "parked": {
+    "7": 0
+   },
+   "reused": {
+    "7": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00007x",
+   "jobs": [
+    "8"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "8": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "8": "DONE"
+   },
+   "parked": {
+    "8": 0
+   },
+   "reused": {
+    "8": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00008x",
+   "jobs": [
+    "9"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "9": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "9": "DONE"
+   },
+   "parked": {
+    "9": 0
+   },
+   "reused": {
+    "9": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00009x",
+   "jobs": [
+    "10"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "10": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "10": "DONE"
+   },
+   "parked": {
+    "10": 0
+   },
+   "reused": {
+    "10": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00010x",
+   "jobs": [
+    "11"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "11": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "11": "DONE"
+   },
+   "parked": {
+    "11": 0
+   },
+   "reused": {
+    "11": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00011x",
+   "jobs": [
+    "12"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "12": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "12": "DONE"
+   },
+   "parked": {
+    "12": 0
+   },
+   "reused": {
+    "12": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00012x",
+   "jobs": [
+    "13"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "13": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "13": "DONE"
+   },
+   "parked": {
+    "13": 0
+   },
+   "reused": {
+    "13": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00013x",
+   "jobs": [
+    "14"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "14": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "14": "DONE"
+   },
+   "parked": {
+    "14": 0
+   },
+   "reused": {
+    "14": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00014x",
+   "jobs": [
+    "15"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "15": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "15": "DONE"
+   },
+   "parked": {
+    "15": 0
+   },
+   "reused": {
+    "15": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00015x",
+   "jobs": [
+    "16"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "16": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "16": "DONE"
+   },
+   "parked": {
+    "16": 0
+   },
+   "reused": {
+    "16": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00016x",
+   "jobs": [
+    "17"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "17": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "17": "DONE"
+   },
+   "parked": {
+    "17": 0
+   },
+   "reused": {
+    "17": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00017x",
+   "jobs": [
+    "18"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "18": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "18": "DONE"
+   },
+   "parked": {
+    "18": 0
+   },
+   "reused": {
+    "18": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00018x",
+   "jobs": [
+    "19"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "19": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "19": "DONE"
+   },
+   "parked": {
+    "19": 0
+   },
+   "reused": {
+    "19": 0
+   }
+  },
+  {
+   "phase": "s1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbks00019x",
+   "jobs": [
+    "20"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "20": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "20": "DONE"
+   },
+   "parked": {
+    "20": 0
+   },
+   "reused": {
+    "20": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00000x",
+   "jobs": [
+    "21",
+    "22"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "21": 1,
+    "22": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app2",
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 1,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 1,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 2,
+   "result_rows_over_allowed": 1,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "21": "DONE",
+    "22": "DONE"
+   },
+   "parked": {
+    "21": 0,
+    "22": 0
+   },
+   "reused": {
+    "21": 0,
+    "22": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00001x",
+   "jobs": [
+    "23",
+    "24"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "23": 1,
+    "24": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app1",
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 1,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 1,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 2,
+   "result_rows_over_allowed": 1,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "23": "DONE",
+    "24": "DONE"
+   },
+   "parked": {
+    "23": 0,
+    "24": 0
+   },
+   "reused": {
+    "23": 0,
+    "24": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00002x",
+   "jobs": [
+    "25",
+    "26"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "25": 1,
+    "26": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app1",
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 1,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 1,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 2,
+   "result_rows_over_allowed": 1,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "25": "DONE",
+    "26": "DONE"
+   },
+   "parked": {
+    "25": 0,
+    "26": 0
+   },
+   "reused": {
+    "25": 0,
+    "26": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00003x",
+   "jobs": [
+    "27",
+    "28"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "27": 1,
+    "28": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app1",
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 1,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 1,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 2,
+   "result_rows_over_allowed": 1,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "27": "DONE",
+    "28": "DONE"
+   },
+   "parked": {
+    "27": 0,
+    "28": 0
+   },
+   "reused": {
+    "27": 0,
+    "28": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00004x",
+   "jobs": [
+    "29",
+    "30"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "29": 1,
+    "30": 0
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "29": "DONE",
+    "30": "DONE"
+   },
+   "parked": {
+    "29": 0,
+    "30": 0
+   },
+   "reused": {
+    "29": 0,
+    "30": 1
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00005x",
+   "jobs": [
+    "31",
+    "32",
+    "61"
+   ],
+   "reanalyze_jobs": 1,
+   "job_starts": {
+    "31": 1,
+    "32": 0,
+    "61": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app1",
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 2,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 2,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "31": "DONE",
+    "32": "DONE",
+    "61": "DONE"
+   },
+   "parked": {
+    "31": 0,
+    "32": 0,
+    "61": 0
+   },
+   "reused": {
+    "31": 0,
+    "32": 1,
+    "61": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00006x",
+   "jobs": [
+    "33",
+    "34",
+    "62"
+   ],
+   "reanalyze_jobs": 1,
+   "job_starts": {
+    "33": 0,
+    "34": 1,
+    "62": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app2",
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 2,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 2,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "33": "DONE",
+    "34": "DONE",
+    "62": "DONE"
+   },
+   "parked": {
+    "33": 0,
+    "34": 0,
+    "62": 0
+   },
+   "reused": {
+    "33": 1,
+    "34": 0,
+    "62": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00007x",
+   "jobs": [
+    "35",
+    "36",
+    "63"
+   ],
+   "reanalyze_jobs": 1,
+   "job_starts": {
+    "35": 1,
+    "36": 1,
+    "63": 1
+   },
+   "runs": 3,
+   "run_servers": [
+    "app2",
+    "app1",
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 2,
+   "wrong_duplicates": 1,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 3,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 3,
+   "result_rows_over_allowed": 1,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "35": "DONE",
+    "36": "DONE",
+    "63": "DONE"
+   },
+   "parked": {
+    "35": 0,
+    "36": 0,
+    "63": 0
+   },
+   "reused": {
+    "35": 0,
+    "36": 0,
+    "63": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00008x",
+   "jobs": [
+    "37",
+    "38",
+    "64"
+   ],
+   "reanalyze_jobs": 1,
+   "job_starts": {
+    "37": 1,
+    "38": 0,
+    "64": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app2",
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 2,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 2,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "37": "DONE",
+    "38": "DONE",
+    "64": "DONE"
+   },
+   "parked": {
+    "37": 0,
+    "38": 0,
+    "64": 0
+   },
+   "reused": {
+    "37": 0,
+    "38": 1,
+    "64": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00009x",
+   "jobs": [
+    "39",
+    "40",
+    "65"
+   ],
+   "reanalyze_jobs": 1,
+   "job_starts": {
+    "39": 0,
+    "40": 1,
+    "65": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app1",
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 2,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 2,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "39": "DONE",
+    "40": "DONE",
+    "65": "DONE"
+   },
+   "parked": {
+    "39": 0,
+    "40": 0,
+    "65": 0
+   },
+   "reused": {
+    "39": 1,
+    "40": 0,
+    "65": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00010x",
+   "jobs": [
+    "41",
+    "42"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "41": 1,
+    "42": 0
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "41": "DONE",
+    "42": "DONE"
+   },
+   "parked": {
+    "41": 0,
+    "42": 0
+   },
+   "reused": {
+    "41": 0,
+    "42": 1
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00011x",
+   "jobs": [
+    "43",
+    "44"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "43": 1,
+    "44": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app1",
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 1,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 1,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 2,
+   "result_rows_over_allowed": 1,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "43": "DONE",
+    "44": "DONE"
+   },
+   "parked": {
+    "43": 0,
+    "44": 0
+   },
+   "reused": {
+    "43": 0,
+    "44": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00012x",
+   "jobs": [
+    "45",
+    "46"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "45": 1,
+    "46": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app1",
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 1,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 1,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 2,
+   "result_rows_over_allowed": 1,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "45": "DONE",
+    "46": "DONE"
+   },
+   "parked": {
+    "45": 0,
+    "46": 0
+   },
+   "reused": {
+    "45": 0,
+    "46": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00013x",
+   "jobs": [
+    "47",
+    "48"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "47": 1,
+    "48": 0
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "47": "DONE",
+    "48": "DONE"
+   },
+   "parked": {
+    "47": 0,
+    "48": 0
+   },
+   "reused": {
+    "47": 0,
+    "48": 1
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00014x",
+   "jobs": [
+    "49",
+    "50"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "49": 0,
+    "50": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "49": "DONE",
+    "50": "DONE"
+   },
+   "parked": {
+    "49": 0,
+    "50": 0
+   },
+   "reused": {
+    "49": 1,
+    "50": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00015x",
+   "jobs": [
+    "51",
+    "52"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "51": 1,
+    "52": 0
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "51": "DONE",
+    "52": "DONE"
+   },
+   "parked": {
+    "51": 0,
+    "52": 0
+   },
+   "reused": {
+    "51": 0,
+    "52": 1
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00016x",
+   "jobs": [
+    "53",
+    "54"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "53": 1,
+    "54": 0
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "53": "DONE",
+    "54": "DONE"
+   },
+   "parked": {
+    "53": 0,
+    "54": 0
+   },
+   "reused": {
+    "53": 0,
+    "54": 1
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00017x",
+   "jobs": [
+    "55",
+    "56"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "55": 0,
+    "56": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app2"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app2"
+   ],
+   "split": false,
+   "statuses": {
+    "55": "DONE",
+    "56": "DONE"
+   },
+   "parked": {
+    "55": 0,
+    "56": 0
+   },
+   "reused": {
+    "55": 1,
+    "56": 0
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00018x",
+   "jobs": [
+    "57",
+    "58"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "57": 1,
+    "58": 0
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "57": "DONE",
+    "58": "DONE"
+   },
+   "parked": {
+    "57": 0,
+    "58": 0
+   },
+   "reused": {
+    "57": 0,
+    "58": 1
+   }
+  },
+  {
+   "phase": "m1",
+   "round": null,
+   "link": "https://www.youtube.com/watch?v=wvbkm00019x",
+   "jobs": [
+    "59",
+    "60"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "59": 0,
+    "60": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "59": "DONE",
+    "60": "DONE"
+   },
+   "parked": {
+    "59": 0,
+    "60": 0
+   },
+   "reused": {
+    "59": 1,
+    "60": 0
+   }
+  },
+  {
+   "phase": "m2",
+   "round": 1,
+   "link": "https://www.youtube.com/watch?v=wvbkk01000x",
+   "jobs": [
+    "66",
+    "67"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "66": 1,
+    "67": 1
+   },
+   "runs": 2,
+   "run_servers": [
+    "app2",
+    "app1"
+   ],
+   "interrupted_runs": 1,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 1,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 1,
+   "ai_calls": 2,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1",
+    "app2"
+   ],
+   "split": true,
+   "statuses": {
+    "66": "DONE",
+    "67": "DONE"
+   },
+   "parked": {
+    "66": 0,
+    "67": 0
+   },
+   "reused": {
+    "66": 0,
+    "67": 1
+   }
+  },
+  {
+   "phase": "m2",
+   "round": 1,
+   "link": "https://www.youtube.com/watch?v=wvbkk01001x",
+   "jobs": [
+    "68",
+    "69"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "68": 1,
+    "69": 0
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "68": "DONE",
+    "69": "DONE"
+   },
+   "parked": {
+    "68": 0,
+    "69": 0
+   },
+   "reused": {
+    "68": 0,
+    "69": 1
+   }
+  },
+  {
+   "phase": "m2",
+   "round": 1,
+   "link": "https://www.youtube.com/watch?v=wvbkk01002x",
+   "jobs": [
+    "70",
+    "71"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "70": 0,
+    "71": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "70": "DONE",
+    "71": "DONE"
+   },
+   "parked": {
+    "70": 0,
+    "71": 0
+   },
+   "reused": {
+    "70": 1,
+    "71": 0
+   }
+  },
+  {
+   "phase": "m2",
+   "round": 1,
+   "link": "https://www.youtube.com/watch?v=wvbkk01003x",
+   "jobs": [
+    "72",
+    "73"
+   ],
+   "reanalyze_jobs": 0,
+   "job_starts": {
+    "72": 0,
+    "73": 1
+   },
+   "runs": 1,
+   "run_servers": [
+    "app1"
+   ],
+   "interrupted_runs": 0,
+   "recovery_reruns": 0,
+   "allowed": 1,
+   "wrong_duplicates": 0,
+   "same_job_concurrent": 0,
+   "same_link_concurrent": 0,
+   "ai_calls": 1,
+   "unfinished_jobs": [],
+   "jobs_with_duplicate_places": [],
+   "result_rows": 1,
+   "result_rows_over_allowed": 0,
+   "consumers": [
+    "app1"
+   ],
+   "split": false,
+   "statuses": {
+    "72": "DONE",
+    "73": "DONE"
+   },
+   "parked": {
+    "72": 0,
+    "73": 0
+   },
+   "reused": {
+    "72": 1,
+    "73": 0
+   }
+  }
+ ]
+}

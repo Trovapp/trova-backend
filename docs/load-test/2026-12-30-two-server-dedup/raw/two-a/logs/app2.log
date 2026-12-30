@@ -1,0 +1,1306 @@
+Certificate was added to keystore
+app_entry: heap 144m, jar /tmp/app.jar, JDK_JAVA_OPTIONS -XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1
+thp_off_exec: PR_GET_THP_DISABLE = 1
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-30T12:30:23.275+09:00  INFO 1 --- [           main] c.trova.backend.TrovaBackendApplication  : Starting TrovaBackendApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/tmp/app.jar started by root in /workspace)
+2026-12-30T12:30:23.279+09:00  INFO 1 --- [           main] c.trova.backend.TrovaBackendApplication  : No active profile set, falling back to 1 default profile: "default"
+2026-12-30T12:30:24.697+09:00  INFO 1 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-30T12:30:24.937+09:00  INFO 1 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 232 ms. Found 29 JPA repository interfaces.
+2026-12-30T12:30:25.654+09:00  INFO 1 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-30T12:30:25.668+09:00  INFO 1 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-30T12:30:25.668+09:00  INFO 1 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-30T12:30:25.707+09:00  INFO 1 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2366 ms
+2026-12-30T12:30:25.964+09:00  INFO 1 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-30T12:30:26.029+09:00  INFO 1 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-30T12:30:26.709+09:00  INFO 1 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-30T12:30:26.750+09:00  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-30T12:30:26.867+09:00  INFO 1 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@20a7ce0
+2026-12-30T12:30:26.869+09:00  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-30T12:30:26.939+09:00  INFO 1 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://db:5432/loadtest]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.8
+	Default catalog/schema: loadtest/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-30T12:30:28.520+09:00  INFO 1 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-30T12:30:28.611+09:00  INFO 1 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T12:30:28.681+09:00  INFO 1 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-30T12:30:29.657+09:00  INFO 1 --- [           main] o.s.boot.web.servlet.RegistrationBean    : Filter jwtAuthenticationFilterRegistration was not registered (disabled)
+2026-12-30T12:30:29.657+09:00  INFO 1 --- [           main] o.s.boot.web.servlet.RegistrationBean    : Filter shareKeyAuthenticationFilterRegistration was not registered (disabled)
+2026-12-30T12:30:29.657+09:00  INFO 1 --- [           main] o.s.boot.web.servlet.RegistrationBean    : Filter apiAdmissionFilterRegistration was not registered (disabled)
+2026-12-30T12:30:29.657+09:00  INFO 1 --- [           main] o.s.boot.web.servlet.RegistrationBean    : Filter mobileLoginFlagFilterRegistration was not registered (disabled)
+2026-12-30T12:30:32.807+09:00  INFO 1 --- [           main] com.trova.backend.push.VapidKeys         : 웹 푸시 꺼짐: VAPID 키가 설정되지 않았어요
+2026-12-30T12:30:33.097+09:00  INFO 1 --- [           main] c.t.backend.events.KafkaTripEventBus     : 여행 이벤트 Kafka 수신 그룹 trova-trip-events-85f25735d1b0-30784ae5
+2026-12-30T12:30:33.951+09:00  INFO 1 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-30T12:30:34.157+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : AdminClientConfig values: 
+	bootstrap.controllers = []
+	bootstrap.servers = [kafka:9092]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	config.providers = []
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = false
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-30T12:30:34.271+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-30T12:30:34.271+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-30T12:30:34.271+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1798601434269
+2026-12-30T12:30:34.753+09:00  INFO 1 --- [           main] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-30T12:30:34.753+09:00  INFO 1 --- [           main] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-30T12:30:34.754+09:00  INFO 1 --- [           main] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-30T12:30:34.754+09:00  INFO 1 --- [| adminclient-1] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-1 unregistered
+2026-12-30T12:30:34.757+09:00  INFO 1 --- [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-30T12:30:34.757+09:00  INFO 1 --- [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-30T12:30:34.757+09:00  INFO 1 --- [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-30T12:30:34.773+09:00  INFO 1 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-30T12:30:34.801+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.servers = [kafka:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-trova-replan-jobs-1
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = trova-replan-jobs
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 900000
+	max.poll.records = 1
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-30T12:30:34.842+09:00  INFO 1 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-30T12:30:34.908+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-30T12:30:34.908+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-30T12:30:34.908+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1798601434908
+2026-12-30T12:30:34.918+09:00  INFO 1 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Subscribed to topic(s): trova.replan-jobs
+2026-12-30T12:30:34.926+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.servers = [kafka:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-trova-share-jobs-2
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = trova-share-jobs
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 900000
+	max.poll.records = 1
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-30T12:30:34.926+09:00  INFO 1 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-30T12:30:34.929+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-30T12:30:34.929+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-30T12:30:34.929+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1798601434929
+2026-12-30T12:30:34.932+09:00  INFO 1 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Subscribed to topic(s): trova.share-jobs
+2026-12-30T12:30:34.933+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.servers = [kafka:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-trova-share-jobs-3
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = trova-share-jobs
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 900000
+	max.poll.records = 1
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-30T12:30:34.934+09:00  INFO 1 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-30T12:30:34.936+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-30T12:30:34.936+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-30T12:30:34.936+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1798601434936
+2026-12-30T12:30:34.939+09:00  INFO 1 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Subscribed to topic(s): trova.share-jobs
+2026-12-30T12:30:34.939+09:00  INFO 1 --- [ntainer#2-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-30T12:30:34.940+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = latest
+	bootstrap.servers = [kafka:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-trova-trip-events-85f25735d1b0-30784ae5-4
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = trova-trip-events-85f25735d1b0-30784ae5
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 900000
+	max.poll.records = 1
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-30T12:30:34.941+09:00  INFO 1 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-30T12:30:34.941+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-30T12:30:34.943+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] (Re-)joining group
+2026-12-30T12:30:34.943+09:00  INFO 1 --- [ntainer#3-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-30T12:30:34.944+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-30T12:30:34.944+09:00  INFO 1 --- [ntainer#3-1-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-30T12:30:34.944+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-30T12:30:34.944+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-30T12:30:34.944+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1798601434944
+2026-12-30T12:30:34.944+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-30T12:30:34.945+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] (Re-)joining group
+2026-12-30T12:30:34.945+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] (Re-)joining group
+2026-12-30T12:30:34.948+09:00  INFO 1 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Subscribed to topic(s): trova.trip-events
+2026-12-30T12:30:34.949+09:00  INFO 1 --- [           main] o.a.kafka.common.config.AbstractConfig   : ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.servers = [kafka:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-trova-draft-jobs-5
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = trova-draft-jobs
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 900000
+	max.poll.records = 1
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+2026-12-30T12:30:34.949+09:00  INFO 1 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-30T12:30:34.951+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-30T12:30:34.951+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-30T12:30:34.951+09:00  INFO 1 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1798601434951
+2026-12-30T12:30:34.954+09:00  INFO 1 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Subscribed to topic(s): trova.draft-jobs
+2026-12-30T12:30:34.958+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Request joining group due to: need to re-join with the given member-id: consumer-trova-share-jobs-3-303fcabd-237d-45fa-8ca5-c2b591f6c05d
+2026-12-30T12:30:34.958+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Request joining group due to: need to re-join with the given member-id: consumer-trova-share-jobs-2-04bef06f-61e4-4830-b9b5-8b117c8e8224
+2026-12-30T12:30:34.958+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] (Re-)joining group
+2026-12-30T12:30:34.958+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] (Re-)joining group
+2026-12-30T12:30:34.958+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Request joining group due to: need to re-join with the given member-id: consumer-trova-replan-jobs-1-29ae4f94-bbde-4085-99af-27977e596b60
+2026-12-30T12:30:34.958+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] (Re-)joining group
+2026-12-30T12:30:34.966+09:00  INFO 1 --- [ntainer#0-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-30T12:30:34.966+09:00  INFO 1 --- [ntainer#1-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-30T12:30:34.966+09:00  INFO 1 --- [           main] c.trova.backend.TrovaBackendApplication  : Started TrovaBackendApplication in 12.262 seconds (process running for 12.761)
+2026-12-30T12:30:34.967+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-30T12:30:34.967+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null isFenced: false)
+2026-12-30T12:30:34.967+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] (Re-)joining group
+2026-12-30T12:30:34.968+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] (Re-)joining group
+2026-12-30T12:30:34.970+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Request joining group due to: need to re-join with the given member-id: consumer-trova-trip-events-85f25735d1b0-30784ae5-4-96ca144c-09f7-4b10-8b5a-c1006331246e
+2026-12-30T12:30:34.970+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Request joining group due to: need to re-join with the given member-id: consumer-trova-draft-jobs-5-6ab47094-e905-4707-b75e-14083faaaed3
+2026-12-30T12:30:34.970+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] (Re-)joining group
+2026-12-30T12:30:34.970+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] (Re-)joining group
+2026-12-30T12:30:34.973+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Successfully joined group with generation Generation{generationId=1, memberId='consumer-trova-trip-events-85f25735d1b0-30784ae5-4-96ca144c-09f7-4b10-8b5a-c1006331246e', protocol='range'}
+2026-12-30T12:30:35.015+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Finished assignment for group at generation 1: {consumer-trova-trip-events-85f25735d1b0-30784ae5-4-96ca144c-09f7-4b10-8b5a-c1006331246e=Assignment(partitions=[trova.trip-events-0])}
+2026-12-30T12:30:35.020+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Successfully synced group in generation Generation{generationId=1, memberId='consumer-trova-trip-events-85f25735d1b0-30784ae5-4-96ca144c-09f7-4b10-8b5a-c1006331246e', protocol='range'}
+2026-12-30T12:30:35.021+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Notifying assignor about the new Assignment(partitions=[trova.trip-events-0])
+2026-12-30T12:30:35.024+09:00  INFO 1 --- [ntainer#0-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Adding newly assigned partitions: [trova.trip-events-0]
+2026-12-30T12:30:35.027+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Found no committed offset for partition trova.trip-events-0
+2026-12-30T12:30:35.030+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Found no committed offset for partition trova.trip-events-0
+2026-12-30T12:30:35.039+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Resetting offset for partition trova.trip-events-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-30T12:30:35.062+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Seeking to AutoOffsetResetStrategy{type=latest} offset of partition trova.trip-events-0
+2026-12-30T12:30:35.062+09:00  INFO 1 --- [ntainer#0-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : trova-trip-events-85f25735d1b0-30784ae5: partitions assigned: [trova.trip-events-0]
+2026-12-30T12:30:35.065+09:00  INFO 1 --- [ntainer#0-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-trip-events-85f25735d1b0-30784ae5-4, groupId=trova-trip-events-85f25735d1b0-30784ae5] Resetting offset for partition trova.trip-events-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-30T12:30:35.116+09:00  INFO 1 --- [ startup-warmup] com.trova.backend.config.StartupWarmup   : 예열 건너뜀: 사용자 없음
+2026-12-30T12:30:35.119+09:00  INFO 1 --- [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-30T12:30:35.119+09:00  INFO 1 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-30T12:30:35.122+09:00  INFO 1 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-12-30T12:30:36.764+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Successfully joined group with generation Generation{generationId=2, memberId='consumer-trova-draft-jobs-5-6ab47094-e905-4707-b75e-14083faaaed3', protocol='range'}
+2026-12-30T12:30:36.764+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Successfully joined group with generation Generation{generationId=2, memberId='consumer-trova-replan-jobs-1-29ae4f94-bbde-4085-99af-27977e596b60', protocol='range'}
+2026-12-30T12:30:36.767+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Successfully synced group in generation Generation{generationId=2, memberId='consumer-trova-replan-jobs-1-29ae4f94-bbde-4085-99af-27977e596b60', protocol='range'}
+2026-12-30T12:30:36.767+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Successfully synced group in generation Generation{generationId=2, memberId='consumer-trova-draft-jobs-5-6ab47094-e905-4707-b75e-14083faaaed3', protocol='range'}
+2026-12-30T12:30:36.767+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Notifying assignor about the new Assignment(partitions=[trova.replan-jobs-0])
+2026-12-30T12:30:36.767+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Notifying assignor about the new Assignment(partitions=[trova.draft-jobs-0])
+2026-12-30T12:30:36.767+09:00  INFO 1 --- [ntainer#2-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Adding newly assigned partitions: [trova.replan-jobs-0]
+2026-12-30T12:30:36.767+09:00  INFO 1 --- [ntainer#1-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Adding newly assigned partitions: [trova.draft-jobs-0]
+2026-12-30T12:30:36.768+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Found no committed offset for partition trova.replan-jobs-0
+2026-12-30T12:30:36.768+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Found no committed offset for partition trova.draft-jobs-0
+2026-12-30T12:30:36.772+09:00  INFO 1 --- [ntainer#1-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-draft-jobs-5, groupId=trova-draft-jobs] Resetting offset for partition trova.draft-jobs-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-30T12:30:36.772+09:00  INFO 1 --- [ntainer#2-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-replan-jobs-1, groupId=trova-replan-jobs] Resetting offset for partition trova.replan-jobs-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-30T12:30:36.772+09:00  INFO 1 --- [ntainer#1-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : trova-draft-jobs: partitions assigned: [trova.draft-jobs-0]
+2026-12-30T12:30:36.772+09:00  INFO 1 --- [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : trova-replan-jobs: partitions assigned: [trova.replan-jobs-0]
+2026-12-30T12:30:36.779+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Successfully joined group with generation Generation{generationId=3, memberId='consumer-trova-share-jobs-2-04bef06f-61e4-4830-b9b5-8b117c8e8224', protocol='range'}
+2026-12-30T12:30:36.779+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Successfully joined group with generation Generation{generationId=3, memberId='consumer-trova-share-jobs-3-303fcabd-237d-45fa-8ca5-c2b591f6c05d', protocol='range'}
+2026-12-30T12:30:36.781+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Successfully synced group in generation Generation{generationId=3, memberId='consumer-trova-share-jobs-2-04bef06f-61e4-4830-b9b5-8b117c8e8224', protocol='range'}
+2026-12-30T12:30:36.781+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Notifying assignor about the new Assignment(partitions=[trova.share-jobs-0])
+2026-12-30T12:30:36.781+09:00  INFO 1 --- [ntainer#3-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Adding newly assigned partitions: [trova.share-jobs-0]
+2026-12-30T12:30:36.781+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Successfully synced group in generation Generation{generationId=3, memberId='consumer-trova-share-jobs-3-303fcabd-237d-45fa-8ca5-c2b591f6c05d', protocol='range'}
+2026-12-30T12:30:36.782+09:00  INFO 1 --- [ntainer#3-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Notifying assignor about the new Assignment(partitions=[])
+2026-12-30T12:30:36.782+09:00  INFO 1 --- [ntainer#3-1-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-trova-share-jobs-3, groupId=trova-share-jobs] Adding newly assigned partitions: []
+2026-12-30T12:30:36.782+09:00  INFO 1 --- [ntainer#3-1-C-1] o.s.k.l.KafkaMessageListenerContainer    : trova-share-jobs: partitions assigned: []
+2026-12-30T12:30:36.782+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Found no committed offset for partition trova.share-jobs-0
+2026-12-30T12:30:36.785+09:00  INFO 1 --- [ntainer#3-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-trova-share-jobs-2, groupId=trova-share-jobs] Resetting offset for partition trova.share-jobs-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-30T12:30:36.785+09:00  INFO 1 --- [ntainer#3-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : trova-share-jobs: partitions assigned: [trova.share-jobs-0]
+2026-12-30T12:40:13.988+09:00  INFO 1 --- [nio-8080-exec-2] o.a.kafka.common.config.AbstractConfig   : ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.servers = [kafka:9092]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-1
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 5000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-30T12:40:13.989+09:00  INFO 1 --- [nio-8080-exec-2] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-30T12:40:14.005+09:00  INFO 1 --- [nio-8080-exec-2] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-1] Instantiated an idempotent producer.
+2026-12-30T12:40:14.020+09:00  INFO 1 --- [nio-8080-exec-2] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 4.2.1
+2026-12-30T12:40:14.020+09:00  INFO 1 --- [nio-8080-exec-2] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 92f61c44867f39dc
+2026-12-30T12:40:14.020+09:00  INFO 1 --- [nio-8080-exec-2] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1798602014020
+2026-12-30T12:40:14.023+09:00  INFO 1 --- [ad | producer-1] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-1] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-30T12:40:14.024+09:00  INFO 1 --- [ad | producer-1] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-1] ProducerId set to 1 with epoch 0
+2026-12-30T12:40:14.091+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 2 파이프라인 시작(kafka, 대기 123ms): https://www.youtube.com/watch?v=wvbks00001x
+2026-12-30T12:40:14.118+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 2 Java 단계 시간: preparing 27ms (success)
+2026-12-30T12:40:24.223+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 2 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:40:24.224+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 2 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:40:24.228+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 2 Java 단계 시간: extracting 10110ms (success)
+2026-12-30T12:40:24.571+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 2 지오코딩 4곳: 340ms
+2026-12-30T12:40:24.571+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 2 Java 단계 시간: geocoding 342ms (success)
+2026-12-30T12:40:24.576+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 2 Java 단계 시간: selecting 4ms (success)
+2026-12-30T12:40:24.579+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 2 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:40:24.635+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 2 Java 단계 시간: saving 56ms (success)
+2026-12-30T12:40:24.635+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 2 분석 실행 시간: 10544ms (success)
+2026-12-30T12:40:24.637+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 2 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:40:24.637+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 2 DONE
+2026-12-30T12:40:24.651+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 5 파이프라인 시작(kafka, 대기 10461ms): https://www.youtube.com/watch?v=wvbks00004x
+2026-12-30T12:40:24.653+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 5 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:40:34.734+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 5 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:40:34.734+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 5 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:40:34.738+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 5 Java 단계 시간: extracting 10085ms (success)
+2026-12-30T12:40:34.925+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 5 지오코딩 4곳: 183ms
+2026-12-30T12:40:34.926+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 5 Java 단계 시간: geocoding 187ms (success)
+2026-12-30T12:40:34.928+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 5 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:40:34.931+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 5 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:40:34.948+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 5 Java 단계 시간: saving 17ms (success)
+2026-12-30T12:40:34.949+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 5 분석 실행 시간: 10297ms (success)
+2026-12-30T12:40:34.949+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 5 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:40:34.949+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 5 DONE
+2026-12-30T12:40:34.955+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 6 파이프라인 시작(kafka, 대기 20728ms): https://www.youtube.com/watch?v=wvbks00005x
+2026-12-30T12:40:34.956+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 6 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:40:45.029+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 6 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:40:45.029+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 6 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:40:45.034+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 6 Java 단계 시간: extracting 10078ms (success)
+2026-12-30T12:40:45.222+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 6 지오코딩 4곳: 183ms
+2026-12-30T12:40:45.222+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 6 Java 단계 시간: geocoding 187ms (success)
+2026-12-30T12:40:45.226+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 6 Java 단계 시간: selecting 3ms (success)
+2026-12-30T12:40:45.229+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 6 Java 단계 시간: verifying 3ms (success)
+2026-12-30T12:40:45.246+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 6 Java 단계 시간: saving 17ms (success)
+2026-12-30T12:40:45.246+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 6 분석 실행 시간: 10291ms (success)
+2026-12-30T12:40:45.246+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 6 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:40:45.246+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 6 DONE
+2026-12-30T12:40:45.253+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 10 파이프라인 시작(kafka, 대기 30914ms): https://www.youtube.com/watch?v=wvbks00009x
+2026-12-30T12:40:45.255+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 10 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:40:55.329+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 10 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:40:55.330+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 10 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:40:55.334+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 10 Java 단계 시간: extracting 10079ms (success)
+2026-12-30T12:40:55.523+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 10 지오코딩 4곳: 183ms
+2026-12-30T12:40:55.523+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 10 Java 단계 시간: geocoding 188ms (success)
+2026-12-30T12:40:55.525+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 10 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:40:55.528+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 10 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:40:55.543+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 10 Java 단계 시간: saving 14ms (success)
+2026-12-30T12:40:55.543+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 10 분석 실행 시간: 10289ms (success)
+2026-12-30T12:40:55.543+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 10 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:40:55.543+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 10 DONE
+2026-12-30T12:40:55.549+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 11 파이프라인 시작(kafka, 대기 41167ms): https://www.youtube.com/watch?v=wvbks00010x
+2026-12-30T12:40:55.550+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 11 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:41:05.622+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 11 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:41:05.622+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 11 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:41:05.627+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 11 Java 단계 시간: extracting 10076ms (success)
+2026-12-30T12:41:05.813+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 11 지오코딩 4곳: 183ms
+2026-12-30T12:41:05.813+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 11 Java 단계 시간: geocoding 186ms (success)
+2026-12-30T12:41:05.816+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 11 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:41:05.819+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 11 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:41:05.835+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 11 Java 단계 시간: saving 15ms (success)
+2026-12-30T12:41:05.835+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 11 분석 실행 시간: 10285ms (success)
+2026-12-30T12:41:05.835+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 11 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:41:05.835+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 11 DONE
+2026-12-30T12:41:05.841+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 12 파이프라인 시작(kafka, 대기 51433ms): https://www.youtube.com/watch?v=wvbks00011x
+2026-12-30T12:41:05.842+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 12 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:41:15.913+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 12 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:41:15.913+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 12 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:41:15.917+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 12 Java 단계 시간: extracting 10075ms (success)
+2026-12-30T12:41:16.104+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 12 지오코딩 4곳: 183ms
+2026-12-30T12:41:16.104+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 12 Java 단계 시간: geocoding 187ms (success)
+2026-12-30T12:41:16.107+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 12 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:41:16.109+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 12 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:41:16.123+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 12 Java 단계 시간: saving 13ms (success)
+2026-12-30T12:41:16.123+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 12 분석 실행 시간: 10282ms (success)
+2026-12-30T12:41:16.123+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 12 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:41:16.123+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 12 DONE
+2026-12-30T12:41:16.129+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 15 파이프라인 시작(kafka, 대기 61638ms): https://www.youtube.com/watch?v=wvbks00014x
+2026-12-30T12:41:16.130+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 15 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:41:26.207+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 15 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:41:26.207+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 15 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:41:26.212+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 15 Java 단계 시간: extracting 10081ms (success)
+2026-12-30T12:41:26.398+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 15 지오코딩 4곳: 183ms
+2026-12-30T12:41:26.398+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 15 Java 단계 시간: geocoding 186ms (success)
+2026-12-30T12:41:26.401+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 15 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:41:26.404+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 15 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:41:26.419+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 15 Java 단계 시간: saving 15ms (success)
+2026-12-30T12:41:26.419+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 15 분석 실행 시간: 10290ms (success)
+2026-12-30T12:41:26.419+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 15 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:41:26.419+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 15 DONE
+2026-12-30T12:41:26.426+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 17 파이프라인 시작(kafka, 대기 71885ms): https://www.youtube.com/watch?v=wvbks00016x
+2026-12-30T12:41:26.427+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 17 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:41:36.502+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 17 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:41:36.503+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 17 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:41:36.507+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 17 Java 단계 시간: extracting 10080ms (success)
+2026-12-30T12:41:36.693+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 17 지오코딩 4곳: 183ms
+2026-12-30T12:41:36.694+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 17 Java 단계 시간: geocoding 186ms (success)
+2026-12-30T12:41:36.697+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 17 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:41:36.699+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 17 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:41:36.713+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 17 Java 단계 시간: saving 14ms (success)
+2026-12-30T12:41:36.713+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 17 분석 실행 시간: 10287ms (success)
+2026-12-30T12:41:36.714+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 17 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:41:36.714+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 17 DONE
+2026-12-30T12:41:36.720+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 18 파이프라인 시작(kafka, 대기 82156ms): https://www.youtube.com/watch?v=wvbks00017x
+2026-12-30T12:41:36.721+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 18 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:41:46.800+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 18 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:41:46.800+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 18 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:41:46.805+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 18 Java 단계 시간: extracting 10083ms (success)
+2026-12-30T12:41:46.994+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 18 지오코딩 4곳: 186ms
+2026-12-30T12:41:46.994+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 18 Java 단계 시간: geocoding 188ms (success)
+2026-12-30T12:41:46.997+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 18 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:41:46.999+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 18 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:41:47.014+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 18 Java 단계 시간: saving 15ms (success)
+2026-12-30T12:41:47.014+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 18 분석 실행 시간: 10294ms (success)
+2026-12-30T12:41:47.015+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 18 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:41:47.015+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 18 DONE
+2026-12-30T12:41:47.021+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 20 파이프라인 시작(kafka, 대기 92398ms): https://www.youtube.com/watch?v=wvbks00019x
+2026-12-30T12:41:47.023+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 20 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:41:57.094+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 20 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:41:57.094+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 20 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:41:57.098+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 20 Java 단계 시간: extracting 10075ms (success)
+2026-12-30T12:41:57.285+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 20 지오코딩 4곳: 184ms
+2026-12-30T12:41:57.285+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 20 Java 단계 시간: geocoding 186ms (success)
+2026-12-30T12:41:57.288+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 20 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:41:57.291+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 20 Java 단계 시간: verifying 3ms (success)
+2026-12-30T12:41:57.305+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 20 Java 단계 시간: saving 14ms (success)
+2026-12-30T12:41:57.305+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 20 분석 실행 시간: 10283ms (success)
+2026-12-30T12:41:57.305+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 20 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:41:57.305+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 20 DONE
+2026-12-30T12:42:09.443+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 21 파이프라인 시작(kafka, 대기 14ms): https://www.youtube.com/watch?v=wvbkm00000x
+2026-12-30T12:42:09.444+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 21 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:42:19.518+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 21 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:42:19.518+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 21 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:42:19.523+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 21 Java 단계 시간: extracting 10078ms (success)
+2026-12-30T12:42:19.875+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 21 지오코딩 4곳: 348ms
+2026-12-30T12:42:19.875+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 21 Java 단계 시간: geocoding 352ms (success)
+2026-12-30T12:42:19.879+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 21 Java 단계 시간: selecting 4ms (success)
+2026-12-30T12:42:19.883+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 21 Java 단계 시간: verifying 3ms (success)
+2026-12-30T12:42:19.905+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 21 Java 단계 시간: saving 22ms (success)
+2026-12-30T12:42:19.906+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 21 분석 실행 시간: 10462ms (success)
+2026-12-30T12:42:19.906+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 21 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:42:19.906+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 21 DONE
+2026-12-30T12:42:19.914+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 23 파이프라인 시작(kafka, 대기 10151ms): https://www.youtube.com/watch?v=wvbkm00001x
+2026-12-30T12:42:19.916+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 23 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:42:29.994+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 23 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:42:29.995+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 23 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:42:29.999+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 23 Java 단계 시간: extracting 10083ms (success)
+2026-12-30T12:42:30.185+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 23 지오코딩 4곳: 183ms
+2026-12-30T12:42:30.185+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 23 Java 단계 시간: geocoding 186ms (success)
+2026-12-30T12:42:30.187+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 23 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:42:30.189+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 23 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:42:30.202+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 23 Java 단계 시간: saving 12ms (success)
+2026-12-30T12:42:30.203+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 23 분석 실행 시간: 10288ms (success)
+2026-12-30T12:42:30.203+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 23 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:42:30.203+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 23 DONE
+2026-12-30T12:42:30.209+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 26 파이프라인 시작(kafka, 대기 20100ms): https://www.youtube.com/watch?v=wvbkm00002x
+2026-12-30T12:42:30.210+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 26 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:42:40.288+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 26 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:42:40.289+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 26 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:42:40.293+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 26 Java 단계 시간: extracting 10083ms (success)
+2026-12-30T12:42:40.477+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 26 지오코딩 4곳: 181ms
+2026-12-30T12:42:40.477+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 26 Java 단계 시간: geocoding 184ms (success)
+2026-12-30T12:42:40.480+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 26 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:42:40.482+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 26 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:42:40.494+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 26 Java 단계 시간: saving 12ms (success)
+2026-12-30T12:42:40.494+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 26 분석 실행 시간: 10285ms (success)
+2026-12-30T12:42:40.494+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 26 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:42:40.494+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 26 DONE
+2026-12-30T12:42:40.500+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 27 파이프라인 시작(kafka, 대기 30067ms): https://www.youtube.com/watch?v=wvbkm00003x
+2026-12-30T12:42:40.501+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 27 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:42:50.575+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 27 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:42:50.575+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 27 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:42:50.580+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 27 Java 단계 시간: extracting 10078ms (success)
+2026-12-30T12:42:50.766+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 27 지오코딩 4곳: 182ms
+2026-12-30T12:42:50.766+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 27 Java 단계 시간: geocoding 186ms (success)
+2026-12-30T12:42:50.769+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 27 Java 단계 시간: selecting 3ms (success)
+2026-12-30T12:42:50.772+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 27 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:42:50.785+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 27 Java 단계 시간: saving 13ms (success)
+2026-12-30T12:42:50.785+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 27 분석 실행 시간: 10285ms (success)
+2026-12-30T12:42:50.785+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 27 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:42:50.785+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 27 DONE
+2026-12-30T12:42:50.791+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 34 파이프라인 시작(kafka, 대기 39336ms): https://www.youtube.com/watch?v=wvbkm00006x
+2026-12-30T12:42:50.792+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 34 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:43:00.863+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 34 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:43:00.863+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 34 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:43:00.868+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 34 Java 단계 시간: extracting 10075ms (success)
+2026-12-30T12:43:01.055+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 34 지오코딩 4곳: 184ms
+2026-12-30T12:43:01.055+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 34 Java 단계 시간: geocoding 187ms (success)
+2026-12-30T12:43:01.058+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 34 Java 단계 시간: selecting 3ms (success)
+2026-12-30T12:43:01.061+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 34 Java 단계 시간: verifying 3ms (success)
+2026-12-30T12:43:01.076+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 34 Java 단계 시간: saving 15ms (success)
+2026-12-30T12:43:01.077+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 34 분석 실행 시간: 10285ms (success)
+2026-12-30T12:43:01.077+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 34 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:43:01.077+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 34 DONE
+2026-12-30T12:43:01.083+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 36 파이프라인 시작(kafka, 대기 49303ms): https://www.youtube.com/watch?v=wvbkm00007x
+2026-12-30T12:43:01.084+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 36 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:43:11.166+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 36 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:43:11.167+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 36 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:43:11.170+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 36 Java 단계 시간: extracting 10085ms (success)
+2026-12-30T12:43:11.354+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 36 지오코딩 4곳: 181ms
+2026-12-30T12:43:11.355+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 36 Java 단계 시간: geocoding 184ms (success)
+2026-12-30T12:43:11.357+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 36 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:43:11.359+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 36 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:43:11.373+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 36 Java 단계 시간: saving 13ms (success)
+2026-12-30T12:43:11.373+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 36 분석 실행 시간: 10289ms (success)
+2026-12-30T12:43:11.373+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 36 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:43:11.373+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 36 DONE
+2026-12-30T12:43:11.378+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 37 파이프라인 시작(kafka, 대기 59273ms): https://www.youtube.com/watch?v=wvbkm00008x
+2026-12-30T12:43:11.379+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 37 Java 단계 시간: preparing 0ms (success)
+2026-12-30T12:43:21.455+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 37 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:43:21.455+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 37 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:43:21.458+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 37 Java 단계 시간: extracting 10079ms (success)
+2026-12-30T12:43:21.643+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 37 지오코딩 4곳: 182ms
+2026-12-30T12:43:21.643+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 37 Java 단계 시간: geocoding 185ms (success)
+2026-12-30T12:43:21.647+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 37 Java 단계 시간: selecting 3ms (success)
+2026-12-30T12:43:21.649+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 37 Java 단계 시간: verifying 1ms (success)
+2026-12-30T12:43:21.661+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 37 Java 단계 시간: saving 11ms (success)
+2026-12-30T12:43:21.661+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 37 분석 실행 시간: 10282ms (success)
+2026-12-30T12:43:21.661+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 37 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:43:21.661+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 37 DONE
+2026-12-30T12:43:21.681+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 38 같은 영상 분석 결과 재사용(원본 작업 37): 4개 장소, AI 호출 없음
+2026-12-30T12:43:21.687+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 41 파이프라인 시작(kafka, 대기 68911ms): https://www.youtube.com/watch?v=wvbkm00010x
+2026-12-30T12:43:21.688+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 41 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:43:31.766+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 41 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:43:31.766+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 41 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:43:31.770+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 41 Java 단계 시간: extracting 10081ms (success)
+2026-12-30T12:43:31.954+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 41 지오코딩 4곳: 182ms
+2026-12-30T12:43:31.954+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 41 Java 단계 시간: geocoding 184ms (success)
+2026-12-30T12:43:31.957+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 41 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:43:31.959+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 41 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:43:31.973+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 41 Java 단계 시간: saving 14ms (success)
+2026-12-30T12:43:31.973+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 41 분석 실행 시간: 10286ms (success)
+2026-12-30T12:43:31.973+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 41 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:43:31.973+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 41 DONE
+2026-12-30T12:43:31.993+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 42 같은 영상 분석 결과 재사용(원본 작업 41): 4개 장소, AI 호출 없음
+2026-12-30T12:43:31.999+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 43 파이프라인 시작(kafka, 대기 78704ms): https://www.youtube.com/watch?v=wvbkm00011x
+2026-12-30T12:43:32.001+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 43 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:43:42.080+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 43 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:43:42.080+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 43 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:43:42.084+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 43 Java 단계 시간: extracting 10082ms (success)
+2026-12-30T12:43:42.268+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 43 지오코딩 4곳: 182ms
+2026-12-30T12:43:42.268+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 43 Java 단계 시간: geocoding 184ms (success)
+2026-12-30T12:43:42.271+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 43 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:43:42.274+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 43 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:43:42.287+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 43 Java 단계 시간: saving 13ms (success)
+2026-12-30T12:43:42.287+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 43 분석 실행 시간: 10287ms (success)
+2026-12-30T12:43:42.287+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 43 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:43:42.287+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 43 DONE
+2026-12-30T12:43:42.293+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 45 파이프라인 시작(kafka, 대기 88670ms): https://www.youtube.com/watch?v=wvbkm00012x
+2026-12-30T12:43:42.294+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 45 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:43:52.367+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 45 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:43:52.367+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 45 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:43:52.370+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 45 Java 단계 시간: extracting 10075ms (success)
+2026-12-30T12:43:52.554+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 45 지오코딩 4곳: 182ms
+2026-12-30T12:43:52.554+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 45 Java 단계 시간: geocoding 184ms (success)
+2026-12-30T12:43:52.556+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 45 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:43:52.558+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 45 Java 단계 시간: verifying 1ms (success)
+2026-12-30T12:43:52.570+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 45 Java 단계 시간: saving 12ms (success)
+2026-12-30T12:43:52.570+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 45 분석 실행 시간: 10277ms (success)
+2026-12-30T12:43:52.570+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 45 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:43:52.570+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 45 DONE
+2026-12-30T12:43:52.576+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 47 파이프라인 시작(kafka, 대기 98613ms): https://www.youtube.com/watch?v=wvbkm00013x
+2026-12-30T12:43:52.577+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 47 Java 단계 시간: preparing 0ms (success)
+2026-12-30T12:44:02.647+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 47 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:44:02.647+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 47 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:44:02.651+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 47 Java 단계 시간: extracting 10074ms (success)
+2026-12-30T12:44:02.835+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 47 지오코딩 4곳: 182ms
+2026-12-30T12:44:02.835+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 47 Java 단계 시간: geocoding 184ms (success)
+2026-12-30T12:44:02.837+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 47 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:44:02.839+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 47 Java 단계 시간: verifying 1ms (success)
+2026-12-30T12:44:02.851+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 47 Java 단계 시간: saving 12ms (success)
+2026-12-30T12:44:02.851+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 47 분석 실행 시간: 10275ms (success)
+2026-12-30T12:44:02.852+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 47 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:44:02.852+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 47 DONE
+2026-12-30T12:44:02.867+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 48 같은 영상 분석 결과 재사용(원본 작업 47): 4개 장소, AI 호출 없음
+2026-12-30T12:44:02.881+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 49 같은 영상 분석 결과 재사용(원본 작업 50): 4개 장소, AI 호출 없음
+2026-12-30T12:44:02.888+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 51 파이프라인 시작(kafka, 대기 108254ms): https://www.youtube.com/watch?v=wvbkm00015x
+2026-12-30T12:44:02.889+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 51 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:44:12.966+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 51 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:44:12.967+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 51 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:44:12.970+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 51 Java 단계 시간: extracting 10081ms (success)
+2026-12-30T12:44:13.153+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 51 지오코딩 4곳: 181ms
+2026-12-30T12:44:13.153+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 51 Java 단계 시간: geocoding 183ms (success)
+2026-12-30T12:44:13.155+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 51 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:44:13.157+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 51 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:44:13.170+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 51 Java 단계 시간: saving 12ms (success)
+2026-12-30T12:44:13.170+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 51 분석 실행 시간: 10282ms (success)
+2026-12-30T12:44:13.170+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 51 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:44:13.170+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 51 DONE
+2026-12-30T12:44:13.187+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 52 같은 영상 분석 결과 재사용(원본 작업 51): 4개 장소, AI 호출 없음
+2026-12-30T12:44:13.203+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 54 같은 영상 분석 결과 재사용(원본 작업 53): 4개 장소, AI 호출 없음
+2026-12-30T12:44:13.209+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 56 파이프라인 시작(kafka, 대기 117894ms): https://www.youtube.com/watch?v=wvbkm00017x
+2026-12-30T12:44:13.210+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 56 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:44:23.282+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 56 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:44:23.282+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 56 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:44:23.286+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 56 Java 단계 시간: extracting 10076ms (success)
+2026-12-30T12:44:23.471+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 56 지오코딩 4곳: 182ms
+2026-12-30T12:44:23.471+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 56 Java 단계 시간: geocoding 184ms (success)
+2026-12-30T12:44:23.474+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 56 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:44:23.476+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 56 Java 단계 시간: verifying 1ms (success)
+2026-12-30T12:44:23.488+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 56 Java 단계 시간: saving 11ms (success)
+2026-12-30T12:44:23.488+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 56 분석 실행 시간: 10279ms (success)
+2026-12-30T12:44:23.488+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 56 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:44:23.488+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 56 DONE
+2026-12-30T12:44:23.503+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 55 같은 영상 분석 결과 재사용(원본 작업 56): 4개 장소, AI 호출 없음
+2026-12-30T12:44:23.518+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 58 같은 영상 분석 결과 재사용(원본 작업 57): 4개 장소, AI 호출 없음
+2026-12-30T12:44:36.830+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 61 파이프라인 시작(kafka, 대기 14ms): https://www.youtube.com/watch?v=wvbkm00005x
+2026-12-30T12:44:36.831+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 61 Java 단계 시간: preparing 1ms (success)
+2026-12-30T12:44:46.906+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 61 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:44:46.906+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 61 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:44:46.909+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 61 Java 단계 시간: extracting 10078ms (success)
+2026-12-30T12:44:47.094+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 61 지오코딩 4곳: 182ms
+2026-12-30T12:44:47.094+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 61 Java 단계 시간: geocoding 184ms (success)
+2026-12-30T12:44:47.096+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 61 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:44:47.099+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 61 Java 단계 시간: verifying 2ms (success)
+2026-12-30T12:44:47.112+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 61 Java 단계 시간: saving 13ms (success)
+2026-12-30T12:44:47.112+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 61 분석 실행 시간: 10281ms (success)
+2026-12-30T12:44:47.112+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 61 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:44:47.112+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 61 DONE
+2026-12-30T12:44:47.119+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 62 파이프라인 시작(kafka, 대기 10258ms): https://www.youtube.com/watch?v=wvbkm00006x
+2026-12-30T12:44:47.120+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 62 Java 단계 시간: preparing 0ms (success)
+2026-12-30T12:44:57.201+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 62 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:44:57.201+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 62 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:44:57.205+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 62 Java 단계 시간: extracting 10084ms (success)
+2026-12-30T12:44:57.389+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 62 지오코딩 4곳: 182ms
+2026-12-30T12:44:57.389+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 62 Java 단계 시간: geocoding 184ms (success)
+2026-12-30T12:44:57.391+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 62 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:44:57.393+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 62 Java 단계 시간: verifying 1ms (success)
+2026-12-30T12:44:57.405+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 62 Java 단계 시간: saving 12ms (success)
+2026-12-30T12:44:57.405+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 62 분석 실행 시간: 10285ms (success)
+2026-12-30T12:44:57.405+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 62 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:44:57.405+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 62 DONE
+2026-12-30T12:44:57.410+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 63 파이프라인 시작(kafka, 대기 20530ms): https://www.youtube.com/watch?v=wvbkm00007x
+2026-12-30T12:44:57.411+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 63 Java 단계 시간: preparing 0ms (success)
+2026-12-30T12:45:07.481+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 63 파이프라인 완료: 4개 장소 추출
+2026-12-30T12:45:07.482+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 63 Python 자원: Python 최대 메모리 60.0MiB
+2026-12-30T12:45:07.485+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 63 Java 단계 시간: extracting 10074ms (success)
+2026-12-30T12:45:07.671+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 63 지오코딩 4곳: 183ms
+2026-12-30T12:45:07.671+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 63 Java 단계 시간: geocoding 185ms (success)
+2026-12-30T12:45:07.673+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 63 Java 단계 시간: selecting 2ms (success)
+2026-12-30T12:45:07.675+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 63 Java 단계 시간: verifying 1ms (success)
+2026-12-30T12:45:07.687+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 63 Java 단계 시간: saving 11ms (success)
+2026-12-30T12:45:07.687+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 63 분석 실행 시간: 10276ms (success)
+2026-12-30T12:45:07.687+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.AnalysisQualityMetrics    : ProcessingJob 63 품질: platform=youtube outcome=places places=4 candidates=- dropped=- nameMismatch=0
+2026-12-30T12:45:07.687+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 63 DONE
+2026-12-30T12:45:24.502+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.service.PlaceExtractionService     : ProcessingJob 67 파이프라인 시작(kafka, 대기 14ms): https://www.youtube.com/watch?v=wvbkk01000x
+2026-12-30T12:45:24.503+09:00  INFO 1 --- [ntainer#3-0-C-1] c.t.b.pipeline.PipelineStageMetrics      : ProcessingJob 67 Java 단계 시간: preparing 1ms (success)
