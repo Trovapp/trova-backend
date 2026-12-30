@@ -1,0 +1,18 @@
+04:31:58 [run_mac] 시작: 묶음 analysis, 서버 http://<서버>:18080, 결과 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-043051-fix/analysis
+04:31:58 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 7.5 p95 20.3 최대 29.1
+time_total p50 53.8 p95 76.3 최대 79.2
+04:32:27 [run_mac] analysis-1: 영상 분석 1개를 동시에 시작해 끝날 때까지
+analysis-1: 요청 1 성공 1 4xx 0 503 0 5xx 0 응답없음 0 p50 709 p95 709ms 발생기 정상
+04:33:19 [run_mac] analysis-2: 영상 분석 2개를 동시에 시작해 끝날 때까지
+analysis-2: 요청 2 성공 2 4xx 0 503 0 5xx 0 응답없음 0 p50 278 p95 308ms 발생기 정상
+04:34:35 [run_mac] analysis-3: 영상 분석 3개를 동시에 시작해 끝날 때까지
+analysis-3: 요청 3 성공 3 4xx 0 503 0 5xx 0 응답없음 0 p50 728 p95 728ms 발생기 정상
+04:35:52 [run_mac] analysis-5: 영상 분석 5개를 동시에 시작해 끝날 때까지
+analysis-5: 요청 5 성공 5 4xx 0 503 0 5xx 0 응답없음 0 p50 300 p95 301ms 발생기 정상
+04:37:34 [run_mac] analysis-8: 영상 분석 8개를 동시에 시작해 끝날 때까지
+analysis-8: 요청 8 성공 8 4xx 0 503 0 5xx 0 응답없음 0 p50 266 p95 298ms 발생기 정상
+04:41:08 [run_mac] 끝난 뒤 앱 health 정상
+04:41:08 [run_mac] 끝. 결과 폴더 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-043051-fix/analysis를 Windows로 옮긴다
+04:41:08 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 237 (넘은 경우는 결과에서 빼고 다시 잰다)

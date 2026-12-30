@@ -1,0 +1,10 @@
+03:25:00 [run_mac] 시작: 묶음 prod, 서버 http://<서버>:18080, 결과 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/prod
+03:25:00 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 7.4 p95 28.2 최대 1019.2
+time_total p50 52.8 p95 72.8 최대 1106.5
+03:25:30 [run_mac] prod: 운영 한도 서버. 섞은 흐름 50명 300초, 60초 뒤 분석 3개
+prod-mix-50: 요청 8017 성공 7312 4xx 705 503 0 5xx 0 응답없음 0 p50 77 p95 667ms 발생기 정상
+03:31:40 [run_mac] 끝난 뒤 앱 health 정상
+03:31:40 [run_mac] 끝. 결과 폴더 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/prod를 Windows로 옮긴다
+03:31:40 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 168 (넘은 경우는 결과에서 빼고 다시 잰다)

@@ -1,0 +1,78 @@
+# 모든 기능 부하 시험(#700). T89 compose와 T16 compose.access-log.yml은 고치지 않고 이 파일로만 덮는다.
+#   server_all.py가 -f <T89 compose.yml> -f <T16 compose.access-log.yml> -f <이 파일>로 붙인다(직접 up 하지 말 것).
+# 바꾸는 것(서비스 코드·application.yml은 그대로, 시험 환경만):
+# 1. 가짜 외부 API를 fake_more.py로 바꾸고, 앱이 부를 수 있는 바깥 주소를 모두 가짜 서버로 보낸다(extra_hosts).
+# 2. egress-watch가 앱과 같은 네트워크 이름공간 안 방화벽으로 사설·시험 주소 밖으로 나가는 패킷을 막고 센다.
+#    (처음에는 NAT를 끈 망을 썼지만 도커 데스크톱에서는 바깥으로 나가져서 바꿨다. README 7절)
+# 3. 사용자 단위 한도는 T89처럼 크게 풀고(부하 발생기 IP 하나, 지어낸 사용자 750명), 서버 전체 AI·Google 한도는 T700_LIMITS로 고른다
+#    (server_all.py가 relaxed 또는 prod 값을 넣는다. 값과 까닭은 README 3절).
+# 4. 관리자 API용 지어낸 관리자 5명(ADMIN_USERS), 웹 푸시용 시험 전용 VAPID 키(레포 밖 파일 T700_PRIVATE_ENV, 커밋 안 함),
+#    날씨·서울 혼잡도 키 자리값(가짜 서버만 받음), 자동 초안 켬(운영과 같게).
+services:
+  mock:
+    command: [python3, -u, /all/fake_more.py]
+    environment:
+      T88_DIR: /t88
+      FAKE_GEMINI_TEXT_MS: ${FAKE_GEMINI_TEXT_MS:-6000}
+      FAKE_EXPO_MS: ${FAKE_EXPO_MS:-300}
+      FAKE_WEBPUSH_MS: ${FAKE_WEBPUSH_MS:-200}
+      FAKE_WEATHER_MS: ${FAKE_WEATHER_MS:-200}
+      FAKE_SEOUL_MS: ${FAKE_SEOUL_MS:-300}
+    volumes:
+      - ../../2026-12-30-all-features/tools:/all:ro
+  app:
+    extra_hosts:
+      - exp.host:198.51.100.10
+      - fcm.googleapis.com:198.51.100.10
+      - updates.push.services.mozilla.com:198.51.100.10
+      - web.push.apple.com:198.51.100.10
+      - api.push.apple.com:198.51.100.10
+      - api.openweathermap.org:198.51.100.10
+      - openapi.seoul.go.kr:198.51.100.10
+      - kauth.kakao.com:198.51.100.10
+      - kapi.kakao.com:198.51.100.10
+      - eu.posthog.com:198.51.100.10
+      - us.posthog.com:198.51.100.10
+      - ${T700_INGEST_HOST:?server_all}:198.51.100.10  # 앱 오류 알림 수집 주소. server_all.py가 ShipAndPingConfig에서 읽는다
+      - www.youtube.com:198.51.100.10
+      - www.instagram.com:198.51.100.10
+      - oauth2.googleapis.com:198.51.100.10
+      - www.googleapis.com:198.51.100.10
+    env_file: !override
+      - ${SECRETS_FILE:?harness}
+      - ${T700_PRIVATE_ENV:?server_all}
+    environment:
+      ADMIN_USERS: ${T700_ADMIN_USERS:?server_all}
+      AUTO_DRAFT_ENABLED: 'true'
+      OPENWEATHER_API_KEY: fake-isolated-t700
+      SEOUL_OPENDATA_API_KEY: fake-isolated-t700
+      QUOTA_SHARES_PER_WEEK: '100000'
+      QUOTA_PLACE_CALLS_PER_DAY: '100000'
+      QUOTA_CHAT_TURNS_PER_DAY: '100000'
+      QUOTA_DRAFTS_PER_DAY: '100000'
+      QUOTA_ITINERARIES_PER_DAY: '100000'
+      SHARE_KEY_PER_MINUTE: '100000'
+      APP_SHARE_LINK_PUBLIC_PER_MINUTE: '100000'
+      APP_SHARE_LINK_COPY_PER_DAY: '100000'
+      APP_PHOTOS_USER_DAILY_LIMIT: '100000'
+      IP_RATE_LIMIT_PER_MINUTE: '0'
+      APP_GEMINI_DAILY_LIMIT: ${T700_GEMINI_DAILY_LIMIT:?server_all}
+      APP_GEMINI_EMBEDDING_DAILY_LIMIT: ${T700_GEMINI_EMBEDDING_DAILY_LIMIT:?server_all}
+      APP_GOOGLE_PLACES_MONTHLY_CAP: ${T700_GOOGLE_PLACES_MONTHLY_CAP:?server_all}
+      APP_PHOTOS_GOOGLE_MONTHLY_CAP: ${T700_PHOTOS_GOOGLE_MONTHLY_CAP:?server_all}
+  egress-watch:
+    image: nicolaka/netshoot:v0.13
+    network_mode: service:app
+    cap_add: [NET_RAW, NET_ADMIN]
+    cpus: 0.25
+    mem_limit: 96m
+    memswap_limit: 96m
+    command: [python3, -u, /all/egress_watch.py]
+    environment:
+      EGRESS_OUT: /evidence
+    volumes:
+      - ../../2026-12-30-all-features/tools:/all:ro
+      - ${EVIDENCE_DIR:?harness}:/evidence
+    depends_on:
+      app:
+        condition: service_started

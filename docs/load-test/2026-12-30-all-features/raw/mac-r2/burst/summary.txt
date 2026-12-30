@@ -1,0 +1,32 @@
+03:33:25 [run_mac] 시작: 묶음 burst, 서버 http://<서버>:18080, 결과 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-033200-repeat/burst
+03:33:25 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 7.0 p95 20.3 최대 55.1
+time_total p50 51.9 p95 67.3 최대 100.1
+03:33:54 [run_mac] burst-bookmark_create-100: 100건을 1초에
+burst-bookmark_create-100: 요청 100 성공 100 4xx 0 503 0 5xx 0 응답없음 0 p50 2,681 p95 4,343ms 발생기 정상
+03:34:22 [run_mac] burst-trip_create-100: 100건을 1초에
+burst-trip_create-100: 요청 100 성공 100 4xx 0 503 0 5xx 0 응답없음 0 p50 989 p95 1,679ms 발생기 정상
+03:34:47 [run_mac] burst-crowd_order-100: 100건을 1초에
+burst-crowd_order-100: 요청 100 성공 58 4xx 42 503 0 5xx 0 응답없음 0 p50 1,582 p95 2,678ms 발생기 정상
+03:35:14 [run_mac] burst-crowd_memo-100: 100건을 1초에
+burst-crowd_memo-100: 요청 100 성공 20 4xx 80 503 0 5xx 0 응답없음 0 p50 1,770 p95 3,068ms 발생기 정상
+03:35:40 [run_mac] burst-crowd_add-100: 100건을 1초에
+burst-crowd_add-100: 요청 100 성공 13 4xx 87 503 0 5xx 0 응답없음 0 p50 2,883 p95 4,916ms 발생기 정상
+03:36:09 [run_mac] burst-crowd_insert-100: 100건을 1초에
+burst-crowd_insert-100: 요청 100 성공 12 4xx 79 503 9 5xx 0 응답없음 0 p50 6,017 p95 10,315ms 발생기 정상
+03:36:53 [run_mac] burst-bookmark_create-300: 300건을 1초에
+burst-bookmark_create-300: 요청 300 성공 148 4xx 0 503 152 5xx 0 응답없음 0 p50 57 p95 3,176ms 발생기 정상
+03:37:29 [run_mac] burst-trip_create-300: 300건을 1초에
+burst-trip_create-300: 요청 300 성공 140 4xx 0 503 160 5xx 0 응답없음 0 p50 49 p95 2,671ms 발생기 정상
+03:38:02 [run_mac] burst-crowd_order-300: 300건을 1초에
+burst-crowd_order-300: 요청 300 성공 40 4xx 70 503 190 5xx 0 응답없음 0 p50 24 p95 8,406ms 발생기 정상
+03:38:43 [run_mac] burst-crowd_memo-300: 300건을 1초에
+burst-crowd_memo-300: 요청 300 성공 23 4xx 104 503 173 5xx 0 응답없음 0 p50 37 p95 4,466ms 발생기 정상
+03:39:19 [run_mac] burst-crowd_add-300: 300건을 1초에
+burst-crowd_add-300: 요청 300 성공 12 4xx 111 503 177 5xx 0 응답없음 0 p50 28 p95 5,835ms 발생기 정상
+03:39:56 [run_mac] burst-crowd_insert-300: 300건을 1초에
+burst-crowd_insert-300: 요청 300 성공 6 4xx 42 503 252 5xx 0 응답없음 0 p50 23 p95 10,024ms 발생기 정상
+03:40:50 [run_mac] 끝난 뒤 앱 health 정상
+03:40:50 [run_mac] 끝. 결과 폴더 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-033200-repeat/burst를 Windows로 옮긴다
+03:40:50 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 190 (넘은 경우는 결과에서 빼고 다시 잰다)

@@ -1,0 +1,8 @@
+04:30:57 [night] 밤 연속 실행 시작: analysis,withdraw
+04:30:57 [night] analysis: 서버 준비 신호 기다림(최대 30분)
+04:31:58 [night] analysis: 시작
+04:41:08 [night] analysis: 끝(종료 코드 0). 끝남 신호 ok
+04:41:08 [night] withdraw: 서버 준비 신호 기다림(최대 30분)
+04:42:17 [night] withdraw: 시작
+04:43:00 [night] withdraw: 끝(종료 코드 0). 끝남 신호 ok
+04:43:00 [night] 밤 연속 실행 끝. 결과 폴더 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-043051-fix를 Windows로 옮긴다

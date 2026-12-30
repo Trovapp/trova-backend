@@ -1,0 +1,12 @@
+03:06:23 [run_mac] 시작: 묶음 s4, 서버 http://<서버>:18080, 결과 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/s4
+03:06:23 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 7.2 p95 18.8 최대 44.6
+time_total p50 53.5 p95 69.3 최대 99.6
+03:06:52 [run_mac] s4 대조: 섞은 흐름 100명 240초(분석 없음)
+s4-control-100: 요청 12122 성공 11500 4xx 587 503 35 5xx 0 응답없음 0 p50 165 p95 955ms 발생기 정상
+03:12:33 [run_mac] s4: 섞은 흐름 100명 600초, 120초 뒤 영상 분석 5개 동시 시작
+s4-analysis-100: 요청 27873 성공 26486 4xx 1341 503 46 5xx 0 응답없음 0 p50 207 p95 974ms 발생기 정상
+03:23:44 [run_mac] 끝난 뒤 앱 health 정상
+03:23:44 [run_mac] 끝. 결과 폴더 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/s4를 Windows로 옮긴다
+03:23:44 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 461 (넘은 경우는 결과에서 빼고 다시 잰다)

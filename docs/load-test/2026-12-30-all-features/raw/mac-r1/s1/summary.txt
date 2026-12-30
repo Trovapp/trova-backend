@@ -1,0 +1,55 @@
+01:35:29 [run_mac] 시작: 묶음 s1, 서버 http://<서버>:18080, 결과 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/s1
+01:35:29 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 7.8 p95 21.1 최대 32.7
+time_total p50 54.7 p95 68.9 최대 90.1
+01:35:57 [run_mac] s1-home: home 초당 1회 30초
+s1-home: 요청 30 성공 27 4xx 3 503 0 5xx 0 응답없음 0 p50 126 p95 196ms 발생기 정상
+01:36:42 [run_mac] s1-places_read: places_read 초당 1회 30초
+s1-places_read: 요청 30 성공 27 4xx 3 503 0 5xx 0 응답없음 0 p50 189 p95 469ms 발생기 정상
+01:37:28 [run_mac] s1-trip_read: trip_read 초당 1회 30초
+s1-trip_read: 요청 30 성공 30 4xx 0 503 0 5xx 0 응답없음 0 p50 154 p95 276ms 발생기 정상
+01:38:13 [run_mac] s1-admin_read: admin_read 초당 1회 30초
+s1-admin_read: 요청 30 성공 30 4xx 0 503 0 5xx 0 응답없음 0 p50 162 p95 818ms 발생기 정상
+01:38:59 [run_mac] s1-settings: settings 초당 1회 30초
+s1-settings: 요청 157 성공 157 4xx 0 503 0 5xx 0 응답없음 0 p50 150 p95 284ms 발생기 정상
+01:39:44 [run_mac] s1-push_reg: push_reg 초당 1회 30초
+s1-push_reg: 요청 120 성공 120 4xx 0 503 0 5xx 0 응답없음 0 p50 175 p95 238ms 발생기 정상
+01:40:30 [run_mac] s1-bookmarks: bookmarks 초당 1회 30초
+s1-bookmarks: 요청 255 성공 240 4xx 15 503 0 5xx 0 응답없음 0 p50 204 p95 477ms 발생기 정상
+01:41:16 [run_mac] s1-places_edit: places_edit 초당 1회 30초
+s1-places_edit: 요청 93 성공 93 4xx 0 503 0 5xx 0 응답없음 0 p50 239 p95 278ms 발생기 정상
+01:42:02 [run_mac] s1-trip_edit: trip_edit 초당 1회 30초
+s1-trip_edit: 요청 180 성공 180 4xx 0 503 0 5xx 0 응답없음 0 p50 402 p95 687ms 발생기 정상
+01:42:49 [run_mac] s1-trip_place_edit: trip_place_edit 초당 1회 30초
+s1-trip_place_edit: 요청 258 성공 251 4xx 7 503 0 5xx 0 응답없음 0 p50 369 p95 586ms 발생기 정상
+01:43:37 [run_mac] s1-share: share 초당 1회 30초
+s1-share: 요청 45 성공 30 4xx 15 503 0 5xx 0 응답없음 0 p50 261 p95 297ms 발생기 정상
+01:44:22 [run_mac] s1-trip_share: trip_share 초당 1회 30초
+s1-trip_share: 요청 210 성공 210 4xx 0 503 0 5xx 0 응답없음 0 p50 365 p95 900ms 발생기 정상
+01:45:10 [run_mac] s1-video_plan: video_plan 초당 1회 30초
+s1-video_plan: 요청 70 성공 70 4xx 0 503 0 5xx 0 응답없음 0 p50 379 p95 433ms 발생기 정상
+01:45:56 [run_mac] s1-search: search 초당 1회 30초
+s1-search: 요청 30 성공 30 4xx 0 503 0 5xx 0 응답없음 0 p50 537 p95 8,068ms 발생기 정상
+01:46:47 [run_mac] s1-alternatives: alternatives 초당 1회 30초
+s1-alternatives: 요청 30 성공 30 4xx 0 503 0 5xx 0 응답없음 0 p50 461 p95 1,064ms 발생기 정상
+01:47:32 [run_mac] s1-photos: photos 초당 1회 30초
+s1-photos: 요청 30 성공 26 4xx 0 503 4 5xx 0 응답없음 0 p50 331 p95 2,203ms 발생기 정상
+01:48:22 [run_mac] s1-sse: sse 초당 1회 30초
+s1-sse: 요청 60 성공 60 4xx 0 503 0 5xx 0 응답없음 0 p50 142 p95 10,002ms 발생기 정상
+01:49:17 [run_mac] s1-chat: chat 초당 1회 30초
+s1-chat: 요청 60 성공 60 4xx 0 503 0 5xx 0 응답없음 0 p50 84 p95 13,661ms 발생기 정상
+01:50:15 [run_mac] s1-drafts: drafts 초당 1회 30초
+s1-drafts: 요청 323 성공 308 4xx 15 503 0 5xx 0 응답없음 0 p50 104 p95 504ms 발생기 정상
+01:51:25 [run_mac] s1-replan: replan 초당 1회 30초
+s1-replan: 요청 45 성공 30 4xx 15 503 0 5xx 0 응답없음 0 p50 139 p95 247ms 발생기 정상
+01:52:11 [run_mac] s1-admin_write: admin_write 초당 1회 30초
+s1-admin_write: 요청 50 성공 50 4xx 0 503 0 5xx 0 응답없음 0 p50 208 p95 284ms 발생기 정상
+01:52:56 [run_mac] s1-auth_exchange: auth_exchange 초당 1회 30초
+s1-auth_exchange: 요청 30 성공 0 4xx 30 503 0 5xx 0 응답없음 0 p50 36 p95 73ms 발생기 정상
+01:53:42 [run_mac] s1-admin_once: 관리자 한 번짜리 작업(관리자 744·745)
+s1-admin_once: 요청 2 성공 2 4xx 0 503 0 5xx 0 응답없음 0 p50 143 p95 10,853ms 발생기 정상
+01:54:08 [run_mac] s1-withdraw: 탈퇴 10명(사용자 701~710, 한 번만)
+01:54:08 [run_mac] 끝난 뒤 앱 health 정상
+01:54:08 [run_mac] 끝. 결과 폴더 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/s1를 Windows로 옮긴다
+01:54:08 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 491 (넘은 경우는 결과에서 빼고 다시 잰다)

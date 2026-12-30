@@ -1,0 +1,33 @@
+01:55:24 [run_mac] 시작: 묶음 solo-a, 서버 http://<서버>:18080, 결과 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/solo-a
+01:55:24 [run_mac] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 7.8 p95 21.4 최대 1021.8
+time_total p50 53.6 p95 71.9 최대 1107.5
+01:55:55 [run_mac] solo-home-10: home 초당 10회 60초
+solo-home-10: 요청 600 성공 540 4xx 60 503 0 5xx 0 응답없음 0 p50 84 p95 159ms 발생기 정상
+01:57:10 [run_mac] solo-places_read-10: places_read 초당 10회 60초
+solo-places_read-10: 요청 600 성공 535 4xx 65 503 0 5xx 0 응답없음 0 p50 155 p95 470ms 발생기 정상
+01:58:27 [run_mac] solo-trip_read-10: trip_read 초당 10회 60초
+solo-trip_read-10: 요청 600 성공 600 4xx 0 503 0 5xx 0 응답없음 0 p50 117 p95 234ms 발생기 정상
+01:59:42 [run_mac] solo-admin_read-5: admin_read 초당 5회 60초
+solo-admin_read-5: 요청 300 성공 300 4xx 0 503 0 5xx 0 응답없음 0 p50 150 p95 812ms 발생기 정상
+02:00:58 [run_mac] solo-settings-4: settings 초당 4회 60초
+solo-settings-4: 요청 1170 성공 1170 4xx 0 503 0 5xx 0 응답없음 0 p50 141 p95 205ms 발생기 정상
+02:02:14 [run_mac] solo-push_reg-4: push_reg 초당 4회 60초
+solo-push_reg-4: 요청 960 성공 960 4xx 0 503 0 5xx 0 응답없음 0 p50 170 p95 209ms 발생기 벗어남 반복 시작 지연 p99 58ms
+02:03:30 [run_mac] 부하 발생기가 정한 시각에 못 보냄: solo-push_reg-4 다시 잼
+02:03:30 [run_mac] solo-push_reg-4-again: push_reg 초당 4회 60초
+solo-push_reg-4-again: 요청 960 성공 960 4xx 0 503 0 5xx 0 응답없음 0 p50 170 p95 209ms 발생기 정상
+02:04:46 [run_mac] solo-bookmarks-4: bookmarks 초당 4회 60초
+solo-bookmarks-4: 요청 2040 성공 1920 4xx 120 503 0 5xx 0 응답없음 0 p50 200 p95 464ms 발생기 정상
+02:06:03 [run_mac] solo-places_edit-4: places_edit 초당 4회 60초
+solo-places_edit-4: 요청 744 성공 744 4xx 0 503 0 5xx 0 응답없음 0 p50 232 p95 269ms 발생기 정상
+02:07:19 [run_mac] solo-trip_edit-4: trip_edit 초당 4회 60초
+solo-trip_edit-4: 요청 1440 성공 1440 4xx 0 503 0 5xx 0 응답없음 0 p50 1,422 p95 2,288ms 발생기 정상
+02:08:43 [run_mac] solo-trip_place_edit-4: trip_place_edit 초당 4회 60초
+solo-trip_place_edit-4: 요청 1781 성공 1630 4xx 151 503 0 5xx 0 응답없음 0 p50 2,240 p95 3,410ms 발생기 정상
+02:10:15 [run_mac] solo-share-2: share 초당 2회 60초
+solo-share-2: 요청 180 성공 120 4xx 60 503 0 5xx 0 응답없음 0 p50 257 p95 291ms 발생기 정상
+02:11:30 [run_mac] 끝난 뒤 앱 health 정상
+02:11:30 [run_mac] 끝. 결과 폴더 <레포>/docs/load-test/2026-12-30-all-features/tools/out/20261230-013037-night/solo-a를 Windows로 옮긴다
+02:11:30 [run_mac] 맥 CPU 80% 넘은 표본: 0 / 426 (넘은 경우는 결과에서 빼고 다시 잰다)
