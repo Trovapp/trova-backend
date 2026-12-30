@@ -1,0 +1,29 @@
+# 부하 때 이어지는 Full GC 줄이기(#730). 지난 시험(2026-12-30-real-external-latency)의 compose 덧붙임 위에 한 겹 더 덮는다.
+#   gc_run.py가 -f <T89> -f <T16 접근 기록> -f <all-features> -f <real> -f <이 파일>로 붙인다. 직접 up 하지 말 것.
+# 바꾸는 것(서비스 코드·application.yml·지난 도구는 그대로, 시험 환경만):
+# 1. 앱 JVM 옵션에 Young 칸 상한(GC_YOUNG_OPTS, 예: -XX:MaxNewSize=24m)을 더한다. 나머지는 운영 gc.conf와 같다.
+#    NMT(summary)를 모든 조건에 켠다(힙 밖 메모리를 영역별로 보려고). 운영에는 없고, 모든 조건에 같은 몫이 든다.
+# 2. 한 대에서 부하 발생기와 앱이 CPU를 나눠 쓰지 않게 묶는다. 앱 GC_APP_CPUSET(기본 2-3), 나머지 컨테이너 GC_OTHER_CPUSET,
+#    k6는 gc_run.py가 docker run --cpuset-cpus로 따로 묶는다. 앱 CPU 몫은 GC_APP_CPUS(운영 모양 확인 뒤 정함).
+services:
+  app:
+    cpuset: ${GC_APP_CPUSET:-2-3}
+    cpus: ${GC_APP_CPUS:-2}
+    environment:
+      JDK_JAVA_OPTIONS: -XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1 -XX:NativeMemoryTracking=summary ${GC_YOUNG_OPTS:-}
+  db:
+    cpuset: ${GC_OTHER_CPUSET:-4-7,16-21}
+  toxiproxy:
+    cpuset: ${GC_OTHER_CPUSET:-4-7,16-21}
+  kafka:
+    cpuset: ${GC_OTHER_CPUSET:-4-7,16-21}
+  gate:
+    cpuset: ${GC_OTHER_CPUSET:-4-7,16-21}
+  mock:
+    cpuset: ${GC_OTHER_CPUSET:-4-7,16-21}
+  pg-exporter:
+    cpuset: ${GC_OTHER_CPUSET:-4-7,16-21}
+  prometheus:
+    cpuset: ${GC_OTHER_CPUSET:-4-7,16-21}
+  egress-watch:
+    cpuset: ${GC_OTHER_CPUSET:-4-7,16-21}
