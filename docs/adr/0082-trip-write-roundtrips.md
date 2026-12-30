@@ -122,6 +122,17 @@ DB에 보내는 문장 수만 줄인다. 표 구조, 연결 수, 입장 8칸, JV
 - 운영 지표 `trova.db.queries.per.request`가 변경 기록 문장(예전 2개)을 세지 않았다. MERGE 한 문장을 세도록 `RequestDbQueryMetrics.recordJdbcStatements(1)`을 부른다.
   배포 뒤 이 지표의 여행 쓰기 값에는 그 1이 더해지므로 배포 전 값과 비교할 때 감안한다. COMMIT은 여전히 세지 않는다.
 
+## 지워진 사용자의 쓰기 요청(#720)
+
+결정 2로 쓰기 API가 사용자 행을 읽지 않게 되자, 서버가 기억하는 사용자(ADR 0036)의 행과 멤버 행이 탈퇴가 아닌 다른 경로로
+지워진 뒤 같은 토큰으로 고치면 멤버 확인에서 403 `TRIP_MEMBER_REQUIRED`가 났다. #714 전에는 사용자 행을 읽어 401이었다.
+
+멤버 확인이 실패했을 때만 `existsById`로 사용자가 있는지 보고, 없으면 401로 이어지는 인증 예외를 던진다(`TripService.requireEditor`).
+살아 있는 사용자가 멤버가 아니면 예전처럼 403이다. 멤버인 정상 요청에는 조회를 더하지 않아 위 왕복 수는 그대로이고, 늘어나는
+조회 1번은 거절되는 요청에만 든다. 여행 삭제는 주인 확인 전에 `actor`가 사용자 행을 읽으므로 이미 401이었다.
+읽기 API와 사용자 확인 캐시는 ADR 0036대로 두고, 이 경우에도 캐시에서 ID를 빼지 않는다.
+없는 여행·장소 id로 부르면 멤버 확인까지 가지 않아 예전과 달리 401이 아니라 404다. 바뀌는 데이터는 없다.
+
 ## 전부터 있던 문제(고치지 않음)
 
 - `TripRepository.findById`, `TripPlaceRepository.findById`, `TripReplanJobRepository.findById`의 `@EntityGraph` "members.user"는

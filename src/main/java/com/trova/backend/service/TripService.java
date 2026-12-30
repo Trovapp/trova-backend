@@ -125,16 +125,32 @@ public class TripService {
     }
 
     private boolean requireTripEdit(Trip trip, Long userId) {
-        TripAccess.requireMember(trip, userId);
+        requireEditor(trip, userId);
         changes.checkVersion(trip, trip.getVersion());
         return true;
     }
 
     private boolean requirePlaceEdit(TripPlace place, Long userId) {
         Trip trip = place.getItinerary().getTrip();
-        TripAccess.requireMember(trip, userId);
+        requireEditor(trip, userId);
         changes.checkVersion(trip, place.getVersion());
         return true;
+    }
+
+    /**
+     * 멤버인지 확인한다. 쓰기 API는 사용자 행을 따로 읽지 않으므로(ADR 0082) 서버가 기억하는 사용자의 행이 다른 경로로 지워졌으면
+     * 멤버 확인에서 403이 났다. 멤버가 아닐 때만 사용자가 있는지 보고, 없으면 #714 전처럼 401로 이어지는 예외를 던진다(#720).
+     * 멤버이면 조회를 더하지 않는다.
+     */
+    private void requireEditor(Trip trip, Long userId) {
+        try {
+            TripAccess.requireMember(trip, userId);
+        } catch (TripAccess.Denied denied) {
+            if (!userRepository.existsById(userId)) {
+                throw new InsufficientAuthenticationException("인증된 사용자를 찾을 수 없습니다: userId=" + userId);
+            }
+            throw denied;
+        }
     }
 
     // 한 요청에서 같은 모양의 UPDATE를 몇 개까지 한 번에 보낼지. 일차 수 상한(30일)보다 넉넉하다.
