@@ -48,6 +48,12 @@ app:
   queue:
     requeue:
       enabled: false
+  # 같은 영상 맡기(#718, ADR 0083)의 정기 늘리기·청소는 시험 중에 돌지 않게 하루로 둔다(#726). 기능은 켜 둔 채 정기 실행만 막는다.
+  # 기본 15초면 청소 한 번(조회 두 문장)이 DB 문장 수를 세는 시험에 끼어 기대 수가 어긋났다(Hibernate 통계는 스레드를 가리지 않는다).
+  # 청소·늘리기를 보는 시험은 메서드를 직접 부른다. AnalysisClaimTestScheduleTest가 이 값을 지킨다.
+  analysis-claim:
+    heartbeat-seconds: 86400
+    sweep-seconds: 86400
   frontend-url: http://localhost:3000
   pipeline:
     script-path: pipeline-test/run_pipeline.py
