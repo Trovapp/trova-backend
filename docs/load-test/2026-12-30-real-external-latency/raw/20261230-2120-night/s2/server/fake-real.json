@@ -1,0 +1,291 @@
+{
+ "mode": "real",
+ "seed": "712",
+ "kinds": {
+  "google nearby-search-alternative": {
+   "n": 5636,
+   "delay_ms_sum": 875909.8028610452,
+   "status": {
+    "200": 5631,
+    "503": 5
+   },
+   "by_phase": {
+    "before": {
+     "200": 2235,
+     "503": 2
+    },
+    "gemini-slow-x10": {
+     "200": 1765,
+     "503": 1
+    },
+    "after": {
+     "200": 1631,
+     "503": 2
+    }
+   }
+  },
+  "gemini place-embedding-batch": {
+   "n": 19,
+   "delay_ms_sum": 51143.38454296419,
+   "status": {
+    "200": 19
+   },
+   "by_phase": {
+    "before": {
+     "200": 11
+    },
+    "gemini-slow-x10": {
+     "200": 2
+    },
+    "after": {
+     "200": 6
+    }
+   }
+  },
+  "google text-search-hours": {
+   "n": 1024,
+   "delay_ms_sum": 231045.19375492088,
+   "status": {
+    "200": 1024
+   },
+   "by_phase": {
+    "before": {
+     "200": 395
+    },
+    "gemini-slow-x10": {
+     "200": 241
+    },
+    "after": {
+     "200": 388
+    }
+   }
+  },
+  "gemini conversation-turn": {
+   "n": 124,
+   "delay_ms_sum": 589572.5787457721,
+   "status": {
+    "200": 123,
+    "503": 1
+   },
+   "by_phase": {
+    "before": {
+     "200": 36
+    },
+    "gemini-slow-x10": {
+     "200": 37,
+     "503": 1
+    },
+    "after": {
+     "200": 50
+    }
+   }
+  },
+  "gemini conversation-query-embedding": {
+   "n": 60,
+   "delay_ms_sum": 78091.48174105921,
+   "status": {
+    "200": 60
+   },
+   "by_phase": {
+    "before": {
+     "200": 18
+    },
+    "gemini-slow-x10": {
+     "200": 17
+    },
+    "after": {
+     "200": 25
+    }
+   }
+  },
+  "gemini extract_places.collect": {
+   "n": 41,
+   "delay_ms_sum": 581243.7484001305,
+   "status": {
+    "200": 38,
+    "503": 3
+   },
+   "by_phase": {
+    "before": {
+     "200": 14
+    },
+    "gemini-slow-x10": {
+     "200": 7,
+     "503": 1
+    },
+    "after": {
+     "200": 17,
+     "503": 2
+    }
+   }
+  },
+  "gemini extract_places.filter": {
+   "n": 42,
+   "delay_ms_sum": 401635.8232410467,
+   "status": {
+    "200": 38,
+    "503": 4
+   },
+   "by_phase": {
+    "before": {
+     "200": 14,
+     "503": 2
+    },
+    "gemini-slow-x10": {
+     "200": 6
+    },
+    "after": {
+     "200": 18,
+     "503": 2
+    }
+   }
+  },
+  "kakao keyword_search": {
+   "n": 150,
+   "delay_ms_sum": 54244.73965001461,
+   "status": {
+    "200": 150
+   },
+   "by_phase": {
+    "before": {
+     "200": 56
+    },
+    "gemini-slow-x10": {
+     "200": 24
+    },
+    "after": {
+     "200": 70
+    }
+   }
+  },
+  "gemini generate_itinerary": {
+   "n": 22,
+   "delay_ms_sum": 105853.23910593425,
+   "status": {
+    "200": 22
+   },
+   "by_phase": {
+    "before": {
+     "200": 5
+    },
+    "gemini-slow-x10": {
+     "200": 7
+    },
+    "after": {
+     "200": 10
+    }
+   }
+  },
+  "gemini tag_places": {
+   "n": 9,
+   "delay_ms_sum": 51044.42154114366,
+   "status": {
+    "200": 9
+   },
+   "by_phase": {
+    "before": {
+     "200": 8
+    },
+    "gemini-slow-x10": {
+     "200": 1
+    }
+   }
+  },
+  "gemini trip-plan.draft": {
+   "n": 50,
+   "delay_ms_sum": 588320.9251418591,
+   "status": {
+    "200": 44,
+    "503": 6
+   },
+   "by_phase": {
+    "before": {
+     "200": 9
+    },
+    "gemini-slow-x10": {
+     "200": 10
+    },
+    "after": {
+     "200": 25,
+     "503": 6
+    }
+   }
+  },
+  "google place-details": {
+   "n": 11,
+   "delay_ms_sum": 2272.36683150772,
+   "status": {
+    "200": 11
+   },
+   "by_phase": {
+    "before": {
+     "200": 1
+    },
+    "gemini-slow-x10": {
+     "200": 3
+    },
+    "after": {
+     "200": 7
+    }
+   }
+  },
+  "gemini summarize_reviews": {
+   "n": 11,
+   "delay_ms_sum": 995574.2791288123,
+   "status": {
+    "200": 11
+   },
+   "by_phase": {
+    "before": {
+     "200": 1
+    },
+    "gemini-slow-x10": {
+     "200": 3
+    },
+    "after": {
+     "200": 7
+    }
+   }
+  }
+ },
+ "scenario": {
+  "t0": 1798638456.2974818,
+  "phases": [
+   {
+    "at_s": 0,
+    "name": "before",
+    "overlay": {}
+   },
+   {
+    "at_s": 310,
+    "name": "gemini-slow-x10",
+    "overlay": {
+     "slow": {
+      "gemini": 10
+     }
+    }
+   },
+   {
+    "at_s": 610,
+    "name": "after",
+    "overlay": {}
+   }
+  ],
+  "set_at": 1798638456.2974818,
+  "planned_epochs": [
+   {
+    "name": "before",
+    "epoch": 1798638456.2974818
+   },
+   {
+    "name": "gemini-slow-x10",
+    "epoch": 1798638766.2974818
+   },
+   {
+    "name": "after",
+    "epoch": 1798639066.2974818
+   }
+  ]
+ },
+ "now": 1798639430.4467049
+}

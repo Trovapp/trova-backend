@@ -251,15 +251,26 @@ def phases_of(sd):
     return eps, fr
 
 
-def calls_by_op(sd, a, b):
-    """시험 DB api_call_logs(지어낸 데이터)에서 구간 안 호출 수, 시도 합, 끝내 실패."""
+def db_shift(sd, t0):
+    """api_call_logs.created_at은 앱이 LocalDateTime.now()(서비스 시간대)로 넣는 시간대 없는 값이라 거둘 때 UTC로 읽혀
+    시간 단위로 밀린다(밤 측정에서 9시간). 묶음 시작 t0와 첫 줄의 차이를 가장 가까운 시간 단위로 반올림해 뺀다."""
+    p = sd / "api-call-logs.csv.gz"
+    if not p.exists():
+        return 0
+    with gzip.open(p, "rt", encoding="utf-8") as f:
+        ts = [float(r["t"]) for r in csv.DictReader(f)]
+    return round((min(ts) - t0) / 3600) * 3600 if ts else 0
+
+
+def calls_by_op(sd, a, b, shift=0):
+    """시험 DB api_call_logs(지어낸 데이터)에서 구간 안 호출 수, 시도 합, 끝내 실패. shift는 db_shift 값."""
     p = sd / "api-call-logs.csv.gz"
     out = defaultdict(lambda: {"calls": 0, "attempts": 0, "failed": 0})
     if not p.exists():
         return {}
     with gzip.open(p, "rt", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            t = float(r["t"])
+            t = float(r["t"]) - shift
             if a <= t < b:
                 o = out[r["provider"] + " " + r["operation"]]
                 o["calls"] += 1
@@ -298,14 +309,15 @@ def scenario(mac, server, b):
     last = max(r["t"] for r in R)
     win = {"before": (t0 + 60, t_fault), "fault": (t_fault, t_after), "after": (t_after, last)}
     samples, ev = load_samples(sd), gc_events(sd)
-    out = {"phases": {k: [round(v[0]), round(v[1])] for k, v in win.items()}, "fault_name": names[1], "by": {}}
+    shift = db_shift(sd, t0)
+    out = {"phases": {k: [round(v[0]), round(v[1])] for k, v in win.items()}, "fault_name": names[1], "by": {}, "db_shift_s": shift}
     for k, (a, z) in win.items():
         w = [r for r in R if a <= r["t"] < z]
         by_f = {f: summ([r for r in w if r["f"] == f]) for f in sorted({r["f"] for r in w})}
         by_f["mix_trip(빈 시간 추천 뺌)"] = summ([r for r in w if r["f"] == "mix_trip" and r["api"] != GAP_API])
         by_api = {api: summ([r for r in w if r["api"] == api]) for api in sorted({r["api"] for r in w})}
         out["by"][k] = {"all": summ(w), "by_f": by_f, "by_api": by_api, "srv": server_window(samples, ev, a, z),
-                        "calls": calls_by_op(sd, a, z)}
+                        "calls": calls_by_op(sd, a, z, shift)}
     out["fake_by_phase"] = {kind: v.get("by_phase") for kind, v in (fr.get("kinds") or {}).items()}
     out["recovery_s"] = recovery(R, out["by"]["before"]["all"], t_after, last)
     rec_f = {}
@@ -429,7 +441,8 @@ def write_md(res, out):
         for api, q in sorted(v["by"]["fault"]["by_api"].items()):
             L.append(f"- {api}: {json.dumps(q.get('codes'))}")
         L += ["", "외부 호출(시험 DB api_call_logs, fault 구간): 호출 / 다시 시도(attempts 합 - 줄 수) / 끝내 실패.",
-              "Google 호출은 앱이 시도 수를 남기지 않아(attempts 1) 다시 시도는 아래 가짜 서버 시도 수와 이 줄 수의 차이로 본다.", ""]
+              "Google 호출은 앱이 시도 수를 남기지 않아(attempts 1) 다시 시도는 아래 가짜 서버 시도 수와 이 줄 수의 차이로 본다.",
+              f"시험 DB 시각은 {v.get('db_shift_s', 0)}초 밀려 있어 빼고 잘랐다(db_shift).", ""]
         for op, c in sorted(v["by"]["fault"]["calls"].items()):
             L.append(f"- {op}: {c['calls']} / {c['retries']} / {c['failed']}")
         L += ["", "가짜 서버가 받은 시도(구간별 상태 수):", ""]
@@ -441,6 +454,53 @@ def write_md(res, out):
     Path(out).write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
+KEY_APIS = ["POST /api/conversations/{sessionId}/messages", "GET /api/places/{id}/details", "POST /api/recommendations",
+            GAP_API, "GET /api/trip-places/{id}/alternatives"]  # Gemini·Google 응답을 요청 안에서 기다리는 API(P3)
+
+
+def extra(mac, bundles):
+    """결과를 보고 더한 표(판정 기준은 바꾸지 않음). 묶음 전체 첫 시도의 4xx·5xx·응답 없음을 상태와 API별로,
+    그리고 M2 묶음의 50·100명 단계(첫 320초)에서 외부 응답을 기다리는 API의 성공만 p50·p95·최대."""
+    out = {}
+    for b in bundles:
+        p = mac_csv(mac, b)
+        if not p:
+            continue
+        R = [r for r in rows(p) if r["att"] == 1]
+        bad = defaultdict(int)
+        for r in R:
+            if r["st"] == 0 or r["st"] >= 400:
+                bad[(r["st"], r["api"])] += 1
+        t = min(r["t"] for r in R)
+        low = [r for r in R if r["t"] < t + 320]
+        key = {}
+        for api in KEY_APIS:
+            ok = [r["ms"] for r in low if r["api"] == api and 200 <= r["st"] < 400]
+            key[api] = {"n": len(ok), "p50": pct(ok, .5), "p95": pct(ok, .95), "max": max(ok) if ok else None}
+        out[b] = {"bad": {f"{k[0]} {k[1]}": v for k, v in sorted(bad.items())}, "key_low": key}
+    return out
+
+
+def extra_md(ex):
+    L = ["", "## 더 본 표(결과를 보고 더함, 판정 기준과 상관없음)", "",
+         "### 외부 응답을 기다리는 API, 사용자 50·100명 단계(묶음 첫 320초) 성공만 p50 / p95 / 최대 ms (성공 수)", "",
+         "| API | " + " | ".join(b for b in ex if b in M2_BUNDLES) + " |", "|---|" + "---|" * sum(1 for b in ex if b in M2_BUNDLES)]
+    for api in KEY_APIS:
+        cells = []
+        for b in ex:
+            if b not in M2_BUNDLES:
+                continue
+            k = ex[b]["key_low"][api]
+            cells.append(f"{fmt(k['p50'])} / {fmt(k['p95'])} / {fmt(k['max'])} ({k['n']})" if k["n"] else "-")
+        L.append(f"| {api} | " + " | ".join(cells) + " |")
+    L += ["", "### 4xx·5xx·응답 없음(0), 묶음 전체 첫 시도, 상태와 API별 수", ""]
+    for b, v in ex.items():
+        L.append(f"- {b}: " + ", ".join(f"{k} {n}" for k, n in v["bad"].items() if not k.startswith("503 ")))
+        n503 = sum(n for k, n in v["bad"].items() if k.startswith("503 "))
+        L.append(f"  - 503 합 {n503}: " + ", ".join(f"{k[4:]} {n}" for k, n in sorted(v["bad"].items(), key=lambda x: -x[1])[:8] if k.startswith("503 ")) + " 외")
+    return L
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mac", required=True)
@@ -449,8 +509,11 @@ def main():
     a = ap.parse_args()
     res = {"m2": m2(a.mac, a.server, M2_BUNDLES + BA_BEFORE), "s2": scenario(a.mac, a.server, "s2"), "s3": scenario(a.mac, a.server, "s3"),
            "m3": m3(a.server, M2_BUNDLES + BA_BEFORE + ["s2", "s3"])}
+    res["extra"] = extra(a.mac, M2_BUNDLES + BA_BEFORE + ["s2", "s3"])
     Path(a.out).with_suffix(".json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     write_md(res, a.out)
+    with open(a.out, "a", encoding="utf-8") as f:
+        f.write("\n".join(extra_md(res["extra"])) + "\n")
     print("썼다:", a.out)
 
 

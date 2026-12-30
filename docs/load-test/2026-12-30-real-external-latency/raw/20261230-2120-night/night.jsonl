@@ -1,0 +1,23 @@
+{"bundle": "check", "event": "ready", "mode": "real", "jar": "after", "out": "<서버>/check/server", "t": 1798633261.4}
+{"bundle": "check", "event": "end", "result": "done", "t": 1798633407.4}
+{"bundle": "before-1", "event": "ready", "mode": "real", "jar": "before", "out": "<서버>/before-1/server", "t": 1798633458.7}
+{"bundle": "before-1", "event": "end", "result": "done", "t": 1798634214.2}
+{"bundle": "real-1", "event": "ready", "mode": "real", "jar": "after", "out": "<서버>/real-1/server", "t": 1798634265.7}
+{"bundle": "real-1", "event": "end", "result": "done", "t": 1798635021.5}
+{"bundle": "fixed-1", "event": "up_failed", "attempt": 1, "reason": "측정 조건이 맞지 않아 띄우지 않음(에뮬레이터 0개, 남은 메모리 8000MB 이상이어야 함)", "t": 1798635024.9}
+{"bundle": "fixed-1", "event": "down_after_up_failed", "reason": "FileNotFoundError(2, 'No such file or directory')", "t": 1798635025.0}
+{"bundle": "fixed-1", "event": "ready", "mode": "fixed", "jar": "after", "out": "<서버>/fixed-1/server", "t": 1798635197.7}
+{"bundle": "fixed-1", "event": "end", "result": "done", "t": 1798635953.0}
+{"bundle": "fixed-2", "event": "ready", "mode": "fixed", "jar": "after", "out": "<서버>/fixed-2/server", "t": 1798636004.3}
+{"bundle": "fixed-2", "event": "end", "result": "done", "t": 1798636752.2}
+{"bundle": "real-2", "event": "ready", "mode": "real", "jar": "after", "out": "<서버>/real-2/server", "t": 1798636803.2}
+{"bundle": "real-2", "event": "end", "result": "done", "t": 1798637560.2}
+{"bundle": "before-2", "event": "ready", "mode": "real", "jar": "before", "out": "<서버>/before-2/server", "t": 1798637612.0}
+{"bundle": "before-2", "event": "end", "result": "done", "t": 1798638367.1}
+{"bundle": "s2", "event": "ready", "mode": "real", "jar": "after", "out": "<서버>/s2/server", "t": 1798638418.6}
+{"bundle": "s2", "event": "scenario_set", "t0": 1798638456.2974818, "phases": [{"at_s": 0, "name": "before", "overlay": {}}, {"at_s": 310, "name": "gemini-slow-x10", "overlay": {"slow": {"gemini": 10}}}, {"at_s": 610, "name": "after", "overlay": {}}], "t": 1798638456.3}
+{"bundle": "s2", "event": "end", "result": "done", "t": 1798639440.6}
+{"bundle": "s3", "event": "ready", "mode": "real", "jar": "after", "out": "<서버>/s3/server", "t": 1798639492.5}
+{"bundle": "s3", "event": "scenario_set", "t0": 1798639527.7533643, "phases": [{"at_s": 0, "name": "before", "overlay": {}}, {"at_s": 310, "name": "fail30-gemini-google", "overlay": {"fail": {"gemini": 0.3, "google": 0.3}}}, {"at_s": 610, "name": "after", "overlay": {}}], "t": 1798639527.8}
+{"bundle": "s3", "event": "end", "result": "done", "t": 1798640512.6}
+{"event": "night_done", "t": 1798640512.6}

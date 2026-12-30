@@ -1,0 +1,12 @@
+23:04:57 [run_mac_real] 시작: 묶음 s3, 서버 http://<서버>:18080, 씨앗 712, 결과 <맥>/20261230-212136-night/s3
+23:04:57 [run_mac_real] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 8.9 p95 16.3 최대 25.7
+time_total p50 55.7 p95 89.2 최대 145.5
+23:05:27 [run_mac_real] 시작 신호 s3: ok 1798639527
+23:05:27 [run_mac_real] s3: 섞은 흐름 100:900. 서버가 시작 신호를 본 순간부터 310~610초에 상황을 넣는다
+s3-100: 요청 42112 성공 39561 4xx 2373 503 174 5xx 1 응답없음 3 p50 172 p95 1,008ms 발생기 정상
+  5xx·응답 없음이 난 API: POST /api/bookmarks/saved-place, GET /api/saved-places/{id}/details, GET /api/places/{id}/details
+23:21:38 [run_mac_real] 끝난 뒤 앱 health 정상
+23:21:38 [run_mac_real] 끝. 결과 폴더 <맥>/20261230-212136-night/s3를 Windows로 옮긴다
+23:21:38 [run_mac_real] 맥 CPU 80% 넘은 표본: 0 / 442 (넘은 경우는 결과에서 빼고 다시 잰다)
