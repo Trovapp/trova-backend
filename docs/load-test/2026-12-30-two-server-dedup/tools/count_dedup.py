@@ -32,6 +32,7 @@
 """
 import json
 import re
+from datetime import datetime
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -62,8 +63,12 @@ def load_json(path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
+TS = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+[+-]\d\d:\d\d)")
+
+
 def log_events(run_dir):
     ev = defaultdict(lambda: defaultdict(list))  # job -> kind -> [server]
+    timed = defaultdict(list)  # job -> [(유닉스 초, server, kind)]
     for server in ("app1", "app2"):
         p = run_dir / "logs" / f"{server}.log"
         if not p.exists():
@@ -74,7 +79,10 @@ def log_events(run_dir):
                 m = rx.search(line)
                 if m:
                     ev[int(m.group(1))][kind].append(server)
-    return ev
+                    t = TS.match(line)
+                    if t:
+                        timed[int(m.group(1))].append((datetime.fromisoformat(t.group(1)).timestamp(), server, kind))
+    return ev, timed
 
 
 def build_runs(rows, kills):
@@ -107,13 +115,15 @@ def overlap(a, b):
 def count(run_dir):
     run_dir = Path(run_dir)
     subs = jsonl(run_dir / "submissions.jsonl")
-    kills = jsonl(run_dir / "kills.jsonl")
+    # kills.jsonl에는 다시 띄움·회차 끝 줄도 있다. event가 없고 서버·시각이 있는 줄만 강제 종료다.
+    kill_log = jsonl(run_dir / "kills.jsonl")
+    kills = [k for k in kill_log if "event" not in k and k.get("server") and k.get("at")]
     runs = build_runs(jsonl(run_dir / "shared" / "runs.jsonl"), kills)
     ai = jsonl(run_dir / "shared" / "ai.jsonl")
     jobs = {str(j["id"]): j for j in load_json(run_dir / "db" / "jobs.json", [])}
     places = {str(k): v for k, v in load_json(run_dir / "db" / "places.json", {}).items()}
     results = load_json(run_dir / "db" / "results.json", {})
-    events = log_events(run_dir)
+    events, timed = log_events(run_dir)
 
     job_phase = {}
     for s in subs:
@@ -194,10 +204,28 @@ def count(run_dir):
         c["links_split_servers"] += 1 if row["split"] else 0
         c["wrong_duplicates_when_split"] += row["wrong_duplicates"] if row["split"] else 0
         c["wrong_duplicates_when_one_server"] += 0 if row["split"] else row["wrong_duplicates"]
+    # 강제 종료마다: 그 서버가 돌리던 작업을 다른 서버가 처음 다룬(분석 시작·재사용·합류·건너뜀) 때까지의 시간,
+    # 그 작업이 종료 뒤 다시 분석 프로그램을 돌렸는지(가짜 AI를 다시 불렀는지), 그 작업의 최종 상태.
+    takeovers = []
+    jobs_status = {j: v.get("status") for j, v in jobs.items()}
+    for k in kills:
+        for job in k.get("openJobs") or [k.get("victimJob")]:
+            if job is None:
+                continue
+            after = sorted(e for e in timed[int(job)] if e[0] >= k["at"])
+            other = [e for e in after if e[1] != k["server"]]
+            first = (other or after or [None])[0]
+            reran = [r for r in runs if r["job"] == str(job) and r["start"] >= k["at"]]
+            takeovers.append({"phase": k.get("phase"), "round": k.get("round"), "killed": k["server"], "job": str(job),
+                              "handled_by": first[1] if first else None, "how": first[2] if first else None,
+                              "takeover_s": round(first[0] - k["at"], 1) if first else None,
+                              "reran_analysis": len(reran),
+                              "ai_after_kill": sum(1 for a in ai if a.get("job") == str(job) and a["at"] >= k["at"]),
+                              "final_status": jobs_status.get(str(job))})
     servers_used = Counter(r["server"] for r in runs)
     summary = {"phases": {k: dict(v) for k, v in phases.items()}, "runs_by_server": dict(servers_used),
                "ai_calls_unmarked": ai_unmarked, "ai_calls_marked": sum(ai_by_link.values()),
-               "kills": kills, "per_link": per_link}
+               "kills": kill_log, "takeovers": takeovers, "per_link": per_link}
     (run_dir / "count.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     (run_dir / "count.md").write_text(render(summary), encoding="utf-8")
     return summary
@@ -218,6 +246,10 @@ def render(s):
     for k, v in s["phases"].items():
         out.append(f"| {k} | " + " | ".join(str(v.get(c, 0)) for c, _ in COLS) + " |")
     out += ["", f"서버별 분석 실행 {s['runs_by_server']}, 표식 있는 가짜 AI {s['ai_calls_marked']}, 표식 없는 가짜 AI {s['ai_calls_unmarked']}",
+            "", "## 강제 종료한 작업의 뒤처리", "", "| 회차 | 종료한 서버 | 작업 | 다룬 서버 | 어떻게 | 종료 뒤 초 | 다시 분석 | 종료 뒤 가짜 AI | 최종 |",
+            "|---|---|---|---|---|---|---|---|---|"] + [
+            f"| {t['round']} | {t['killed']} | {t['job']} | {t['handled_by']} | {t['how']} | {t['takeover_s']} | {t['reran_analysis']} | "
+            f"{t['ai_after_kill']} | {t['final_status']} |" for t in s.get("takeovers", [])] + [
             "", "## 링크별", "", "| phase | 회차 | 링크 끝 | 작업 | 작업별 분석 시작 | 실행(서버) | 가짜 AI | 허용 | 잘못된 중복 | 복구 | 같은 작업 동시 | 결과 행 | 받은 서버 | 상태 |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in s["per_link"]:
