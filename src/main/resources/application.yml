@@ -156,6 +156,14 @@ app:
   analysis-reuse:
     enabled: ${ANALYSIS_REUSE_ENABLED:true}
     window-days: ${ANALYSIS_REUSE_WINDOW_DAYS:7}
+  # 같은 영상의 대표·대기 작업을 DB에 둔다(#718, ADR 0083) — 서버가 여러 대여도 분석은 한 번, 대표 서버가 죽으면 임대가 끝난 뒤 다른 서버가 깨운다.
+  # 끄면 예전처럼 서버 메모리에서만 합류한다. 대표 서버는 heartbeat마다 임대를 lease만큼 늘리고, 모든 서버가 sweep마다 끝난 임대를 푼다.
+  analysis-claim:
+    enabled: ${ANALYSIS_CLAIM_ENABLED:true}
+    lease-seconds: ${ANALYSIS_CLAIM_LEASE_SECONDS:60}
+    heartbeat-seconds: ${ANALYSIS_CLAIM_HEARTBEAT_SECONDS:15}
+    sweep-seconds: ${ANALYSIS_CLAIM_SWEEP_SECONDS:15}
+    orphan-waiter-seconds: ${ANALYSIS_CLAIM_ORPHAN_WAITER_SECONDS:30}
   # 사용자별 호출 한도(#33) — 넘으면 429. 링크 공유는 최근 7일 창에서 실패하지 않은 작업만 센다(#431), 장소 API는 한국 시간 하루 기준.
   # Gemini 무료 한도는 전체 사용자 공유, Google Places는 무료 크레딧 초과 시 과금이라 한 사용자가 소진하지 못하게 막는다.
   quota:

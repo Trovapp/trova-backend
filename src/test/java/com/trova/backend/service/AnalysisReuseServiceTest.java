@@ -9,11 +9,17 @@ import org.springframework.beans.factory.ObjectProvider;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -76,5 +82,64 @@ class AnalysisReuseServiceTest {
         verify(lifecycle).failAnalysisIfInProgress(2L, "볼 수 없는 게시물");
         verifyNoInteractions(queue);
         assertThat(service.consumeJoined(2L)).isFalse();
+    }
+
+    @SuppressWarnings("unchecked")
+    private AnalysisReuseService withClaims(AnalysisClaimService claims) {
+        ObjectProvider<ShareJobQueue> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(queue);
+        return new AnalysisReuseService(mock(VideoAnalysisResultRepository.class), lifecycle, provider,
+                new SimpleMeterRegistry(), true, Duration.ofDays(7), Clock.systemDefaultZone(), claims);
+    }
+
+    @Test
+    void DB_대표를_끄면_예전처럼_서버_메모리에서만_합류한다() {
+        AnalysisClaimService claims = mock(AnalysisClaimService.class);
+        when(claims.isEnabled()).thenReturn(false);
+        AnalysisReuseService local = withClaims(claims);
+
+        AnalysisReuseService.Ticket first = local.acquire("yt:a", 1L);
+        AnalysisReuseService.Ticket second = local.acquire("yt:a", 2L);
+        local.release(first, null);
+
+        assertThat(first.claim()).isEqualTo(AnalysisReuseService.Claim.LEADER);
+        assertThat(first.token()).isNull();
+        assertThat(second.claim()).isEqualTo(AnalysisReuseService.Claim.PARKED);
+        verify(claims, never()).claim(anyString(), anyLong());
+        verify(queue).enqueue(2L);
+    }
+
+    @Test
+    void DB_맡기가_실패하면_서버_메모리_합류로_넘겨_분석을_이어간다() {
+        AnalysisClaimService claims = mock(AnalysisClaimService.class);
+        when(claims.isEnabled()).thenReturn(true);
+        doThrow(new IllegalStateException("DB 끊김")).when(claims).claim(anyString(), anyLong());
+        AnalysisReuseService fallback = withClaims(claims);
+
+        AnalysisReuseService.Ticket ticket = fallback.acquire("yt:a", 1L);
+
+        assertThat(ticket.claim()).isEqualTo(AnalysisReuseService.Claim.LEADER);
+        assertThat(ticket.token()).isNull();
+        // 토큰이 없으면 울타리 없이 바로 기록한다.
+        assertThat(fallback.guarded(ticket, () -> true)).isTrue();
+        fallback.release(ticket, null);
+        verify(claims, never()).release(anyString(), anyLong(), anyString(), isNull());
+    }
+
+    @Test
+    void DB_대표를_빼앗기면_울타리가_기록을_막는다() {
+        AnalysisClaimService claims = mock(AnalysisClaimService.class);
+        when(claims.isEnabled()).thenReturn(true);
+        when(claims.claim("yt:a", 1L)).thenReturn(
+                new AnalysisClaimService.Result(AnalysisClaimStore.Kind.LEADER, "tok", 1L, false));
+        when(claims.fenced(eq("yt:a"), eq("tok"), any()))
+                .thenReturn(Optional.empty());
+        AnalysisReuseService db = withClaims(claims);
+
+        AnalysisReuseService.Ticket ticket = db.acquire("yt:a", 1L);
+        boolean[] ran = {false};
+
+        assertThat(db.guarded(ticket, () -> { ran[0] = true; return true; })).isFalse();
+        assertThat(ran[0]).isFalse();
     }
 }

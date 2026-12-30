@@ -1,0 +1,13 @@
+{
+ "label": "after-two",
+ "servers": 2,
+ "started": "2026-12-30T18:08:26",
+ "git_head": "8067cf01a634f13f11e55ee3819b916eae4deadf",
+ "jar_sha256_16": "0a0e5a383a57a823",
+ "boot_s": {
+  "app1": 16.3,
+  "app2": 16.4
+ },
+ "fake_pipeline_seconds": "10",
+ "users": 120
+}

@@ -35,6 +35,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 
 @Service
@@ -165,28 +166,33 @@ public class PlaceExtractionService {
             return;
         }
         // 다른 사용자가 같은 영상을 공유했으면 분석은 한 번만(#601, ADR 0067).
+        // 서버가 여러 대여도 대표는 DB에서 하나다(#718, ADR 0083).
         String videoKey = VideoKey.of(start.sourceUrl());
-        AnalysisReuseService.Claim claim = analysisReuse == null
-                ? AnalysisReuseService.Claim.DISABLED : analysisReuse.claim(videoKey, jobId);
-        if (claim == AnalysisReuseService.Claim.PARKED) {
+        AnalysisReuseService.Ticket ticket = analysisReuse == null
+                ? new AnalysisReuseService.Ticket(AnalysisReuseService.Claim.DISABLED, videoKey, jobId, null, false)
+                : analysisReuse.acquire(videoKey, jobId);
+        if (ticket.claim() == AnalysisReuseService.Claim.PARKED) {
             // 진행 목록에는 "분석 중"으로 보이고, 갱신 시각이 새로워져 멈춘 작업으로 오인되지 않는다.
-            // 같은 영상 분석이 끝나면 AnalysisReuseService.release가 이 작업을 대기열에 다시 넣는다.
+            // 같은 영상 분석이 끝나면 대표가(죽었으면 청소가) 이 작업을 대기열에 다시 넣는다.
             lifecycleService.updateStage(jobId, ProcessingStage.EXTRACTING);
             return;
         }
+        if (ticket.claim() == AnalysisReuseService.Claim.BUSY) {
+            // 같은 작업을 이미 다른 곳(다른 서버·직전 프로세스)이 맡고 있다. 끝내거나, 죽었으면 임대가 끝난 뒤 청소가 다시 보낸다.
+            return;
+        }
         // 합류해 기다렸던 작업은 그 시간이 대기열 대기가 아니므로 대기 지표(#249)에 넣지 않는다.
-        boolean joinedBefore = claim == AnalysisReuseService.Claim.LEADER && analysisReuse.consumeJoined(jobId);
+        boolean joinedBefore = ticket.isLeader() && ticket.joinedBefore();
         String terminalFailure = null;
         try {
-            if (claim == AnalysisReuseService.Claim.LEADER && completeFromReusable(jobId, videoKey, start)) {
+            if (ticket.isLeader() && completeFromReusable(jobId, videoKey, start, ticket)) {
                 return;
             }
-            terminalFailure = analyze(jobId, path, start,
-                    claim == AnalysisReuseService.Claim.LEADER ? videoKey : null, joinedBefore);
+            terminalFailure = analyze(jobId, path, start, ticket, joinedBefore);
         } finally {
-            if (claim == AnalysisReuseService.Claim.LEADER) {
-                // 결정적 실패면 기다리던 작업도 같은 문구로 끝내고, 그 밖에는 다시 대기열에 넣는다.
-                analysisReuse.release(videoKey, jobId, terminalFailure);
+            // 결정적 실패면 기다리던 작업도 같은 문구로 끝내고, 그 밖에는 다시 대기열에 넣는다.
+            if (analysisReuse != null) {
+                analysisReuse.release(ticket, terminalFailure);
             }
         }
     }
@@ -195,7 +201,8 @@ public class PlaceExtractionService {
      * 같은 영상의 성공한 분석 결과가 있으면 AI를 부르지 않고 그 결과로 이 작업을 끝낸다. 재사용하는 것은 영상에서 뽑은 공개
      * 정보(장소·지오코딩·제목)뿐이고, 장소는 이 작업 사용자의 것으로 새로 만든다. 끝냈으면(또는 더 할 일이 없으면) true.
      */
-    private boolean completeFromReusable(Long jobId, String videoKey, ProcessingJobLifecycleService.AnalysisStart start) {
+    private boolean completeFromReusable(Long jobId, String videoKey, ProcessingJobLifecycleService.AnalysisStart start,
+                                         AnalysisReuseService.Ticket ticket) {
         Optional<AnalysisReuseService.ReusableAnalysis> found =
                 analysisReuse.findReusable(videoKey, start.createdAt(), !start.freshAnalysisRequested());
         if (found.isEmpty()) {
@@ -206,8 +213,8 @@ public class PlaceExtractionService {
             if (reusable.title() != null) {
                 lifecycleService.setTitle(jobId, reusable.title());
             }
-            if (!lifecycleService.completeReusedAnalysis(jobId, reusable.extracted(), reusable.geocoded(),
-                    reusable.nearbyBranches(), reusable.sourceJobId())) {
+            if (!analysisReuse.guarded(ticket, () -> lifecycleService.completeReusedAnalysis(jobId, reusable.extracted(),
+                    reusable.geocoded(), reusable.nearbyBranches(), reusable.sourceJobId()))) {
                 log.info("ProcessingJob {} 재사용 결과 저장 건너뜀(더 이상 분석 진행 상태가 아님)", jobId);
                 return true;
             }
@@ -227,11 +234,13 @@ public class PlaceExtractionService {
     }
 
     /**
-     * reuseKey가 있으면(이 영상의 분석을 맡은 작업) 성공한 결과를 다른 사용자가 재사용할 수 있게 남긴다.
+     * 이 영상의 분석을 맡은 작업(대표)이면 성공한 결과를 다른 사용자가 재사용할 수 있게 남긴다. DB 대표면 결과 저장·완료·실패 기록은
+     * 토큰이 맞을 때만 한다 — 다른 서버가 이어받았으면 이 분석의 기록을 버린다(ADR 0083).
      * 다시 해도 같은 결정적 실패(비공개·삭제, 장소 아님, 미디어 없음)로 끝났으면 그 실패 문구를, 그 밖에는 null을 돌려준다.
      */
-    private String analyze(Long jobId, QueuePath path, ProcessingJobLifecycleService.AnalysisStart start, String reuseKey,
-                           boolean joinedBefore) {
+    private String analyze(Long jobId, QueuePath path, ProcessingJobLifecycleService.AnalysisStart start,
+                           AnalysisReuseService.Ticket ticket, boolean joinedBefore) {
+        String reuseKey = ticket.isLeader() ? ticket.videoKey() : null;
         String sourceUrl = start.sourceUrl();
         PipelineStageMetrics.AnalysisTiming timing = stageMetrics.startAnalysis(jobId);
         // 품질 지표(T89)에만 쓰는 값 — 실패해도 그때까지 안 것을 남긴다.
@@ -282,7 +291,7 @@ public class PlaceExtractionService {
             // 남지 않아 사용자가 무슨 일이 있었는지 알 수 없었다(#55). 실패로 남겨 처리 중 목록에서 이유를 보여준다.
             if (output.places().isEmpty()) {
                 log.info("ProcessingJob {} 장소 0곳 — 장소 없음으로 실패 처리", jobId);
-                lifecycleService.markAnalysisFailed(jobId, ProcessingJob.NO_PLACES_MESSAGE);
+                markFailed(ticket, jobId, ProcessingJob.NO_PLACES_MESSAGE);
                 timing.finish(PipelineStageMetrics.Outcome.NO_PLACES);
                 recordQuality(jobId, sourceUrl, AnalysisQualityMetrics.zeroOutcome(candidateCount), 0, candidateCount, 0);
                 return null;
@@ -335,9 +344,10 @@ public class PlaceExtractionService {
             nearbyBranches.keySet().removeIf(i -> verified.get(i).latitude() == null); // 검증으로 좌표를 버린 곳은 표시하지 않는다
             if (reuseKey != null) {
                 // 사용자 장소로 저장하기 전의 파이프라인 출력만 남긴다 — 사용자가 나중에 고친 내용은 들어가지 않는다.
-                analysisReuse.save(reuseKey, jobId, output.title(), extractedList, geocodedList, nearbyBranches);
+                analysisReuse.save(ticket, reuseKey, jobId, output.title(), extractedList, geocodedList, nearbyBranches);
             }
-            if (!lifecycleService.completeAnalysis(jobId, extractedList, geocodedList, nearbyBranches)) {
+            List<GeocodingResult> toSave = geocodedList;
+            if (!guarded(ticket, () -> lifecycleService.completeAnalysis(jobId, extractedList, toSave, nearbyBranches))) {
                 log.info("ProcessingJob {} 결과 저장 건너뜀(더 이상 분석 진행 상태가 아님)", jobId);
                 timing.finish(PipelineStageMetrics.Outcome.DISCARDED);
                 return null;
@@ -368,30 +378,42 @@ public class PlaceExtractionService {
                     // 구글이 소진을 알려 왔으면 남은 몫을 0으로 만들어 부가 기능과 다음 분석도 헛되이 부르지 않게 한다.
                     geminiBudget.markExhausted();
                 }
-                lifecycleService.markAnalysisFailed(jobId, ProcessingJob.AI_QUOTA_MESSAGE);
+                markFailed(ticket, jobId, ProcessingJob.AI_QUOTA_MESSAGE);
             } else if (message.contains(PipelineRunner.SOURCE_RATE_LIMIT_MARKER)) {
                 // 인스타 속도 제한도 원인을 알려야 사용자가 무작정 다시 누르지 않는다(#65).
-                lifecycleService.markAnalysisFailed(jobId, ProcessingJob.SOURCE_RATE_LIMIT_MESSAGE);
+                markFailed(ticket, jobId, ProcessingJob.SOURCE_RATE_LIMIT_MESSAGE);
             } else if (message.contains(PipelineRunner.NOT_PLACE_CONTENT_MARKER)) {
                 // 장소를 소개하지 않는 콘텐츠(#206) — 2차 분석 없이 멈췄다.
                 terminal = ProcessingJob.NOT_PLACE_CONTENT_MESSAGE;
-                lifecycleService.markAnalysisFailed(jobId, ProcessingJob.NOT_PLACE_CONTENT_MESSAGE);
+                markFailed(ticket, jobId, ProcessingJob.NOT_PLACE_CONTENT_MESSAGE);
             } else if (message.contains(PipelineRunner.NO_MEDIA_MARKER)) {
                 // 사진 게시물에서 사진도 설명도 못 받음(#196) — 다시 해도 같다.
                 terminal = ProcessingJob.NO_MEDIA_MESSAGE;
-                lifecycleService.markAnalysisFailed(jobId, ProcessingJob.NO_MEDIA_MESSAGE);
+                markFailed(ticket, jobId, ProcessingJob.NO_MEDIA_MESSAGE);
             } else if (message.contains(PipelineRunner.SOURCE_UNAVAILABLE_MARKER)) {
                 // 비공개·삭제·로그인 필요(#257) — 다시 해도 같다.
                 terminal = ProcessingJob.SOURCE_UNAVAILABLE_MESSAGE;
-                lifecycleService.markAnalysisFailed(jobId, ProcessingJob.SOURCE_UNAVAILABLE_MESSAGE);
+                markFailed(ticket, jobId, ProcessingJob.SOURCE_UNAVAILABLE_MESSAGE);
             } else {
-                lifecycleService.markAnalysisFailed(jobId, e.getMessage());
+                markFailed(ticket, jobId, e.getMessage());
             }
             return terminal;
         } finally {
             timing.close();
             foundPlaceNameStore.clear(jobId);
         }
+    }
+
+    private boolean guarded(AnalysisReuseService.Ticket ticket, BooleanSupplier work) {
+        return analysisReuse == null ? work.getAsBoolean() : analysisReuse.guarded(ticket, work);
+    }
+
+    /** 실패 기록도 울타리 안에서 — 다른 서버가 이어받아 분석 중인 작업을 옛 서버가 실패로 덮지 않게(ADR 0083). */
+    private void markFailed(AnalysisReuseService.Ticket ticket, Long jobId, String message) {
+        guarded(ticket, () -> {
+            lifecycleService.markAnalysisFailed(jobId, message);
+            return true;
+        });
     }
 
     /** 분석 한 건의 품질 지표(T89). 결과 저장을 건너뛴 작업(DISCARDED)과 재사용 작업은 분석 결과가 아니라 남기지 않는다. */

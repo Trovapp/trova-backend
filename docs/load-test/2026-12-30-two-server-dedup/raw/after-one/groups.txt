@@ -1,0 +1,208 @@
+
+===== after-up 2026-12-30T18:49:32 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          -               0               -               consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          -               0               -               consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== after-s1 2026-12-30T18:52:28 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          10              10              0               consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          10              10              0               consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== collect 2026-12-30T18:52:33 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          10              10              0               consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          10              10              0               consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== after-m1 2026-12-30T18:54:56 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          40              40              0               consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          37              37              0               consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== collect 2026-12-30T18:55:02 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          40              40              0               consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          37              37              0               consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== m2-1-before 2026-12-30T18:55:07 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          40              40              0               consumer-trova-share-jobs-2-bca05fcb-ff34-4b99-b00f-1e688eca057c /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          37              37              0               consumer-trova-share-jobs-3-9978dca0-02ee-4a4d-aa24-b68c62a9c004 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== m2-1-end 2026-12-30T18:56:40 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-e6f637d3-9c5e-44bb-a743-23140bbf3234 /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-19ad034f-671e-4620-9e1e-de96e5713957 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          47              47              0               consumer-trova-share-jobs-2-e6f637d3-9c5e-44bb-a743-23140bbf3234 /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          42              42              0               consumer-trova-share-jobs-3-19ad034f-671e-4620-9e1e-de96e5713957 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== collect 2026-12-30T18:56:46 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-e6f637d3-9c5e-44bb-a743-23140bbf3234 /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-19ad034f-671e-4620-9e1e-de96e5713957 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          47              47              0               consumer-trova-share-jobs-2-e6f637d3-9c5e-44bb-a743-23140bbf3234 /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          42              42              0               consumer-trova-share-jobs-3-19ad034f-671e-4620-9e1e-de96e5713957 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== m2-2-before 2026-12-30T18:56:50 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-e6f637d3-9c5e-44bb-a743-23140bbf3234 /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-19ad034f-671e-4620-9e1e-de96e5713957 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          47              47              0               consumer-trova-share-jobs-2-e6f637d3-9c5e-44bb-a743-23140bbf3234 /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          42              42              0               consumer-trova-share-jobs-3-19ad034f-671e-4620-9e1e-de96e5713957 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== m2-2-end 2026-12-30T18:58:25 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-d5b03279-9091-4186-90c1-e5fb9e76d9e0 /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-e3029e3d-5132-45e6-9a78-5cdb67ad3814 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          51              51              0               consumer-trova-share-jobs-2-d5b03279-9091-4186-90c1-e5fb9e76d9e0 /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          50              50              0               consumer-trova-share-jobs-3-e3029e3d-5132-45e6-9a78-5cdb67ad3814 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== collect 2026-12-30T18:58:30 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-d5b03279-9091-4186-90c1-e5fb9e76d9e0 /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-e3029e3d-5132-45e6-9a78-5cdb67ad3814 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          51              51              0               consumer-trova-share-jobs-2-d5b03279-9091-4186-90c1-e5fb9e76d9e0 /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          50              50              0               consumer-trova-share-jobs-3-e3029e3d-5132-45e6-9a78-5cdb67ad3814 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== m2-3-before 2026-12-30T18:58:34 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-d5b03279-9091-4186-90c1-e5fb9e76d9e0 /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-e3029e3d-5132-45e6-9a78-5cdb67ad3814 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          51              51              0               consumer-trova-share-jobs-2-d5b03279-9091-4186-90c1-e5fb9e76d9e0 /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          50              50              0               consumer-trova-share-jobs-3-e3029e3d-5132-45e6-9a78-5cdb67ad3814 /172.19.0.4     consumer-trova-share-jobs-3
+
+===== m2-3-end 2026-12-30T19:00:08 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-3-524445b4-739d-43f7-be71-063e6877b566 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+trova-share-jobs consumer-trova-share-jobs-2-d478ec5d-c314-4d3f-b663-12895aa4f6ce /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 1          54              54              0               consumer-trova-share-jobs-3-524445b4-739d-43f7-be71-063e6877b566 /172.19.0.4     consumer-trova-share-jobs-3
+trova-share-jobs trova.share-jobs 0          60              60              0               consumer-trova-share-jobs-2-d478ec5d-c314-4d3f-b663-12895aa4f6ce /172.19.0.4     consumer-trova-share-jobs-2
+
+===== collect 2026-12-30T19:00:13 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-3-524445b4-739d-43f7-be71-063e6877b566 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+trova-share-jobs consumer-trova-share-jobs-2-d478ec5d-c314-4d3f-b663-12895aa4f6ce /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 1          54              54              0               consumer-trova-share-jobs-3-524445b4-739d-43f7-be71-063e6877b566 /172.19.0.4     consumer-trova-share-jobs-3
+trova-share-jobs trova.share-jobs 0          60              60              0               consumer-trova-share-jobs-2-d478ec5d-c314-4d3f-b663-12895aa4f6ce /172.19.0.4     consumer-trova-share-jobs-2
+
+===== collect 2026-12-30T19:00:19 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-3-524445b4-739d-43f7-be71-063e6877b566 /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+trova-share-jobs consumer-trova-share-jobs-2-d478ec5d-c314-4d3f-b663-12895aa4f6ce /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 1          54              54              0               consumer-trova-share-jobs-3-524445b4-739d-43f7-be71-063e6877b566 /172.19.0.4     consumer-trova-share-jobs-3
+trova-share-jobs trova.share-jobs 0          60              60              0               consumer-trova-share-jobs-2-d478ec5d-c314-4d3f-b663-12895aa4f6ce /172.19.0.4     consumer-trova-share-jobs-2
+
+===== collect 2026-12-30T19:03:34 =====
+app1: trova-t715_backend=172.19.0.4 trova-t715_fakeweb=198.51.100.2 trova-t715_pub=172.18.0.3
+app2: 없음
+
+GROUP            CONSUMER-ID                                                      HOST            CLIENT-ID                   #PARTITIONS     ASSIGNMENT
+trova-share-jobs consumer-trova-share-jobs-2-298b6b5d-d962-4c08-8580-0ecaba389707 /172.19.0.4     consumer-trova-share-jobs-2 1               (0)
+trova-share-jobs consumer-trova-share-jobs-3-c35f7d7b-f5df-4d16-a0dd-b81546c1219b /172.19.0.4     consumer-trova-share-jobs-3 1               (1)
+
+
+GROUP            TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                      HOST            CLIENT-ID
+trova-share-jobs trova.share-jobs 0          62              62              0               consumer-trova-share-jobs-2-298b6b5d-d962-4c08-8580-0ecaba389707 /172.19.0.4     consumer-trova-share-jobs-2
+trova-share-jobs trova.share-jobs 1          57              57              0               consumer-trova-share-jobs-3-c35f7d7b-f5df-4d16-a0dd-b81546c1219b /172.19.0.4     consumer-trova-share-jobs-3
