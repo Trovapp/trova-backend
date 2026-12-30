@@ -1,0 +1,11 @@
+03:04:45 [run_mac_real] 시작: 묶음 real-2, 서버 http://<서버>:18080, 씨앗 712, 결과 <맥>
+03:04:45 [run_mac_real] 기본 지연: /actuator/health 100회
+health 100회 중 성공 100회 (ms)
+time_connect p50 7.4 p95 22.9 최대 39.7
+time_total p50 54.5 p95 117.7 최대 139.9
+03:05:15 [run_mac_real] real-2: 섞은 흐름 50:150,100:150,150:150(사용자:초, 단계마다 오르는 10초 더함), SSE 연결은 사용자의 60%
+real-2-ramp: 요청 19962 성공 19367 4xx 212 503 382 5xx 0 응답없음 1 p50 396 p95 2,608ms 발생기 정상
+  5xx·응답 없음이 난 API: GET /api/places/{id}/details
+03:14:15 [run_mac_real] 끝난 뒤 앱 health 정상
+03:14:15 [run_mac_real] 끝. 결과 폴더 <맥> Windows로 옮긴다
+03:14:15 [run_mac_real] 맥 CPU 80% 넘은 표본: 0 / 245 (넘은 경우는 결과에서 빼고 다시 잰다)
