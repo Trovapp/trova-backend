@@ -1,5 +1,6 @@
 package com.trova.backend.service;
 
+import com.trova.backend.config.RequestDbQueryMetrics;
 import com.trova.backend.events.TripChangedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -80,14 +81,21 @@ public class TripChanges {
     private void record(Trip trip, User actor, String type, String summary, TripChangedEvent.Booking booking) {
         trip.touch();
         returnVersionAfterCommit(trip);
+        // 기록 넣기와 최근 100개만 남기기를 문장 하나로 보낸다(ADR 0082). 예전에는 insert 뒤 delete로 왕복이 둘이었다.
+        // MERGE는 넣기 전 상태를 보므로 이전 기록은 최근 99개만 남기고 새 기록을 더해 100개다. 원천의 null 줄은 어떤 기록과도
+        // 맞지 않아 새 기록을 한 번 넣는다. 지울 기록을 다른 요청이 먼저 지웠으면 PostgreSQL은 그 줄을 "맞지 않음"으로 다시 보는데,
+        // 조건(s.id is null) 때문에 그 줄로는 아무것도 넣지 않는다.
         jdbc.update("""
-                insert into trip_activity (trip_id, actor_id, type, summary, created_at)
-                values (?, ?, ?, ?, current_timestamp)
-                """, trip.getId(), actor.getId(), type, summary);
-        jdbc.update("""
-                delete from trip_activity where trip_id=? and id in
-                (select id from trip_activity where trip_id=? order by id desc offset 100 rows)
-                """, trip.getId(), trip.getId());
+                merge into trip_activity a
+                using (select id from (select id from trip_activity where trip_id = ? order by id desc offset 99 rows) old
+                       union all select cast(null as bigint)) s
+                on a.id = s.id
+                when matched then delete
+                when not matched and s.id is null then
+                    insert (trip_id, actor_id, type, summary, created_at)
+                    values (?, ?, ?, ?, current_timestamp)
+                """, trip.getId(), trip.getId(), actor.getId(), type, summary);
+        RequestDbQueryMetrics.recordJdbcStatements(1);
         publisher.publishEvent(new Recorded(trip, actor.getId(), actor.getNickname(), type, summary, booking));
     }
 

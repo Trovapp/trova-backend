@@ -324,14 +324,17 @@ public class TripController {
 
     /** 여행 날짜 정하기·바꾸기(#181) — 시작일만 받고 종료일·일차 날짜는 서버가 계산한다. 응답은 여행 상세와 같다. */
     @PatchMapping("/api/trips/{id}/dates")
+    // 응답(여행 상세)을 같은 트랜잭션에서 만든다(ADR 0082). 이미 읽은 여행·일차를 다시 읽지 않고, 커밋 뒤 따로 세 번 읽던 것이 한 번으로 준다.
+    @Transactional
     public ResponseEntity<TripDetailResponse> setTripDates(
             Authentication authentication, @PathVariable Long id, @RequestBody SetTripDatesRequest request
     ) {
         if (request == null || request.startDate() == null) {
             return ResponseEntity.badRequest().build();
         }
-        User user = currentUserService.resolve(authentication);
-        return tripService.setDates(user, id, request.startDate())
+        // 사용자 행은 따로 읽지 않는다(ADR 0082). 여행을 읽을 때 멤버의 사용자 행이 같이 온다.
+        Long userId = currentUserService.resolveUserId(authentication);
+        return tripService.setDates(userId, id, request.startDate())
                 .map(trip -> ResponseEntity.ok(toDetail(trip)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -341,31 +344,28 @@ public class TripController {
 
     /** 여행 이름 바꾸기(#221). 응답은 여행 상세와 같다. */
     @PatchMapping("/api/trips/{id}/title")
+    // setTripDates와 같이 응답을 같은 트랜잭션에서 만든다(ADR 0082).
+    @Transactional
     public ResponseEntity<TripDetailResponse> renameTrip(
             Authentication authentication, @PathVariable Long id, @RequestBody RenameTripRequest request
     ) {
         if (request == null || !isValidTripTitle(request.title())) {
             return ResponseEntity.badRequest().build();
         }
-        User user = currentUserService.resolve(authentication);
-        return tripService.rename(user, id, request.title())
+        Long userId = currentUserService.resolveUserId(authentication);
+        return tripService.rename(userId, id, request.title())
                 .map(trip -> ResponseEntity.ok(toDetail(trip)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    /**
+     * 날짜·이름 바꾸기 응답. 여행 상세(GET)와 같은 한 번의 조회(일차 left join 장소 left join 체크한 사람)로 만든다(ADR 0082).
+     * 예전에는 장소 목록, 일차 목록, 일차가 가리키는 여행을 따로 읽었다. 같은 트랜잭션에서 flush한 뒤 부르므로 오른 버전이 실린다.
+     */
     private TripDetailResponse toDetail(Trip trip) {
-        List<TripPlace> allPlaces = tripPlaceRepository.findByTripOrderByDayAndVisitOrder(trip);
-        Map<Long, String> bookerNames = bookerNames(allPlaces);
-        Map<Long, List<TripPlace>> placesByDay = allPlaces.stream()
-                .collect(Collectors.groupingBy(place -> place.getItinerary().getId()));
-        List<ItineraryResponse> days = itineraryRepository.findByTripOrderByDay(trip).stream()
-                .map(itinerary -> new ItineraryResponse(
-                        itinerary.getId(), itinerary.getDay(), itinerary.getDate(),
-                        placesByDay.getOrDefault(itinerary.getId(), List.of()).stream()
-                                .map(place -> TripPlaceResponse.from(place, bookerNames.get(place.getBookedByUserId())))
-                                .toList()))
-                .toList();
-        return new TripDetailResponse(trip.getId(), trip.getTitle(), trip.getStartDate(), trip.getEndDate(), days, trip.getVersion());
+        TripDetailHeader header = new TripDetailHeader(
+                trip.getId(), trip.getTitle(), trip.getStartDate(), trip.getEndDate(), trip.getVersion());
+        return toDetail(header, tripRepository.findDetailRows(trip.getId()));
     }
 
     /** 장소 하나의 응답. 예약 표시가 있을 때만 체크한 사람 이름 한 칸을 더 읽는다(없으면 쿼리 없음). */
@@ -397,8 +397,7 @@ public class TripController {
 
     @DeleteMapping("/api/trips/{id}")
     public ResponseEntity<Void> deleteTrip(Authentication authentication, @PathVariable Long id) {
-        User user = currentUserService.resolve(authentication);
-        boolean deleted = tripService.deleteTrip(user, id);
+        boolean deleted = tripService.deleteTrip(currentUserService.resolveUserId(authentication), id);
         return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
@@ -410,8 +409,8 @@ public class TripController {
         if (request == null || request.googlePlaceId() == null || request.googlePlaceId().isBlank()) {
             return ResponseEntity.badRequest().build();
         }
-        User user = currentUserService.resolve(authentication);
-        return tripService.addPlaceToDay(user, tripId, day, request.googlePlaceId(),
+        Long userId = currentUserService.resolveUserId(authentication);
+        return tripService.addPlaceToDay(userId, tripId, day, request.googlePlaceId(),
                         Boolean.TRUE.equals(request.fitRoute()), Boolean.TRUE.equals(request.allowOtherDay()))
                 .map(place -> ResponseEntity.ok(placeResponse(place)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -432,8 +431,8 @@ public class TripController {
         if (request == null || request.savedPlaceId() == null) {
             return ResponseEntity.badRequest().build();
         }
-        User user = currentUserService.resolve(authentication);
-        return tripService.addVideoPlaceToDay(user, tripId, day, request.savedPlaceId(), Boolean.TRUE.equals(request.allowOtherDay()))
+        Long userId = currentUserService.resolveUserId(authentication);
+        return tripService.addVideoPlaceToDay(userId, tripId, day, request.savedPlaceId(), Boolean.TRUE.equals(request.allowOtherDay()))
                 .map(place -> ResponseEntity.ok(placeResponse(place)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -445,8 +444,8 @@ public class TripController {
         if (request == null || request.googlePlaceId() == null || request.googlePlaceId().isBlank()) {
             return ResponseEntity.badRequest().build();
         }
-        User user = currentUserService.resolve(authentication);
-        return tripService.replacePlace(user, id, request.googlePlaceId())
+        Long userId = currentUserService.resolveUserId(authentication);
+        return tripService.replacePlace(userId, id, request.googlePlaceId())
                 .map(place -> ResponseEntity.ok(placeResponse(place)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -459,16 +458,15 @@ public class TripController {
                 || request.googlePlaceId() == null || request.googlePlaceId().isBlank()) {
             return ResponseEntity.badRequest().build();
         }
-        User user = currentUserService.resolve(authentication);
-        return tripService.insertPlaceAfter(user, request.afterTripPlaceId(), request.googlePlaceId())
+        Long userId = currentUserService.resolveUserId(authentication);
+        return tripService.insertPlaceAfter(userId, request.afterTripPlaceId(), request.googlePlaceId())
                 .map(place -> ResponseEntity.ok(placeResponse(place)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/api/trip-places/{id}")
     public ResponseEntity<Void> removePlace(Authentication authentication, @PathVariable Long id) {
-        User user = currentUserService.resolve(authentication);
-        boolean removed = tripService.removePlace(user, id);
+        boolean removed = tripService.removePlace(currentUserService.resolveUserId(authentication), id);
         return removed ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
@@ -479,8 +477,8 @@ public class TripController {
         if (request == null || request.direction() == null || !VALID_DIRECTIONS.contains(request.direction())) {
             return ResponseEntity.badRequest().build();
         }
-        User user = currentUserService.resolve(authentication);
-        return tripService.reorderPlace(user, id, request.direction())
+        Long userId = currentUserService.resolveUserId(authentication);
+        return tripService.reorderPlace(userId, id, request.direction())
                 .map(place -> ResponseEntity.ok(placeResponse(place)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -500,8 +498,8 @@ public class TripController {
                 return ResponseEntity.badRequest().build();
             }
         }
-        User user = currentUserService.resolve(authentication);
-        return tripService.updateDetails(user, id, request.visitStartTime(), request.visitEndTime(), transportMode,
+        Long userId = currentUserService.resolveUserId(authentication);
+        return tripService.updateDetails(userId, id, request.visitStartTime(), request.visitEndTime(), transportMode,
                         request.memo(), request.booked())
                 .map(result -> ResponseEntity.ok(TripPlaceResponse.from(result.place(), result.bookedByName())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -571,8 +569,8 @@ public class TripController {
     public ResponseEntity<List<TripPlaceResponse>> optimizeRoute(
             Authentication authentication, @PathVariable Long tripId, @PathVariable int day
     ) {
-        User user = currentUserService.resolve(authentication);
-        return tripService.optimizeRoute(user, tripId, day)
+        Long userId = currentUserService.resolveUserId(authentication);
+        return tripService.optimizeRoute(userId, tripId, day)
                 .map(places -> ResponseEntity.ok(placeResponses(places)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -586,9 +584,9 @@ public class TripController {
             Authentication authentication, @PathVariable Long tripId, @PathVariable int day,
             @RequestBody RestoreDayRequest body
     ) {
-        User user = currentUserService.resolve(authentication);
+        Long userId = currentUserService.resolveUserId(authentication);
         // 없는 여행·일차는 서비스가 같은 트랜잭션에서 404로 던진다. 409는 그날 장소 목록이 달라졌을 때만 쓴다.
-        return tripService.restoreDay(user, tripId, day, body == null ? null : body.places())
+        return tripService.restoreDay(userId, tripId, day, body == null ? null : body.places())
                 .map(places -> ResponseEntity.ok(placeResponses(places)))
                 .orElseGet(() -> ResponseEntity.status(409).build());
     }
