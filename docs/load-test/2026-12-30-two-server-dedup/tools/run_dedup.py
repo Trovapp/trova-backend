@@ -349,10 +349,10 @@ def phase_m1(tag):
 
 
 def restart(server):
+    # 새 네트워크 이름공간이 생기자마자 감시를 다시 붙인다(두 대 시도 B·C는 UP 뒤에 붙여 기동 중 약 16초를 보지 못했다).
     compose("start", server)
-    boot = wait_health(server)
     compose("up", "-d", "--no-deps", "--force-recreate", "egress" + server[-1])
-    return boot
+    return wait_health(server)
 
 
 def phase_m2(tag, rounds):
