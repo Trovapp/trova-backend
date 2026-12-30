@@ -180,11 +180,12 @@ public class AnalysisClaimService {
             if (leader.isEmpty()) {
                 continue;
             }
-            log.warn("같은 영상 대표(작업 {}, {}) 임대 끝남 — 다시 보내고 기다리던 작업을 깨움", leader.get(), claim.getServerId());
+            // 끊긴 대표 작업만 다시 보낸다 — 그 작업이 다시 맡아 분석하고 끝나면 기다리던 작업을 깨운다. 다시 맡지 못하면
+            // (지워짐·정리기가 실패로 바꿈) 대표 없는 대기 줄이 되어 아래 청소가 다음 차례에 깨운다.
+            log.warn("같은 영상 대표(작업 {}, {}) 임대 끝남 — 다시 보냄", leader.get(), claim.getServerId());
             if (enqueue(leader.get())) {
                 sent++;
             }
-            sent += wakeWaiters(claim.getVideoKey(), leader.get(), null);
         }
         for (AnalysisClaimStore.Parked parked : store.orphanWaiters(now.minus(orphanAfter))) {
             log.warn("ProcessingJob {} 대표 없이 남은 대기 줄 — 다시 보냄", parked.jobId());

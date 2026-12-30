@@ -207,7 +207,7 @@ class SharedAnalysisClaimIntegrationTest {
     }
 
     @Test
-    void 대표_서버가_죽으면_임대가_끝난_뒤_청소가_대표와_기다리던_작업을_다시_보낸다() {
+    void 대표_서버가_죽으면_임대가_끝난_뒤_청소가_끊긴_대표를_다시_보내고_다시_맡지_못하면_기다리던_작업을_깨운다() {
         claimService.claim(videoKey, 4001L);
         claimService.claim(videoKey, 4002L);
         claimService.claim(videoKey, 4003L);
@@ -215,23 +215,38 @@ class SharedAnalysisClaimIntegrationTest {
         assertThat(claimService.sweep(LocalDateTime.now())).isZero();
 
         expireLease();
-        int sent = claimService.sweep(LocalDateTime.now());
+        assertThat(claimService.sweep(LocalDateTime.now())).isEqualTo(1);
 
-        assertThat(sent).isEqualTo(3);
         verify(shareJobQueue).enqueue(4001L);
-        verify(shareJobQueue).enqueue(4002L);
-        verify(shareJobQueue).enqueue(4003L);
+        verify(shareJobQueue, never()).enqueue(4002L);
         assertThat(claimRepository.findById(videoKey)).isEmpty();
         // 다른 서버가 같은 차례에 청소해도 이미 지운 대표는 다시 보내지 않는다.
         clearInvocations(shareJobQueue);
-        assertThat(claimService.sweep(LocalDateTime.now())).isZero();
-        // 깨운 작업이 처리되지 못하고 줄만 남으면(넣은 뒤 죽음) 대표 없는 줄로 한 번 더 보내고 지운다.
+        claimService.sweep(LocalDateTime.now());
+        verify(shareJobQueue, never()).enqueue(4001L);
+        // 끊긴 대표가 다시 맡지 못하면(지워짐·실패) 대표 없는 대기 줄이 되어 다음 청소가 깨우고 줄을 지운다.
         // 같은 DB를 쓰는 다른 시험이 남긴 줄도 함께 나올 수 있어 이 영상의 두 작업만 본다.
         claimService.sweep(LocalDateTime.now().plusMinutes(1));
         verify(shareJobQueue).enqueue(4002L);
         verify(shareJobQueue).enqueue(4003L);
         verify(shareJobQueue, never()).enqueue(4001L);
         assertThat(waiterRepository.findByVideoKeyOrderByParkedAtAscJobIdAsc(videoKey)).isEmpty();
+    }
+
+    @Test
+    void 끊긴_대표가_다시_맡으면_기다리던_작업은_대표가_끝날_때_깨어난다() {
+        claimService.claim(videoKey, 4101L);
+        claimService.claim(videoKey, 4102L);
+        expireLease();
+        claimService.sweep(LocalDateTime.now());
+
+        AnalysisClaimService.Result again = claimService.claim(videoKey, 4101L);
+        assertThat(again.kind()).isEqualTo(AnalysisClaimStore.Kind.LEADER);
+        // 대표가 다시 있으니 대기 줄은 남은 줄이 아니다(대기 줄 기준 30초는 넘고 새 임대 60초 안).
+        claimService.sweep(LocalDateTime.now().plusSeconds(40));
+        verify(shareJobQueue, never()).enqueue(4102L);
+        claimService.release(videoKey, 4101L, again.token(), null);
+        verify(shareJobQueue).enqueue(4102L);
     }
 
     @Test
