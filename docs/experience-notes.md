@@ -4217,3 +4217,11 @@ ffmpeg 4.4 확인(2026-12-13 02시, 맥 Docker `ubuntu:22.04` arm64, 매니저 �
   - 관련 묶음: `TripCollabConcurrency`(H2·HTTP·PostgreSQL 20건), `TripAtomicSaveConcurrency`(PostgreSQL 7건), `TripControllerTest`, `TripServiceIntegrationTest`, `UserAccountServiceTest` 등 통과. 삭제 중간 실패 시험은 새 한 문장 삭제에서도 실패하도록 고쳤다.
   - M2: `./gradlew build` 통과(시험 2,445건, 실패 0, 건너뜀 30, 8분 31초, Windows + Docker).
 - 하지 않은 것: 부하 전후 측정(매니저가 두 대로 잼, 계산한 예상만 ADR에), 여행 만들기(IDENTITY라 insert를 묶지 못하고 드묾), `@DynamicUpdate` 변경(엔티티는 범위 밖), 읽기 경로의 엔티티 그래프 문제와 탈퇴 왕복(전부터 있던 문제로 ADR에 적음).
+
+## 2026-12-30 가짜 외부 API를 운영 기록 분포에 맞추기 (#712)
+
+- 범위: 부하 시험의 가짜 외부 API와 가짜 영상 분석이 운영 api_call_logs 집계(이슈 표)의 분포와 실패 비율대로 응답하게 했다. 서비스 코드·서버 설정·지난 기록 폴더는 그대로이고, 기록은 `docs/load-test/2026-12-30-real-external-latency/`.
+- 한 것: 요청 모양으로 운영 기록 이름을 알아내 분위수 역분포에서 뽑는 가짜 서버(지난 `fake_more.py`를 import), 100번마다 층을 나눈 뽑기와 실패 배치, 씨앗 고정(가짜 서버와 k6), collect·filter와 나머지 고정값으로 만든 영상 분석 분포(추정), S2·S3 시각표를 넣는 시작 신호, 밤 연속 실행과 결과 합치기. 예상과 판정 기준은 재기 전에 커밋했다.
+- 확인: M1에서 기록 50건 이상 18종 모두 p50·p95 차이 10% 안(실제 -1.3~+5.2%), 실패 비율 0.05%p 안. Windows 한 대 연습에서 시각표, 30% 실패, 분석의 다시 시도, 기록 거두기, 분석 도구까지 돌았다.
+- 걸린 것: 파이썬 HTTP 서버의 연결 대기열 기본값 5가 동시 연결에서 지연을 100~400ms 늘렸다(지난 가짜 서버도 같음, 영향은 재지 않음). 본문을 다시 읽게 바꾼 입력 흐름을 되돌리지 않아 연결이 끊겼다. k6 2.2.0은 `options.randomSeed`를 받지 않아 VU마다 `Math.random`을 바꿨다. 앱은 Google 호출의 시도 수를 기록하지 않아 다시 시도는 가짜 서버 시도 수와의 차이로 센다.
+- 하지 않은 것: 두 대 측정(M2, S1~S3, M3)은 매니저가 밤에 돌린다. ADR은 쓰지 않았다(새 결정이 없는 측정 도구).

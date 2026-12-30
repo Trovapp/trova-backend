@@ -67,8 +67,9 @@ def summ(rs):
         c[r["st"]] += 1
     err = sum(v for k, v in c.items() if k == 0 or k >= 500)
     return {"n": n, "p50_ok": pct(ok, .5), "p95_ok": pct(ok, .95), "p95_all": pct([r["ms"] for r in first], .95),
-            "c503_pct": round(100.0 * c[503] / n, 2), "c5xx_pct": round(100.0 * sum(v for k, v in c.items() if k >= 500 and k != 503) / n, 2),
-            "timeout_pct": round(100.0 * c[0] / n, 2), "err_pct": round(100.0 * err / n, 2),
+            "c503_pct": round(100.0 * c.get(503, 0) / n, 2),
+            "c5xx_pct": round(100.0 * sum(v for k, v in c.items() if k >= 500 and k != 503) / n, 2),
+            "timeout_pct": round(100.0 * c.get(0, 0) / n, 2), "err_pct": round(100.0 * err / n, 2),
             "c4xx_pct": round(100.0 * sum(v for k, v in c.items() if 400 <= k < 500) / n, 2),
             "codes": {str(k): v for k, v in sorted(c.items())}, "retried_503": len(rs) - n}
 
@@ -285,7 +286,7 @@ def write_md(res, out):
         if not v:
             continue
         L += [f"구간(서버 시각): {json.dumps(v['phases'])}. 시작 신호부터 시각표까지 {v.get('signal_to_t0_s', '-')}초. "
-              f"돌아오는 시간(전체): {v['recovery_s'] if v['recovery_s'] is not None else '돌아오지 않음'}초.", "",
+              f"돌아오는 시간(전체): {str(v['recovery_s']) + '초' if v['recovery_s'] is not None else '돌아오지 않음'}.", "",
               "| 기능 | before 성공만 p95 / 전체 p95 / 503 % / 오류 % | fault | after | 돌아오는 시간 초 |", "|---|---|---|---|---|"]
         for f in sorted(v["by"]["fault"]["by_f"]):
             cells = []
@@ -300,7 +301,8 @@ def write_md(res, out):
         L += ["", "응답 상태(첫 시도 수, fault 구간, API별):", ""]
         for api, q in sorted(v["by"]["fault"]["by_api"].items()):
             L.append(f"- {api}: {json.dumps(q.get('codes'))}")
-        L += ["", "외부 호출(시험 DB api_call_logs, fault 구간): 호출 / 다시 시도 / 끝내 실패", ""]
+        L += ["", "외부 호출(시험 DB api_call_logs, fault 구간): 호출 / 다시 시도(attempts 합 - 줄 수) / 끝내 실패.",
+              "Google 호출은 앱이 시도 수를 남기지 않아(attempts 1) 다시 시도는 아래 가짜 서버 시도 수와 이 줄 수의 차이로 본다.", ""]
         for op, c in sorted(v["by"]["fault"]["calls"].items()):
             L.append(f"- {op}: {c['calls']} / {c['retries']} / {c['failed']}")
         L += ["", "가짜 서버가 받은 시도(구간별 상태 수):", ""]
