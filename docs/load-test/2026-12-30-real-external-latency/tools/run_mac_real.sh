@@ -10,6 +10,7 @@
 # 묶음(예상 시간은 README 5절)
 #   fixed-1, fixed-2  고정 지연 서버. 섞은 흐름 50→100→150→200명, 단계마다 오르는 10초 + 150초        약 11분
 #   real-1, real-2    실제 분포 서버. 같은 흐름                                                          약 11분
+#   before-1, before-2 실제 분포 서버 + 여행 쓰기를 #714 전으로 되돌린 JAR. 같은 흐름(맥 쪽은 real과 같다)    약 11분
 #   s2                실제 분포. 시작 신호 뒤 섞은 흐름 100명 910초. 310~610초 Gemini 10배 느림(서버가 넣음)  약 16분
 #   s3                실제 분포. 같은 흐름. 310~610초 Gemini·Google 30%가 429·500(서버가 넣음)              약 16분
 #   check*            연습 전용(결과로 쓰지 않음, --bundles로만). 기본 지연 20회 + 섞은 흐름 5명 20초 + 시작 신호
@@ -23,7 +24,7 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ALL="$HERE/../../2026-12-30-all-features/tools"
-BASE="" OUT="" BUNDLE="" SEED=712 BUNDLES="fixed-1,real-1,fixed-2,real-2,s2,s3"
+BASE="" OUT="" BUNDLE="" SEED=712 BUNDLES="before-1,real-1,fixed-1,fixed-2,real-2,before-2,s2,s3"
 M2_STAGES="50:150,100:150,150:150,200:150"
 S_STAGES="100:900"
 
@@ -151,7 +152,7 @@ start_signal() {
 }
 
 case "$BUNDLE" in
-  fixed-*|real-*)
+  fixed-*|real-*|before-*)
     say "${BUNDLE}: 섞은 흐름 ${M2_STAGES}(사용자:초, 단계마다 오르는 10초 더함), SSE 연결은 사용자의 60%"
     run_mix "$BUNDLE-ramp" "$M2_STAGES"
     ;;

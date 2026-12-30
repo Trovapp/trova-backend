@@ -31,6 +31,13 @@ sys.path.insert(0, str(HERE.parents[1] / "2026-12-30-all-features" / "tools"))
 import dig_server  # noqa: E402  지난 시험 도구(고치지 않음)
 
 M2_BUNDLES = ["fixed-1", "real-1", "fixed-2", "real-2"]
+BA_BEFORE, BA_AFTER = ["before-1", "before-2"], ["real-1", "real-2"]  # 전후(#714): 같은 실제 분포·씨앗·흐름, JAR만 다름
+TRIP_FEATURES = {"trip_edit", "trip_place_edit", "mix_memo", "mix_order"}  # 여행 고치기·여행 장소 고치기(섞은 흐름 안)
+UNLIMITED = [re.compile(x) for x in (  # ApiAdmissionFilter.UNLIMITED와 같은 경로(입장 칸을 잡지 않음). 카탈로그 키의 {..}를 x로 바꿔 맞춘다
+    r"^GET /api/trips/[^/]+/events$", r"^POST /api/conversations/[^/]+/messages/stream$",
+    r"^GET /api/(places|trip-places|saved-places)/[^/]+/photos$", r"^POST /api/conversations/[^/]+/messages$",
+    r"^GET /api/(places|trip-places|saved-places)/[^/]+/details$", r"^GET /api/places/search$", r"^POST /api/recommendations$",
+    r"^GET /api/trip-places/[^/]+/alternatives$", r"^POST /api/trips/[^/]+/days/[^/]+/weather-check$", r"^GET /api/admin/analytics/.+$")]
 M2_STAGES = [(50, 150), (100, 150), (150, 150), (200, 150)]
 FEATURE_NAMES = {"mix_home": "홈", "mix_trip": "여행 보기", "mix_place": "장소 상세·사진", "mix_memo": "메모", "mix_order": "순서",
                  "mix_gap": "빈 시간 추천", "mix_alt": "대안", "mix_pending": "분석 진행 보기"}
@@ -54,6 +61,20 @@ def rows(path):
             r["st"] = int(r["st"] or 0)
             r["att"] = int(r["att"] or 1)
             yield r
+
+
+def all_rows(path):
+    """준비 요청과 다시 보낸 요청까지 모든 요청(입장 칸 처리량 계산용). SSE는 뺀다."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if "[sse]" in r["api"] or "/events" in r["api"]:
+                continue
+            yield datetime.fromisoformat(r["ts"]).timestamp(), r["api"], int(r["st"] or 0)
+
+
+def admitted(api):
+    key = re.sub(r"\{[^}]+\}", "x", api.split("?")[0])
+    return key.startswith(("GET /api", "POST /api", "PATCH /api", "PUT /api", "DELETE /api")) and not any(u.match(key) for u in UNLIMITED)
 
 
 def summ(rs):
@@ -141,26 +162,63 @@ def server_window(samples, ev, a, b):
             "full_gc": g["full"], "gc_pause_pct": g["pause_pct"], "samples": s.get("samples")}
 
 
-def m2(mac, server):
+def knee(stages):
+    """느려지기 시작(지난 시험 3절): 단계 p95(전체)가 앞 단계의 2배를 넘거나 1초를 넘은 첫 사용자 수."""
+    prev = None
+    for users, v in stages.items():
+        p = v["req"].get("p95_all")
+        if p is not None and (p > 1000 or (prev and p > 2 * prev)):
+            return users
+        prev = p
+    return None
+
+
+def m2(mac, server, bundles):
     out = {}
-    for b in M2_BUNDLES:
+    for b in bundles:
         p = mac_csv(mac, b)
         if not p:
             out[b] = None
             continue
         R = list(rows(p))
+        A = list(all_rows(p))
         sd = server_dir(server, b)
         samples, ev = load_samples(sd), gc_events(sd)
+        trip_apis = sorted({r["api"] for r in R if r["f"] in TRIP_FEATURES})
+        uris = sorted({a.split(" ", 1)[1].split("?")[0] for a in trip_apis})
         t = min(r["t"] for r in R)
         stages = {}
         for users, secs in M2_STAGES:
             a, z = t + 10, t + 10 + secs
             w = [r for r in R if a <= r["t"] < z]
-            stages[users] = {"req": summ(w), "srv": server_window(samples, ev, a, z),
-                             "by_f": {f: summ([r for r in w if r["f"] == f]) for f in sorted({r["f"] for r in w})}}
+            srv = server_window(samples, ev, a, z)
+            arrived = [x for x in A if a <= x[0] < z and admitted(x[1])]
+            adm_rps = sum(1 for x in arrived if x[2] != 503) / secs
+            arr_rps = len(arrived) / secs
+            srv["adm_hold_ms_est"] = round(1000 * srv["adm_active_mean"] / adm_rps) if adm_rps and srv["adm_active_mean"] is not None else None
+            srv["adm_wait_ms_est"] = round(1000 * srv["adm_waiting_mean"] / arr_rps) if arr_rps and srv["adm_waiting_mean"] is not None else None
+            per_uri = (dig_server.summarize(samples, a, z, uris) or {}).get("uris", {}) if samples else {}
+            stages[users] = {"req": summ(w), "srv": srv,
+                             "by_f": {f: summ([r for r in w if r["f"] == f]) for f in sorted({r["f"] for r in w})},
+                             "trip_api": {api: summ([r for r in w if r["api"] == api and r["f"] in TRIP_FEATURES]) for api in trip_apis},
+                             "trip_uri_server": per_uri}
             t += 10 + secs
-        out[b] = stages
+        out[b] = {"stages": stages, "knee": knee(stages)}
     return out
+
+
+def differs(before, after):
+    """2회씩이라 회차 사이 흔들림보다 작은 차이는 차이로 보지 않는다(README 3절).
+    두 쪽 회차 범위가 겹치지 않고, 평균 차이가 두 쪽 회차 차이 중 큰 것보다 클 때만 차이."""
+    b = [x for x in before if x is not None]
+    a = [x for x in after if x is not None]
+    if len(b) < 2 or len(a) < 2:
+        return "판정 못함"
+    spread = max(max(b) - min(b), max(a) - min(a))
+    gap = sum(a) / len(a) - sum(b) / len(b)
+    if (min(a) > max(b) or max(a) < min(b)) and abs(gap) > spread:
+        return "줄어듦" if gap < 0 else "늘어남"
+    return "차이 아님"
 
 
 def phases_of(sd):
@@ -256,30 +314,79 @@ def m3(server, bundles):
     return out
 
 
+def ba_md(m):
+    """전후(#714) 표. before-1·2(되돌린 JAR) 대 real-1·2(지금 main), 같은 실제 분포·씨앗·흐름."""
+    L = ["", "## 여행 쓰기 전후(#714): before-1·2 대 real-1·2", ""]
+    if not all(m.get(b) for b in BA_BEFORE + BA_AFTER):
+        return L + ["결과 없음(네 묶음 중 빠진 것이 있음)."]
+    st = lambda b, u: m[b]["stages"][u]
+    L += ["판정은 3절 기준: 두 쪽 회차 범위가 겹치지 않고 평균 차이가 회차 차이보다 클 때만 차이로 적는다.", "",
+          "### API별 성공만 p50 / p95 ms (before-1, before-2 → real-1, real-2)", "",
+          "| 사용자 | API | 성공 수(b1,b2,r1,r2) | p50 | p50 판정 | p95 | p95 판정 | 503 % |", "|---|---|---|---|---|---|---|---|"]
+    apis = sorted({a for b in BA_BEFORE + BA_AFTER for u in st(b, 100)["trip_api"] for a in [u]})
+    for users, _ in M2_STAGES:
+        for api in apis:
+            v = [st(b, users)["trip_api"].get(api) or {} for b in BA_BEFORE + BA_AFTER]
+            ok_n = [int(x.get("n", 0) * (1 - (x.get("c503_pct") or 0) / 100)) if x.get("n") else 0 for x in v]
+            p50 = [x.get("p50_ok") for x in v]
+            p95 = [x.get("p95_ok") for x in v]
+            L.append(f"| {users} | {api} | {ok_n} | {[fmt(x) for x in p50[:2]]} → {[fmt(x) for x in p50[2:]]} | {differs(p50[:2], p50[2:])} | "
+                     f"{[fmt(x) for x in p95[:2]]} → {[fmt(x) for x in p95[2:]]} | {differs(p95[:2], p95[2:])} | "
+                     f"{[x.get('c503_pct') for x in v]} |")
+    L += ["", "### 서버(단계 평균)", "",
+          "| 사용자 | 값 | before-1, before-2 | real-1, real-2 | 판정 |", "|---|---|---|---|---|"]
+    keys = [("adm_hold_ms_est", "입장 칸 잡는 시간 추정 ms(평균 칸 ÷ 들어간 요청/초)"), ("adm_wait_ms_est", "입장 대기 추정 ms(평균 대기 ÷ 온 요청/초)"),
+            ("adm_active_mean", "입장 칸 평균"), ("adm_full_pct", "입장 8/8 표본 %"), ("adm_waiting_mean", "입장 대기 평균"),
+            ("db_active_mean", "DB 연결 평균"), ("db_full_pct", "DB 10/10 표본 %"), ("db_acquire_ms", "연결 얻기 ms")]
+    for users, _ in M2_STAGES:
+        for k, label in keys:
+            b = [st(x, users)["srv"].get(k) for x in BA_BEFORE]
+            a = [st(x, users)["srv"].get(k) for x in BA_AFTER]
+            L.append(f"| {users} | {label} | {b} | {a} | {differs(b, a)} |")
+        b = [st(x, users)["req"].get("c503_pct") for x in BA_BEFORE]
+        a = [st(x, users)["req"].get("c503_pct") for x in BA_AFTER]
+        L.append(f"| {users} | 503 % (전체 요청) | {b} | {a} | {differs(b, a)} |")
+        b = [st(x, users)["req"].get("p95_ok") for x in BA_BEFORE]
+        a = [st(x, users)["req"].get("p95_ok") for x in BA_AFTER]
+        L.append(f"| {users} | 전체 성공만 p95 ms | {b} | {a} | {differs(b, a)} |")
+    L += ["", "### 여행 쓰기 API 서버 처리 시간과 DB 문장 수(사용자 100명, 앱 지표)", "",
+          "| uri | before-1, before-2 서버 ms | real-1, real-2 서버 ms | before DB 문장/요청 | real DB 문장/요청 |", "|---|---|---|---|---|"]
+    uris = sorted({u for b in BA_BEFORE + BA_AFTER for u in st(b, 100)["trip_uri_server"]})
+    for u in uris:
+        g = lambda b, k: (st(b, 100)["trip_uri_server"].get(u) or {}).get(k)
+        L.append(f"| {u} | {[g(b, 'server_ms_mean') for b in BA_BEFORE]} | {[g(b, 'server_ms_mean') for b in BA_AFTER]} | "
+                 f"{[g(b, 'db_q_per_req') for b in BA_BEFORE]} | {[g(b, 'db_q_per_req') for b in BA_AFTER]} |")
+    L += ["", "느려지기 시작: before " + str([m[b]["knee"] for b in BA_BEFORE]) + ", real " + str([m[b]["knee"] for b in BA_AFTER])
+          + ". DB 문장 수는 앱 지표라 변경 기록의 두 문장과 COMMIT을 세지 않는다(ADR 0082)."]
+    return L
+
+
 def write_md(res, out):
     L = ["# #712 결과 요약(analyze_real.py가 만듦)", ""]
     L += ["## M2 섞은 흐름, 고정 지연과 실제 분포", "",
           "| 묶음 | 사용자 | 첫 시도 | 전체 p95 | 성공만 p95 | 503 % | 그 밖의 5xx % | DB 연결 평균 | DB 10/10 표본 % | 연결 얻기 ms | 입장 평균 | 입장 8/8 표본 % | 입장 대기 평균 | Full GC | GC 멈춤 % | 앱 CPU % |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    for b, st in res["m2"].items():
-        if not st:
+    for b, got in res["m2"].items():
+        if not got:
             L.append(f"| {b} | 결과 없음 |" + " |" * 15)
             continue
-        for users, v in st.items():
+        for users, v in got["stages"].items():
             q, s = v["req"], v["srv"]
             L.append(f"| {b} | {users} | {q.get('n')} | {fmt(q.get('p95_all'))} | {fmt(q.get('p95_ok'))} | {q.get('c503_pct')} | {q.get('c5xx_pct')} | "
                      f"{s['db_active_mean']} | {s['db_full_pct']} | {s['db_acquire_ms']} | {s['adm_active_mean']} | {s['adm_full_pct']} | "
                      f"{s['adm_waiting_mean']} | {s['full_gc']} | {s['gc_pause_pct']} | {s['app_cpu']} |")
     L += ["", "## S1 사용자 100명 단계, 기능별(성공만 p50 / p95 ms, 503 %)", "",
           "| 기능 | " + " | ".join(M2_BUNDLES) + " |", "|---|" + "---|" * len(M2_BUNDLES)]
-    feats = sorted({f for st in res["m2"].values() if st for f in st[100]["by_f"]})
+    feats = sorted({f for got in res["m2"].values() if got for f in got["stages"][100]["by_f"]})
     for f in feats:
         cells = []
         for b in M2_BUNDLES:
-            st = res["m2"].get(b)
-            v = st[100]["by_f"].get(f) if st else None
+            got = res["m2"].get(b)
+            v = got["stages"][100]["by_f"].get(f) if got else None
             cells.append(f"{fmt(v.get('p50_ok'))} / {fmt(v.get('p95_ok'))}, {v.get('c503_pct')}" if v and v.get("n") else "-")
         L.append(f"| {FEATURE_NAMES.get(f, f)} | " + " | ".join(cells) + " |")
+    L += ["", "느려지기 시작한 사용자 수: " + ", ".join(f"{b} {(g or {}).get('knee') or '없음(200명까지)'}" for b, g in res["m2"].items())]
+    L += ba_md(res["m2"])
     for b in ("s2", "s3"):
         v = res.get(b)
         L += ["", f"## {b.upper()} ({v['fault_name'] if v else '결과 없음'})", ""]
@@ -320,8 +427,8 @@ def main():
     ap.add_argument("--server", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    res = {"m2": m2(a.mac, a.server), "s2": scenario(a.mac, a.server, "s2"), "s3": scenario(a.mac, a.server, "s3"),
-           "m3": m3(a.server, M2_BUNDLES + ["s2", "s3"])}
+    res = {"m2": m2(a.mac, a.server, M2_BUNDLES + BA_BEFORE), "s2": scenario(a.mac, a.server, "s2"), "s3": scenario(a.mac, a.server, "s3"),
+           "m3": m3(a.server, M2_BUNDLES + BA_BEFORE + ["s2", "s3"])}
     Path(a.out).with_suffix(".json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     write_md(res, a.out)
     print("썼다:", a.out)
