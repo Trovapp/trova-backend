@@ -132,7 +132,7 @@ def make_certs():
     subprocess.run(base + ["chmod", "644", "/certs/ext.key", "/certs/ext.pem"], check=True, capture_output=True)
 
 
-def wait_health(server, timeout=300):
+def wait_health(server, timeout=600):
     t0 = time.time()
     while time.time() - t0 < timeout:
         status, data = http("GET", f"http://127.0.0.1:{PORTS[server]}/actuator/health", timeout=3)
@@ -198,13 +198,20 @@ def snapshot_groups(tag):
 
 
 def host_cpu():
+    return host_usage()[0]
+
+
+def host_usage():
+    """(CPU %, 남은 메모리 MiB)."""
     r = subprocess.run(["powershell", "-NoProfile", "-Command",
-                        "(Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average"],
+                        "$c=(Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average; "
+                        "$m=[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1024); \"$c $m\""],
                        capture_output=True, text=True)
     try:
-        return float(r.stdout.strip())
+        c, m = r.stdout.split()
+        return float(c), int(m)
     except ValueError:
-        return None
+        return None, None
 
 
 class CpuLog(threading.Thread):
@@ -217,7 +224,8 @@ class CpuLog(threading.Thread):
     def run(self):
         last_stats = 0
         while not self.stop.is_set():
-            row = {"at": time.time(), "host_cpu": host_cpu()}
+            c, m = host_usage()
+            row = {"at": time.time(), "host_cpu": c, "host_free_mib": m}
             if time.time() - last_stats > 30:
                 last_stats = time.time()
                 r = subprocess.run(["docker", "stats", "--no-stream", "--format", "{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}"],
@@ -397,6 +405,18 @@ def phase_m2(tag, rounds):
         say(f"M2 회차 {rnd} 끝(모두 끝남 {ok}, {round(time.time() - t0)}초)")
         time.sleep(10)
         snapshot_groups(f"m2-{rnd}-end")
+        save_now(f"m2-{rnd}")
+
+
+def save_now(tag):
+    """회차·phase가 끝날 때마다 모아 센다. 도중에 멈춰도 끝난 회차의 기록은 남는다."""
+    try:
+        cmd_collect(None)
+        say(f"{tag} 기록 저장")
+    except (SystemExit, Exception) as e:  # 저장 실패로 시험을 멈추지 않는다(도커가 꺼졌으면 다음 명령에서 멈춘다)
+        c, m = host_usage()
+        append("errors.jsonl", {"at": time.time(), "tag": tag, "error": str(e)[:500], "host_cpu": c, "host_free_mib": m})
+        say(f"{tag} 기록 저장 실패: {str(e)[:200]}")
 
 
 def cmd_run(a):
@@ -414,6 +434,7 @@ def cmd_run(a):
                 phase_m1(tag)
             elif p == "m2":
                 phase_m2(tag, a.rounds)
+            save_now(p)
     finally:
         cpu.stop.set()
 

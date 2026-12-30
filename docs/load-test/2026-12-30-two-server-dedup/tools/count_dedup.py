@@ -24,6 +24,8 @@
 - 같은 작업 동시 처리: 같은 작업 id의 두 실행이 시간상 겹침(끊긴 실행은 강제 종료 시각까지로 본다).
 - 같은 링크 동시 분석: 다른 작업 id의 두 실행이 시간상 겹침.
 - 끝나지 않은 작업: 수집 시점에 PENDING·PROCESSING인 작업.
+- 받은 서버: 링크의 first 작업들을 Kafka에서 받아 처리를 시작(분석 시작·합류·재사용·건너뜀 로그)한 서버. 두 대면 "나눠 받음"과
+  "한 서버가 모두 받음"으로 나눠 잘못된 중복을 따로 센다(HTTP로 받은 서버가 아니라 Kafka에서 받은 서버다).
 
 출력: 회차 폴더의 count.json과 count.md(phase별 요약 표와 링크별 표).
 사용: python count_dedup.py <회차 폴더>
@@ -149,6 +151,9 @@ def count(run_dir):
         unfinished = [j for j in link_jobs if jobs.get(j, {}).get("status") in ("PENDING", "PROCESSING")]
         place_dup = [j for j in link_jobs if jobs.get(j, {}).get("status") == "DONE"
                      and places.get(j, 0) > PLACES_PER_ANALYSIS]
+        first_jobs = sorted({str(s["jobId"]) for s in lsubs if s.get("jobId") is not None and s.get("intent") == "first"})
+        consumers = sorted({srv for j in first_jobs for kind in ("start", "parked", "reused", "skipped")
+                            for srv in events[int(j)][kind]})
         vkey = jobs.get(link_jobs[0], {}).get("video_key") if link_jobs else None
         result_rows = results.get(vkey, 0) if vkey else 0
         per_link.append({
@@ -159,6 +164,7 @@ def count(run_dir):
             "same_link_concurrent": diff_job_conc, "ai_calls": ai_by_link.get(link, 0),
             "unfinished_jobs": unfinished, "jobs_with_duplicate_places": place_dup,
             "result_rows": result_rows, "result_rows_over_allowed": max(0, result_rows - allowed),
+            "consumers": consumers, "split": len(consumers) > 1,
             "statuses": {j: jobs.get(j, {}).get("status") for j in link_jobs},
             "parked": {j: len(events[int(j)]["parked"]) for j in link_jobs},
             "reused": {j: len(events[int(j)]["reused"]) for j in link_jobs},
@@ -185,6 +191,9 @@ def count(run_dir):
         c["result_rows_over_allowed"] += row["result_rows_over_allowed"]
         c["reused_jobs"] += sum(1 for v in row["reused"].values() if v)
         c["parked_events"] += sum(row["parked"].values())
+        c["links_split_servers"] += 1 if row["split"] else 0
+        c["wrong_duplicates_when_split"] += row["wrong_duplicates"] if row["split"] else 0
+        c["wrong_duplicates_when_one_server"] += 0 if row["split"] else row["wrong_duplicates"]
     servers_used = Counter(r["server"] for r in runs)
     summary = {"phases": {k: dict(v) for k, v in phases.items()}, "runs_by_server": dict(servers_used),
                "ai_calls_unmarked": ai_unmarked, "ai_calls_marked": sum(ai_by_link.values()),
@@ -199,7 +208,8 @@ COLS = [("links", "링크"), ("jobs", "작업"), ("analysis_starts", "분석 시
         ("interrupted_runs", "끊긴 실행"), ("recovery_reruns", "복구 재실행"), ("same_job_concurrent", "같은 작업 동시"),
         ("same_link_concurrent", "같은 링크 동시"), ("unfinished_jobs", "안 끝난 작업"),
         ("jobs_with_duplicate_places", "장소 중복 저장 작업"), ("result_rows_over_allowed", "결과 행 초과"),
-        ("reused_jobs", "결과 재사용 작업"), ("parked_events", "합류")]
+        ("reused_jobs", "결과 재사용 작업"), ("parked_events", "합류"), ("links_split_servers", "나눠 받은 링크"),
+        ("wrong_duplicates_when_split", "나눠 받았을 때 중복"), ("wrong_duplicates_when_one_server", "한 서버가 받았을 때 중복")]
 
 
 def render(s):
@@ -208,12 +218,12 @@ def render(s):
     for k, v in s["phases"].items():
         out.append(f"| {k} | " + " | ".join(str(v.get(c, 0)) for c, _ in COLS) + " |")
     out += ["", f"서버별 분석 실행 {s['runs_by_server']}, 표식 있는 가짜 AI {s['ai_calls_marked']}, 표식 없는 가짜 AI {s['ai_calls_unmarked']}",
-            "", "## 링크별", "", "| phase | 회차 | 링크 끝 | 작업 | 작업별 분석 시작 | 실행(서버) | 가짜 AI | 허용 | 잘못된 중복 | 복구 | 같은 작업 동시 | 결과 행 | 상태 |",
-            "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+            "", "## 링크별", "", "| phase | 회차 | 링크 끝 | 작업 | 작업별 분석 시작 | 실행(서버) | 가짜 AI | 허용 | 잘못된 중복 | 복구 | 같은 작업 동시 | 결과 행 | 받은 서버 | 상태 |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in s["per_link"]:
         out.append(f"| {r['phase']} | {r['round'] if r['round'] is not None else ''} | {r['link'][-6:]} | {','.join(r['jobs'])} | "
                    f"{r['job_starts']} | {r['runs']}({','.join(r['run_servers'])}) | {r['ai_calls']} | {r['allowed']} | "
-                   f"{r['wrong_duplicates']} | {r['recovery_reruns']} | {r['same_job_concurrent']} | {r['result_rows']} | "
+                   f"{r['wrong_duplicates']} | {r['recovery_reruns']} | {r['same_job_concurrent']} | {r['result_rows']} | {','.join(r['consumers'])} | "
                    f"{','.join(f'{j}:{st}' for j, st in r['statuses'].items())} |")
     return "\n".join(out) + "\n"
 
