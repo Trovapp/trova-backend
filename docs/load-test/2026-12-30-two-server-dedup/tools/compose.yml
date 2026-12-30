@@ -44,7 +44,8 @@ x-app: &app
     kafka:
       condition: service_started
   # JAR를 Windows 폴더 연결(/workspace)에서 바로 읽으면 클래스 읽기가 느려 기동이 5분을 넘었다. 컨테이너 안으로 복사한 뒤 띄운다.
-  command: [sh, -c, 'cp /workspace/build/libs/trova-backend-0.0.1-SNAPSHOT.jar /tmp/app.jar && exec sh /workspace/docs/load-test/2026-12-split-machine/reproduce/app_entry.sh']
+  # 강제 종료 뒤 같은 컨테이너를 다시 띄우면 T89 app_entry.sh가 이미 있는 /tmp/t89-trust.p12에 다시 넣다가 멈춰서(set -e) 먼저 지운다.
+  command: [sh, -c, 'rm -f /tmp/t89-trust.p12 && cp /workspace/build/libs/trova-backend-0.0.1-SNAPSHOT.jar /tmp/app.jar && exec sh /workspace/docs/load-test/2026-12-split-machine/reproduce/app_entry.sh']
   environment: &appenv
     TZ: Asia/Seoul
     APP_HEAP: 144m

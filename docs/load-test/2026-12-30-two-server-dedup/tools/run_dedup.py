@@ -112,8 +112,12 @@ def token(user_id):
     return signing + "." + b64(hmac.new(SECRET, signing.encode(), hashlib.sha256).digest())
 
 
+APPEND_LOCK = threading.Lock()
+
+
 def append(name, row):
-    with open(out_dir() / name, "a", encoding="utf-8") as f:
+    # 동시에 넣는 두 스레드가 같은 파일에 쓰면 Windows에서 줄 하나가 사라졌다(첫 본 시험 M1에서 70줄 중 3줄). 잠금 안에서 쓴다.
+    with APPEND_LOCK, open(out_dir() / name, "a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
@@ -468,6 +472,18 @@ def cmd_collect(a):
         j = by_id.get(str(s.get("jobId")))
         if j:
             canon[s["submitted"]] = j["source_url"]
+    # 줄이 사라진 제출(위 잠금 전 기록)은 DB 작업에서 되살린다: 같은 링크의 다른 제출과 같은 phase·회차, intent first.
+    # 받은 서버(HTTP)는 알 수 없어 비워 둔다. 세기는 Kafka에서 받은 서버를 로그로 본다.
+    seen = {str(s.get("jobId")) for s in subs}
+    by_url = {}
+    for s in subs:
+        by_url.setdefault(canon.get(s["submitted"], s["submitted"]), s)
+    for j in jobs:
+        if str(j["id"]) not in seen and j["source_url"] in by_url:
+            ref = by_url[j["source_url"]]
+            subs.append({"phase": ref["phase"], "round": ref.get("round"), "submitted": j["source_url"], "user": j["user_id"],
+                         "server": None, "intent": "reanalyze" if j.get("fresh_analysis_requested") else "first",
+                         "status": None, "jobId": j["id"], "alreadyAnalyzed": False, "restoredFromDb": True})
     with open(out / "submissions.jsonl", "w", encoding="utf-8") as f:
         for s in subs:
             s["link"] = canon.get(s["submitted"], s["submitted"])
