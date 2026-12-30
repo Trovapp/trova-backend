@@ -59,6 +59,9 @@ def compose_cmd(config, external):
 sa.compose_cmd = compose_cmd
 sa.h.compose_cmd = compose_cmd
 sa.t16.compose_cmd = compose_cmd
+# 띄우기 전 호스트 남은 메모리 조건. T16 기본 8000MB는 그 시험에서 코디네이터와 정한 값이다. 이 컴퓨터는 이 시험과 상관없는 프로그램이
+# 약 1GB를 쓰고 있어 내린 직후 7.5GB 근처라, 이 시험은 6000MB로 둔다. 측정 중 기준(4500MB, host.jsonl의 ok)은 그대로다.
+sa.t16.MIN_AVAIL_MB = 6000
 
 
 def say(msg):

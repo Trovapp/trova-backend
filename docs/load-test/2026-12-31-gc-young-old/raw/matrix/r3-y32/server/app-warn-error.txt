@@ -1,0 +1,171 @@
+app-1  | 2026-12-31T06:58:41.761+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:41.761+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukbis6iib01vn60ws70bbn37s0p" of relation "analytics_consents" does not exist, skipping
+app-1  | 2026-12-31T06:58:41.828+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:41.828+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukovanpqaak72v0pr62ni62mu8u" of relation "analytics_deletion_jobs" does not exist, skipping
+app-1  | 2026-12-31T06:58:41.895+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:41.895+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk99pie2n6pocv6d5pwa485kk0e" of relation "bookmarks" does not exist, skipping
+app-1  | 2026-12-31T06:58:41.996+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:41.996+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukgv6ndxie1le1o6fel9cadp6i9" of relation "deferred_draft_requests" does not exist, skipping
+app-1  | 2026-12-31T06:58:42.130+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:42.130+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk3lxjwksisxe86em4u8grej72c" of relation "expo_push_tokens" does not exist, skipping
+app-1  | 2026-12-31T06:58:42.231+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:42.231+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukc4tbm0moqxiavawlj1e95dyge" of relation "places" does not exist, skipping
+app-1  | 2026-12-31T06:58:42.331+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:42.332+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk6vabkyu7g789ehysoff7cfumf" of relation "push_subscriptions" does not exist, skipping
+app-1  | 2026-12-31T06:58:42.466+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:42.466+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukbdagx3xtfknjo7gaism5vwtcg" of relation "share_keys" does not exist, skipping
+app-1  | 2026-12-31T06:58:42.533+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:42.533+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk9htujp5nk2nsglll9flpvdkv" of relation "share_keys" does not exist, skipping
+app-1  | 2026-12-31T06:58:42.768+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:42.768+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukhg97io4ecao95cff2peffr9u9" of relation "trip_members" does not exist, skipping
+app-1  | 2026-12-31T06:58:42.835+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:42.835+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk18c9m1d2f0v8dcm77rvo95m7a" of relation "trip_share_links" does not exist, skipping
+app-1  | 2026-12-31T06:58:42.902+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:42.902+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukpb9ktgshccqokrwby8a479am7" of relation "user_consents" does not exist, skipping
+app-1  | 2026-12-31T06:58:42.968+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:42.969+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "uk33o3h905bsjma0c5ucp0haaak" of relation "user_preferences" does not exist, skipping
+app-1  | 2026-12-31T06:58:43.035+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : HHH000247: ErrorCode: 0, SQLState: 00000
+app-1  | 2026-12-31T06:58:43.036+09:00  WARN 1 --- [           main] org.hibernate.orm.jdbc.warn              : constraint "ukieiivcpfkhqmium8o6xr9kkd1" of relation "users" does not exist, skipping
+app-1  | 2026-12-31T07:00:50.184+09:00  INFO 1 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 1 초안 완료: 영상 1개, 장소 41곳, 영업시간 조회 41번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+app-1  | 2026-12-31T07:00:50.649+09:00 ERROR 1 --- [o-8080-exec-116] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:00:50.660+09:00 ERROR 1 --- [o-8080-exec-116] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:01:40.082+09:00 ERROR 1 --- [io-8080-exec-99] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:01:40.083+09:00 ERROR 1 --- [io-8080-exec-99] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:01:40.212+09:00 ERROR 1 --- [io-8080-exec-22] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:01:40.213+09:00 ERROR 1 --- [io-8080-exec-22] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:01:40.245+09:00 ERROR 1 --- [io-8080-exec-72] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:01:40.245+09:00 ERROR 1 --- [io-8080-exec-72] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:01:40.309+09:00 ERROR 1 --- [io-8080-exec-10] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:01:40.310+09:00 ERROR 1 --- [io-8080-exec-10] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:02:05.116+09:00 ERROR 1 --- [io-8080-exec-21] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:02:05.116+09:00 ERROR 1 --- [io-8080-exec-21] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:02:08.590+09:00  INFO 1 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 4 초안 완료: 영상 1개, 장소 41곳, 영업시간 조회 41번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+app-1  | 2026-12-31T07:02:32.041+09:00 ERROR 1 --- [io-8080-exec-32] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:02:32.041+09:00 ERROR 1 --- [io-8080-exec-32] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:02:38.249+09:00  INFO 1 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 6 초안 완료: 영상 1개, 장소 41곳, 영업시간 조회 41번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+app-1  | 2026-12-31T07:02:55.587+09:00 ERROR 1 --- [io-8080-exec-18] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:02:55.589+09:00 ERROR 1 --- [io-8080-exec-18] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:02:55.717+09:00 ERROR 1 --- [io-8080-exec-47] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:02:55.750+09:00 ERROR 1 --- [io-8080-exec-47] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:04:25.253+09:00  INFO 1 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 10 초안 완료: 영상 1개, 장소 41곳, 영업시간 조회 41번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+app-1  | 2026-12-31T07:04:32.266+09:00  WARN 1 --- [   gap-search-3] c.t.b.r.GooglePlacesApiClientImpl        : Google Places API 일시 오류(1/3): 503 Service Unavailable: "{"error": {"code": 503, "message": "The model is overloaded. Please try again later.", "status": "UNAVAILABLE"}}" — 500ms 후 재시도
+app-1  | 2026-12-31T07:04:44.758+09:00 ERROR 1 --- [o-8080-exec-109] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:04:44.759+09:00 ERROR 1 --- [o-8080-exec-109] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:05:52.984+09:00 ERROR 1 --- [o-8080-exec-135] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:05:52.984+09:00 ERROR 1 --- [o-8080-exec-135] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:06:11.658+09:00  WARN 1 --- [o-8080-exec-108] .w.s.m.s.DefaultHandlerExceptionResolver : Ignoring exception, response committed already: org.springframework.http.converter.HttpMessageNotWritableException: Could not write JSON: ServletOutputStream failed to write: java.io.IOException: Broken pipe
+app-1  | 2026-12-31T07:06:48.150+09:00  INFO 1 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 13 초안 완료: 영상 1개, 장소 41곳, 영업시간 조회 41번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+app-1  | 2026-12-31T07:07:50.615+09:00 ERROR 1 --- [o-8080-exec-141] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:07:50.616+09:00 ERROR 1 --- [o-8080-exec-141] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:08:29.755+09:00 ERROR 1 --- [o-8080-exec-164] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception
+app-1  | org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:08:29.756+09:00 ERROR 1 --- [o-8080-exec-164] o.a.c.c.C.[Tomcat].[localhost]           : Exception Processing [ErrorPage[errorCode=0, location=/error]]
+app-1  | jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+app-1  | 	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar!/:7.1.0]
+app-1  | 2026-12-31T07:08:30.686+09:00  WARN 1 --- [io-8080-exec-66] .w.s.m.s.DefaultHandlerExceptionResolver : Ignoring exception, response committed already: org.springframework.http.converter.HttpMessageNotWritableException: Could not write JSON: ServletOutputStream failed to write: java.io.IOException: Broken pipe
+app-1  | 2026-12-31T07:08:30.758+09:00  WARN 1 --- [io-8080-exec-85] .w.s.m.s.DefaultHandlerExceptionResolver : Ignoring exception, response committed already: org.springframework.http.converter.HttpMessageNotWritableException: Could not write JSON: ServletOutputStream failed to write: java.io.IOException: Broken pipe
+app-1  | 2026-12-31T07:08:31.453+09:00  WARN 1 --- [io-8080-exec-16] .w.s.m.s.DefaultHandlerExceptionResolver : Ignoring exception, response committed already: org.springframework.http.converter.HttpMessageNotWritableException: Could not write JSON: ServletOutputStream failed to write: java.io.IOException: Broken pipe
+app-1  | 2026-12-31T07:08:58.387+09:00  INFO 1 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 14 초안 완료: 영상 1개, 장소 41곳, 영업시간 조회 41번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+app-1  | 2026-12-31T07:09:08.063+09:00  INFO 1 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 2 초안 완료: 영상 1개, 장소 4곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+app-1  | 2026-12-31T07:09:18.119+09:00  INFO 1 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 5 초안 완료: 영상 1개, 장소 4곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건

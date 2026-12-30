@@ -1,0 +1,19 @@
+{
+ "started": 1798660779.3645275,
+ "at": 1798661510.3312325,
+ "egress_attempts": 0,
+ "egress_by_dst": {},
+ "rules": [
+  "-N T700OUT",
+  "-A T700OUT -d 10.0.0.0/8 -j RETURN",
+  "-A T700OUT -d 172.16.0.0/12 -j RETURN",
+  "-A T700OUT -d 192.168.0.0/16 -j RETURN",
+  "-A T700OUT -d 127.0.0.0/8 -j RETURN",
+  "-A T700OUT -d 198.51.100.0/24 -j RETURN",
+  "-A T700OUT -d 169.254.0.0/16 -j RETURN",
+  "-A T700OUT -d 224.0.0.0/4 -j RETURN",
+  "-A T700OUT -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN",
+  "-A T700OUT -j NFLOG --nflog-prefix t700-egress --nflog-group 5",
+  "-A T700OUT -j DROP"
+ ]
+}

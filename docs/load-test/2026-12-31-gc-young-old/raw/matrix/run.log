@@ -1,0 +1,1477 @@
+04:46:50 [gc_run] {"run": "r1-y48", "event": "start", "name": "r1-y48", "cond": "y48", "t": 1798660010.3}
+04:46:50 [gc_run] 띄우기: 조건 y48(옵션 없음), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y48
+04:46:53 [server] 호스트: 남은 메모리 8149.0MB, 에뮬레이터 0개, CPU 9.3%
+04:46:54 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_egress Creating 
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_backend Creating 
+ Network trova-t89_fakeweb Created 
+ Network trova-t89_egress Created 
+ Container trova-t89-gate-1 Creating 
+ Network trova-t89_pub Created 
+ Container trova-t89-mock-1 Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-kafka-1 Creating 
+ Container trova-t89-prometheus-1 Creating 
+ Container trova-t89-db-1 Creating 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-pg-exporter-1 Healthy 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+04:47:00 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+04:47:01 [server_all] egress-watch 붙임
+04:48:04 [harness] 앱 UP(64.6초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+04:48:08 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y48\server. 몰림 여행 751, 장소 9001
+04:48:08 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y48\server. 다른 창에서 python server.py sampler
+04:48:16 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y48\server. 다른 창에서 python server_all.py sampler
+04:48:22 [gc_run] 확인: MaxNewSize 48.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+04:59:17 [server_real] 시험 DB 호출 기록 1721줄
+04:59:18 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Network trova-t89_backend Removing 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_pub Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_pub Removed 
+ Network trova-t89_egress Removed 
+ Network trova-t89_backend Removed 
+04:59:27 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y48\server
+04:59:27 [gc_run] r1-y48 y48 cpu 0.35
+   50명 Young   77 Full   23 멈춤   8.8% Full중앙 520.2ms Full뒤Old 94.8/96.0MiB | p50 125.0 p95 2254.3 503 1.41% 5xx 0 응답없음 0 | RSS 475.7 힙밖 332.4
+  100명 Young    0 Full  112 멈춤  45.0% Full중앙 589.7ms Full뒤Old 96.0/96.0MiB | p50 3649.0 p95 7202.6 503 14.1% 5xx 0 응답없음 0 | RSS 484.5 힙밖 340.5
+  150명 Young    0 Full  123 멈춤  52.0% Full중앙 605.4ms Full뒤Old 96.0/96.0MiB | p50 1028.5 p95 10733.9 503 59.49% 5xx 0 응답없음 0 | RSS 490.9 힙밖 347.2
+   75명 Young    0 Full   73 멈춤  52.4% Full중앙 611.7ms Full뒤Old 96.0/96.0MiB | p50 3288.1 p95 10388.8 503 12.14% 5xx 0 응답없음 0 | RSS 491.3 힙밖 347.3
+  200명 Young    0 Full   38 멈춤  19.8% Full중앙 611.0ms Full뒤Old 96.0/96.0MiB | p50 1128.6 p95 11373.3 503 87.25% 5xx 0 응답없음 32 | RSS 500.5 힙밖 356.4
+  S1 회복 None초(기준 3381ms) 마지막60초 Full 50 실패
+
+04:59:27 [gc_run] {"run": "r1-y48", "event": "end", "ok": true, "t": 1798660767.9}
+04:59:27 [gc_run] {"run": "r1-y32", "event": "start", "name": "r1-y32", "cond": "y32", "t": 1798660767.9}
+04:59:27 [gc_run] 띄우기: 조건 y32(-XX:MaxNewSize=32m), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y32
+04:59:31 [server] 호스트: 남은 메모리 6762.0MB, 에뮬레이터 0개, CPU 11.8%
+04:59:32 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_backend Creating 
+ Network trova-t89_egress Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-kafka-1 Creating 
+ Container trova-t89-db-1 Creating 
+ Network trova-t89_egress Created 
+ Network trova-t89_fakeweb Created 
+ Container trova-t89-gate-1 Creating 
+ Container trova-t89-kafka-1 Created 
+ Network trova-t89_pub Created 
+ Container trova-t89-prometheus-1 Creating 
+ Container trova-t89-mock-1 Creating 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-pg-exporter-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+04:59:37 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+04:59:39 [server_all] egress-watch 붙임
+05:00:43 [harness] 앱 UP(65.6초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+05:00:47 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y32\server. 몰림 여행 751, 장소 9001
+05:00:47 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y32\server. 다른 창에서 python server.py sampler
+05:00:56 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y32\server. 다른 창에서 python server_all.py sampler
+05:01:01 [gc_run] 확인: MaxNewSize 32.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+05:11:55 [server_real] 시험 DB 호출 기록 2302줄
+05:11:55 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Network trova-t89_pub Removing 
+ Network trova-t89_backend Removing 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_backend Removed 
+ Network trova-t89_pub Removed 
+ Network trova-t89_egress Removed 
+ Network trova-t89_fakeweb Removed 
+05:12:04 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y32\server
+05:12:05 [gc_run] r1-y32 y32 cpu 0.35
+   50명 Young  133 Full    3 멈춤   3.1% Full중앙 621.3ms Full뒤Old 94.3/112.0MiB | p50 147.3 p95 1121.1 503 2.18% 5xx 0 응답없음 0 | RSS 468.1 힙밖 331.6
+  100명 Young  184 Full   31 멈춤  15.8% Full중앙 597.6ms Full뒤Old 106.1/112.0MiB | p50 533.4 p95 2365.2 503 1.35% 5xx 0 응답없음 0 | RSS 487.6 힙밖 344.1
+  150명 Young   47 Full  126 멈춤  54.4% Full중앙 611.0ms Full뒤Old 112.0/112.0MiB | p50 1513.1 p95 11156.8 503 61.2% 5xx 0 응답없음 21 | RSS 498.4 힙밖 354.8
+   75명 Young   37 Full   77 멈춤  54.1% Full중앙 611.1ms Full뒤Old 111.8/112.0MiB | p50 4034.4 p95 10692.5 503 18.69% 5xx 0 응답없음 1 | RSS 498.0 힙밖 354.0
+  200명 Young    1 Full   60 멈춤  31.5% Full중앙 615.4ms Full뒤Old 112.0/112.0MiB | p50 2125.4 p95 16404.1 503 94.22% 5xx 0 응답없음 12 | RSS 497.8 힙밖 354.7
+  S1 회복 None초(기준 1682ms) 마지막60초 Full 51 실패
+
+05:12:05 [gc_run] {"run": "r1-y32", "event": "end", "ok": true, "t": 1798661525.1}
+05:12:05 [gc_run] {"run": "r1-y24", "event": "start", "name": "r1-y24", "cond": "y24", "t": 1798661525.1}
+05:12:05 [gc_run] 띄우기: 조건 y24(-XX:MaxNewSize=24m), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y24
+05:12:08 [server] 호스트: 남은 메모리 6470.0MB, 에뮬레이터 0개, CPU 11.2%
+05:12:09 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_egress Creating 
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_backend Creating 
+ Network trova-t89_egress Created 
+ Network trova-t89_pub Created 
+ Network trova-t89_fakeweb Created 
+ Container trova-t89-mock-1 Creating 
+ Container trova-t89-gate-1 Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-kafka-1 Creating 
+ Container trova-t89-prometheus-1 Creating 
+ Container trova-t89-db-1 Creating 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-pg-exporter-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+05:12:15 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+05:12:16 [server_all] egress-watch 붙임
+05:13:22 [harness] 앱 UP(67.8초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+05:13:25 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y24\server. 몰림 여행 751, 장소 9001
+05:13:25 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y24\server. 다른 창에서 python server.py sampler
+05:13:33 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y24\server. 다른 창에서 python server_all.py sampler
+05:13:40 [gc_run] 확인: MaxNewSize 24.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+05:25:11 [server_real] 시험 DB 호출 기록 2829줄
+05:25:11 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Network trova-t89_backend Removing 
+ Network trova-t89_pub Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_egress Removed 
+ Network trova-t89_pub Removed 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_backend Removed 
+05:25:20 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y24\server
+05:25:21 [gc_run] r1-y24 y24 cpu 0.35
+   50명 Young  181 Full    4 멈춤   3.7% Full중앙 521.6ms Full뒤Old 92.5/120.0MiB | p50 133.9 p95 2107.2 503 1.52% 5xx 0 응답없음 0 | RSS 477.7 힙밖 339.2
+  100명 Young  252 Full   18 멈춤  11.2% Full중앙 600.9ms Full뒤Old 106.5/120.0MiB | p50 553.5 p95 1963.6 503 1.71% 5xx 0 응답없음 0 | RSS 487.6 힙밖 344.1
+  150명 Young  217 Full   77 멈춤  37.8% Full중앙 623.8ms Full뒤Old 116.0/120.0MiB | p50 1751.0 p95 10001.6 503 37.58% 5xx 0 응답없음 2 | RSS 495.3 힙밖 351.8
+   75명 Young  133 Full   43 멈춤  34.3% Full중앙 621.8ms Full뒤Old 115.5/120.0MiB | p50 874.1 p95 9350.5 503 9.84% 5xx 0 응답없음 1 | RSS 497.7 힙밖 354.4
+  200명 Young   67 Full   82 멈춤  45.6% Full중앙 624.5ms Full뒤Old 118.9/120.0MiB | p50 2473.2 p95 13775.9 503 69.27% 5xx 0 응답없음 117 | RSS 499.7 힙밖 355.9
+  S1 회복 70초(기준 3161ms) 마지막60초 Full 26 실패
+
+05:25:21 [gc_run] {"run": "r1-y24", "event": "end", "ok": true, "t": 1798662321.4}
+05:25:21 [gc_run] {"run": "r1-y16", "event": "start", "name": "r1-y16", "cond": "y16", "t": 1798662321.4}
+05:25:21 [gc_run] 띄우기: 조건 y16(-XX:MaxNewSize=16m), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y16
+05:25:24 [server] 호스트: 남은 메모리 6277.0MB, 에뮬레이터 0개, CPU 11.1%
+05:25:25 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_backend Creating 
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_egress Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_fakeweb Created 
+ Network trova-t89_backend Created 
+ Container trova-t89-db-1 Creating 
+ Container trova-t89-kafka-1 Creating 
+ Network trova-t89_egress Created 
+ Container trova-t89-gate-1 Creating 
+ Network trova-t89_pub Created 
+ Container trova-t89-mock-1 Creating 
+ Container trova-t89-prometheus-1 Creating 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-pg-exporter-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+05:25:31 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+05:25:32 [server_all] egress-watch 붙임
+05:26:38 [harness] 앱 UP(67.2초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+05:26:42 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y16\server. 몰림 여행 751, 장소 9001
+05:26:42 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y16\server. 다른 창에서 python server.py sampler
+05:26:50 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y16\server. 다른 창에서 python server_all.py sampler
+05:26:56 [gc_run] 확인: MaxNewSize 16.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+05:38:28 [server_real] 시험 DB 호출 기록 2901줄
+05:38:28 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_backend Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_pub Removing 
+ Network trova-t89_backend Removed 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_egress Removed 
+ Network trova-t89_pub Removed 
+05:38:34 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r1-y16\server
+05:38:34 [gc_run] r1-y16 y16 cpu 0.35
+   50명 Young  271 Full    8 멈춤   5.6% Full중앙 544.3ms Full뒤Old 94.4/128.0MiB | p50 168.2 p95 1440.3 503 1.13% 5xx 0 응답없음 0 | RSS 476.3 힙밖 336.6
+  100명 Young  377 Full   27 멈춤  17.0% Full중앙 596.4ms Full뒤Old 108.3/128.0MiB | p50 633.3 p95 2477.3 503 1.78% 5xx 0 응답없음 0 | RSS 481.8 힙밖 337.8
+  150명 Young  353 Full   59 멈춤  30.9% Full중앙 614.3ms Full뒤Old 116.2/128.0MiB | p50 2355.7 p95 6524.8 503 27.44% 5xx 0 응답없음 1 | RSS 490.2 힙밖 348.5
+   75명 Young  205 Full   33 멈춤  28.1% Full중앙 622.9ms Full뒤Old 115.8/128.0MiB | p50 501.5 p95 6722.0 503 6.49% 5xx 0 응답없음 0 | RSS 493.1 힙밖 349.1
+  200명 Young  127 Full   66 멈춤  39.5% Full중앙 617.4ms Full뒤Old 123.5/128.0MiB | p50 1856.9 p95 13702.0 503 63.89% 5xx 0 응답없음 65 | RSS 497.8 힙밖 352.2
+  S1 회복 40초(기준 2160ms) 마지막60초 Full 16 실패
+
+05:38:34 [gc_run] {"run": "r1-y16", "event": "end", "ok": true, "t": 1798663114.8}
+05:38:34 [gc_run] {"run": "r2-y24", "event": "start", "name": "r2-y24", "cond": "y24", "t": 1798663114.8}
+05:38:34 [gc_run] 띄우기: 조건 y24(-XX:MaxNewSize=24m), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y24
+05:38:38 [server] 호스트: 남은 메모리 7125.0MB, 에뮬레이터 0개, CPU 8.1%
+05:38:39 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_backend Creating 
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_egress Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-kafka-1 Creating 
+ Container trova-t89-db-1 Creating 
+ Network trova-t89_fakeweb Created 
+ Network trova-t89_egress Created 
+ Container trova-t89-gate-1 Creating 
+ Container trova-t89-kafka-1 Created 
+ Network trova-t89_pub Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-mock-1 Creating 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-prometheus-1 Creating 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-pg-exporter-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+05:38:44 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+05:38:45 [server_all] egress-watch 붙임
+05:39:54 [harness] 앱 UP(69.8초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+05:39:57 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y24\server. 몰림 여행 751, 장소 9001
+05:39:57 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y24\server. 다른 창에서 python server.py sampler
+05:40:05 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y24\server. 다른 창에서 python server_all.py sampler
+05:40:11 [gc_run] 확인: MaxNewSize 24.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+05:51:31 [server_real] 시험 DB 호출 기록 2735줄
+05:51:31 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Network trova-t89_pub Removing 
+ Network trova-t89_backend Removing 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_egress Removed 
+ Network trova-t89_backend Removed 
+ Network trova-t89_pub Removed 
+05:51:40 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y24\server
+05:51:41 [gc_run] r2-y24 y24 cpu 0.35
+   50명 Young  176 Full    4 멈춤   3.9% Full중앙 597.9ms Full뒤Old 92.8/120.0MiB | p50 170.3 p95 1236.3 503 1.64% 5xx 0 응답없음 0 | RSS 482.6 힙밖 340.7
+  100명 Young  253 Full   16 멈춤  11.2% Full중앙 636.9ms Full뒤Old 106.0/120.0MiB | p50 424.0 p95 1881.5 503 2.23% 5xx 0 응답없음 0 | RSS 487.4 힙밖 343.3
+  150명 Young  182 Full  103 멈춤  47.2% Full중앙 619.5ms Full뒤Old 116.9/120.0MiB | p50 1509.9 p95 10438.4 503 50.31% 5xx 0 응답없음 3 | RSS 495.7 힙밖 351.8
+   75명 Young  131 Full   47 멈춤  36.5% Full중앙 608.5ms Full뒤Old 114.2/120.0MiB | p50 1424.7 p95 6326.0 503 5.82% 5xx 0 응답없음 0 | RSS 496.1 힙밖 352.1
+  200명 Young   40 Full   37 멈춤  53.6% Full중앙 625.2ms Full뒤Old 119.4/120.0MiB | p50 1892.4 p95 12156.2 503 62.98% 5xx 0 응답없음 52 | RSS 499.2 힙밖 355.1
+  S1 회복 90초(기준 1854ms) 마지막60초 Full 32 실패
+
+05:51:41 [gc_run] {"run": "r2-y24", "event": "end", "ok": true, "t": 1798663901.4}
+05:51:41 [gc_run] {"run": "r2-y48", "event": "start", "name": "r2-y48", "cond": "y48", "t": 1798663901.4}
+05:51:41 [gc_run] 띄우기: 조건 y48(옵션 없음), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y48
+05:51:44 [server] 호스트: 남은 메모리 6999.0MB, 에뮬레이터 0개, CPU 6.8%
+05:51:45 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_egress Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_backend Creating 
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-db-1 Creating 
+ Container trova-t89-kafka-1 Creating 
+ Network trova-t89_pub Created 
+ Container trova-t89-prometheus-1 Creating 
+ Network trova-t89_egress Created 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-toxiproxy-1 Creating 
+ Network trova-t89_fakeweb Created 
+ Container trova-t89-mock-1 Creating 
+ Container trova-t89-gate-1 Creating 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-kafka-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-pg-exporter-1 Healthy 
+05:51:51 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+05:51:52 [server_all] egress-watch 붙임
+05:53:00 [harness] 앱 UP(69.0초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+05:53:03 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y48\server. 몰림 여행 751, 장소 9001
+05:53:03 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y48\server. 다른 창에서 python server.py sampler
+05:53:11 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y48\server. 다른 창에서 python server_all.py sampler
+05:53:17 [gc_run] 확인: MaxNewSize 48.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+06:04:28 [server_real] 시험 DB 호출 기록 1541줄
+06:04:29 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Network trova-t89_pub Removing 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_backend Removing 
+ Network trova-t89_pub Removed 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_backend Removed 
+ Network trova-t89_egress Removed 
+06:04:37 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y48\server
+06:04:38 [gc_run] r2-y48 y48 cpu 0.35
+   50명 Young   80 Full   39 멈춤  15.8% Full중앙 546.0ms Full뒤Old 94.5/96.0MiB | p50 261.2 p95 2176.3 503 2.02% 5xx 0 응답없음 0 | RSS 478.7 힙밖 336.5
+  100명 Young    0 Full  108 멈춤  47.3% Full중앙 615.7ms Full뒤Old 96.0/96.0MiB | p50 4527.0 p95 8701.5 503 18.96% 5xx 0 응답없음 1 | RSS 485.9 힙밖 342.1
+  150명 Young    0 Full  115 멈춤  52.0% Full중앙 626.1ms Full뒤Old 96.0/96.0MiB | p50 917.9 p95 11308.4 503 64.14% 5xx 0 응답없음 14 | RSS 489.0 힙밖 346.4
+   75명 Young    0 Full   73 멈춤  53.3% Full중앙 623.2ms Full뒤Old 96.0/96.0MiB | p50 3533.9 p95 10727.8 503 25.41% 5xx 0 응답없음 0 | RSS 493.3 힙밖 349.2
+  200명 Young    0 Full   41 멈춤  69.2% Full중앙 631.0ms Full뒤Old 96.0/96.0MiB | p50 2038.7 p95 16591.0 503 87.53% 5xx 0 응답없음 56 | RSS 494.0 힙밖 350.0
+  S1 회복 None초(기준 3264ms) 마지막60초 Full 48 실패
+
+06:04:38 [gc_run] {"run": "r2-y48", "event": "end", "ok": true, "t": 1798664678.6}
+06:04:38 [gc_run] {"run": "r2-y16", "event": "start", "name": "r2-y16", "cond": "y16", "t": 1798664678.6}
+06:04:38 [gc_run] 띄우기: 조건 y16(-XX:MaxNewSize=16m), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y16
+06:04:41 [server] 호스트: 남은 메모리 6564.0MB, 에뮬레이터 0개, CPU 7.5%
+06:04:43 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_egress Creating 
+ Network trova-t89_backend Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_egress Created 
+ Network trova-t89_fakeweb Created 
+ Container trova-t89-gate-1 Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-kafka-1 Creating 
+ Container trova-t89-db-1 Creating 
+ Network trova-t89_pub Created 
+ Container trova-t89-mock-1 Creating 
+ Container trova-t89-prometheus-1 Creating 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-pg-exporter-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+ Container trova-t89-db-1 Healthy 
+06:04:48 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+06:04:50 [server_all] egress-watch 붙임
+06:05:59 [harness] 앱 UP(70.6초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+06:06:04 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y16\server. 몰림 여행 751, 장소 9001
+06:06:04 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y16\server. 다른 창에서 python server.py sampler
+06:06:12 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y16\server. 다른 창에서 python server_all.py sampler
+06:06:19 [gc_run] 확인: MaxNewSize 16.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+06:18:48 [server_real] 시험 DB 호출 기록 2985줄
+06:18:48 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Network trova-t89_backend Removing 
+ Network trova-t89_pub Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_backend Removed 
+ Network trova-t89_egress Removed 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_pub Removed 
+06:18:54 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y16\server
+06:18:55 [gc_run] r2-y16 y16 cpu 0.35
+   50명 Young  264 Full    7 멈춤   6.1% Full중앙 593.9ms Full뒤Old 97.8/128.0MiB | p50 167.7 p95 1900.8 503 2.66% 5xx 0 응답없음 0 | RSS 483.8 힙밖 341.3
+  100명 Young  367 Full   28 멈춤  17.3% Full중앙 598.4ms Full뒤Old 106.7/128.0MiB | p50 616.2 p95 2442.1 503 2.44% 5xx 0 응답없음 0 | RSS 487.6 힙밖 344.3
+  150명 Young  346 Full   60 멈춤  31.5% Full중앙 611.8ms Full뒤Old 117.4/128.0MiB | p50 1891.3 p95 7383.1 503 30.85% 5xx 0 응답없음 2 | RSS 493.3 힙밖 353.4
+   75명 Young  212 Full   28 멈춤  24.2% Full중앙 604.4ms Full뒤Old 115.7/128.0MiB | p50 831.9 p95 4729.6 503 3.86% 5xx 0 응답없음 1 | RSS 496.3 힙밖 352.4
+  200명 Young  237 Full   79 멈춤  49.8% Full중앙 632.1ms Full뒤Old 120.4/128.0MiB | p50 897.5 p95 10878.1 503 64.79% 5xx 0 응답없음 41 | RSS 500.4 힙밖 356.7
+  S1 회복 40초(기준 2851ms) 마지막60초 Full 17 실패
+
+06:18:55 [gc_run] {"run": "r2-y16", "event": "end", "ok": true, "t": 1798665535.4}
+06:18:55 [gc_run] {"run": "r2-y32", "event": "start", "name": "r2-y32", "cond": "y32", "t": 1798665535.4}
+06:18:55 [gc_run] 띄우기: 조건 y32(-XX:MaxNewSize=32m), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y32
+06:18:58 [server] 호스트: 남은 메모리 6820.0MB, 에뮬레이터 0개, CPU 5.7%
+06:19:00 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_backend Creating 
+ Network trova-t89_egress Creating 
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_egress Created 
+ Network trova-t89_backend Created 
+ Container trova-t89-db-1 Creating 
+ Container trova-t89-kafka-1 Creating 
+ Network trova-t89_pub Created 
+ Container trova-t89-prometheus-1 Creating 
+ Network trova-t89_fakeweb Created 
+ Container trova-t89-gate-1 Creating 
+ Container trova-t89-mock-1 Creating 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-pg-exporter-1 Healthy 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+06:19:06 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+06:19:07 [server_all] egress-watch 붙임
+06:20:12 [harness] 앱 UP(66.6초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+06:20:16 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y32\server. 몰림 여행 751, 장소 9001
+06:20:16 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y32\server. 다른 창에서 python server.py sampler
+06:20:24 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y32\server. 다른 창에서 python server_all.py sampler
+06:20:30 [gc_run] 확인: MaxNewSize 32.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+06:31:21 [server_real] 시험 DB 호출 기록 1797줄
+06:31:22 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_backend Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_pub Removing 
+ Network trova-t89_backend Removed 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_egress Removed 
+ Network trova-t89_pub Removed 
+06:31:27 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r2-y32\server
+06:31:28 [gc_run] r2-y32 y32 cpu 0.35
+   50명 Young  131 Full    4 멈춤   3.1% Full중앙 541.3ms Full뒤Old 96.2/112.0MiB | p50 132.9 p95 1230.6 503 1.84% 5xx 0 응답없음 0 | RSS 474.6 힙밖 338.4
+  100명 Young  127 Full   72 멈춤  33.0% Full중앙 613.0ms Full뒤Old 110.3/112.0MiB | p50 1132.1 p95 9106.8 503 12.71% 5xx 0 응답없음 0 | RSS 489.1 힙밖 345.1
+  150명 Young   30 Full  131 멈춤  59.2% Full중앙 627.4ms Full뒤Old 112.0/112.0MiB | p50 1065.5 p95 11194.9 503 69.76% 5xx 0 응답없음 55 | RSS 497.5 힙밖 353.7
+   75명 Young   11 Full   82 멈춤  58.0% Full중앙 612.4ms Full뒤Old 112.0/112.0MiB | p50 6175.8 p95 11178.5 503 28.07% 5xx 0 응답없음 1 | RSS 498.9 힙밖 354.9
+  200명 Young    0 Full   20 멈춤  76.2% Full중앙 631.1ms Full뒤Old 112.0/112.0MiB | p50 1486.3 p95 12616.3 503 95.0% 5xx 0 응답없음 7 | RSS 499.9 힙밖 355.5
+  S1 회복 None초(기준 1846ms) 마지막60초 Full 55 실패
+
+06:31:28 [gc_run] {"run": "r2-y32", "event": "end", "ok": true, "t": 1798666288.2}
+06:31:28 [gc_run] {"run": "r3-y16", "event": "start", "name": "r3-y16", "cond": "y16", "t": 1798666288.2}
+06:31:28 [gc_run] 띄우기: 조건 y16(-XX:MaxNewSize=16m), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y16
+06:31:31 [server] 호스트: 남은 메모리 6970.0MB, 에뮬레이터 0개, CPU 11.1%
+06:31:32 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_backend Creating 
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_egress Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-kafka-1 Creating 
+ Container trova-t89-db-1 Creating 
+ Network trova-t89_pub Created 
+ Container trova-t89-prometheus-1 Creating 
+ Network trova-t89_fakeweb Created 
+ Container trova-t89-mock-1 Creating 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-toxiproxy-1 Creating 
+ Network trova-t89_egress Created 
+ Container trova-t89-gate-1 Creating 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-pg-exporter-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+06:31:37 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+06:31:39 [server_all] egress-watch 붙임
+06:32:44 [harness] 앱 UP(67.2초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+06:32:47 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y16\server. 몰림 여행 751, 장소 9001
+06:32:47 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y16\server. 다른 창에서 python server.py sampler
+06:32:56 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y16\server. 다른 창에서 python server_all.py sampler
+06:33:02 [gc_run] 확인: MaxNewSize 16.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+06:44:51 [server_real] 시험 DB 호출 기록 2679줄
+06:44:52 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_pub Removing 
+ Network trova-t89_backend Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_pub Removed 
+ Network trova-t89_egress Removed 
+ Network trova-t89_backend Removed 
+06:44:57 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y16\server
+06:44:58 [gc_run] r3-y16 y16 cpu 0.35
+   50명 Young  263 Full    8 멈춤   6.1% Full중앙 614.0ms Full뒤Old 95.7/128.0MiB | p50 169.7 p95 1488.1 503 1.9% 5xx 0 응답없음 0 | RSS 479.4 힙밖 337.3
+  100명 Young  365 Full   32 멈춤  20.1% Full중앙 613.4ms Full뒤Old 108.9/128.0MiB | p50 871.9 p95 3030.4 503 2.6% 5xx 0 응답없음 0 | RSS 485.6 힙밖 341.9
+  150명 Young  338 Full   65 멈춤  34.5% Full중앙 628.7ms Full뒤Old 117.8/128.0MiB | p50 2048.7 p95 9027.8 503 34.0% 5xx 0 응답없음 1 | RSS 492.5 힙밖 348.9
+   75명 Young  207 Full   31 멈춤  27.6% Full중앙 598.8ms Full뒤Old 115.1/128.0MiB | p50 613.2 p95 6268.9 503 4.01% 5xx 0 응답없음 2 | RSS 493.5 힙밖 349.5
+  200명 Young  150 Full   50 멈춤  47.4% Full중앙 683.8ms Full뒤Old 120.8/128.0MiB | p50 1244.6 p95 11082.4 503 62.52% 5xx 0 응답없음 32 | RSS 498.1 힙밖 353.7
+  S1 회복 40초(기준 2232ms) 마지막60초 Full 17 실패
+
+06:44:58 [gc_run] {"run": "r3-y16", "event": "end", "ok": true, "t": 1798667098.3}
+06:44:58 [gc_run] {"run": "r3-y24", "event": "start", "name": "r3-y24", "cond": "y24", "t": 1798667098.3}
+06:44:58 [gc_run] 띄우기: 조건 y24(-XX:MaxNewSize=24m), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y24
+06:45:01 [server] 호스트: 남은 메모리 6790.0MB, 에뮬레이터 0개, CPU 10.8%
+06:45:03 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_egress Creating 
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_backend Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_pub Created 
+ Network trova-t89_fakeweb Created 
+ Container trova-t89-mock-1 Creating 
+ Network trova-t89_egress Created 
+ Container trova-t89-gate-1 Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-db-1 Creating 
+ Container trova-t89-prometheus-1 Creating 
+ Container trova-t89-kafka-1 Creating 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-pg-exporter-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+06:45:08 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+06:45:09 [server_all] egress-watch 붙임
+06:46:16 [harness] 앱 UP(68.4초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+06:46:19 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y24\server. 몰림 여행 751, 장소 9001
+06:46:19 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y24\server. 다른 창에서 python server.py sampler
+06:46:28 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y24\server. 다른 창에서 python server_all.py sampler
+06:46:34 [gc_run] 확인: MaxNewSize 24.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+06:57:47 [server_real] 시험 DB 호출 기록 2943줄
+06:57:47 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Network trova-t89_pub Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_backend Removing 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_pub Removed 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_backend Removed 
+ Network trova-t89_egress Removed 
+06:57:53 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y24\server
+06:57:54 [gc_run] r3-y24 y24 cpu 0.35
+   50명 Young  179 Full    4 멈춤   3.9% Full중앙 659.3ms Full뒤Old 92.2/120.0MiB | p50 167.7 p95 1433.0 503 1.14% 5xx 0 응답없음 0 | RSS 482.7 힙밖 341.7
+  100명 Young  252 Full   22 멈춤  13.8% Full중앙 688.1ms Full뒤Old 108.1/120.0MiB | p50 535.6 p95 2622.5 503 2.49% 5xx 0 응답없음 0 | RSS 490.1 힙밖 346.1
+  150명 Young  220 Full   80 멈춤  38.8% Full중앙 617.2ms Full뒤Old 115.5/120.0MiB | p50 1749.6 p95 9090.9 503 39.94% 5xx 0 응답없음 1 | RSS 494.4 힙밖 350.4
+   75명 Young  141 Full   23 멈춤  20.4% Full중앙 659.3ms Full뒤Old 113.2/120.0MiB | p50 743.0 p95 4968.5 503 3.15% 5xx 0 응답없음 0 | RSS 495.0 힙밖 351.0
+  200명 Young   23 Full   36 멈춤  57.2% Full중앙 612.2ms Full뒤Old 120.0/120.0MiB | p50 1433.6 p95 14414.1 503 68.37% 5xx 0 응답없음 78 | RSS 498.5 힙밖 354.5
+  S1 회복 70초(기준 2150ms) 마지막60초 Full 17 실패
+
+06:57:54 [gc_run] {"run": "r3-y24", "event": "end", "ok": true, "t": 1798667874.1}
+06:57:54 [gc_run] {"run": "r3-y32", "event": "start", "name": "r3-y32", "cond": "y32", "t": 1798667874.1}
+06:57:54 [gc_run] 띄우기: 조건 y32(-XX:MaxNewSize=32m), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y32
+06:57:57 [server] 호스트: 남은 메모리 6806.0MB, 에뮬레이터 0개, CPU 5.9%
+06:57:58 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_backend Creating 
+ Network trova-t89_egress Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_fakeweb Created 
+ Network trova-t89_pub Created 
+ Container trova-t89-mock-1 Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-prometheus-1 Creating 
+ Container trova-t89-db-1 Creating 
+ Container trova-t89-kafka-1 Creating 
+ Network trova-t89_egress Created 
+ Container trova-t89-gate-1 Creating 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-pg-exporter-1 Healthy 
+06:58:04 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+06:58:05 [server_all] egress-watch 붙임
+06:59:12 [harness] 앱 UP(68.2초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+06:59:16 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y32\server. 몰림 여행 751, 장소 9001
+06:59:16 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y32\server. 다른 창에서 python server.py sampler
+06:59:24 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y32\server. 다른 창에서 python server_all.py sampler
+06:59:30 [gc_run] 확인: MaxNewSize 32.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+07:10:31 [server_real] 시험 DB 호출 기록 1939줄
+07:10:32 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Network trova-t89_pub Removing 
+ Network trova-t89_backend Removing 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_backend Removed 
+ Network trova-t89_pub Removed 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_egress Removed 
+07:10:37 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y32\server
+07:10:38 [gc_run] r3-y32 y32 cpu 0.35
+   50명 Young  135 Full    3 멈춤   3.4% Full중앙 704.2ms Full뒤Old 92.9/112.0MiB | p50 157.6 p95 2061.8 503 2.3% 5xx 0 응답없음 0 | RSS 473.4 힙밖 334.7
+  100명 Young  146 Full   66 멈춤  31.6% Full중앙 608.6ms Full뒤Old 109.7/112.0MiB | p50 1277.8 p95 7464.3 503 12.39% 5xx 0 응답없음 1 | RSS 492.6 힙밖 348.6
+  150명 Young   52 Full  129 멈춤  57.6% Full중앙 626.9ms Full뒤Old 111.7/112.0MiB | p50 948.1 p95 11412.5 503 71.49% 5xx 0 응답없음 38 | RSS 498.3 힙밖 354.5
+   75명 Young   56 Full   65 멈춤  49.4% Full중앙 616.8ms Full뒤Old 111.1/112.0MiB | p50 1943.4 p95 10009.9 503 17.99% 5xx 0 응답없음 0 | RSS 499.3 힙밖 355.3
+  200명 Young    0 Full   27 멈춤  63.4% Full중앙 679.4ms Full뒤Old 112.0/112.0MiB | p50 0.0 p95 10207.0 503 18.79% 5xx 0 응답없음 4340 | RSS 504.7 힙밖 360.7
+  S1 회복 None초(기준 3093ms) 마지막60초 Full 41 실패
+
+07:10:38 [gc_run] {"run": "r3-y32", "event": "end", "ok": true, "t": 1798668638.5}
+07:10:38 [gc_run] {"run": "r3-y48", "event": "start", "name": "r3-y48", "cond": "y48", "t": 1798668638.5}
+07:10:38 [gc_run] 띄우기: 조건 y48(옵션 없음), 앱 CPU 0.35, 결과 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y48
+07:10:41 [server] 호스트: 남은 메모리 6827.0MB, 에뮬레이터 0개, CPU 8.6%
+07:10:42 [harness] 기반 서비스 올림(구성 a, 외부 fake, Google 상한 0)
+ Network trova-t89_pub Creating 
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_backend Creating 
+ Network trova-t89_egress Creating 
+ Network trova-t89_pub Created 
+ Network trova-t89_egress Created 
+ Network trova-t89_fakeweb Created 
+ Container trova-t89-mock-1 Creating 
+ Container trova-t89-gate-1 Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-prometheus-1 Creating 
+ Container trova-t89-kafka-1 Creating 
+ Container trova-t89-db-1 Creating 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-pg-exporter-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-toxiproxy-1 Healthy 
+07:10:48 [harness] DB 지연 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+07:10:49 [server_all] egress-watch 붙임
+07:11:55 [harness] 앱 UP(67.2초). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+07:11:58 [harness] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y48\server. 몰림 여행 751, 장소 9001
+07:11:58 [server] 준비 끝. 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y48\server. 다른 창에서 python server.py sampler
+07:12:06 [server_all] 준비 끝(relaxed). 결과 폴더 <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y48\server. 다른 창에서 python server_all.py sampler
+07:12:12 [gc_run] 확인: MaxNewSize 48.0MiB, 힙 144.0MiB, CPU 0.35 cpuset 2-3
+07:25:40 [server_real] 시험 DB 호출 기록 1707줄
+07:25:41 [harness] trova-t89 내림(볼륨 포함)
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Network trova-t89_egress Removing 
+ Network trova-t89_pub Removing 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_backend Removing 
+ Network trova-t89_pub Removed 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_egress Removed 
+ Network trova-t89_backend Removed 
+07:25:50 [server] 내림. 큰 기록은 gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\matrix\r3-y48\server
+07:25:51 [gc_run] r3-y48 y48 cpu 0.35
+   50명 Young   78 Full   31 멈춤  13.5% Full중앙 597.3ms Full뒤Old 94.9/96.0MiB | p50 234.6 p95 2510.4 503 2.97% 5xx 0 응답없음 0 | RSS 476.6 힙밖 333.0
+  100명 Young    0 Full  105 멈춤  44.9% Full중앙 610.0ms Full뒤Old 96.0/96.0MiB | p50 3797.2 p95 8858.0 503 23.61% 5xx 0 응답없음 0 | RSS 482.7 힙밖 338.4
+  150명 Young    0 Full  120 멈춤  52.9% Full중앙 622.2ms Full뒤Old 96.0/96.0MiB | p50 863.8 p95 11243.6 503 65.24% 5xx 0 응답없음 9 | RSS 488.2 힙밖 344.9
+   75명 Young    0 Full   73 멈춤  51.8% Full중앙 606.8ms Full뒤Old 96.0/96.0MiB | p50 3825.0 p95 10732.7 503 24.58% 5xx 0 응답없음 0 | RSS 489.9 힙밖 346.4
+  200명 Young    0 Full  100 멈춤  55.6% Full중앙 628.8ms Full뒤Old 96.0/96.0MiB | p50 965.0 p95 12293.1 503 79.53% 5xx 0 응답없음 211 | RSS 492.9 힙밖 348.9
+  S1 회복 None초(기준 3766ms) 마지막60초 Full 49 실패
+
+07:25:51 [gc_run] {"run": "r3-y48", "event": "end", "ok": true, "t": 1798669551.4}
+07:25:51 [gc_run] {"event": "matrix_done", "t": 1798669551.4}

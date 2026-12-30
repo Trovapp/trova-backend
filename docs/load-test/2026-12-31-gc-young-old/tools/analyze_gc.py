@@ -201,6 +201,16 @@ def cmd_run(a):
     res = {"cond": meta["cond"], "app_cpus": meta["app_cpus"], "t0": t0, "stages": [], "app_after": meta.get("app_after"),
            "aborted": meta.get("aborted"), "egress_attempts": meta.get("egress_attempts"), "verify": meta.get("verify")}
     wins = windows(t0, spec)
+    # 중단(health 5초 간격 3번 잇달아 실패, 지난 시험과 같은 규칙)이 있으면 그 단계는 중단 시각까지만 센다.
+    abort_t = None
+    if (d / "ABORT.txt").exists():
+        abort_t = float((d / "ABORT.txt").read_text(encoding="utf-8").split()[0])
+        hit = next((w for w in wins if w["ramp_start"] <= abort_t < w["t1"]), None)
+        res["abort"] = {"users": hit["users"] if hit else None, "from_ramp_s": round(abort_t - hit["ramp_start"], 1) if hit else None,
+                        "from_t0_s": round(abort_t - t0, 1)}
+        for w in wins:
+            if w["t1"] > abort_t:
+                w["t1"] = max(w["t0"], abort_t)
     for w in wins:
         rows = [r for r in reqs if w["t0"] <= r["t"] < w["t1"]]
         res["stages"].append({"users": w["users"], "t0": w["t0"], "t1": w["t1"], "req": req_stats(rows), "gc": gc_window(gcs, w["t0"], w["t1"]),
@@ -284,6 +294,28 @@ def cmd_report(a):
                      f"{lst([m.get('outside_nmt_mib') for m in s150])} | "
                      f"{', '.join('예' if not (r.get('app_after') or {}).get('running', True) else '아니오' for r in rs)} | "
                      f"{', '.join('예' if r.get('aborted') else '아니오' for r in rs)} | {lst([r.get('egress_attempts') for r in rs])} |")
+    lines += ["", "## S2(200명): health가 멈출 때까지", "",
+              "지난 시험과 같은 중단 규칙(health 5초 간격 3번 잇달아 실패)으로 k6가 멈췄다. 200명 단계가 오르기 시작한 뒤 멈출 때까지의 초와, 끝난 뒤 앱 상태.", "",
+              "| 조건 | 중단된 단계 | 오르기 시작부터 중단까지 초 | 끝난 뒤 앱 실행 중 | OOM | 재시작 |", "|---|---|---|---|---|---|"]
+    for c in order:
+        rs = by[c]
+        lines.append(f"| {c} | {', '.join(str((r.get('abort') or {}).get('users') or '없음') for r in rs)} | "
+                     f"{lst([(r.get('abort') or {}).get('from_ramp_s') for r in rs], 0)} | "
+                     f"{', '.join('예' if (r.get('app_after') or {}).get('running') else '아니오' for r in rs)} | "
+                     f"{', '.join(str((r.get('app_after') or {}).get('oom_killed')) for r in rs)} | "
+                     f"{', '.join(str((r.get('app_after') or {}).get('restarts')) for r in rs)} |")
+    lines += ["", "## Young을 줄인 대가와 남는 객체", "",
+              "Young GC 분당 횟수와 Young GC 한 번에 Old로 넘어간 양(중앙값, KiB). 남는 객체가 Old보다 커지는 사용자 수 = Full 뒤 Old 중앙값이 Old 칸의 98% 이상인 첫 단계(50·100·150·200명 순서).", "",
+              "| 조건 | Young/분 50·100·150명 | Old로 넘어간 양 KiB 50·100·150명 | 남는 객체가 Old보다 커지는 사용자 수 |", "|---|---|---|---|"]
+    for c in order:
+        cells_y, cells_p, cells_f = [], [], []
+        for r in by[c]:
+            cells_y.append("/".join(fmt(stage(r, u)["gc"]["young_per_min"], 1) if stage(r, u) else "-" for u in (50, 100, 150)))
+            cells_p.append("/".join(fmt(stage(r, u)["gc"]["promoted_per_young_kib_p50"]) if stage(r, u) else "-" for u in (50, 100, 150)))
+            first = next((u for u in (50, 100, 150, 200) if stage(r, u) and stage(r, u)["gc"]["old_after_full_mib_p50"] is not None
+                          and stage(r, u)["gc"]["old_cap_mib"] and stage(r, u)["gc"]["old_after_full_mib_p50"] >= 0.98 * stage(r, u)["gc"]["old_cap_mib"]), None)
+            cells_f.append(f"{first}명" if first else "200명까지 없음")
+        lines.append(f"| {c} | {', '.join(cells_y)} | {', '.join(cells_p)} | {', '.join(cells_f)} |")
     lines += ["", "## S1 회복(150 → 75명)", "", "| 조건 | 회복까지 초 | 기준 ms | 마지막 60초 Full | 통과 |", "|---|---|---|---|---|"]
     for c in order:
         rs = [r for r in by[c] if "s1" in r]

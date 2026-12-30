@@ -1,0 +1,176 @@
+{
+ "mode": "real",
+ "seed": "712",
+ "kinds": {
+  "google nearby-search-alternative": {
+   "n": 1968,
+   "delay_ms_sum": 304784.138689917,
+   "status": {
+    "200": 1967,
+    "503": 1
+   },
+   "by_phase": {
+    "none": {
+     "200": 1967,
+     "503": 1
+    }
+   }
+  },
+  "gemini place-embedding-batch": {
+   "n": 18,
+   "delay_ms_sum": 23690.750602029737,
+   "status": {
+    "200": 18
+   },
+   "by_phase": {
+    "none": {
+     "200": 18
+    }
+   }
+  },
+  "google text-search-hours": {
+   "n": 388,
+   "delay_ms_sum": 87317.07643309905,
+   "status": {
+    "200": 388
+   },
+   "by_phase": {
+    "none": {
+     "200": 388
+    }
+   }
+  },
+  "gemini conversation-turn": {
+   "n": 64,
+   "delay_ms_sum": 76318.30749592431,
+   "status": {
+    "200": 63,
+    "503": 1
+   },
+   "by_phase": {
+    "none": {
+     "200": 63,
+     "503": 1
+    }
+   }
+  },
+  "gemini conversation-query-embedding": {
+   "n": 32,
+   "delay_ms_sum": 11754.313084702913,
+   "status": {
+    "200": 32
+   },
+   "by_phase": {
+    "none": {
+     "200": 32
+    }
+   }
+  },
+  "gemini extract_places.collect": {
+   "n": 26,
+   "delay_ms_sum": 200108.32868704665,
+   "status": {
+    "200": 25,
+    "503": 1
+   },
+   "by_phase": {
+    "none": {
+     "200": 25,
+     "503": 1
+    }
+   }
+  },
+  "gemini trip-plan.draft": {
+   "n": 14,
+   "delay_ms_sum": 57757.95039143026,
+   "status": {
+    "200": 14
+   },
+   "by_phase": {
+    "none": {
+     "200": 14
+    }
+   }
+  },
+  "gemini extract_places.filter": {
+   "n": 27,
+   "delay_ms_sum": 131076.7023846983,
+   "status": {
+    "200": 25,
+    "503": 2
+   },
+   "by_phase": {
+    "none": {
+     "200": 25,
+     "503": 2
+    }
+   }
+  },
+  "kakao keyword_search": {
+   "n": 101,
+   "delay_ms_sum": 34804.37185790387,
+   "status": {
+    "200": 101
+   },
+   "by_phase": {
+    "none": {
+     "200": 101
+    }
+   }
+  },
+  "gemini tag_places": {
+   "n": 8,
+   "delay_ms_sum": 32461.27015355855,
+   "status": {
+    "200": 8
+   },
+   "by_phase": {
+    "none": {
+     "200": 8
+    }
+   }
+  },
+  "gemini generate_itinerary": {
+   "n": 4,
+   "delay_ms_sum": 3809.4844157283733,
+   "status": {
+    "200": 4
+   },
+   "by_phase": {
+    "none": {
+     "200": 4
+    }
+   }
+  },
+  "google place-details": {
+   "n": 9,
+   "delay_ms_sum": 1730.7006626551374,
+   "status": {
+    "200": 9
+   },
+   "by_phase": {
+    "none": {
+     "200": 9
+    }
+   }
+  },
+  "gemini summarize_reviews": {
+   "n": 9,
+   "delay_ms_sum": 110972.34486593437,
+   "status": {
+    "200": 9
+   },
+   "by_phase": {
+    "none": {
+     "200": 9
+    }
+   }
+  }
+ },
+ "scenario": {
+  "t0": null,
+  "phases": [],
+  "set_at": null
+ },
+ "now": 1798667091.239548
+}
