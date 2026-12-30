@@ -1,0 +1,208 @@
+# 두 서버 중복 처리 시험(#715). 직접 up 하지 말고 run_dedup.py가 띄운다(인증서·결과 폴더를 만든 뒤 순서대로 올린다).
+#   python docs/load-test/2026-12-30-two-server-dedup/tools/run_dedup.py up --servers 2
+# 무엇이 어디로 가나
+# - app1, app2: 같은 JAR, 같은 DB(db), 같은 Kafka(kafka)와 같은 소비 그룹(코드에 고정된 trova-share-jobs). --servers 1이면 app1만 띄운다.
+#   앱 이미지는 T89(trova-t89-app)를 그대로 쓰고, 시작 스크립트도 T89 app_entry.sh를 읽기만 한다.
+# - 외부 API 이름은 모두 mock(가짜, fake_ai_counted.py)으로 보낸다. 키는 자리값이다.
+# - egress1, egress2: 앱과 같은 네트워크 이름공간에서 사설·시험 주소 밖으로 나가는 패킷을 막고 센다(#700 egress_watch.py).
+#   앱을 강제 종료한 뒤 다시 띄우면 이름공간이 새로 생기므로 run_dedup.py가 감시 컨테이너도 다시 띄운다.
+# - 분석은 fake_pipeline_counted.py가 앱 컨테이너 안 자식 프로세스로 돈다. 시작·끝은 /shared/runs.jsonl에 남는다.
+# - 포트는 127.0.0.1에만 연다.
+# - 자원 상한(같은 Windows에서 다른 작업과 함께 돌므로 합을 정해 둔다): 메모리 app 956MiB×2(운영 크기) + db 512 + kafka 640
+#   + mock 256 + egress 64×2 = 3,448MiB(5GB 안), CPU app 2×2 + db 1 + kafka 1 + mock 0.5 + egress 0.25×2 = 7코어.
+name: trova-t715
+x-app: &app
+  image: trova-t89-app
+  cpus: 2
+  mem_limit: 956m
+  memswap_limit: 956m
+  restart: 'no'
+  networks: [backend, fakeweb, pub]
+  extra_hosts:
+    - generativelanguage.googleapis.com:198.51.100.10
+    - places.googleapis.com:198.51.100.10
+    - maps.googleapis.com:198.51.100.10
+    - dapi.kakao.com:198.51.100.10
+    - img.fakecdn.test:198.51.100.10
+    - blog.fakeblog.test:198.51.100.10
+    - exp.host:198.51.100.10
+    - fcm.googleapis.com:198.51.100.10
+    - api.openweathermap.org:198.51.100.10
+    - openapi.seoul.go.kr:198.51.100.10
+    - kauth.kakao.com:198.51.100.10
+    - kapi.kakao.com:198.51.100.10
+    - eu.posthog.com:198.51.100.10
+    - us.posthog.com:198.51.100.10
+    - www.youtube.com:198.51.100.10
+    - www.instagram.com:198.51.100.10
+    - oauth2.googleapis.com:198.51.100.10
+    - www.googleapis.com:198.51.100.10
+  env_file: ['../../2026-12-split-machine/reproduce/secrets.fake.env']
+  depends_on:
+    db:
+      condition: service_healthy
+    kafka:
+      condition: service_started
+  # JAR를 Windows 폴더 연결(/workspace)에서 바로 읽으면 클래스 읽기가 느려 기동이 5분을 넘었다. 컨테이너 안으로 복사한 뒤 띄운다.
+  command: [sh, -c, 'cp /workspace/build/libs/trova-backend-0.0.1-SNAPSHOT.jar /tmp/app.jar && exec sh /workspace/docs/load-test/2026-12-split-machine/reproduce/app_entry.sh']
+  environment: &appenv
+    TZ: Asia/Seoul
+    APP_HEAP: 144m
+    APP_JAR_PATH: /tmp/app.jar
+    THP_MODE: 'off'
+    JDK_JAVA_OPTIONS: -XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1
+    MALLOC_ARENA_MAX: '2'
+    PYTHONDONTWRITEBYTECODE: '1'
+    SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/loadtest
+    SPRING_DATASOURCE_USERNAME: loadtest
+    SPRING_DATASOURCE_PASSWORD: isolated-t715-only
+    GOOGLE_CLIENT_ID: isolated
+    GOOGLE_CLIENT_SECRET: isolated
+    KAKAO_CLIENT_ID: isolated
+    KAKAO_CLIENT_SECRET: isolated
+    # T89 make_tokens.py와 같은 격리용 값(운영 값 아님).
+    JWT_SECRET: isolated-t89-split-secret-never-production-123456789
+    APP_QUEUE_TYPE: kafka
+    APP_TRIP_EVENTS_TYPE: kafka
+    KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    ACTUATOR_EXPOSE: health,prometheus
+    PIPELINE_SCRIPT_PATH: /workspace/docs/load-test/2026-12-30-two-server-dedup/tools/fake_pipeline_counted.py
+    ITINERARY_SCRIPT_PATH: /workspace/pipeline-test/generate_itinerary.py
+    VERIFY_SCRIPT_PATH: /workspace/pipeline-test/verify_places.py
+    SELECT_SCRIPT_PATH: /workspace/pipeline-test/select_place_match.py
+    TAG_PLACES_SCRIPT_PATH: /workspace/pipeline-test/tag_places.py
+    SUMMARIZE_REVIEWS_SCRIPT_PATH: /workspace/pipeline-test/summarize_reviews.py
+    PIPELINE_WORK_DIR: /tmp/pipeline-work
+    SSL_CERT_FILE: /tmp/t89-ca-bundle.pem
+    # 가짜 분석 길이. 운영 실측 중앙값은 26초(T88 fake_pipeline.py 주석). 시험 시간을 줄이려고 줄였다(README 표).
+    FAKE_PIPELINE_SECONDS: ${FAKE_PIPELINE_SECONDS:-10}
+    FAKE_PIPELINE_MIB: '60'
+    DEDUP_COUNT_DIR: /shared
+    # 사용자 보호 한도만 푼다(지어낸 사용자 몇 명이 링크를 많이 넣는다). 나머지는 운영 기본값.
+    IP_RATE_LIMIT_PER_MINUTE: '0'
+    QUOTA_SHARES_PER_WEEK: '100000'
+    QUOTA_PLACE_CALLS_PER_DAY: '100000'
+    APP_PHOTOS_USER_DAILY_LIMIT: '100000'
+    APP_PHOTOS_GOOGLE_MONTHLY_CAP: '0'
+    # 운영은 켜져 있다. 자동 초안은 사용자마다 따로 도는 것이 정상이라 분석 중복 세기에서 빼려고 끈다(README).
+    AUTO_DRAFT_ENABLED: 'false'
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    cpus: 1
+    mem_limit: 512m
+    memswap_limit: 512m
+    shm_size: 128m
+    environment:
+      POSTGRES_DB: loadtest
+      POSTGRES_USER: loadtest
+      POSTGRES_PASSWORD: isolated-t715-only
+    networks: [backend]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U loadtest -d loadtest']
+      interval: 3s
+      retries: 60
+  kafka:
+    image: apache/kafka:3.9.1
+    cpus: 1
+    mem_limit: 640m
+    memswap_limit: 640m
+    networks: [backend]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      # T89와 같다(브로커 기본 3초). 첫 그룹 구성만 빨라지고 재배치 판단(세션 만료)에는 영향이 없다.
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+  mock:
+    image: python:3.12-slim
+    command: [python3, -u, /dedup/fake_ai_counted.py]
+    cpus: 0.5
+    mem_limit: 256m
+    memswap_limit: 256m
+    environment:
+      T88_DIR: /t88
+      ALL_DIR: /all
+      DEDUP_COUNT_DIR: /shared
+      FAKE_CERT: /certs/ext.pem
+      FAKE_KEY: /certs/ext.key
+      FAKE_IMAGE_KIB: '40'
+      FAKE_GEMINI_TEXT_MS: '1000'
+    volumes:
+      - ../../../memory-diet/00-baseline/reproduce:/t88:ro
+      - ../../2026-12-30-all-features/tools:/all:ro
+      - ./:/dedup:ro
+      - ${CERT_DIR:?run_dedup}:/certs:ro
+      - ${SHARED_DIR:?run_dedup}:/shared
+    networks:
+      pub: {}
+      fakeweb:
+        ipv4_address: 198.51.100.10
+    ports: ['127.0.0.1:18179:8081']
+  app1:
+    <<: *app
+    ports: ['127.0.0.1:18171:8080']
+    volumes:
+      - ../../../..:/workspace:ro
+      - ${EVIDENCE_DIR:?run_dedup}/app1:/evidence
+      - ${CERT_DIR}:/certs:ro
+      - ${SHARED_DIR}:/shared
+    environment:
+      <<: *appenv
+      APP_INSTANCE_NAME: isolated-t715-app1
+      DEDUP_SERVER_NAME: app1
+  app2:
+    <<: *app
+    ports: ['127.0.0.1:18172:8080']
+    volumes:
+      - ../../../..:/workspace:ro
+      - ${EVIDENCE_DIR}/app2:/evidence
+      - ${CERT_DIR}:/certs:ro
+      - ${SHARED_DIR}:/shared
+    environment:
+      <<: *appenv
+      APP_INSTANCE_NAME: isolated-t715-app2
+      DEDUP_SERVER_NAME: app2
+  egress1: &egress
+    image: nicolaka/netshoot:v0.13
+    network_mode: service:app1
+    cap_add: [NET_RAW, NET_ADMIN]
+    cpus: 0.25
+    mem_limit: 64m
+    memswap_limit: 64m
+    restart: 'no'
+    command: [python3, -u, /all/egress_watch.py]
+    environment:
+      EGRESS_OUT: /evidence
+    volumes:
+      - ../../2026-12-30-all-features/tools:/all:ro
+      - ${EVIDENCE_DIR}/app1:/evidence
+    depends_on:
+      app1:
+        condition: service_started
+  egress2:
+    <<: *egress
+    network_mode: service:app2
+    volumes:
+      - ../../2026-12-30-all-features/tools:/all:ro
+      - ${EVIDENCE_DIR}/app2:/evidence
+    depends_on:
+      app2:
+        condition: service_started
+networks:
+  backend:
+    internal: true
+  fakeweb:
+    internal: true
+    ipam:
+      config:
+        - subnet: 198.51.100.0/24
+  pub: {}
