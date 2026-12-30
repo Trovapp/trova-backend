@@ -4182,3 +4182,18 @@ ffmpeg 4.4 확인(2026-12-13 02시, 맥 Docker `ubuntu:22.04` arm64, 매니저 �
 - 걸린 것: 강제 종료한 컨테이너를 다시 띄우면 T89 시작 스크립트가 멈췄다. Windows 폴더 연결 위 한 파일에 여러 곳이 덧붙이면 줄이 빠져 기록을 기록 하나당 파일로 바꿨다. JAR를 폴더 연결에서 바로 읽으면 기동이 5분을 넘어 컨테이너 안으로 복사했다.
 - 하지 않은 것: 고치기(후보만 README에 적음), 운영 환경 측정. 바깥 네트워크 감시는 앱 기동 뒤 붙어 처음 몇 초는 보지 못했다.
 - ADR은 쓰지 않았다. 새 결정이 없는 측정이다.
+
+## 2026-12-30 여행 쓰기의 DB 왕복 줄이기 (#714)
+
+- 범위: 부하 시험 6.10에서 여행 고치기·여행 장소 고치기만 입장 8칸을 넘긴 원인인 요청당 DB 왕복. 응답·상태 코드·권한·409·변경 기록 100개·커밋 뒤 알림은 그대로 두고 문장 수만 줄였다. 표 구조·연결 수·8칸·JVM·전역 Hibernate 설정은 바꾸지 않았다. 결정은 [ADR 0082](adr/0082-trip-write-roundtrips.md).
+- 먼저 센 것: 요청 스레드의 문장 실행과 COMMIT을 세는 시험용 DataSource 래퍼(`DbRoundTrips`)와 API 13개를 부르는 `TripWriteRoundTripTest`를 만들고, 고치기 전 표를 먼저 커밋했다. 운영 지표 `trova.db.queries.per.request`는 변경 기록의 `JdbcTemplate` 두 문장과 COMMIT을 세지 않아 부하 시험의 4~19보다 실제가 많았다(여행 삭제 32, 날짜 16).
+- 한 것: 변경 기록 넣기와 100개 정리를 MERGE 한 문장으로(미루지 않음), 쓰기 API도 `resolveUserId`로 ID만 받고 고치는 사람은 여행과 같이 `join fetch`로 읽은 멤버에서 꺼냄, 일차·여행·멤버와 장소·그날 장소를 한 조회로, 여행 삭제는 표마다 한 문장(다른 객체가 올라와 있으면 예전 방식), 날짜 바꾸기는 잠금+주인 한 문장과 일차 update 배치, 날짜·이름 응답은 같은 트랜잭션의 상세 한 조회.
+- 중간에 안 것: `@EntityGraph`의 "members.user"는 멤버의 사용자 행을 join하지 않는다(SQL에 `m1_0.user_id`만). 멤버 outer join에 잠금을 걸면 Hibernate가 H2와 PostgreSQL 모두에서 follow-on 잠금(읽은 뒤 잠금)으로 바꾼다. `TripPlace`는 `@DynamicUpdate`라 장소 update가 JDBC 배치로 묶이지 않는다. 한 문장 삭제를 탈퇴처럼 일차·장소가 이미 올라온 트랜잭션에서 부르면 flush에서 `TransientPropertyValueException`이 났다(가드로 예전 방식).
+- 확인:
+  - M1: 왕복이 가장 많던 다섯 API의 합 84 → 46(45% 감소). H2와 PostgreSQL 17 컨테이너에서 같은 값. 각 API 상한을 시험에 두었고, 변경 기록에 문장 하나를 더하는 변형을 넣으면 상한 시험이 실패하는 것을 보고 되돌렸다.
+  - S1: 장소 추가·수정·순서·삭제·이름·날짜를 차례로 부른 기록(응답 본문·버전 헤더·변경 기록·알림, id는 이름으로)을 고치기 전 코드(main 워크트리)와 고친 코드에서 만들어 비교했고 같았다. PostgreSQL 판도 같았다.
+  - S2: 같은 If-Match로 두 멤버가 고치면 하나는 200, 하나는 409와 최신 여행(버전 1, 바뀌지 않은 이름)이고 기록·알림은 성공한 것만. 동시 10판(H2·PostgreSQL)에서 매번 성공 수 = 버전 = 기록 수 = 알림 수, 진 쪽 409 본문은 지금 버전.
+  - S3: 멤버가 아닌 사용자의 장소·여행 쓰기 12가지가 모두 403 `TRIP_MEMBER_REQUIRED`, 버전·장소·기록·알림 그대로. main에서도 같은 결과.
+  - 관련 묶음: `TripCollabConcurrency`(H2·HTTP·PostgreSQL 20건), `TripAtomicSaveConcurrency`(PostgreSQL 7건), `TripControllerTest`, `TripServiceIntegrationTest`, `UserAccountServiceTest` 등 통과. 삭제 중간 실패 시험은 새 한 문장 삭제에서도 실패하도록 고쳤다.
+  - M2: `./gradlew build` 통과(시험 2,445건, 실패 0, 건너뜀 30, 8분 31초, Windows + Docker).
+- 하지 않은 것: 부하 전후 측정(매니저가 두 대로 잼, 계산한 예상만 ADR에), 여행 만들기(IDENTITY라 insert를 묶지 못하고 드묾), `@DynamicUpdate` 변경(엔티티는 범위 밖), 읽기 경로의 엔티티 그래프 문제와 탈퇴 왕복(전부터 있던 문제로 ADR에 적음).
