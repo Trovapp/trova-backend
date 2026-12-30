@@ -60,7 +60,8 @@ class TripWriteRoundTripTest {
 
     private static final int DAYS = 3;
     private static final int PLACES_PER_DAY = 4;
-    private static final Map<String, List<String>> MEASURED = new LinkedHashMap<>();
+    // DB 종류(h2, postgresql)마다 API별로 센 SQL 차례.
+    private static final Map<String, Map<String, List<String>>> MEASURED = new LinkedHashMap<>();
 
     @Autowired private MockMvc mockMvc;
     @Autowired private JwtService jwtService;
@@ -71,6 +72,7 @@ class TripWriteRoundTripTest {
     @Autowired private PlaceRepository places;
     @Autowired private ProcessingJobRepository jobs;
     @Autowired private SavedPlaceRepository savedPlaces;
+    @Autowired private javax.sql.DataSource dataSource;
 
     @MockitoBean private PlaceEmbeddingService placeEmbeddingService;
 
@@ -80,21 +82,21 @@ class TripWriteRoundTripTest {
         }
     }
 
-    // 요청 하나의 상한. 고친 뒤 값에 맞춘다 — 늘면 실패한다.
+    // 요청 하나의 왕복 상한(#714에서 줄인 값). 늘면 실패한다. 고치기 전 값은 ADR 0082 표에 있다.
     private static final Map<String, Integer> CEILING = Map.ofEntries(
-            Map.entry("PATCH /api/trip-places/{id}/details", 99),
-            Map.entry("PATCH /api/trip-places/{id}/order", 99),
-            Map.entry("POST /api/trips/{tripId}/days/{day}/places", 99),
-            Map.entry("POST /api/trip-places/insert", 99),
-            Map.entry("POST /api/trip-places/{id}/replace", 99),
-            Map.entry("DELETE /api/trip-places/{id}", 99),
-            Map.entry("POST /api/trips/{tripId}/days/{day}/video-places", 99),
-            Map.entry("POST /api/trips/{tripId}/days/{day}/optimize-route", 99),
-            Map.entry("POST /api/trips/{tripId}/days/{day}/restore", 99),
-            Map.entry("PATCH /api/trips/{id}/dates", 99),
-            Map.entry("PATCH /api/trips/{id}/title", 99),
-            Map.entry("DELETE /api/trips/{id}", 99),
-            Map.entry("POST /api/trips", 99));
+            Map.entry("PATCH /api/trip-places/{id}/details", 5),
+            Map.entry("PATCH /api/trip-places/{id}/order", 8),
+            Map.entry("POST /api/trips/{tripId}/days/{day}/places", 8),
+            Map.entry("POST /api/trip-places/insert", 9),
+            Map.entry("POST /api/trip-places/{id}/replace", 8),
+            Map.entry("DELETE /api/trip-places/{id}", 6),
+            Map.entry("POST /api/trips/{tripId}/days/{day}/video-places", 7),
+            Map.entry("POST /api/trips/{tripId}/days/{day}/optimize-route", 9),
+            Map.entry("POST /api/trips/{tripId}/days/{day}/restore", 9),
+            Map.entry("PATCH /api/trips/{id}/dates", 9),
+            Map.entry("PATCH /api/trips/{id}/title", 5),
+            Map.entry("DELETE /api/trips/{id}", 10),
+            Map.entry("POST /api/trips", 7));
 
     @Test
     void 장소_메모_고치기() throws Exception {
@@ -202,14 +204,18 @@ class TripWriteRoundTripTest {
 
     @AfterAll
     static void report() throws Exception {
-        List<String> lines = new ArrayList<>();
-        lines.add("| API | 왕복 | SQL 차례 |");
-        lines.add("|---|---:|---|");
-        MEASURED.forEach((api, trips) -> lines.add("| `" + api + "` | " + trips.size() + " | "
-                + String.join("<br>", trips.stream().map(s -> s.replace("|", "\\|")).toList()) + " |"));
-        Path out = Path.of("build/reports/trip-write-roundtrips.md");
-        Files.createDirectories(out.getParent());
-        Files.write(out, lines);
+        synchronized (MEASURED) {
+            for (Map.Entry<String, Map<String, List<String>>> db : MEASURED.entrySet()) {
+                List<String> lines = new ArrayList<>();
+                lines.add("| API | 왕복 | SQL 차례 |");
+                lines.add("|---|---:|---|");
+                db.getValue().forEach((api, trips) -> lines.add("| `" + api + "` | " + trips.size() + " | "
+                        + String.join("<br>", trips.stream().map(s -> s.replace("|", "\\|")).toList()) + " |"));
+                Path out = Path.of("build/reports/trip-write-roundtrips-" + db.getKey() + ".md");
+                Files.createDirectories(out.getParent());
+                Files.write(out, lines);
+            }
+        }
     }
 
     private void measure(String api, User actor, MockHttpServletRequestBuilder request, int expectedStatus) throws Exception {
@@ -225,10 +231,14 @@ class TripWriteRoundTripTest {
             DbRoundTrips.stop();
         }
         assertThat(status).as(api).isEqualTo(expectedStatus);
-        synchronized (MEASURED) {
-            MEASURED.put(api, List.copyOf(trips));
+        String db;
+        try (java.sql.Connection connection = dataSource.getConnection()) {
+            db = connection.getMetaData().getDatabaseProductName().toLowerCase(java.util.Locale.ROOT);
         }
-        System.out.println("[왕복] " + api + " = " + trips.size());
+        synchronized (MEASURED) {
+            MEASURED.computeIfAbsent(db, ignored -> new LinkedHashMap<>()).put(api, List.copyOf(trips));
+        }
+        System.out.println("[왕복] " + db + " " + api + " = " + trips.size());
         trips.forEach(sql -> System.out.println("    " + sql));
         assertThat(trips.size()).as(api + " 왕복 수 " + trips).isLessThanOrEqualTo(CEILING.get(api));
     }

@@ -782,6 +782,8 @@ class TripServiceIntegrationTest {
         placeRepository.save(new Place("trip-place-test-delete-rollback", "돈사돈", null, null, null, null, 33.4, 126.5, null));
         TripPlace place = tripService.addPlaceToDay(user, trip.getId(), 1, "trip-place-test-delete-rollback").orElseThrow();
         doThrow(new IllegalStateException("DB 오류 흉내")).when(tripReplanJobRepository).findByTrip(any());
+        // 한 문장으로 지우는 경로(ADR 0082)에서도 알림·장소·일차를 지운 뒤 실패하게 한다.
+        doThrow(new IllegalStateException("DB 오류 흉내")).when(tripReplanJobRepository).deleteAllOfTrip(any());
 
         assertThatThrownBy(() -> tripService.deleteTrip(user, trip.getId())).isInstanceOf(IllegalStateException.class);
 
