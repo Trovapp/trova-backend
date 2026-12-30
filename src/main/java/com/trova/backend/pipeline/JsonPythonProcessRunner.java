@@ -4,12 +4,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
@@ -17,19 +21,35 @@ import java.util.stream.Stream;
 /** 보조 Python의 JSON 입력/출력과 소유 프로세스 수명주기. API 재시도나 결과 파싱은 하지 않는다. */
 class JsonPythonProcessRunner {
     private static final Logger log = LoggerFactory.getLogger(JsonPythonProcessRunner.class);
+    // 윈도우는 프로세스 종료를 확인한 직후에도 파일 잠금이 몇 밀리초 남을 수 있다(#706). 첫 시도에 지워지면 기다리지 않는다.
+    static final long DELETE_RETRY_BUDGET_MILLIS = 1000;
+    static final long DELETE_RETRY_INTERVAL_MILLIS = 10;
     private final Duration timeout;
     private final OwnedProcessTerminator terminator;
+    private final PathDeleter deleter;
 
     record Output(String stdout, String stderr, int exitCode) { }
+
+    @FunctionalInterface
+    interface PathDeleter {
+        void delete(Path path) throws IOException;
+    }
+
+    private record DeleteFailure(Path path, Exception error, boolean walk) { }
 
     JsonPythonProcessRunner(Duration timeout) {
         this(timeout, new OwnedProcessTerminator());
     }
 
     JsonPythonProcessRunner(Duration timeout, OwnedProcessTerminator terminator) {
+        this(timeout, terminator, Files::deleteIfExists);
+    }
+
+    JsonPythonProcessRunner(Duration timeout, OwnedProcessTerminator terminator, PathDeleter deleter) {
         if (timeout.isZero() || timeout.isNegative()) throw new IllegalArgumentException("process timeout must be positive");
         this.timeout = timeout;
         this.terminator = terminator;
+        this.deleter = deleter;
     }
 
     Output run(String script, String key, Path inputFile, String inputJson, String operation, Long requestId) {
@@ -81,15 +101,47 @@ class JsonPythonProcessRunner {
         }
     }
 
-    private void deleteWorkDir(Path workDir, String operation, Long requestId) {
-        if (!Files.exists(workDir)) return;
-        try (Stream<Path> paths = Files.walk(workDir)) {
-            paths.sorted(Comparator.reverseOrder()).forEach(path -> {
-                try { Files.deleteIfExists(path); }
-                catch (IOException error) { log.warn("{} {} 작업 파일 삭제 실패: {}", operation, requestId, path, error); }
-            });
-        } catch (IOException error) {
-            log.warn("{} {} 작업 폴더 정리 실패: {}", operation, requestId, workDir, error);
+    /** 실패한 파일만 짧게 다시 지운다. 인터럽트 상태에서도 정한 시간 안에서 다시 시도하고 표시는 되돌린다. 예외를 던지지 않는다. */
+    void deleteWorkDir(Path workDir, String operation, Long requestId) {
+        List<DeleteFailure> failures = deleteOnce(workDir);
+        if (failures.isEmpty()) return;
+        boolean interrupted = Thread.interrupted();
+        try {
+            long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(DELETE_RETRY_BUDGET_MILLIS);
+            long remaining = deadline - System.nanoTime();
+            while (!failures.isEmpty() && remaining > 0) {
+                try {
+                    TimeUnit.NANOSECONDS.sleep(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(DELETE_RETRY_INTERVAL_MILLIS)));
+                } catch (InterruptedException error) {
+                    interrupted = true;
+                }
+                failures = deleteOnce(workDir);
+                remaining = deadline - System.nanoTime();
+            }
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
         }
+        for (DeleteFailure failure : failures) {
+            if (failure.walk()) {
+                log.warn("{} {} 작업 폴더 정리 실패: {}", operation, requestId, workDir, failure.error());
+            } else {
+                log.warn("{} {} 작업 파일 삭제 실패: {}", operation, requestId, failure.path(), failure.error());
+            }
+        }
+    }
+
+    private List<DeleteFailure> deleteOnce(Path workDir) {
+        List<DeleteFailure> failures = new ArrayList<>();
+        if (!Files.exists(workDir)) return failures;
+        try (Stream<Path> paths = Files.walk(workDir)) {
+            for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
+                try { deleter.delete(path); }
+                catch (NoSuchFileException gone) { /* 이미 없는 파일은 성공으로 본다. */ }
+                catch (IOException error) { failures.add(new DeleteFailure(path, error, false)); }
+            }
+        } catch (IOException | UncheckedIOException error) {
+            failures.add(new DeleteFailure(workDir, error, true));
+        }
+        return failures;
     }
 }
