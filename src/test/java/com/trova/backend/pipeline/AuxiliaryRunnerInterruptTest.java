@@ -7,14 +7,18 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.Mockito.mock;
 
 @Timeout(20)
@@ -78,6 +82,81 @@ class AuxiliaryRunnerInterruptTest {
     @Test
     void 인터럽트시_일정_실행기는_부모와_자식을_정리한뒤_파일을_삭제한다() throws Exception {
         assertInterruptedRunnerCleanup("itinerary");
+    }
+
+    @Test
+    void 첫_시도에_지워지면_다시_시도하지_않는다() throws Exception {
+        Path workDir = workDirWithFiles();
+        AtomicInteger calls = new AtomicInteger();
+        JsonPythonProcessRunner runner = runnerWith(path -> { calls.incrementAndGet(); Files.deleteIfExists(path); });
+
+        runner.deleteWorkDir(workDir, "리뷰 요약", 1L);
+
+        assertThat(workDir).doesNotExist();
+        assertThat(calls.get()).isEqualTo(3);
+    }
+
+    @Test
+    void 첫_삭제가_잠금으로_실패해도_인터럽트_상태에서_다시_지우고_표시를_되돌린다() throws Exception {
+        Path workDir = workDirWithFiles();
+        Path locked = workDir.resolve("stdout-1.json");
+        AtomicInteger lockedCalls = new AtomicInteger();
+        JsonPythonProcessRunner runner = runnerWith(path -> {
+            if (path.equals(locked) && lockedCalls.incrementAndGet() == 1) throw new FileSystemException(path.toString(), null, "사용 중");
+            Files.deleteIfExists(path);
+        });
+
+        Thread.currentThread().interrupt();
+        try {
+            runner.deleteWorkDir(workDir, "리뷰 요약", 1L);
+            assertThat(Thread.currentThread().isInterrupted()).isTrue();
+        } finally {
+            Thread.interrupted();
+        }
+        assertThat(workDir).doesNotExist();
+        assertThat(lockedCalls.get()).isEqualTo(2);
+    }
+
+    @Test
+    void 끝내_못_지우면_정한_시간만_다시_시도하고_예외없이_파일을_남긴다() throws Exception {
+        Path workDir = workDirWithFiles();
+        Path locked = workDir.resolve("stdout-1.json");
+        AtomicInteger lockedCalls = new AtomicInteger();
+        JsonPythonProcessRunner runner = runnerWith(path -> {
+            if (path.equals(locked)) {
+                lockedCalls.incrementAndGet();
+                throw new FileSystemException(path.toString(), null, "사용 중");
+            }
+            Files.deleteIfExists(path);
+        });
+
+        long started = System.nanoTime();
+        Thread.currentThread().interrupt();
+        try {
+            assertThatCode(() -> runner.deleteWorkDir(workDir, "리뷰 요약", 1L)).doesNotThrowAnyException();
+            assertThat(Thread.currentThread().isInterrupted()).isTrue();
+        } finally {
+            Thread.interrupted();
+        }
+        long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+
+        assertThat(locked).exists();
+        assertThat(workDir.resolve("stderr-1.log")).doesNotExist();
+        // 인터럽트 표시가 켜진 채 sleep이 바로 끝나 헛돌았다면 시도 수가 간격 기준 최대치를 넘는다.
+        long maxAttempts = JsonPythonProcessRunner.DELETE_RETRY_BUDGET_MILLIS / JsonPythonProcessRunner.DELETE_RETRY_INTERVAL_MILLIS + 1;
+        assertThat(lockedCalls.get()).isBetween(2, (int) maxAttempts);
+        assertThat(elapsedMillis).isGreaterThanOrEqualTo(JsonPythonProcessRunner.DELETE_RETRY_BUDGET_MILLIS);
+    }
+
+    private Path workDirWithFiles() throws Exception {
+        Path workDir = Files.createDirectories(root.resolve("work").resolve("review-summary-1"));
+        Files.writeString(workDir.resolve("stdout-1.json"), "{}");
+        Files.writeString(workDir.resolve("stderr-1.log"), "");
+        return workDir;
+    }
+
+    private JsonPythonProcessRunner runnerWith(JsonPythonProcessRunner.PathDeleter deleter) {
+        return new JsonPythonProcessRunner(Duration.ofSeconds(5), new OwnedProcessTerminator(), deleter);
     }
 
     private void assertInterruptedRunnerCleanup(String kind) throws Exception {
