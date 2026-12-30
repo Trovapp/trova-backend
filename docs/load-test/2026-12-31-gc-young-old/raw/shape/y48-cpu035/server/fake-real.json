@@ -1,0 +1,146 @@
+{
+ "mode": "real",
+ "seed": "712",
+ "kinds": {
+  "google nearby-search-alternative": {
+   "n": 576,
+   "delay_ms_sum": 88899.5767220967,
+   "status": {
+    "200": 576
+   },
+   "by_phase": {
+    "none": {
+     "200": 576
+    }
+   }
+  },
+  "gemini place-embedding-batch": {
+   "n": 12,
+   "delay_ms_sum": 15957.754648685146,
+   "status": {
+    "200": 12
+   },
+   "by_phase": {
+    "none": {
+     "200": 12
+    }
+   }
+  },
+  "google text-search-hours": {
+   "n": 194,
+   "delay_ms_sum": 43566.54979980213,
+   "status": {
+    "200": 194
+   },
+   "by_phase": {
+    "none": {
+     "200": 194
+    }
+   }
+  },
+  "gemini trip-plan.draft": {
+   "n": 4,
+   "delay_ms_sum": 7570.531282246426,
+   "status": {
+    "200": 4
+   },
+   "by_phase": {
+    "none": {
+     "200": 4
+    }
+   }
+  },
+  "gemini extract_places.collect": {
+   "n": 10,
+   "delay_ms_sum": 73732.09249938876,
+   "status": {
+    "200": 10
+   },
+   "by_phase": {
+    "none": {
+     "200": 10
+    }
+   }
+  },
+  "gemini extract_places.filter": {
+   "n": 12,
+   "delay_ms_sum": 65140.676643691535,
+   "status": {
+    "200": 10,
+    "503": 2
+   },
+   "by_phase": {
+    "none": {
+     "200": 10,
+     "503": 2
+    }
+   }
+  },
+  "gemini conversation-turn": {
+   "n": 22,
+   "delay_ms_sum": 25494.085913147785,
+   "status": {
+    "200": 22
+   },
+   "by_phase": {
+    "none": {
+     "200": 22
+    }
+   }
+  },
+  "kakao keyword_search": {
+   "n": 36,
+   "delay_ms_sum": 9679.43794438277,
+   "status": {
+    "200": 36
+   },
+   "by_phase": {
+    "none": {
+     "200": 36
+    }
+   }
+  },
+  "gemini conversation-query-embedding": {
+   "n": 11,
+   "delay_ms_sum": 3906.826393742833,
+   "status": {
+    "200": 11
+   },
+   "by_phase": {
+    "none": {
+     "200": 11
+    }
+   }
+  },
+  "gemini tag_places": {
+   "n": 7,
+   "delay_ms_sum": 14770.198299297568,
+   "status": {
+    "200": 7
+   },
+   "by_phase": {
+    "none": {
+     "200": 7
+    }
+   }
+  },
+  "gemini generate_itinerary": {
+   "n": 2,
+   "delay_ms_sum": 1833.422780740459,
+   "status": {
+    "200": 2
+   },
+   "by_phase": {
+    "none": {
+     "200": 2
+    }
+   }
+  }
+ },
+ "scenario": {
+  "t0": null,
+  "phases": [],
+  "set_at": null
+ },
+ "now": 1798659880.7809558
+}

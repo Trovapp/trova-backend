@@ -1,0 +1,114 @@
+[
+ {
+  "users": 50,
+  "gc": {
+   "secs": 150.0,
+   "young": 87,
+   "full": 4,
+   "pause_pct": 1.1,
+   "full_pause_pct": 0.5,
+   "young_ms_p50": 9.4,
+   "full_ms_p50": 181.8,
+   "full_ms_max": 224.0,
+   "old_after_full_mib_p50": 85.1,
+   "old_cap_mib": 96.0,
+   "young_left_after_full_mib_p50": 0.0,
+   "promoted_per_young_kib_p50": 0,
+   "young_per_min": 34.8
+  },
+  "req": {
+   "n": 3017,
+   "p50": 88.9,
+   "p95": 547.3,
+   "p99": 1196.2,
+   "c503": 14,
+   "c5xx": 0,
+   "timeout": 0,
+   "r503_pct": 0.46
+  }
+ },
+ {
+  "users": 100,
+  "gc": {
+   "secs": 150.0,
+   "young": 5,
+   "full": 132,
+   "pause_pct": 16.1,
+   "full_pause_pct": 16.1,
+   "young_ms_p50": 1.1,
+   "full_ms_p50": 182.5,
+   "full_ms_max": 232.1,
+   "old_after_full_mib_p50": 96.0,
+   "old_cap_mib": 96.0,
+   "young_left_after_full_mib_p50": 5.0,
+   "promoted_per_young_kib_p50": null,
+   "young_per_min": 2.0
+  },
+  "req": {
+   "n": 6280,
+   "p50": 174.5,
+   "p95": 704.7,
+   "p99": 1482.6,
+   "c503": 11,
+   "c5xx": 0,
+   "timeout": 0,
+   "r503_pct": 0.18
+  }
+ },
+ {
+  "users": 150,
+  "gc": {
+   "secs": 150.0,
+   "young": 0,
+   "full": 279,
+   "pause_pct": 35.1,
+   "full_pause_pct": 35.1,
+   "young_ms_p50": null,
+   "full_ms_p50": 187.6,
+   "full_ms_max": 222.4,
+   "old_after_full_mib_p50": 96.0,
+   "old_cap_mib": 96.0,
+   "young_left_after_full_mib_p50": 24.1,
+   "promoted_per_young_kib_p50": null,
+   "young_per_min": 0.0
+  },
+  "req": {
+   "n": 7773,
+   "p50": 1076.5,
+   "p95": 2802.4,
+   "p99": 3441.1,
+   "c503": 320,
+   "c5xx": 0,
+   "timeout": 0,
+   "r503_pct": 4.12
+  }
+ },
+ {
+  "users": 200,
+  "gc": {
+   "secs": 150.0,
+   "young": 0,
+   "full": 382,
+   "pause_pct": 49.3,
+   "full_pause_pct": 49.3,
+   "young_ms_p50": null,
+   "full_ms_p50": 191.9,
+   "full_ms_max": 230.7,
+   "old_after_full_mib_p50": 96.0,
+   "old_cap_mib": 96.0,
+   "young_left_after_full_mib_p50": 30.8,
+   "promoted_per_young_kib_p50": null,
+   "young_per_min": 0.0
+  },
+  "req": {
+   "n": 8517,
+   "p50": 1036.6,
+   "p95": 5583.8,
+   "p99": 6841.1,
+   "c503": 3619,
+   "c5xx": 0,
+   "timeout": 0,
+   "r503_pct": 42.49
+  }
+ }
+]

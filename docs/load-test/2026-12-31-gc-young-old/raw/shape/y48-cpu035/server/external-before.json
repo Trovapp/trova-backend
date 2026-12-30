@@ -1,0 +1,21 @@
+{
+ "at": "2026-12-31T04:38:47",
+ "mock": {
+  "png_bytes_full": 501395,
+  "png_bytes_thumb": 34593
+ },
+ "gate": {
+  "gemini": 0,
+  "google": 0,
+  "kakao": 0,
+  "refused": 0,
+  "gemini_429": 0,
+  "gemini_stopped_at": null,
+  "status": {},
+  "google_cap": 0,
+  "kakao_cap": 5000,
+  "gemini_cap": 0,
+  "google_cap_reached": true,
+  "gemini_stopped": false
+ }
+}

@@ -329,6 +329,29 @@ def cmd_prod(a):
     print(json.dumps(gc_window(gcs, t0, t1), ensure_ascii=False))
 
 
+def cmd_prior(a):
+    """지난 시험(앱 CPU 2, y48) 원본을 같은 방법으로: 맥 요청 기록(requests-*.csv.gz)의 첫 요청을 기준으로 단계를 자르고 그 묶음의 GC 로그를 센다.
+    맥과 윈도우 시계 차이는 지난 README 기준 1초 안팎이라 150초 구간 세기에는 영향이 작다."""
+    rows = []
+    with gzip.open(a.mac_csv, "rt", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["api"].endswith("[sse]"):
+                continue
+            rows.append({"t": epoch(r["ts"]), "st": int(r["st"] or 0), "att": r["att"], "ms": float(r["ms"])})
+    t0 = min(r["t"] for r in rows)
+    reqs = [r for r in rows if str(r["att"]) == "1"]
+    gcs = parse_gc(sorted(Path(a.gc_dir).glob("gc.log*")))
+    out = []
+    for w in windows(t0, a.stages):
+        q = req_stats([r for r in reqs if w["t0"] <= r["t"] < w["t1"]])
+        g = gc_window(gcs, w["t0"], w["t1"])
+        out.append({"users": w["users"], "gc": g, "req": q})
+        print(f"{w['users']:>3}명 Young {g['young']} Full {g['full']} 멈춤 {g['pause_pct']}% Full중앙 {g['full_ms_p50']}ms "
+              f"Full뒤Old {g['old_after_full_mib_p50']}/{g['old_cap_mib']} Eden남음 {g['young_left_after_full_mib_p50']} | p50 {q['p50']} p95 {q['p95']} 503 {q['r503_pct']}%")
+    if a.out:
+        Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -341,8 +364,13 @@ def main():
     pr.add_argument("--gc", required=True)
     pr.add_argument("--from", default="")
     pr.add_argument("--to", default="")
+    pi = sub.add_parser("prior")
+    pi.add_argument("--mac-csv", required=True)
+    pi.add_argument("--gc-dir", required=True)
+    pi.add_argument("--stages", default="50:150,100:150,150:150,200:150")
+    pi.add_argument("--out", default="")
     a = p.parse_args()
-    {"run": cmd_run, "report": cmd_report, "prod": cmd_prod}[a.cmd](a)
+    {"run": cmd_run, "report": cmd_report, "prod": cmd_prod, "prior": cmd_prior}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -157,17 +157,16 @@ def run_k6(out, label, stages, stop_flag):
            "/lt/2026-12-30-real-external-latency/tools/mix_seeded.js"]
     total = sum(10 + int(s.split(":")[1]) for s in stages.split(","))
     t0 = time.time()
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
-                         env=dict(os.environ, TEST_JWT_SECRET=test_secret()))
-    while p.poll() is None:
-        if stop_flag.is_set():
-            run(["docker", "kill", K6_NAME])
-        time.sleep(2)
-        if time.time() - t0 > total + 300:
-            run(["docker", "kill", K6_NAME])
-    log = p.stdout.read()
+    # k6 경고(요청 시간 초과 등)가 많으면 파이프가 차서 멈춘다(첫 모양 확인에서 겪음). 파일로 바로 쓴다.
+    with open(out / f"k6-{label}.log", "w", encoding="utf-8") as logf:
+        p = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT, env=dict(os.environ, TEST_JWT_SECRET=test_secret()))
+        while p.poll() is None:
+            if stop_flag.is_set():
+                run(["docker", "kill", K6_NAME])
+            time.sleep(2)
+            if time.time() - t0 > total + 300:
+                run(["docker", "kill", K6_NAME])
     t1 = time.time()
-    (out / f"k6-{label}.log").write_text(log, encoding="utf-8")
     run(["docker", "cp", f"{K6_NAME}:/tmp/points-{label}.json", str(out / f"points-{label}.json")], timeout=600)
     run(["docker", "rm", "-f", K6_NAME])
     return t0, t1
