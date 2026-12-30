@@ -52,6 +52,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -270,6 +271,54 @@ class TripWriteScenarioTest {
         assertThat(tripPlaces.findByItineraryOrderByVisitOrder(f.days().get(0))).extracting(TripPlace::getId, TripPlace::getVisitOrder,
                 TripPlace::getMemo).containsExactlyElementsOf(f.placesOfDay1().stream()
                 .map(p -> org.assertj.core.groups.Tuple.tuple(p.getId(), p.getVisitOrder(), p.getMemo())).toList());
+        assertThat(jdbc.queryForObject("select count(*) from trip_activity where trip_id=?", Integer.class, tripId)).isZero();
+        assertThat(eventLog.of(tripId)).isEmpty();
+    }
+
+    /**
+     * 서버가 기억하는 사용자(ADR 0036)의 행과 멤버 행이 탈퇴가 아닌 다른 경로로 지워진 뒤 같은 토큰으로 고치면 #714 전처럼 401이다(#720).
+     * 쓰기 API는 사용자 행을 따로 읽지 않으므로(ADR 0082) 멤버 확인이 실패했을 때만 사용자가 있는지 본다.
+     */
+    @Test
+    void 기억된_사용자의_행과_멤버_행을_지운_뒤_고치면_401이고_바뀐_것이_없다() throws Exception {
+        Fixture f = fixture();
+        long tripId = f.trip().getId();
+        TripPlace target = f.placesOfDay1().get(1);
+        String googleId = "gone-" + UUID.randomUUID();
+        places.save(new Place(googleId, "지운 사람 카페", "cafe", 4.0, 3, null, 33.45, 126.55, "제주"));
+        // 한 번 요청해 서버가 사용자를 기억하게 한다.
+        assertThat(call(f.editor(), get("/api/trips")).status())
+                .isEqualTo(200);
+        jdbc.update("delete from trip_members where user_id=?", f.editor().getId());
+        jdbc.update("delete from users where id=?", f.editor().getId());
+
+        List<MockHttpServletRequestBuilder> requests = List.of(
+                patch("/api/trip-places/" + target.getId() + "/details").content("{\"memo\":\"지운 사람\"}"),
+                patch("/api/trip-places/" + target.getId() + "/order").content("{\"direction\":\"UP\"}"),
+                delete("/api/trip-places/" + target.getId()),
+                post("/api/trip-places/" + target.getId() + "/replace").content("{\"googlePlaceId\":\"" + googleId + "\"}"),
+                post("/api/trip-places/insert").content("{\"afterTripPlaceId\":" + target.getId() + ",\"googlePlaceId\":\"" + googleId + "\"}"),
+                post("/api/trips/" + tripId + "/days/1/places").content("{\"googlePlaceId\":\"" + googleId + "\"}"),
+                post("/api/trips/" + tripId + "/days/9/places").content("{\"googlePlaceId\":\"" + googleId + "\"}"),
+                post("/api/trips/" + tripId + "/days/1/video-places").content("{\"savedPlaceId\":1}"),
+                post("/api/trips/" + tripId + "/days/1/optimize-route"),
+                post("/api/trips/" + tripId + "/days/1/restore").content("{\"places\":[]}"),
+                patch("/api/trips/" + tripId + "/title").content("{\"title\":\"지운 사람\"}"),
+                patch("/api/trips/" + tripId + "/dates").content("{\"startDate\":\"2027-04-02\"}"),
+                delete("/api/trips/" + tripId));
+        for (MockHttpServletRequestBuilder request : requests) {
+            Reply reply = call(f.editor(), request);
+            assertThat(reply.status()).as(request.toString() + " " + reply.body()).isEqualTo(401);
+        }
+        Trip after = trips.findById(tripId).orElseThrow();
+        assertThat(after.getVersion()).isZero();
+        assertThat(after.getTitle()).isEqualTo("제주");
+        assertThat(after.getStartDate()).isEqualTo(LocalDate.of(2027, 3, 1));
+        assertThat(tripPlaces.findByItineraryOrderByVisitOrder(f.days().get(0))).extracting(TripPlace::getId, TripPlace::getVisitOrder,
+                TripPlace::getMemo, TripPlace::getPlaceName).containsExactlyElementsOf(f.placesOfDay1().stream()
+                .map(p -> org.assertj.core.groups.Tuple.tuple(p.getId(), p.getVisitOrder(), p.getMemo(), p.getPlaceName())).toList());
+        assertThat(jdbc.queryForObject("select count(*) from trip_places tp join itineraries i on i.id = tp.itinerary_id where i.trip_id=?",
+                Integer.class, tripId)).isEqualTo(6);
         assertThat(jdbc.queryForObject("select count(*) from trip_activity where trip_id=?", Integer.class, tripId)).isZero();
         assertThat(eventLog.of(tripId)).isEmpty();
     }
