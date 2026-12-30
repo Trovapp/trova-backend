@@ -1,0 +1,4 @@
+2026-12-31T01:25:06.334+09:00  WARN 2069994 --- [    geocoding-8] c.t.b.geocoding.KakaoGeocodingService    : 이름 불일치 — 맞는 이름이 없어 카카오 1등을 그대로 씁니다(jobId=6461, 검색 이름=명월카페, 카카오 이름=김해한옥체험관 복합문화공간 명월, 후보=[명월카페])
+2026-12-31T01:25:15.306+09:00  INFO 2069994 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 385 초안 완료: 영상 1개, 장소 1곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+2026-12-31T01:25:17.579+09:00  INFO 2069994 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 386 초안 완료: 영상 1개, 장소 3곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건
+2026-12-31T01:25:22.762+09:00  INFO 2069994 --- [ntainer#1-0-C-1] c.t.backend.service.TripPlannerService   : TripDraft 387 초안 완료: 영상 1개, 장소 6곳, 영업시간 조회 0번, Gemini 1번, AI 수정 0번, ERROR 0→0건

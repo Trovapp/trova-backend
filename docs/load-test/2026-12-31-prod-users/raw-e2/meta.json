@@ -1,0 +1,518 @@
+{
+ "started_kst": "2026-12-31 01:43:42",
+ "segment": "E",
+ "stages": [
+  {
+   "label": "e-u50",
+   "users": 50,
+   "public": false,
+   "analyses": 3,
+   "t0": 1798649032.7069771,
+   "t_flow_end": 1798649231.3559182,
+   "t1": 1798649236.915275,
+   "t0_kst": "01:43:52",
+   "t1_kst": "01:47:16",
+   "flow": {
+    "requests": 3395,
+    "p50_ms": 206.857,
+    "p95_ms": 768.7088999999999,
+    "p99_ms": 1185.91394,
+    "max_ms": 1845.491,
+    "retry_after": 0,
+    "sessions": 205,
+    "sse_held": 67,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "status0_timeout": null,
+    "status0_other": null,
+    "ok": 3395,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "by_step": {
+     "home": {
+      "p95_ms": 547.08715,
+      "med_ms": 172.178,
+      "count": 1640,
+      "ok": 1640,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "trip": {
+      "p95_ms": 506.45735,
+      "med_ms": 139.338,
+      "count": 880,
+      "ok": 880,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "place_detail": {
+      "p95_ms": 933.444,
+      "med_ms": 319.7915,
+      "count": 346,
+      "ok": 346,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "photo": {
+      "p95_ms": 1120.5732499999995,
+      "med_ms": 383.1555,
+      "count": 346,
+      "ok": 346,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "memo": {
+      "p95_ms": 894.1437499999998,
+      "med_ms": 356.778,
+      "count": 90,
+      "ok": 90,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "order": {
+      "p95_ms": 948.1501499999998,
+      "med_ms": 405.171,
+      "count": 38,
+      "ok": 38,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "gap": {
+      "p95_ms": 293.6212999999998,
+      "med_ms": 125.726,
+      "count": 35,
+      "ok": 35,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "alternatives": {
+      "p95_ms": 942.4733999999995,
+      "med_ms": 458.78700000000003,
+      "count": 20,
+      "ok": 20,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     }
+    },
+    "home_by_req": {
+     "me": {
+      "count": 205,
+      "med_ms": 163.306,
+      "p95_ms": 508.42519999999996,
+      "c503": 0
+     },
+     "consent": {
+      "count": 205,
+      "med_ms": 169.527,
+      "p95_ms": 503.00499999999977,
+      "c503": 0
+     },
+     "notifications": {
+      "count": 205,
+      "med_ms": 177.786,
+      "p95_ms": 547.6894,
+      "c503": 0
+     },
+     "bookmarks": {
+      "count": 205,
+      "med_ms": 177.632,
+      "p95_ms": 565.3659999999996,
+      "c503": 0
+     },
+     "trips": {
+      "count": 205,
+      "med_ms": 224.043,
+      "p95_ms": 697.3039999999997,
+      "c503": 0
+     },
+     "drafts": {
+      "count": 205,
+      "med_ms": 185.198,
+      "p95_ms": 572.9479999999999,
+      "c503": 0
+     },
+     "places": {
+      "count": 205,
+      "med_ms": 120.167,
+      "p95_ms": 438.2201999999999,
+      "c503": 0
+     },
+     "pending": {
+      "count": 205,
+      "med_ms": 117.59,
+      "p95_ms": 386.9088,
+      "c503": 0
+     }
+    }
+   },
+   "shares": [
+    {
+     "i": 1,
+     "n": 202,
+     "video_no": "1",
+     "platform": "youtube_shorts",
+     "status": 202,
+     "ms": 468
+    },
+    {
+     "i": 0,
+     "n": 201,
+     "video_no": "19",
+     "platform": "instagram_reel",
+     "status": 202,
+     "ms": 470
+    },
+    {
+     "i": 2,
+     "n": 203,
+     "video_no": "20",
+     "platform": "instagram_reel",
+     "status": 202,
+     "ms": 469
+    }
+   ],
+   "jobs": [
+    {
+     "id": 6460,
+     "userId": 2453,
+     "status": "DONE",
+     "analysis": "DONE",
+     "secs": 64.6,
+     "error": ""
+    },
+    {
+     "id": 6461,
+     "userId": 2454,
+     "status": "DONE",
+     "analysis": "DONE",
+     "secs": 105.2,
+     "error": ""
+    },
+    {
+     "id": 6462,
+     "userId": 2455,
+     "status": "DONE",
+     "analysis": "DONE",
+     "secs": 87.9,
+     "error": ""
+    },
+    {
+     "id": 6463,
+     "userId": 2453,
+     "status": "DONE",
+     "analysis": "DONE",
+     "secs": 97.4,
+     "error": ""
+    },
+    {
+     "id": 6464,
+     "userId": 2455,
+     "status": "DONE",
+     "analysis": "DONE",
+     "secs": 38.2,
+     "error": ""
+    },
+    {
+     "id": 6465,
+     "userId": 2454,
+     "status": "DONE",
+     "analysis": "DONE",
+     "secs": 158.8,
+     "error": ""
+    }
+   ],
+   "job_wait_s": 5.6,
+   "job_wait_capped": false,
+   "server_flow": {
+    "seconds": 196.2,
+    "samples": 85,
+    "cpu_busy_pct": 34.5,
+    "cpu_iowait_pct": 5.3,
+    "cpu_steal_pct": 22.4,
+    "java_cores": 0.36,
+    "sshd_cores": 0.028,
+    "caddy_cores": 0.007,
+    "mem_avail_min_mib": 155.2,
+    "swap_free_min_mib": 1915.2,
+    "swap_used_max_mib": 132.8,
+    "service_mem_max_mib": 628.0,
+    "java_rss_max_mib": 443.9,
+    "python_max": 3,
+    "pswpin": 20353,
+    "pswpout": 12734,
+    "pids": [
+     "2069994"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "server_all": {
+    "seconds": 202.6,
+    "samples": 88,
+    "cpu_busy_pct": 33.6,
+    "cpu_iowait_pct": 5.1,
+    "cpu_steal_pct": 21.8,
+    "java_cores": 0.349,
+    "sshd_cores": 0.027,
+    "caddy_cores": 0.006,
+    "mem_avail_min_mib": 155.2,
+    "swap_free_min_mib": 1915.2,
+    "swap_used_max_mib": 132.8,
+    "service_mem_max_mib": 628.0,
+    "java_rss_max_mib": 444.0,
+    "python_max": 3,
+    "pswpin": 20378,
+    "pswpout": 12734,
+    "pids": [
+     "2069994"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "rejected_503": {
+    "admission/interrupted": 0,
+    "admission/queue_full": 0,
+    "admission/wait_timeout": 0,
+    "heavy/gap/backfill_running": 0,
+    "heavy/gap/busy": 0,
+    "heavy/gap/executor_closed": 0,
+    "heavy/gap/wait_timeout": 0,
+    "heavy/photo/backfill_running": 0,
+    "heavy/photo/busy": 0,
+    "heavy/photo/executor_closed": 0,
+    "heavy/photo/wait_timeout": 0
+   },
+   "health_recovery": null,
+   "stop_condition": null,
+   "fails": [],
+   "passed": true
+  }
+ ],
+ "stopped": null,
+ "options": {
+  "segment": "E",
+  "stages": [
+   50
+  ],
+  "analyses": 3,
+  "cooldown_s": 0,
+  "stage_seconds": 180,
+  "alt_ratio": 0.15,
+  "google_cap": 70,
+  "gemini_cap": 435,
+  "platform": "darwin"
+ },
+ "precheck_at_start": {
+  "loadtest_users": "215",
+  "loadtest_t107_users": "215",
+  "jobs_in_progress": "0",
+  "drafts_in_progress": "0",
+  "cached_place_pool": "5",
+  "gemini_today_pt": "12",
+  "google_places_month": "604",
+  "google_nearby_month": "578",
+  "place_pool_photo_any_age": "5",
+  "now_kst": "2026-12-31 01:43:42.267693"
+ },
+ "trip_place_pool": {
+  "places": 5,
+  "photo_older_30d": 0
+ },
+ "videos": [
+  {
+   "video_no": "19",
+   "platform": "instagram_reel",
+   "url": "https://www.instagram.com/reel/DEUGXhcSmfA/"
+  },
+  {
+   "video_no": "1",
+   "platform": "youtube_shorts",
+   "url": "https://www.youtube.com/shorts/8vmpPuFwQ94"
+  },
+  {
+   "video_no": "20",
+   "platform": "instagram_reel",
+   "url": "https://www.instagram.com/reel/DHyL4IITv4q/"
+  }
+ ],
+ "idle_before": {
+  "seconds": 4.2,
+  "samples": 3,
+  "cpu_busy_pct": 4.2,
+  "cpu_iowait_pct": 0.5,
+  "cpu_steal_pct": 1.5,
+  "java_cores": 0.011,
+  "sshd_cores": 0.0,
+  "caddy_cores": 0.0,
+  "mem_avail_min_mib": 206.2,
+  "swap_free_min_mib": 1931.6,
+  "swap_used_max_mib": 116.4,
+  "service_mem_max_mib": 455.6,
+  "java_rss_max_mib": 440.8,
+  "python_max": 0,
+  "pswpin": 6,
+  "pswpout": 0,
+  "pids": [
+   "2069994"
+  ],
+  "restarts": [
+   "0"
+  ],
+  "inactive_samples": 0
+ },
+ "gemini_live": {
+  "calls": 10,
+  "attempts": 16,
+  "c429": 0,
+  "retried": 3,
+  "failed": 1
+ },
+ "google_live": {
+  "calls": 20,
+  "attempts": 20,
+  "failed": 0
+ },
+ "max_users_passed": 50,
+ "tunnel_closed_kst": "2026-12-31 01:47:19",
+ "ended_kst": "2026-12-31 01:47:49",
+ "gemini_total": {
+  "calls": 10,
+  "attempts": 16,
+  "c429": 0,
+  "retried": 3,
+  "failed": 1
+ },
+ "google_total": {
+  "calls": 20,
+  "attempts": 20,
+  "failed": 0
+ },
+ "external_calls": [
+  {
+   "provider": "gemini",
+   "operation": "extract_places.collect",
+   "calls": 3,
+   "attempts": 3,
+   "failed": 0
+  },
+  {
+   "provider": "gemini",
+   "operation": "extract_places.filter",
+   "calls": 3,
+   "attempts": 9,
+   "failed": 1
+  },
+  {
+   "provider": "gemini",
+   "operation": "select_place_match",
+   "calls": 2,
+   "attempts": 2,
+   "failed": 0
+  },
+  {
+   "provider": "gemini",
+   "operation": "verify_places",
+   "calls": 2,
+   "attempts": 2,
+   "failed": 0
+  },
+  {
+   "provider": "google-places",
+   "operation": "nearby-search-alternative",
+   "calls": 20,
+   "attempts": 20,
+   "failed": 0
+  },
+  {
+   "provider": "kakao",
+   "operation": "address_search",
+   "calls": 2,
+   "attempts": 2,
+   "failed": 0
+  },
+  {
+   "provider": "kakao",
+   "operation": "keyword_search",
+   "calls": 8,
+   "attempts": 8,
+   "failed": 0
+  },
+  {
+   "provider": "kakao",
+   "operation": "keyword_search_near",
+   "calls": 3,
+   "attempts": 3,
+   "failed": 0
+  }
+ ],
+ "app_log_counts": {
+  "since_epoch": 1798648972,
+  "until_epoch": 1798649270,
+  "error": 0,
+  "warn": 1,
+  "server_busy": 0,
+  "heavy_reject": 0,
+  "gemini_429": 0,
+  "http_429": 0,
+  "oom": 0
+ }
+}

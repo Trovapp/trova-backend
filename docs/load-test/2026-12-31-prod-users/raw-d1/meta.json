@@ -1,0 +1,1183 @@
+{
+ "started_kst": "2026-12-31 00:46:54",
+ "segment": "D",
+ "stages": [
+  {
+   "label": "d-u100",
+   "users": 100,
+   "public": false,
+   "analyses": 0,
+   "t0": 1798645623.6259022,
+   "t_flow_end": 1798645823.894846,
+   "t1": 1798645823.8948538,
+   "t0_kst": "00:47:03",
+   "t1_kst": "00:50:23",
+   "flow": {
+    "requests": 6875,
+    "p50_ms": 198.119,
+    "p95_ms": 981.5668999999999,
+    "p99_ms": 1700.4759199999999,
+    "max_ms": 2813.643,
+    "retry_after": 0,
+    "sessions": 430,
+    "sse_held": 139,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "status0_timeout": null,
+    "status0_other": null,
+    "ok": 6875,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "by_step": {
+     "home": {
+      "p95_ms": 940.6960999999993,
+      "med_ms": 174.8085,
+      "count": 3440,
+      "ok": 3440,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "trip": {
+      "p95_ms": 823.6244999999997,
+      "med_ms": 127.49199999999999,
+      "count": 1800,
+      "ok": 1800,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "place_detail": {
+      "p95_ms": 1230.592,
+      "med_ms": 303.641,
+      "count": 657,
+      "ok": 657,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "photo": {
+      "p95_ms": 1491.0801999999999,
+      "med_ms": 367.321,
+      "count": 657,
+      "ok": 657,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "memo": {
+      "p95_ms": 1230.4616,
+      "med_ms": 328.047,
+      "count": 198,
+      "ok": 198,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "order": {
+      "p95_ms": 1558.95085,
+      "med_ms": 431.5455,
+      "count": 58,
+      "ok": 58,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "gap": {
+      "p95_ms": 314.4775999999999,
+      "med_ms": 108.354,
+      "count": 65,
+      "ok": 65,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     }
+    },
+    "home_by_req": {
+     "me": {
+      "count": 430,
+      "med_ms": 164.51850000000002,
+      "p95_ms": 988.6029,
+      "c503": 0
+     },
+     "consent": {
+      "count": 430,
+      "med_ms": 171.00549999999998,
+      "p95_ms": 976.5497999999995,
+      "c503": 0
+     },
+     "notifications": {
+      "count": 430,
+      "med_ms": 177.99599999999998,
+      "p95_ms": 980.0132499999996,
+      "c503": 0
+     },
+     "bookmarks": {
+      "count": 430,
+      "med_ms": 183.54149999999998,
+      "p95_ms": 1028.465849999999,
+      "c503": 0
+     },
+     "trips": {
+      "count": 430,
+      "med_ms": 229.00400000000002,
+      "p95_ms": 1039.2554499999997,
+      "c503": 0
+     },
+     "drafts": {
+      "count": 430,
+      "med_ms": 183.69549999999998,
+      "p95_ms": 1015.8129499999992,
+      "c503": 0
+     },
+     "places": {
+      "count": 430,
+      "med_ms": 126.0165,
+      "p95_ms": 680.7259499999996,
+      "c503": 0
+     },
+     "pending": {
+      "count": 430,
+      "med_ms": 125.87299999999999,
+      "p95_ms": 642.102699999999,
+      "c503": 0
+     }
+    }
+   },
+   "shares": [],
+   "jobs": [],
+   "job_wait_s": 0,
+   "job_wait_capped": false,
+   "server_flow": {
+    "seconds": 197.0,
+    "samples": 87,
+    "cpu_busy_pct": 33.4,
+    "cpu_iowait_pct": 0.2,
+    "cpu_steal_pct": 18.0,
+    "java_cores": 0.401,
+    "sshd_cores": 0.068,
+    "caddy_cores": 0.001,
+    "mem_avail_min_mib": 142.1,
+    "swap_free_min_mib": 1942.7,
+    "swap_used_max_mib": 105.2,
+    "service_mem_max_mib": 470.6,
+    "java_rss_max_mib": 442.0,
+    "python_max": 0,
+    "pswpin": 172,
+    "pswpout": 456,
+    "pids": [
+     "2069994"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "server_all": {
+    "seconds": 197.0,
+    "samples": 87,
+    "cpu_busy_pct": 33.4,
+    "cpu_iowait_pct": 0.2,
+    "cpu_steal_pct": 18.0,
+    "java_cores": 0.401,
+    "sshd_cores": 0.068,
+    "caddy_cores": 0.001,
+    "mem_avail_min_mib": 142.1,
+    "swap_free_min_mib": 1942.7,
+    "swap_used_max_mib": 105.2,
+    "service_mem_max_mib": 470.6,
+    "java_rss_max_mib": 442.0,
+    "python_max": 0,
+    "pswpin": 172,
+    "pswpout": 456,
+    "pids": [
+     "2069994"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "rejected_503": {
+    "admission/interrupted": 0,
+    "admission/queue_full": 0,
+    "admission/wait_timeout": 0,
+    "heavy/gap/backfill_running": 0,
+    "heavy/gap/busy": 0,
+    "heavy/gap/executor_closed": 0,
+    "heavy/gap/wait_timeout": 0,
+    "heavy/photo/backfill_running": 0,
+    "heavy/photo/busy": 0,
+    "heavy/photo/executor_closed": 0,
+    "heavy/photo/wait_timeout": 0
+   },
+   "health_recovery": null,
+   "stop_condition": null,
+   "fails": [],
+   "passed": true
+  },
+  {
+   "label": "d-u125",
+   "users": 125,
+   "public": false,
+   "analyses": 0,
+   "t0": 1798645857.104684,
+   "t_flow_end": 1798646057.6249611,
+   "t1": 1798646057.624972,
+   "t0_kst": "00:50:57",
+   "t1_kst": "00:54:17",
+   "flow": {
+    "requests": 7762,
+    "p50_ms": 753.4185,
+    "p95_ms": 3456.8846499999986,
+    "p99_ms": 9493.219829999998,
+    "max_ms": 13259.98,
+    "retry_after": 389,
+    "sessions": 482,
+    "sse_held": 183,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "status0_timeout": null,
+    "status0_other": null,
+    "ok": 7373,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 389,
+    "c5xx": 0,
+    "timeout": 0,
+    "by_step": {
+     "home": {
+      "p95_ms": 4110.465999999999,
+      "med_ms": 728.8720000000001,
+      "count": 3856,
+      "ok": 3584,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 272,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "trip": {
+      "p95_ms": 3717.983649999999,
+      "med_ms": 686.2935,
+      "count": 2050,
+      "ok": 1940,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 110,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "place_detail": {
+      "p95_ms": 2415.5718999999976,
+      "med_ms": 773.2695,
+      "count": 742,
+      "ok": 742,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "photo": {
+      "p95_ms": 2561.1050499999997,
+      "med_ms": 871.126,
+      "count": 742,
+      "ok": 742,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "memo": {
+      "p95_ms": 3279.395499999998,
+      "med_ms": 980.162,
+      "count": 231,
+      "ok": 230,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 1,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "order": {
+      "p95_ms": 2315.971649999999,
+      "med_ms": 1265.695,
+      "count": 84,
+      "ok": 84,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "gap": {
+      "p95_ms": 2031.0455999999988,
+      "med_ms": 805.905,
+      "count": 57,
+      "ok": 51,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 6,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     }
+    },
+    "home_by_req": {
+     "me": {
+      "count": 482,
+      "med_ms": 711.226,
+      "p95_ms": 4027.5488499999974,
+      "c503": 33
+     },
+     "consent": {
+      "count": 482,
+      "med_ms": 746.4269999999999,
+      "p95_ms": 4625.281899999998,
+      "c503": 31
+     },
+     "notifications": {
+      "count": 482,
+      "med_ms": 795.5805,
+      "p95_ms": 4204.061399999995,
+      "c503": 34
+     },
+     "bookmarks": {
+      "count": 482,
+      "med_ms": 797.362,
+      "p95_ms": 4031.7539999999995,
+      "c503": 33
+     },
+     "trips": {
+      "count": 482,
+      "med_ms": 856.8655,
+      "p95_ms": 3966.1998999999937,
+      "c503": 35
+     },
+     "drafts": {
+      "count": 482,
+      "med_ms": 798.731,
+      "p95_ms": 4687.848349999999,
+      "c503": 26
+     },
+     "places": {
+      "count": 482,
+      "med_ms": 574.6685,
+      "p95_ms": 4069.3952999999983,
+      "c503": 36
+     },
+     "pending": {
+      "count": 482,
+      "med_ms": 565.4955,
+      "p95_ms": 2908.4557999999997,
+      "c503": 44
+     }
+    }
+   },
+   "shares": [],
+   "jobs": [],
+   "job_wait_s": 0,
+   "job_wait_capped": false,
+   "server_flow": {
+    "seconds": 198.0,
+    "samples": 81,
+    "cpu_busy_pct": 61.3,
+    "cpu_iowait_pct": 0.5,
+    "cpu_steal_pct": 41.1,
+    "java_cores": 0.747,
+    "sshd_cores": 0.139,
+    "caddy_cores": 0.001,
+    "mem_avail_min_mib": 108.3,
+    "swap_free_min_mib": 1936.2,
+    "swap_used_max_mib": 111.8,
+    "service_mem_max_mib": 482.1,
+    "java_rss_max_mib": 459.7,
+    "python_max": 0,
+    "pswpin": 452,
+    "pswpout": 1889,
+    "pids": [
+     "2069994"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "server_all": {
+    "seconds": 198.0,
+    "samples": 81,
+    "cpu_busy_pct": 61.3,
+    "cpu_iowait_pct": 0.5,
+    "cpu_steal_pct": 41.1,
+    "java_cores": 0.747,
+    "sshd_cores": 0.139,
+    "caddy_cores": 0.001,
+    "mem_avail_min_mib": 108.3,
+    "swap_free_min_mib": 1936.2,
+    "swap_used_max_mib": 111.8,
+    "service_mem_max_mib": 482.1,
+    "java_rss_max_mib": 459.7,
+    "python_max": 0,
+    "pswpin": 452,
+    "pswpout": 1889,
+    "pids": [
+     "2069994"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "rejected_503": {
+    "admission/interrupted": 0,
+    "admission/queue_full": 347,
+    "admission/wait_timeout": 11,
+    "heavy/gap/backfill_running": 0,
+    "heavy/gap/busy": 31,
+    "heavy/gap/executor_closed": 0,
+    "heavy/gap/wait_timeout": 0,
+    "heavy/photo/backfill_running": 0,
+    "heavy/photo/busy": 0,
+    "heavy/photo/executor_closed": 0,
+    "heavy/photo/wait_timeout": 0
+   },
+   "health_recovery": null,
+   "stop_condition": null,
+   "fails": [],
+   "passed": true
+  },
+  {
+   "label": "d-u150",
+   "users": 150,
+   "public": false,
+   "analyses": 0,
+   "t0": 1798646091.825854,
+   "t_flow_end": 1798646292.025384,
+   "t1": 1798646292.025392,
+   "t0_kst": "00:54:51",
+   "t1_kst": "00:58:12",
+   "flow": {
+    "requests": 8885,
+    "p50_ms": 1530.988,
+    "p95_ms": 4264.003399999999,
+    "p99_ms": 5860.900239999999,
+    "max_ms": 7418.581,
+    "retry_after": 896,
+    "sessions": 562,
+    "sse_held": 206,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 0,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "status0_timeout": null,
+    "status0_other": null,
+    "ok": 7989,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 896,
+    "c5xx": 0,
+    "timeout": 0,
+    "by_step": {
+     "home": {
+      "p95_ms": 4594.81675,
+      "med_ms": 1756.2359999999999,
+      "count": 4496,
+      "ok": 4002,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 494,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "trip": {
+      "p95_ms": 4248.8294,
+      "med_ms": 1588.7655,
+      "count": 2410,
+      "ok": 2060,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 350,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "place_detail": {
+      "p95_ms": 1943.4828,
+      "med_ms": 972.088,
+      "count": 785,
+      "ok": 785,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "photo": {
+      "p95_ms": 2140.668,
+      "med_ms": 1128.294,
+      "count": 785,
+      "ok": 785,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "memo": {
+      "p95_ms": 4782.9983999999995,
+      "med_ms": 2279.1955,
+      "count": 238,
+      "ok": 222,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 16,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "order": {
+      "p95_ms": 4179.248199999998,
+      "med_ms": 2380.593,
+      "count": 93,
+      "ok": 87,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 6,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "gap": {
+      "p95_ms": 3840.3559999999998,
+      "med_ms": 1482.3690000000001,
+      "count": 78,
+      "ok": 48,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 30,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     }
+    },
+    "home_by_req": {
+     "me": {
+      "count": 562,
+      "med_ms": 1682.52,
+      "p95_ms": 4604.84595,
+      "c503": 60
+     },
+     "consent": {
+      "count": 562,
+      "med_ms": 1754.664,
+      "p95_ms": 4605.807849999999,
+      "c503": 61
+     },
+     "notifications": {
+      "count": 562,
+      "med_ms": 1738.7134999999998,
+      "p95_ms": 4601.722799999999,
+      "c503": 58
+     },
+     "bookmarks": {
+      "count": 562,
+      "med_ms": 1804.239,
+      "p95_ms": 4557.3496,
+      "c503": 59
+     },
+     "trips": {
+      "count": 562,
+      "med_ms": 1889.55,
+      "p95_ms": 4631.027499999999,
+      "c503": 57
+     },
+     "drafts": {
+      "count": 562,
+      "med_ms": 1742.809,
+      "p95_ms": 4500.733449999997,
+      "c503": 63
+     },
+     "places": {
+      "count": 562,
+      "med_ms": 1586.012,
+      "p95_ms": 4393.958749999998,
+      "c503": 75
+     },
+     "pending": {
+      "count": 562,
+      "med_ms": 1901.737,
+      "p95_ms": 4600.2079,
+      "c503": 61
+     }
+    }
+   },
+   "shares": [],
+   "jobs": [],
+   "job_wait_s": 0,
+   "job_wait_capped": false,
+   "server_flow": {
+    "seconds": 199.5,
+    "samples": 81,
+    "cpu_busy_pct": 66.6,
+    "cpu_iowait_pct": 0.5,
+    "cpu_steal_pct": 45.3,
+    "java_cores": 0.909,
+    "sshd_cores": 0.179,
+    "caddy_cores": 0.002,
+    "mem_avail_min_mib": 122.8,
+    "swap_free_min_mib": 1931.1,
+    "swap_used_max_mib": 116.9,
+    "service_mem_max_mib": 476.1,
+    "java_rss_max_mib": 458.4,
+    "python_max": 0,
+    "pswpin": 760,
+    "pswpout": 1330,
+    "pids": [
+     "2069994"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "server_all": {
+    "seconds": 199.5,
+    "samples": 81,
+    "cpu_busy_pct": 66.6,
+    "cpu_iowait_pct": 0.5,
+    "cpu_steal_pct": 45.3,
+    "java_cores": 0.909,
+    "sshd_cores": 0.179,
+    "caddy_cores": 0.002,
+    "mem_avail_min_mib": 122.8,
+    "swap_free_min_mib": 1931.1,
+    "swap_used_max_mib": 116.9,
+    "service_mem_max_mib": 476.1,
+    "java_rss_max_mib": 458.4,
+    "python_max": 0,
+    "pswpin": 760,
+    "pswpout": 1330,
+    "pids": [
+     "2069994"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "rejected_503": {
+    "admission/interrupted": 0,
+    "admission/queue_full": 687,
+    "admission/wait_timeout": 0,
+    "heavy/gap/backfill_running": 0,
+    "heavy/gap/busy": 209,
+    "heavy/gap/executor_closed": 0,
+    "heavy/gap/wait_timeout": 0,
+    "heavy/photo/backfill_running": 0,
+    "heavy/photo/busy": 0,
+    "heavy/photo/executor_closed": 0,
+    "heavy/photo/wait_timeout": 0
+   },
+   "health_recovery": null,
+   "stop_condition": null,
+   "fails": [],
+   "passed": true
+  },
+  {
+   "label": "d-u175",
+   "users": 175,
+   "public": false,
+   "analyses": 0,
+   "t0": 1798646326.113199,
+   "t_flow_end": 1798646523.068446,
+   "t1": 1798646523.068455,
+   "t0_kst": "00:58:46",
+   "t1_kst": "01:02:03",
+   "flow": {
+    "requests": 10551,
+    "p50_ms": 1274.111,
+    "p95_ms": 7429.312499999999,
+    "p99_ms": 10819.0685,
+    "max_ms": 17768.564,
+    "retry_after": 4237,
+    "sessions": 733,
+    "sse_held": 243,
+    "sse_bad": {
+     "ok": 0,
+     "c4xx": 0,
+     "c429": 22,
+     "c503": 0,
+     "c5xx": 0,
+     "timeout": 0
+    },
+    "status0_timeout": 6,
+    "status0_other": null,
+    "ok": 6308,
+    "c4xx": 0,
+    "c429": 0,
+    "c503": 4237,
+    "c5xx": 0,
+    "timeout": 6,
+    "by_step": {
+     "home": {
+      "p95_ms": 7658.768649999999,
+      "med_ms": 1090.6565,
+      "count": 5864,
+      "ok": 3190,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 2674,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "trip": {
+      "p95_ms": 7414.218899999998,
+      "med_ms": 1346.057,
+      "count": 3130,
+      "ok": 1699,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 1431,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "place_detail": {
+      "p95_ms": 3988.4586499999996,
+      "med_ms": 1342.792,
+      "count": 642,
+      "ok": 642,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "photo": {
+      "p95_ms": 4083.9393,
+      "med_ms": 1513.5655,
+      "count": 642,
+      "ok": 626,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 10,
+      "c5xx": 0,
+      "timeout": 6
+     },
+     "memo": {
+      "p95_ms": 7785.2375999999995,
+      "med_ms": 2492.773,
+      "count": 173,
+      "ok": 105,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 68,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "order": {
+      "p95_ms": 12519.921199999997,
+      "med_ms": 2040.52,
+      "count": 49,
+      "ok": 30,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 19,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "gap": {
+      "p95_ms": 4873.9349999999995,
+      "med_ms": 1574.085,
+      "count": 51,
+      "ok": 16,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 35,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "alternatives": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "share": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     },
+     "pending": {
+      "p95_ms": null,
+      "med_ms": null,
+      "count": 0,
+      "ok": 0,
+      "c4xx": 0,
+      "c429": 0,
+      "c503": 0,
+      "c5xx": 0,
+      "timeout": 0
+     }
+    },
+    "home_by_req": {
+     "me": {
+      "count": 733,
+      "med_ms": 1185.042,
+      "p95_ms": 7569.554999999999,
+      "c503": 318
+     },
+     "consent": {
+      "count": 733,
+      "med_ms": 1157.048,
+      "p95_ms": 7709.9356,
+      "c503": 332
+     },
+     "notifications": {
+      "count": 733,
+      "med_ms": 1139.736,
+      "p95_ms": 7104.2864,
+      "c503": 335
+     },
+     "bookmarks": {
+      "count": 733,
+      "med_ms": 1146.178,
+      "p95_ms": 7690.470999999998,
+      "c503": 329
+     },
+     "trips": {
+      "count": 733,
+      "med_ms": 1217.539,
+      "p95_ms": 7685.616999999999,
+      "c503": 336
+     },
+     "drafts": {
+      "count": 733,
+      "med_ms": 1213.042,
+      "p95_ms": 8083.232799999999,
+      "c503": 324
+     },
+     "places": {
+      "count": 733,
+      "med_ms": 722.573,
+      "p95_ms": 7901.5388,
+      "c503": 352
+     },
+     "pending": {
+      "count": 733,
+      "med_ms": 718.621,
+      "p95_ms": 7379.193399999998,
+      "c503": 348
+     }
+    }
+   },
+   "shares": [],
+   "jobs": [],
+   "job_wait_s": 0,
+   "job_wait_capped": false,
+   "server_flow": {
+    "seconds": 193.9,
+    "samples": 76,
+    "cpu_busy_pct": 75.2,
+    "cpu_iowait_pct": 0.4,
+    "cpu_steal_pct": 52.7,
+    "java_cores": 0.978,
+    "sshd_cores": 0.219,
+    "caddy_cores": 0.002,
+    "mem_avail_min_mib": 116.4,
+    "swap_free_min_mib": 1928.5,
+    "swap_used_max_mib": 119.4,
+    "service_mem_max_mib": 480.5,
+    "java_rss_max_mib": 458.4,
+    "python_max": 0,
+    "pswpin": 459,
+    "pswpout": 634,
+    "pids": [
+     "2069994"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "server_all": {
+    "seconds": 193.9,
+    "samples": 76,
+    "cpu_busy_pct": 75.2,
+    "cpu_iowait_pct": 0.4,
+    "cpu_steal_pct": 52.7,
+    "java_cores": 0.978,
+    "sshd_cores": 0.219,
+    "caddy_cores": 0.002,
+    "mem_avail_min_mib": 116.4,
+    "swap_free_min_mib": 1928.5,
+    "swap_used_max_mib": 119.4,
+    "service_mem_max_mib": 480.5,
+    "java_rss_max_mib": 458.4,
+    "python_max": 0,
+    "pswpin": 459,
+    "pswpout": 634,
+    "pids": [
+     "2069994"
+    ],
+    "restarts": [
+     "0"
+    ],
+    "inactive_samples": 0
+   },
+   "rejected_503": {
+    "admission/interrupted": 0,
+    "admission/queue_full": 3788,
+    "admission/wait_timeout": 76,
+    "heavy/gap/backfill_running": 0,
+    "heavy/gap/busy": 363,
+    "heavy/gap/executor_closed": 0,
+    "heavy/gap/wait_timeout": 0,
+    "heavy/photo/backfill_running": 0,
+    "heavy/photo/busy": 0,
+    "heavy/photo/executor_closed": 0,
+    "heavy/photo/wait_timeout": 10
+   },
+   "health_recovery": null,
+   "stop_condition": null,
+   "fails": [],
+   "passed": true
+  }
+ ],
+ "stopped": null,
+ "options": {
+  "segment": "D",
+  "stages": [
+   100,
+   125,
+   150,
+   175
+  ],
+  "analyses": 0,
+  "cooldown_s": 30,
+  "stage_seconds": 180,
+  "alt_ratio": 0.0,
+  "google_cap": 1,
+  "gemini_cap": 150,
+  "platform": "darwin"
+ },
+ "precheck_at_start": {
+  "loadtest_users": "215",
+  "loadtest_t107_users": "215",
+  "jobs_in_progress": "0",
+  "drafts_in_progress": "0",
+  "cached_place_pool": "5",
+  "gemini_today_pt": "0",
+  "google_places_month": "578",
+  "google_nearby_month": "552",
+  "place_pool_photo_any_age": "5",
+  "now_kst": "2026-12-31 00:46:54.182405"
+ },
+ "trip_place_pool": {
+  "places": 5,
+  "photo_older_30d": 0
+ },
+ "idle_before": {
+  "seconds": 4.3,
+  "samples": 3,
+  "cpu_busy_pct": 4.8,
+  "cpu_iowait_pct": 0.5,
+  "cpu_steal_pct": 2.2,
+  "java_cores": 0.016,
+  "sshd_cores": 0.0,
+  "caddy_cores": 0.0,
+  "mem_avail_min_mib": 201.0,
+  "swap_free_min_mib": 1943.5,
+  "swap_used_max_mib": 104.5,
+  "service_mem_max_mib": 435.6,
+  "java_rss_max_mib": 419.8,
+  "python_max": 0,
+  "pswpin": 0,
+  "pswpout": 0,
+  "pids": [
+   "2069994"
+  ],
+  "restarts": [
+   "0"
+  ],
+  "inactive_samples": 0
+ },
+ "gemini_live": {
+  "calls": 0,
+  "attempts": 0,
+  "c429": 0,
+  "retried": 0,
+  "failed": 0
+ },
+ "google_live": {
+  "calls": 0,
+  "attempts": 0,
+  "failed": 0
+ },
+ "max_users_passed": 175,
+ "tunnel_closed_kst": "2026-12-31 01:02:05",
+ "ended_kst": "2026-12-31 01:02:35",
+ "gemini_total": {
+  "calls": 0,
+  "attempts": 0,
+  "c429": 0,
+  "retried": 0,
+  "failed": 0
+ },
+ "google_total": {
+  "calls": 0,
+  "attempts": 0,
+  "failed": 0
+ },
+ "external_calls": [],
+ "app_log_counts": {
+  "since_epoch": 1798645563,
+  "until_epoch": 1798646556,
+  "error": 0,
+  "warn": 0,
+  "server_busy": 5512,
+  "heavy_reject": 0,
+  "gemini_429": 0,
+  "http_429": 0,
+  "oom": 0
+ }
+}
