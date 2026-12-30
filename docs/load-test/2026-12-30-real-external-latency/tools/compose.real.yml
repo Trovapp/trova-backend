@@ -1,0 +1,22 @@
+# 가짜 외부 API를 운영 기록 분포에 맞춘 시험(#712). 지난 시험(2026-12-30-all-features)의 compose 덧붙임 위에 한 겹 더 덮는다.
+#   server_real.py가 -f <T89 compose.yml> -f <T16 compose.access-log.yml> -f <지난 compose.all-features.yml> -f <이 파일>로 붙인다.
+#   직접 up 하지 말 것.
+# 바꾸는 것(서비스 코드·application.yml·지난 도구는 그대로, 시험 환경만):
+# 1. 가짜 외부 API를 fake_real.py로 바꾼다(fake_more.py를 import해 응답은 같고 지연·실패만 바꾼다). FAKE_MODE=fixed면 지난 시험과 같다.
+# 2. 가짜 영상 분석을 fake_pipeline_real.py로 바꾼다. FAKE_PIPELINE_MODE=fixed면 지난 시험과 같은 25초.
+# 3. 씨앗(FAKE_SEED)을 둘 다에 같게 넣는다.
+services:
+  mock:
+    command: [python3, -u, /real/fake_real.py]
+    environment:
+      ALL_DIR: /all
+      FAKE_MODE: ${T712_MODE:?server_real}
+      FAKE_SEED: ${T712_SEED:?server_real}
+    volumes:
+      - ../../2026-12-30-real-external-latency/tools:/real:ro
+  app:
+    environment:
+      PIPELINE_SCRIPT_PATH: /workspace/docs/load-test/2026-12-30-real-external-latency/tools/fake_pipeline_real.py
+      FAKE_PIPELINE_MODE: ${T712_MODE:?server_real}
+      FAKE_SEED: ${T712_SEED:?server_real}
+      FAKE_CONTROL_URL: http://198.51.100.10:8081
