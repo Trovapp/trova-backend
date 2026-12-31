@@ -89,3 +89,20 @@ p50과 p95에는 거절된 요청의 시간도 들어 있다. 모든 단계에�
 - `raw-d1`, `raw-d2`, `raw-f1`, `raw-e1`, `raw-e2`: 단계별 결과 `meta.json`, k6 요약, 2초 서버 기록, GC 기록, 자동 요약
 - `raw-*/grafana.csv`: 같은 시간대의 Grafana Cloud 지표 원본. 화면 캡처가 아니다
 - `reproduce/`: 도구. 명령 순서는 [2026-12-25 reproduce](../2026-12-25-prod-after-adr0076/reproduce/README.md)와 같고 구간 이름만 다르다
+
+## 그라파나 화면
+
+운영 대시보드 `Trova 필수 모니터링`의 2026-12-31 00:40~02:00 화면이다. 측정이 끝난 뒤 찍었고 고치지 않았다.
+
+| 화면 | 볼 것 |
+|---|---|
+| ![서버](grafana/1-server.jpg) | CPU, steal 최대 약 47%, 스왑, 자원을 기다린 시간 |
+| ![JVM과 API](grafana/2-jvm-api.jpg) | GC 멈춤, 스레드, 초당 요청, 503 비율 |
+| ![API별 p95](grafana/3-api-p95.jpg) | API별 p95 |
+| ![외부 API와 대기열](grafana/4-external-queue.jpg) | 진짜 API 구간의 영상 분석 6건 성공, 외부 API 성공률, Kafka 대기 |
+
+읽을 때 조심할 점:
+
+- 5xx 비율이 45% 가까이 오르는 곳은 입장 제한이 돌려준 503이다. 이 문서에서 5xx 0이라고 적은 것은 503을 뺀 값이다.
+- 응답 시간 요약의 30초는 API별 화면에서 `GET /error`와 `GET /api/trips/{id}/events`에 나타난 값이다. k6의 p95는 실시간 연결을 빼고 센 값이라 서로 다르다. `GET /error`가 30초로 찍히는 까닭은 아직 확인하지 않았다.
+- 헬스 체크가 잠깐 0이 되는 곳이 있다. 프로세스 재시작은 0번이고, 끊긴 까닭은 이 화면만으로 정하지 않는다.
