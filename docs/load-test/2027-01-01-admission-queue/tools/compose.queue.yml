@@ -1,0 +1,6 @@
+# 입장 대기 줄 비교(#735). #733 compose.idle.yml 뒤에 붙는다. queue_run.py가 붙인다. 직접 up 하지 말 것.
+# 조건마다 바꾸는 것은 이 값 하나뿐이다. 이름은 application.yml의 자리값(app.admission.max-queue)과 같다. 서비스 코드와 기본값은 바꾸지 않는다.
+services:
+  app:
+    environment:
+      APP_ADMISSION_MAX_QUEUE: ${QUEUE_MAX_QUEUE:-100}
