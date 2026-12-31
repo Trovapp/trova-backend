@@ -96,7 +96,8 @@ def cmd_heap(a):
             print(f"{lb}: 덤프 없음")
             continue
         r = subprocess.run([sys.executable, str(HERE / "hprof_dom.py"), "--hprof", str(hp), "--histo", str(d / "dumps" / f"histo-{lb}.txt"),
-                            "--out", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+                            "--out", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           env=dict(os.environ, PYTHONIOENCODING="utf-8"))  # 자식 출력도 UTF-8로(윈도우 기본 cp949면 깨진 글자가 섞여 print가 죽는다)
         print(f"== {lb}\n{r.stdout}{r.stderr[-1500:]}")
 
 
@@ -403,7 +404,15 @@ def cmd_export(a):
     print(f"옮김: {dst}")
 
 
+def utf8_console():
+    """윈도우 기본 인코딩(cp949)에서 cp949에 없는 글자를 print하다 죽지 않게 표준 출력을 UTF-8로 바꾼다."""
+    for f in (sys.stdout, sys.stderr):
+        if hasattr(f, "reconfigure"):
+            f.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main():
+    utf8_console()
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
     h = sub.add_parser("heap")
