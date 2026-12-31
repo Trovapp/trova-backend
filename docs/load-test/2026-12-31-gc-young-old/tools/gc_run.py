@@ -47,6 +47,7 @@ CONDS = {
     "y16": {"opts": "-XX:MaxNewSize=16m", "heap": "144m", "max_new_mib": 16},
     "x24": {"opts": "-Xmn24m", "heap": "144m", "max_new_mib": 24},
     "h160": {"opts": "", "heap": "160m", "max_new_mib": 53},
+    "h160y24": {"opts": "-XX:MaxNewSize=24m", "heap": "160m", "max_new_mib": 24},
 }
 
 
@@ -175,18 +176,32 @@ def run_k6(out, label, stages, stop_flag):
     return t0, t1
 
 
-def health_watch(out, stop, abort):
-    """앱이 꺼지거나 health가 5초 간격 3번 잇달아 실패하면 k6를 멈춘다(지난 시험과 같은 중단 조건)."""
+def health_watch(out, stop, abort, stop_on_health=False):
+    """health를 5초마다 본다. 기본은 기록만 한다(health.jsonl): 수정 요청(2026-12-31) 뒤로는 health가 늦다고 k6를 멈추지 않는다.
+    처음 측정의 규칙(5초 간격 3번 잇달아 실패하면 k6를 멈춤, 지난 시험과 같음)은 부하를 일찍 끊어 힙 부족 종료를 가렸다(README 11절).
+    --stop-on-health를 주면 예전처럼 멈춘다. 앱 컨테이너가 꺼지면(힙 부족 종료 등) CRASH.txt를 남기고 k6를 멈춘다(꺼진 뒤는 연결 거절뿐이다)."""
     fails = 0
-    while not stop.wait(5):
-        try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{sa.h.APP_PORT}/actuator/health", timeout=5) as r:
-                fails = 0 if r.status == 200 else fails + 1
-        except Exception:
-            fails += 1
-        if fails >= 3 and not abort.is_set():
-            (out / "ABORT.txt").write_text(f"{time.time():.0f} health 3번 잇달아 실패 {json.dumps(app_state())}\n", encoding="utf-8")
-            abort.set()
+    with open(out / "health.jsonl", "a", encoding="utf-8") as hf:
+        while not stop.wait(5):
+            ok = False
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{sa.h.APP_PORT}/actuator/health", timeout=5) as r:
+                    ok = r.status == 200
+            except Exception:
+                ok = False
+            fails = 0 if ok else fails + 1
+            hf.write(json.dumps({"t": round(time.time(), 1), "ok": ok, "fails_in_row": fails}) + "\n")
+            hf.flush()
+            if not ok:
+                st = app_state()
+                if st and not st.get("running"):
+                    if not (out / "CRASH.txt").exists():
+                        (out / "CRASH.txt").write_text(f"{time.time():.1f} 앱 꺼짐 {json.dumps(st)}\n", encoding="utf-8")
+                    abort.set()
+                    continue
+            if stop_on_health and fails >= 3 and not abort.is_set():
+                (out / "ABORT.txt").write_text(f"{time.time():.0f} health 3번 잇달아 실패 {json.dumps(app_state())}\n", encoding="utf-8")
+                abort.set()
 
 
 def cmd_one(a):
@@ -230,12 +245,18 @@ def cmd_one(a):
                                stderr=subprocess.STDOUT, env=dict(os.environ))
     stop, abort = threading.Event(), threading.Event()
     threading.Thread(target=rss_watch, args=(out, got["pid"], stop), daemon=True).start()
-    threading.Thread(target=health_watch, args=(out, stop, abort), daemon=True).start()
+    threading.Thread(target=health_watch, args=(out, stop, abort, getattr(a, 'stop_on_health', False)), daemon=True).start()
     time.sleep(20)  # 표본 몇 개를 부하 전에 남긴다(쉼 RSS)
     label = f"{a.cond}-{out.name}"
     t0, t1 = run_k6(out, label, a.stages, abort)
     time.sleep(10)
-    meta.update({"k6_t0": t0, "k6_t1": t1, "app_after": app_state(), "aborted": abort.is_set(), "host_after": sa.t16.host()})
+    meta.update({"k6_t0": t0, "k6_t1": t1, "app_after": app_state(), "aborted": (out / "ABORT.txt").exists(),
+                 "crashed": (out / "CRASH.txt").exists(), "stop_on_health": bool(getattr(a, "stop_on_health", False)),
+                 "host_after": sa.t16.host()})
+    # 앱이 꺼졌으면 내리기 전에 마지막 출력에서 힙 부족 문구를 남긴다(app-warn-error.txt는 WARN·ERROR 줄만 거른다).
+    tail = run(["docker", "logs", "--tail", "40", APP], timeout=60)
+    oom = [x for x in ((tail.stdout or "") + (tail.stderr or "")).splitlines() if "OutOfMemoryError" in x]
+    meta["oom_lines"] = oom[-3:]
     stop.set()
     sa.stop_tree(sampler)
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -270,7 +291,8 @@ def cmd_matrix(a):
         note(run=name, event="start", **item)
         try:
             cmd_one(argparse.Namespace(cond=item["cond"], cpus=item.get("cpus", plan["cpus"]), out=str(root / name),
-                                       stages=item.get("stages", plan.get("stages", STAGES))))
+                                       stages=item.get("stages", plan.get("stages", STAGES)),
+                                       stop_on_health=bool(plan.get("stop_on_health", False))))
             note(run=name, event="end", ok=(root / name / "result.json").exists())
         except SystemExit as e:
             note(run=name, event="error", reason=str(e))
@@ -313,6 +335,7 @@ def main():
     o.add_argument("--cpus", default="2")
     o.add_argument("--out", required=True)
     o.add_argument("--stages", default=STAGES)
+    o.add_argument("--stop-on-health", action="store_true", help="처음 측정의 중단 규칙(health 3번 실패면 k6 멈춤)")
     m = sub.add_parser("matrix")
     m.add_argument("--plan", required=True)
     m.add_argument("--root", required=True)

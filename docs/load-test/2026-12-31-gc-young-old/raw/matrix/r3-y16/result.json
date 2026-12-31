@@ -219,6 +219,13 @@
   "from_ramp_s": 87.4,
   "from_t0_s": 667.4
  },
+ "crash": {
+  "exit_code": "3",
+  "users": 200,
+  "from_ramp_s": 101.4,
+  "from_t0_s": 681.4,
+  "after_abort": true
+ },
  "idle_mem": {
   "rss_p50_mib": 408.2,
   "rss_max_mib": 408.5,

@@ -211,6 +211,23 @@ def cmd_run(a):
         for w in wins:
             if w["t1"] > abort_t:
                 w["t1"] = max(w["t0"], abort_t)
+    # 앱이 꺼진 회차(종료 코드가 0이 아님, 힙 부족이면 3): 꺼진 시각 = 마지막 GC 기록 시각. 그 뒤 요청은 연결 거절(상태 0, 수 ms)이라
+    # 빠른 응답처럼 섞이지 않게 모든 구간을 꺼진 시각에서 끊는다(수정 요청 2026-12-31).
+    app_after = meta.get("app_after") or {}
+    crash_t = None
+    if app_after and (not app_after.get("running", True)) and str(app_after.get("exit_code")) != "0":
+        crash_t = gcs[-1]["t"] if gcs else None
+        if (d / "CRASH.txt").exists():
+            ct = float((d / "CRASH.txt").read_text(encoding="utf-8").split()[0])
+            crash_t = min(crash_t, ct) if crash_t else ct
+    if crash_t:
+        hit = next((w for w in windows(t0, spec) if w["ramp_start"] <= crash_t < w["t1"]), None)
+        res["crash"] = {"exit_code": app_after.get("exit_code"), "users": hit["users"] if hit else None,
+                        "from_ramp_s": round(crash_t - hit["ramp_start"], 1) if hit else None, "from_t0_s": round(crash_t - t0, 1),
+                        "after_abort": bool(abort_t and abort_t <= crash_t)}
+        for w in wins:
+            if w["t1"] > crash_t:
+                w["t1"] = max(w["t0"], crash_t)
     for w in wins:
         rows = [r for r in reqs if w["t0"] <= r["t"] < w["t1"]]
         res["stages"].append({"users": w["users"], "t0": w["t0"], "t1": w["t1"], "req": req_stats(rows), "gc": gc_window(gcs, w["t0"], w["t1"]),
@@ -221,7 +238,14 @@ def cmd_run(a):
         (r["VmRSS"] / 1024 for r in rss if isinstance(r.get("VmRSS"), int)), default=None)}
     by_users = {w["users"]: w for w in wins}
     if 50 in by_users and 75 in by_users:
-        res["s1"] = s1_recovery(reqs, gcs, by_users[50], by_users[75])
+        orig75 = windows(t0, spec)[[w["users"] for w in wins].index(75)]
+        s1 = s1_recovery(reqs, gcs, by_users[50], orig75)
+        # 75명 단계가 끝나기 전에 앱이 꺼졌거나 부하가 멈췄으면 회복을 볼 수 없다: 통과로 적지 않는다.
+        cut = min([x for x in (crash_t, abort_t) if x] or [None]) if (crash_t or abort_t) else None
+        if cut and cut < orig75["t1"]:
+            s1["pass"] = False
+            s1["not_judged"] = "앱 꺼짐" if crash_t and crash_t <= (abort_t or crash_t) else "부하 멈춤"
+        res["s1"] = s1
     (d / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{d.name} {meta['cond']} cpu {meta['app_cpus']}")
     for s in res["stages"]:
@@ -294,6 +318,12 @@ def cmd_report(a):
                      f"{lst([m.get('outside_nmt_mib') for m in s150])} | "
                      f"{', '.join('예' if not (r.get('app_after') or {}).get('running', True) else '아니오' for r in rs)} | "
                      f"{', '.join('예' if r.get('aborted') else '아니오' for r in rs)} | {lst([r.get('egress_attempts') for r in rs])} |")
+    lines += ["", "## 앱이 꺼진 회차 (힙 부족 종료 등)", "", "| 조건 | 꺼진 회차 수 | 꺼진 단계와 단계 시작부터 초 | 중단 규칙이 먼저 걸림 |", "|---|---|---|---|"]
+    for c in order:
+        rs = by[c]
+        cr = [r for r in rs if r.get("crash")]
+        lines.append(f"| {c} | {len(cr)} / {len(rs)} | {', '.join(str(r['crash']['users']) + '명 ' + fmt(r['crash']['from_ramp_s']) + '초' for r in cr) or '-'} | "
+                     f"{', '.join('예' if r['crash']['after_abort'] else '아니오' for r in cr) or '-'} |")
     lines += ["", "## S2(200명): health가 멈출 때까지", "",
               "지난 시험과 같은 중단 규칙(health 5초 간격 3번 잇달아 실패)으로 k6가 멈췄다. 200명 단계가 오르기 시작한 뒤 멈출 때까지의 초와, 끝난 뒤 앱 상태.", "",
               "| 조건 | 중단된 단계 | 오르기 시작부터 중단까지 초 | 끝난 뒤 앱 실행 중 | OOM | 재시작 |", "|---|---|---|---|---|---|"]
@@ -320,7 +350,8 @@ def cmd_report(a):
     for c in order:
         rs = [r for r in by[c] if "s1" in r]
         lines.append(f"| {c} | {lst([r['s1']['recovered_s'] for r in rs])} | {lst([r['s1']['threshold_ms'] for r in rs])} | "
-                     f"{lst([r['s1']['full_last60'] for r in rs])} | {', '.join('통과' if r['s1']['pass'] else '실패' for r in rs)} |")
+                     f"{lst([r['s1']['full_last60'] for r in rs])} | "
+                     f"{', '.join(('판정 못 함(' + r['s1']['not_judged'] + ')') if r['s1'].get('not_judged') else ('통과' if r['s1']['pass'] else '실패') for r in rs)} |")
     # 판정(README 3절)
     lines += ["", "## 판정 (README 3절 기준, 재기 전에 고정)", ""]
     base = by.get("y48") or []
@@ -348,7 +379,11 @@ def cmd_report(a):
             br, bv = mean_of(base, 150, lambda s: s["mem"].get("rss_p50_mib"))
             cr, cv = mean_of(by[c], 150, lambda s: s["mem"].get("rss_p50_mib"))
             if bv and cv:
-                parts.append(f"  - RSS(150명 중앙값) {lst(cv, 1)} 대 지금 {lst(bv, 1)} → {'늘지 않음' if max(cv) <= max(bv) + 5 else '늘어남'} (기준: 지금 최대 + 5MiB 이하)")
+                strict = "모든 회차가 지금의 최대보다 큼(늘었음)" if min(cv) > max(bv) else "회차 폭 안"
+                parts.append(f"  - RSS(150명 중앙값) {lst(cv, 1)} 대 지금 {lst(bv, 1)} → 처음 기준(지금 최대 + 5MiB 이하) "
+                             f"{'안' if max(cv) <= max(bv) + 5 else '넘음'}, 목표(늘지 않음)로 보면 {strict}")
+            crashed = [r for r in by[c] if r.get("crash")]
+            parts.append(f"  - 앱이 꺼진 회차 {len(crashed)} / {len(by[c])} (이 측정은 health 중단 규칙이 부하를 먼저 끊어 꺼짐을 가렸다. README 11절)")
             lines += parts
     Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"썼다: {a.out}")
