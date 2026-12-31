@@ -14,6 +14,12 @@
 | r3-s1 | idle | 66.4 | 66.4 | 40.0 | 18.4 | 88.0% | 통과 |
 | r3-s1 | stop30 | 94.9 | 94.6 | 61.0 | 23.3 | 88.8% | 통과 |
 | r3-s1 | stop180 | 96.0 | 98.7 | 62.3 | 23.2 | 89.0% | 통과 |
+| r4-ps | idle | 66.3 | 66.3 | 40.0 | 18.3 | 88.1% | 통과 |
+| r4-ps | u50 | 93.8 | 93.3 | 59.7 | 23.1 | 88.2% | 통과 |
+| r4-ps | u100 | 103.5 | 101.2 | 69.1 | 23.6 | 89.5% | 통과 |
+| r4-ps | u150 | 112.9 | 112.3 | 78.7 | 23.5 | 90.5% | 통과 |
+| r4-ps | stop30 | 98.6 | 98.7 | 64.5 | 23.4 | 89.1% | 통과 |
+| r4-ps | stop180 | 93.5 | 93.5 | 59.7 | 23.3 | 88.7% | 통과 |
 
 ## 묶음별 크기 MiB (회차마다)
 
@@ -152,6 +158,51 @@
 | 이름 없음: jdk.proxy2.$Proxy193 | 0.28 | 0.30 | 0.30 | +0.00 |
 | Hibernate SessionFactory | 0.27 | 0.30 | 0.30 | +0.00 |
 
+### r4-ps
+
+| 묶음 | idle | u50 | u100 | u150 | stop30 | stop180 | 150명 - 부하 없음 |
+|---|---|---|---|---|---|---|---|
+| Tomcat 요청 처리기 | 0.08 | 10.02 | 16.13 | 24.13 | 16.36 | 16.36 | +24.05 |
+| 그 밖 작은 묶음(각 64KiB 밑) | 16.22 | 20.16 | 20.37 | 20.33 | 19.96 | 19.77 | +4.11 |
+| 클래스 객체 필드와 문자열 표(덤프에 간선 없음) | 8.69 | 8.62 | 4.54 | 4.46 | 8.52 | 4.56 | -4.23 |
+| Spring 빈 공장(이름 있는 빈 밖) | 7.48 | 5.61 | 5.61 | 5.61 | 5.61 | 5.61 | -1.87 |
+| Tomcat 연결(NioSocketWrapper) | 0.00 | 2.04 | 4.15 | 5.44 | 0.00 | 0.00 | +5.44 |
+| 스레드 http-nio-#-exec-# 지역 변수(실행 중) | 0.36 | 1.60 | 2.41 | 5.17 | 0.00 | 0.00 | +4.81 |
+| 정적 org.springframework.data.jpa.repository.query.HqlParser._decisionToDFA | 3.79 | 3.79 | 3.79 | 3.79 | 3.79 | 3.79 | +0.00 |
+| 정적 org.hibernate.grammars.hql.HqlParser._decisionToDFA | 3.29 | 3.69 | 3.69 | 3.69 | 3.69 | 3.69 | +0.40 |
+| Postgres 연결(PgConnection) | 0.46 | 0.96 | 1.39 | 0.26 | 3.07 | 3.07 | -0.20 |
+| 이름 없음: java.lang.String | 2.29 | 2.56 | 2.61 | 2.54 | 2.54 | 2.54 | +0.25 |
+| 스레드 http-nio-#-exec-# | 0.00 | 1.38 | 1.80 | 2.52 | 1.11 | 0.09 | +2.52 |
+| 스레드 http-nio-#-exec-# 지역 변수(/actuator/prometheus 응답 만들기) | 0.00 | 0.00 | 2.42 | 0.00 | 0.00 | 0.00 | +0.00 |
+| Hibernate 쿼리 해석 캐시 | 0.43 | 1.73 | 1.78 | 1.83 | 1.87 | 1.87 | +1.40 |
+| 클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader | 1.77 | 1.85 | 1.86 | 1.86 | 1.86 | 1.86 | +0.09 |
+| 빈 org.springframework.context.annotation.ConfigurationClassPostProcessor.importRegistry | 1.29 | 1.29 | 1.29 | 1.29 | 1.29 | 1.29 | +0.00 |
+| 정적 java.lang.invoke.MethodType.internTable | 0.85 | 1.14 | 1.22 | 1.23 | 1.23 | 1.23 | +0.38 |
+| 클래스 로더 jdk.internal.loader.ClassLoaders$PlatformClassLoader | 1.00 | 1.10 | 1.10 | 1.10 | 1.10 | 1.10 | +0.10 |
+| 클래스 로더 jdk.internal.loader.ClassLoaders$AppClassLoader | 1.00 | 1.07 | 1.07 | 1.07 | 1.07 | 1.07 | +0.07 |
+| 클래스 org.springframework.data.jpa.repository.query.HqlParser | 1.07 | 1.07 | 1.07 | 1.07 | 1.07 | 1.07 | +0.00 |
+| Hibernate 엔티티 영속기 | 1.03 | 1.00 | 1.00 | 0.98 | 1.00 | 0.99 | -0.05 |
+| 빈 jacksonJsonMapper | 0.00 | 0.97 | 1.02 | 1.02 | 1.02 | 1.02 | +1.02 |
+| 스레드 org.springframework.kafka.KafkaListenerEndpointContainer##-#-C-# 지역 변수(실행 중) | 0.37 | 0.49 | 0.63 | 0.62 | 0.79 | 1.01 | +0.25 |
+| 정적 com.google.genai.JsonSerializable.objectMapper | 0.00 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 | +0.99 |
+| 클래스 org.hibernate.grammars.hql.HqlParser | 0.92 | 0.96 | 0.96 | 0.96 | 0.96 | 0.96 | +0.04 |
+| Hibernate 메타모델(MetadataImpl) | 0.84 | 0.83 | 0.84 | 0.84 | 0.84 | 0.84 | -0.00 |
+| 정적 org.springframework.boot.loader.zip.ZipContent.cache | 0.81 | 0.81 | 0.81 | 0.81 | 0.81 | 0.81 | +0.00 |
+| 이름 없음: org.springframework.data.jpa.mapping.JpaMetamodelMappingContext | 0.00 | 0.76 | 0.76 | 0.76 | 0.76 | 0.76 | +0.76 |
+| 정적 sun.security.provider.X509Factory.certCache | 0.67 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | -0.15 |
+| 빈 prometheusMeterRegistry | 0.45 | 0.65 | 0.66 | 0.67 | 0.67 | 0.67 | +0.22 |
+| Micrometer 레지스트리 | 0.46 | 0.63 | 0.49 | 0.65 | 0.65 | 0.65 | +0.19 |
+| 정적 org.springframework.data.jpa.repository.query.HqlParser._sharedContextCache | 0.65 | 0.65 | 0.65 | 0.65 | 0.65 | 0.65 | +0.00 |
+| 빈 requestMappingHandlerMapping | 0.60 | 0.40 | 0.36 | 0.39 | 0.42 | 0.46 | -0.21 |
+| 정적 org.hibernate.grammars.hql.HqlParser._sharedContextCache | 0.56 | 0.59 | 0.59 | 0.59 | 0.59 | 0.59 | +0.03 |
+| 스레드 http-nio-#-exec-# 지역 변수(입장 대기) | 0.00 | 0.00 | 0.22 | 0.53 | 0.00 | 0.00 | +0.53 |
+| 공유: Micrometer 레지스트리 + 빈 prometheusMeterRegistry | 0.21 | 0.47 | 0.48 | 0.52 | 0.52 | 0.52 | +0.31 |
+| 이름 없음: org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter | 0.40 | 0.47 | 0.47 | 0.47 | 0.47 | 0.47 | +0.07 |
+| Caffeine 캐시 ← 스레드 http-nio-#-exec-# 지역 변수(실행 중) | 0.00 | 0.00 | 0.46 | 0.16 | 0.00 | 0.00 | +0.16 |
+| 이름 없음: java.lang.invoke.LambdaForm | 0.15 | 0.37 | 0.39 | 0.42 | 0.43 | 0.43 | +0.26 |
+| 이름 없음: java.lang.VirtualThread | 0.00 | 0.21 | 0.39 | 0.42 | 0.00 | 0.00 | +0.42 |
+| 정적 java.util.ResourceBundle.cacheList | 0.38 | 0.40 | 0.40 | 0.40 | 0.40 | 0.40 | +0.02 |
+
 ## M2 두 회차 순위
 
 | 시점 | 무엇 | r1 | r2 | 순위 같음 |
@@ -181,6 +232,19 @@
 | r3-s1 | 정적 com.google.genai.JsonSerializable.objectMapper | 0.00 | 0.99 | 0.99 | 0.99 | 계속 남음 |
 | r3-s1 | 이름 없음: org.springframework.data.jpa.mapping.JpaMetamodelMappingContext | 0.00 | 0.75 | 0.75 | 0.75 | 계속 남음 |
 | r3-s1 | 스레드 http-nio-#-exec-# 지역 변수(입장 대기) | 0.00 | 0.52 | 0.00 | 0.00 | 돌아옴 |
+| r4-ps | **살아 있는 힙 합** | 66.3 | 112.9 | 98.6 | 93.5 | - |
+| r4-ps | Tomcat 요청 처리기 | 0.08 | 24.13 | 16.36 | 16.36 | 계속 남음 |
+| r4-ps | Tomcat 연결(NioSocketWrapper) | 0.00 | 5.44 | 0.00 | 0.00 | 돌아옴 |
+| r4-ps | 스레드 http-nio-#-exec-# 지역 변수(실행 중) | 0.36 | 5.17 | 0.00 | 0.00 | 돌아옴 |
+| r4-ps | 그 밖 작은 묶음(각 64KiB 밑) | 16.22 | 20.33 | 19.96 | 19.77 | 계속 남음 |
+| r4-ps | Postgres 연결(PgConnection) | 0.46 | 0.26 | 3.07 | 3.07 | 계속 남음 |
+| r4-ps | 스레드 http-nio-#-exec-# | 0.00 | 2.52 | 1.11 | 0.09 | 돌아옴 |
+| r4-ps | Hibernate 쿼리 해석 캐시 | 0.43 | 1.83 | 1.87 | 1.87 | 계속 남음 |
+| r4-ps | 빈 jacksonJsonMapper | 0.00 | 1.02 | 1.02 | 1.02 | 계속 남음 |
+| r4-ps | 정적 com.google.genai.JsonSerializable.objectMapper | 0.00 | 0.99 | 0.99 | 0.99 | 계속 남음 |
+| r4-ps | 이름 없음: org.springframework.data.jpa.mapping.JpaMetamodelMappingContext | 0.00 | 0.76 | 0.76 | 0.76 | 계속 남음 |
+| r4-ps | 스레드 org.springframework.kafka.KafkaListenerEndpointContainer##-#-C-# 지역 변수(실행 중) | 0.37 | 0.62 | 0.79 | 1.01 | 계속 남음 |
+| r4-ps | 스레드 http-nio-#-exec-# 지역 변수(입장 대기) | 0.00 | 0.53 | 0.00 | 0.00 | 돌아옴 |
 
 ## S2 덤프 구간을 뺀 응답 시간
 
@@ -195,6 +259,9 @@
 | r3-s1 | 50 | 4918 | 0 | 106.4 → 106.4 | 1087.9 → 1087.9 | 0.51 | 11 | 93.2 |
 | r3-s1 | 100 | 6641 | 0 | 2899.4 → 2899.4 | 6584.6 → 6584.6 | 13.0 | 190 | 96.0 |
 | r3-s1 | 150 | 8102 | 0 | 1081.5 → 1081.5 | 10466.3 → 10466.3 | 53.05 | 205 | 96.0 |
+| r4-ps | 50 | 4867 | 79 | 101.5 → 100.8 | 1333.8 → 1148.7 | 0.5 | 12 | 93.8 |
+| r4-ps | 100 | 9189 | 235 | 355.6 → 338.4 | 1706.0 → 1432.3 | 1.4 | 104 | 96.0 |
+| r4-ps | 150 | 10835 | 357 | 2273.3 → 2243.3 | 4265.4 → 4094.6 | 15.13 | 145 | 96.0 |
 
 | 회차 | 시점 | 덤프 구간 초 | 그 안 GC | GC 멈춘 ms | 덤프 GC 뒤 힙 MiB |
 |---|---|---|---|---|---|
@@ -208,3 +275,9 @@
 | r3-s1 | idle | 3.34 | Heap Inspection Initiated GC, Heap Dump Initiated GC | 743.8 | 66 |
 | r3-s1 | stop30 | 6.0 | Heap Inspection Initiated GC, Heap Dump Initiated GC | 1056.2 | 94 |
 | r3-s1 | stop180 | 5.31 | Heap Inspection Initiated GC, Heap Dump Initiated GC | 927.7 | 96 |
+| r4-ps | idle | 5.1 | Heap Inspection Initiated GC, Heap Dump Initiated GC | 825.3 | 66 |
+| r4-ps | u50 | 4.79 | Heap Inspection Initiated GC, Heap Dump Initiated GC | 1133.3 | 93 |
+| r4-ps | u100 | 6.36 | Heap Inspection Initiated GC, Heap Dump Initiated GC | 1109.7 | 103 |
+| r4-ps | u150 | 7.76 | Heap Inspection Initiated GC, Heap Dump Initiated GC | 1128.0 | 112 |
+| r4-ps | stop30 | 4.21 | Heap Inspection Initiated GC, Heap Dump Initiated GC | 929.0 | 98 |
+| r4-ps | stop180 | 3.9 | Heap Inspection Initiated GC, Heap Dump Initiated GC | 841.3 | 93 |
