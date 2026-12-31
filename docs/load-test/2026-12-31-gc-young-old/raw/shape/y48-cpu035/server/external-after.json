@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-31T04:44:41",
+ "mock": {
+  "png_bytes_full": 501395,
+  "png_bytes_thumb": 34593,
+  "google_searchNearby": 576,
+  "gemini_batch_embed": 12,
+  "google_searchText": 195,
+  "gemini_draft": 4,
+  "gemini_chat_tool": 11,
+  "kakao_keyword": 36,
+  "gemini_embed": 11,
+  "gemini_chat_text": 11,
+  "gemini_tag": 7,
+  "gemini_itinerary": 2
+ },
+ "gate": {
+  "gemini": 0,
+  "google": 0,
+  "kakao": 0,
+  "refused": 0,
+  "gemini_429": 0,
+  "gemini_stopped_at": null,
+  "status": {},
+  "google_cap": 0,
+  "kakao_cap": 5000,
+  "gemini_cap": 0,
+  "google_cap_reached": true,
+  "gemini_stopped": false
+ }
+}

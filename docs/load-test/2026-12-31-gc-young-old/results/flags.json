@@ -1,0 +1,74 @@
+[
+ {
+  "cond": "y48",
+  "opts": "",
+  "InitialHeapSize": 16777216,
+  "MaxHeapSize": 150994944,
+  "NewSize": 5570560,
+  "MaxNewSize": 50331648,
+  "OldSize": 11206656,
+  "NewRatio": 2,
+  "SurvivorRatio": 8,
+  "MaxTenuringThreshold": 15
+ },
+ {
+  "cond": "y32",
+  "opts": "-XX:MaxNewSize=32m",
+  "InitialHeapSize": 16777216,
+  "MaxHeapSize": 150994944,
+  "NewSize": 5570560,
+  "MaxNewSize": 33554432,
+  "OldSize": 11206656,
+  "NewRatio": 2,
+  "SurvivorRatio": 8,
+  "MaxTenuringThreshold": 15
+ },
+ {
+  "cond": "y24",
+  "opts": "-XX:MaxNewSize=24m",
+  "InitialHeapSize": 16777216,
+  "MaxHeapSize": 150994944,
+  "NewSize": 5570560,
+  "MaxNewSize": 25165824,
+  "OldSize": 11206656,
+  "NewRatio": 2,
+  "SurvivorRatio": 8,
+  "MaxTenuringThreshold": 15
+ },
+ {
+  "cond": "y16",
+  "opts": "-XX:MaxNewSize=16m",
+  "InitialHeapSize": 16777216,
+  "MaxHeapSize": 150994944,
+  "NewSize": 5570560,
+  "MaxNewSize": 16777216,
+  "OldSize": 11206656,
+  "NewRatio": 2,
+  "SurvivorRatio": 8,
+  "MaxTenuringThreshold": 15
+ },
+ {
+  "cond": "x24",
+  "opts": "-Xmn24m",
+  "InitialHeapSize": 31457280,
+  "MaxHeapSize": 150994944,
+  "NewSize": 25165824,
+  "MaxNewSize": 25165824,
+  "OldSize": 6291456,
+  "NewRatio": 2,
+  "SurvivorRatio": 8,
+  "MaxTenuringThreshold": 15
+ },
+ {
+  "cond": "h160",
+  "opts": "",
+  "InitialHeapSize": 16777216,
+  "MaxHeapSize": 167772160,
+  "NewSize": 5570560,
+  "MaxNewSize": 55902208,
+  "OldSize": 11206656,
+  "NewRatio": 2,
+  "SurvivorRatio": 8,
+  "MaxTenuringThreshold": 15
+ }
+]

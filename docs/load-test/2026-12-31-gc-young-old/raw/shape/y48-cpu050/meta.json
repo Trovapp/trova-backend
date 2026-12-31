@@ -1,0 +1,51 @@
+{
+ "cond": "y48",
+ "cond_opts": {
+  "opts": "",
+  "heap": "144m",
+  "max_new_mib": 48
+ },
+ "app_cpus": "0.5",
+ "app_cpuset": "2-3",
+ "other_cpuset": "4-7,16-21",
+ "k6_cpuset": "8-15",
+ "stages": "50:60,100:90,150:60",
+ "verify": {
+  "pid": "1",
+  "max_new_mib": 48.0,
+  "max_heap_mib": 144.0,
+  "serial": true,
+  "nmt": true,
+  "nano_cpus": 500000000,
+  "cpuset": "2-3",
+  "mem_limit": 1002438656,
+  "ok": true
+ },
+ "jar_sha256_16": "77c423de41d7b441",
+ "jar_commit": "ae5bdf41",
+ "host_before": {
+  "t": 1798658929.0,
+  "avail_mb": 7638.0,
+  "emulators": 0,
+  "cpu_pct": 4.6
+ },
+ "fake_mode": "real",
+ "seed": 712,
+ "k6_t0": 1798658951.8035548,
+ "k6_t1": 1798659361.8866644,
+ "app_after": {
+  "running": true,
+  "exit_code": "0",
+  "oom_killed": "false",
+  "restarts": "0",
+  "started_at": "2026-12-30T19:27:49.260963397Z"
+ },
+ "aborted": false,
+ "host_after": {
+  "t": 1798659372.8,
+  "avail_mb": 6510.0,
+  "emulators": 0,
+  "cpu_pct": 15.8
+ },
+ "egress_attempts": 0
+}

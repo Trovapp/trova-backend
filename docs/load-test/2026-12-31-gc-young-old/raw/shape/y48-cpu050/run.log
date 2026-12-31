@@ -1,0 +1,122 @@
+04:27:39 [gc_run] ����: ���� y48(�ɼ� ����), �� CPU 0.5, ��� <레포>\docs\load-test\2026-12-31-gc-young-old\raw\shape\y48-cpu050
+04:27:42 [server] ȣ��Ʈ: ���� �޸� 9642.0MB, ���ķ����� 0��, CPU 10.7%
+04:27:43 [harness] ��� ���� �ø�(���� a, �ܺ� fake, Google ���� 0)
+ Network trova-t89_fakeweb Creating 
+ Network trova-t89_egress Creating 
+ Network trova-t89_backend Creating 
+ Network trova-t89_pub Creating 
+ Network trova-t89_fakeweb Created 
+ Network trova-t89_pub Created 
+ Container trova-t89-mock-1 Creating 
+ Network trova-t89_egress Created 
+ Container trova-t89-gate-1 Creating 
+ Network trova-t89_backend Created 
+ Container trova-t89-kafka-1 Creating 
+ Container trova-t89-prometheus-1 Creating 
+ Container trova-t89-db-1 Creating 
+ Container trova-t89-mock-1 Created 
+ Container trova-t89-gate-1 Created 
+ Container trova-t89-prometheus-1 Created 
+ Container trova-t89-kafka-1 Created 
+ Container trova-t89-db-1 Created 
+ Container trova-t89-toxiproxy-1 Creating 
+ Container trova-t89-pg-exporter-1 Creating 
+ Container trova-t89-pg-exporter-1 Created 
+ Container trova-t89-toxiproxy-1 Created 
+ Container trova-t89-db-1 Starting 
+ Container trova-t89-gate-1 Starting 
+ Container trova-t89-kafka-1 Starting 
+ Container trova-t89-mock-1 Starting 
+ Container trova-t89-prometheus-1 Starting 
+ Container trova-t89-db-1 Started 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-gate-1 Started 
+ Container trova-t89-kafka-1 Started 
+ Container trova-t89-mock-1 Started 
+ Container trova-t89-prometheus-1 Started 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-toxiproxy-1 Starting 
+ Container trova-t89-pg-exporter-1 Starting 
+ Container trova-t89-toxiproxy-1 Started 
+ Container trova-t89-pg-exporter-1 Started 
+ Container trova-t89-gate-1 Waiting 
+ Container trova-t89-prometheus-1 Waiting 
+ Container trova-t89-mock-1 Waiting 
+ Container trova-t89-toxiproxy-1 Waiting 
+ Container trova-t89-pg-exporter-1 Waiting 
+ Container trova-t89-kafka-1 Waiting 
+ Container trova-t89-db-1 Waiting 
+ Container trova-t89-toxiproxy-1 Healthy 
+ Container trova-t89-kafka-1 Healthy 
+ Container trova-t89-gate-1 Healthy 
+ Container trova-t89-prometheus-1 Healthy 
+ Container trova-t89-db-1 Healthy 
+ Container trova-t89-mock-1 Healthy 
+ Container trova-t89-pg-exporter-1 Healthy 
+04:27:48 [harness] DB ���� 31ms
+ Container trova-t89-app-1 Creating 
+ Container trova-t89-app-1 Created 
+ Container trova-t89-app-1 Starting 
+ Container trova-t89-app-1 Started 
+04:27:50 [server_all] egress-watch ����
+04:28:34 [harness] �� UP(45.7��). seed prod10x {'users': 750, 'pool': 60, 'extra_places': 26180, 'saved_per_user': 41, 'bookmarks_per_user': 7, 'extra_trips': 559, 'extra_jobs': 5420}
+04:28:38 [harness] �غ� ��. ��� ���� <레포>\docs\load-test\2026-12-31-gc-young-old\raw\shape\y48-cpu050\server. ���� ���� 751, ��� 9001
+04:28:38 [server] �غ� ��. ��� ���� <레포>\docs\load-test\2026-12-31-gc-young-old\raw\shape\y48-cpu050\server. �ٸ� â���� python server.py sampler
+04:28:46 [server_all] �غ� ��(relaxed). ��� ���� <레포>\docs\load-test\2026-12-31-gc-young-old\raw\shape\y48-cpu050\server. �ٸ� â���� python server_all.py sampler
+04:28:51 [gc_run] Ȯ��: MaxNewSize 48.0MiB, �� 144.0MiB, CPU 0.5 cpuset 2-3
+04:36:18 [server_real] ���� DB ȣ�� ��� 1797��
+04:36:18 [harness] trova-t89 ����(���� ����)
+ Container trova-t89-egress-watch-1 Stopping 
+ Container trova-t89-gate-1 Stopping 
+ Container trova-t89-prometheus-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopping 
+ Container trova-t89-mock-1 Stopping 
+ Container trova-t89-pg-exporter-1 Stopped 
+ Container trova-t89-pg-exporter-1 Removing 
+ Container trova-t89-pg-exporter-1 Removed 
+ Container trova-t89-prometheus-1 Stopped 
+ Container trova-t89-prometheus-1 Removing 
+ Container trova-t89-prometheus-1 Removed 
+ Container trova-t89-egress-watch-1 Stopped 
+ Container trova-t89-egress-watch-1 Removing 
+ Container trova-t89-egress-watch-1 Removed 
+ Container trova-t89-app-1 Stopping 
+ Container trova-t89-mock-1 Stopped 
+ Container trova-t89-mock-1 Removing 
+ Container trova-t89-mock-1 Removed 
+ Container trova-t89-gate-1 Stopped 
+ Container trova-t89-gate-1 Removing 
+ Container trova-t89-gate-1 Removed 
+ Container trova-t89-app-1 Stopped 
+ Container trova-t89-app-1 Removing 
+ Container trova-t89-app-1 Removed 
+ Container trova-t89-toxiproxy-1 Stopping 
+ Container trova-t89-kafka-1 Stopping 
+ Container trova-t89-toxiproxy-1 Stopped 
+ Container trova-t89-toxiproxy-1 Removing 
+ Container trova-t89-toxiproxy-1 Removed 
+ Container trova-t89-db-1 Stopping 
+ Container trova-t89-db-1 Stopped 
+ Container trova-t89-db-1 Removing 
+ Container trova-t89-db-1 Removed 
+ Container trova-t89-kafka-1 Stopped 
+ Container trova-t89-kafka-1 Removing 
+ Container trova-t89-kafka-1 Removed 
+ Network trova-t89_fakeweb Removing 
+ Network trova-t89_egress Removing 
+ Network trova-t89_pub Removing 
+ Network trova-t89_backend Removing 
+ Network trova-t89_fakeweb Removed 
+ Network trova-t89_pub Removed 
+ Network trova-t89_backend Removed 
+ Network trova-t89_egress Removed 
+04:36:27 [server] ����. ū ����� gzip: <레포>\docs\load-test\2026-12-31-gc-young-old\raw\shape\y48-cpu050\server
+Traceback (most recent call last):
+  File "<레포>\docs\load-test\2026-12-31-gc-young-old\tools\gc_run.py", line 325, in <module>
+  File "<레포>\docs\load-test\2026-12-31-gc-young-old\tools\gc_run.py", line 321, in main
+  File "<레포>\docs\load-test\2026-12-31-gc-young-old\tools\gc_run.py", line 245, in cmd_one
+    if egress.get("egress_attempts"):
+  File "<레포>\docs\load-test\2026-12-31-gc-young-old\tools\gc_run.py", line 65, in say
+    print(f"{datetime.now():%H:%M:%S} [gc_run] {msg}", flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'cp949' codec can't encode character '\ufffd' in position 47: illegal multibyte sequence

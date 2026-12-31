@@ -1,0 +1,76 @@
+mock-1  | fake_real ready; mode real seed 712
+mock-1  | ----------------------------------------
+mock-1  | Exception occurred during processing of request from ('198.51.100.2', 59386)
+mock-1  | Traceback (most recent call last):
+mock-1  |   File "/usr/local/lib/python3.12/socketserver.py", line 697, in process_request_thread
+mock-1  |     self.finish_request(request, client_address)
+mock-1  |   File "/usr/local/lib/python3.12/socketserver.py", line 362, in finish_request
+mock-1  |     self.RequestHandlerClass(request, client_address, self)
+mock-1  |   File "/usr/local/lib/python3.12/socketserver.py", line 766, in __init__
+mock-1  |     self.handle()
+mock-1  |   File "/usr/local/lib/python3.12/http/server.py", line 442, in handle
+mock-1  |     self.handle_one_request()
+mock-1  |   File "/usr/local/lib/python3.12/http/server.py", line 428, in handle_one_request
+mock-1  |     method()
+mock-1  |   File "/t88/fake_external.py", line 174, in do_GET
+mock-1  |     self.route("GET")
+mock-1  |   File "/real/fake_real.py", line 162, in route
+mock-1  |     return fake_more.More.route(self, method)
+mock-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  |   File "/all/fake_more.py", line 260, in route
+mock-1  |     return base.Fake.route(self, method)
+mock-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  |   File "/t88/fake_external.py", line 117, in route
+mock-1  |     return self.send_json(200, {"documents": [doc], "meta": {"total_count": 1, "pageable_count": 1, "is_end": True}},
+mock-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  |   File "/real/fake_real.py", line 172, in send_json
+mock-1  |     return base.Fake.send_json(self, st, body, delay)
+mock-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  |   File "/t88/fake_external.py", line 90, in send_json
+mock-1  |     self.wfile.write(data)
+mock-1  |   File "/usr/local/lib/python3.12/socketserver.py", line 845, in write
+mock-1  |     self._sock.sendall(b)
+mock-1  |   File "/usr/local/lib/python3.12/ssl.py", line 1223, in sendall
+mock-1  |     v = self.send(byte_view[count:])
+mock-1  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  |   File "/usr/local/lib/python3.12/ssl.py", line 1192, in send
+mock-1  |     return self._sslobj.write(data)
+mock-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  | BrokenPipeError: [Errno 32] Broken pipe
+mock-1  | ----------------------------------------
+mock-1  | ----------------------------------------
+mock-1  | Exception occurred during processing of request from ('198.51.100.2', 51700)
+mock-1  | Traceback (most recent call last):
+mock-1  |   File "/usr/local/lib/python3.12/socketserver.py", line 697, in process_request_thread
+mock-1  |     self.finish_request(request, client_address)
+mock-1  |   File "/usr/local/lib/python3.12/socketserver.py", line 362, in finish_request
+mock-1  |     self.RequestHandlerClass(request, client_address, self)
+mock-1  |   File "/usr/local/lib/python3.12/socketserver.py", line 766, in __init__
+mock-1  |     self.handle()
+mock-1  |   File "/usr/local/lib/python3.12/http/server.py", line 442, in handle
+mock-1  |     self.handle_one_request()
+mock-1  |   File "/usr/local/lib/python3.12/http/server.py", line 428, in handle_one_request
+mock-1  |     method()
+mock-1  |   File "/t88/fake_external.py", line 177, in do_POST
+mock-1  |     self.route("POST")
+mock-1  |   File "/real/fake_real.py", line 162, in route
+mock-1  |     return fake_more.More.route(self, method)
+mock-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  |   File "/all/fake_more.py", line 207, in route
+mock-1  |     return self.send_json(200, body, DELAY["gemini_text"])
+mock-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  |   File "/real/fake_real.py", line 172, in send_json
+mock-1  |     return base.Fake.send_json(self, st, body, delay)
+mock-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  |   File "/t88/fake_external.py", line 90, in send_json
+mock-1  |     self.wfile.write(data)
+mock-1  |   File "/usr/local/lib/python3.12/socketserver.py", line 845, in write
+mock-1  |     self._sock.sendall(b)
+mock-1  |   File "/usr/local/lib/python3.12/ssl.py", line 1223, in sendall
+mock-1  |     v = self.send(byte_view[count:])
+mock-1  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  |   File "/usr/local/lib/python3.12/ssl.py", line 1192, in send
+mock-1  |     return self._sslobj.write(data)
+mock-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+mock-1  | BrokenPipeError: [Errno 32] Broken pipe
+mock-1  | ----------------------------------------
