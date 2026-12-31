@@ -1,0 +1,8 @@
+# 부하 뒤 남는 처리기와 문장 캐시(#733). #710의 compose.heap.yml(운영 JVM 옵션, CPU 몫과 묶음)과 compose.prodscrape.yml(긁기 15초) 뒤에 붙는다.
+#   idle_run.py가 붙인다. 직접 up 하지 말 것.
+# 조건마다 바꾸는 것은 이 두 값뿐이다. 이름은 application.yml의 자리값과 같다(되돌릴 때 쓰는 환경 변수 그대로).
+services:
+  app:
+    environment:
+      SERVER_TOMCAT_PROCESSOR_CACHE: ${IDLE_PROCESSOR_CACHE:-200}
+      APP_PG_STATEMENT_CACHE_QUERIES: ${IDLE_PG_STATEMENT_CACHE:-256}
