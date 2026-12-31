@@ -1,0 +1,58 @@
+{
+ "app_cpus": "0.35",
+ "app_cpuset": "2-3",
+ "other_cpuset": "4-7,16-21",
+ "k6_cpuset": "8-15",
+ "stages": "50:240,100:240,150:240",
+ "dump_at": 180,
+ "idle_wait_s": 120,
+ "after_stop_s": [
+  30,
+  180
+ ],
+ "verify": {
+  "pid": "1",
+  "max_heap_mib": 144.0,
+  "max_new_mib": 48.0,
+  "serial": true,
+  "nmt": false,
+  "tiered_c1": true,
+  "code_cache_80m": true,
+  "metaspace_256m": true,
+  "xss_256k": true,
+  "nano_cpus": 350000000,
+  "cpuset": "2-3",
+  "mem_limit": 1002438656,
+  "ok": true
+ },
+ "jar_sha256_16": "55cf9faeb57ee804",
+ "jar_commit": "af9f09c2",
+ "host_before": {
+  "t": 1798682376.2,
+  "avail_mb": 9238.0,
+  "emulators": 0,
+  "cpu_pct": 8.8
+ },
+ "fake_mode": "real",
+ "seed": 712,
+ "k6_t0": 1798682503.103387,
+ "k6_t1": 1798682981.4388475,
+ "app_after": {
+  "running": false,
+  "exit_code": "3",
+  "oom_killed": "false",
+  "restarts": "0",
+  "started_at": "2026-12-31T01:58:20.047796405Z"
+ },
+ "crashed": true,
+ "host_after": {
+  "t": 1798683162.3,
+  "avail_mb": 8795.0,
+  "emulators": 0,
+  "cpu_pct": 5.8
+ },
+ "oom_lines": [
+  "Terminating due to java.lang.OutOfMemoryError: Java heap space"
+ ],
+ "egress_attempts": 0
+}

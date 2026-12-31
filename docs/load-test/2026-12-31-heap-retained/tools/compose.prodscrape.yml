@@ -1,0 +1,5 @@
+# heap_run.py --prod-scrape에서만 compose.heap.yml 뒤에 붙는다. 시험 Prometheus의 앱 긁기 간격을 운영과 같은 15초로.
+services:
+  prometheus:
+    volumes: !override
+      - ./../../2026-12-31-heap-retained/tools/prometheus.prod-like.yml:/etc/prometheus/prometheus.yml:ro

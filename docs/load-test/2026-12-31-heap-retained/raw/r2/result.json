@@ -1,0 +1,145 @@
+{
+ "stages": [
+  {
+   "users": 50,
+   "secs": 240.0,
+   "all": {
+    "n": 4886,
+    "p50": 103.2,
+    "p95": 1238.1,
+    "p99": 3193.8,
+    "c503": 30,
+    "c5xx": 0,
+    "timeout": 1,
+    "r503_pct": 0.61
+   },
+   "no_dump": {
+    "n": 4774,
+    "p50": 101.0,
+    "p95": 1004.1,
+    "p99": 1685.0,
+    "c503": 29,
+    "c5xx": 0,
+    "timeout": 1,
+    "r503_pct": 0.61
+   },
+   "excluded": 112,
+   "young": 140,
+   "full": 12,
+   "pause_pct": 4.2,
+   "full_ms_p50": 479.8,
+   "old_after_full_mib_p50": 93.1,
+   "young_left_after_full_mib_p50": 0.0
+  },
+  {
+   "users": 100,
+   "secs": 214.1,
+   "all": {
+    "n": 5432,
+    "p50": 3273.2,
+    "p95": 7726.5,
+    "p99": 12404.1,
+    "c503": 744,
+    "c5xx": 0,
+    "timeout": 30,
+    "r503_pct": 13.7
+   },
+   "no_dump": {
+    "n": 5195,
+    "p50": 3184.9,
+    "p95": 6800.2,
+    "p99": 10962.9,
+    "c503": 636,
+    "c5xx": 0,
+    "timeout": 11,
+    "r503_pct": 12.24
+   },
+   "excluded": 237,
+   "young": 0,
+   "full": 178,
+   "pause_pct": 48.5,
+   "full_ms_p50": 529.1,
+   "old_after_full_mib_p50": 96.0,
+   "young_left_after_full_mib_p50": 8.9
+  },
+  {
+   "users": 150,
+   "secs": -35.9,
+   "all": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "r503_pct": null
+   },
+   "no_dump": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "c503": 0,
+    "c5xx": 0,
+    "timeout": 0,
+    "r503_pct": null
+   },
+   "excluded": 0,
+   "young": 0,
+   "full": 0,
+   "pause_pct": 0.0,
+   "full_ms_p50": null,
+   "old_after_full_mib_p50": null,
+   "young_left_after_full_mib_p50": null
+  }
+ ],
+ "dumps": [
+  {
+   "label": "idle",
+   "histo_s": 1.47,
+   "dump_s": 1.92,
+   "window_s": 3.39,
+   "gc_causes": [
+    "Heap Inspection Initiated GC",
+    "Heap Dump Initiated GC"
+   ],
+   "gc_pause_ms": 911.1,
+   "dump_gc_ok": true,
+   "heap_after_dump_gc_mib": 66,
+   "old_after_dump_gc_mib": 66.9
+  },
+  {
+   "label": "u50",
+   "histo_s": 2.39,
+   "dump_s": 3.78,
+   "window_s": 6.18,
+   "gc_causes": [
+    "Heap Inspection Initiated GC",
+    "Heap Dump Initiated GC"
+   ],
+   "gc_pause_ms": 1300.2,
+   "dump_gc_ok": true,
+   "heap_after_dump_gc_mib": 89,
+   "old_after_dump_gc_mib": 89.4
+  },
+  {
+   "label": "u100",
+   "histo_s": 3.36,
+   "dump_s": 5.49,
+   "window_s": 8.85,
+   "gc_causes": [
+    "Heap Inspection Initiated GC",
+    "Heap Dump Initiated GC"
+   ],
+   "gc_pause_ms": 1308.9,
+   "dump_gc_ok": true,
+   "heap_after_dump_gc_mib": 114,
+   "old_after_dump_gc_mib": 96.0
+  }
+ ],
+ "crashed": true,
+ "crash_t": 1798682977.533,
+ "verify_ok": true,
+ "egress_attempts": 0
+}
