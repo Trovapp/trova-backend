@@ -1,0 +1,27 @@
+# 힙에 남는 것 찾기(#710). 지난 시험(2026-12-30-real-external-latency)의 compose 덧붙임 위에 한 겹 더 덮는다.
+#   heap_run.py가 -f <T89> -f <T16 접근 기록> -f <all-features> -f <real> -f <이 파일>로 붙인다. 직접 up 하지 말 것.
+# 출처: #730 브랜치의 docs/load-test/2026-12-31-gc-young-old/tools/compose.gc.yml. 바꾼 것: NMT와 Young 옵션을 뺐다(운영 JVM 옵션 그대로).
+# 한 대에서 부하 발생기와 앱이 CPU를 나눠 쓰지 않게 묶는다. 앱 HEAP_APP_CPUSET(기본 2-3), 나머지 HEAP_OTHER_CPUSET,
+# k6는 heap_run.py가 docker run --cpuset-cpus로 따로 묶는다. 앱 CPU 몫은 HEAP_APP_CPUS(#730 6.1에서 고른 0.35).
+services:
+  app:
+    cpuset: ${HEAP_APP_CPUSET:-2-3}
+    cpus: ${HEAP_APP_CPUS:-0.35}
+    environment:
+      JDK_JAVA_OPTIONS: -XX:+UseSerialGC -XX:ReservedCodeCacheSize=80m -XX:MaxMetaspaceSize=256m -XX:TieredStopAtLevel=1
+  db:
+    cpuset: ${HEAP_OTHER_CPUSET:-4-7,16-21}
+  toxiproxy:
+    cpuset: ${HEAP_OTHER_CPUSET:-4-7,16-21}
+  kafka:
+    cpuset: ${HEAP_OTHER_CPUSET:-4-7,16-21}
+  gate:
+    cpuset: ${HEAP_OTHER_CPUSET:-4-7,16-21}
+  mock:
+    cpuset: ${HEAP_OTHER_CPUSET:-4-7,16-21}
+  pg-exporter:
+    cpuset: ${HEAP_OTHER_CPUSET:-4-7,16-21}
+  prometheus:
+    cpuset: ${HEAP_OTHER_CPUSET:-4-7,16-21}
+  egress-watch:
+    cpuset: ${HEAP_OTHER_CPUSET:-4-7,16-21}

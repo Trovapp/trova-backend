@@ -1,0 +1,4048 @@
+{
+ "total_bytes": 69625674,
+ "histo_total_bytes": 69644264,
+ "reachable_nodes": 1441746,
+ "all_nodes": 1546518,
+ "unreachable_bytes": 9126344,
+ "groups": [
+  {
+   "group": "클래스 객체 필드와 문자열 표(덤프에 간선 없음)",
+   "bytes": 9126344,
+   "objects": 104772,
+   "top_classes": [
+    [
+     "int[]",
+     5034272
+    ],
+    [
+     "byte[]",
+     1915280
+    ],
+    [
+     "java.lang.String",
+     588720
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     214280
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     180184
+    ],
+    [
+     "java.util.LinkedHashMap",
+     175744
+    ]
+   ]
+  },
+  {
+   "group": "Spring 빈 공장(이름 있는 빈 밖)",
+   "bytes": 7821808,
+   "objects": 193612,
+   "top_classes": [
+    [
+     "byte[]",
+     993288
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     701400
+    ],
+    [
+     "java.util.LinkedHashMap",
+     617728
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     389912
+    ],
+    [
+     "java.lang.reflect.Method",
+     350680
+    ],
+    [
+     "java.lang.String",
+     338352
+    ]
+   ]
+  },
+  {
+   "group": "정적 org.springframework.data.jpa.repository.query.HqlParser._decisionToDFA",
+   "bytes": 3975032,
+   "objects": 97736,
+   "top_classes": [
+    [
+     "org.antlr.v4.runtime.atn.ATNConfig",
+     2979808
+    ],
+    [
+     "java.lang.Object[]",
+     462664
+    ],
+    [
+     "org.antlr.v4.runtime.dfa.DFAState[]",
+     401528
+    ],
+    [
+     "org.antlr.v4.runtime.dfa.DFAState",
+     25800
+    ],
+    [
+     "org.antlr.v4.runtime.atn.ATNConfigSet",
+     25800
+    ],
+    [
+     "java.util.HashMap$Node",
+     20576
+    ]
+   ]
+  },
+  {
+   "group": "정적 org.hibernate.grammars.hql.HqlParser._decisionToDFA",
+   "bytes": 3447336,
+   "objects": 84348,
+   "top_classes": [
+    [
+     "org.antlr.v4.runtime.atn.ATNConfig",
+     2559200
+    ],
+    [
+     "java.lang.Object[]",
+     415960
+    ],
+    [
+     "org.antlr.v4.runtime.dfa.DFAState[]",
+     346392
+    ],
+    [
+     "org.antlr.v4.runtime.dfa.DFAState",
+     23720
+    ],
+    [
+     "org.antlr.v4.runtime.atn.ATNConfigSet",
+     23720
+    ],
+    [
+     "java.util.HashMap$Node",
+     18912
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: java.lang.String",
+   "bytes": 2398464,
+   "objects": 53411,
+   "top_classes": [
+    [
+     "byte[]",
+     1756224
+    ],
+    [
+     "java.lang.String",
+     642240
+    ]
+   ]
+  },
+  {
+   "group": "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader",
+   "bytes": 1851240,
+   "objects": 56302,
+   "top_classes": [
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     727008
+    ],
+    [
+     "java.lang.Object",
+     298352
+    ],
+    [
+     "byte[]",
+     209768
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     173600
+    ],
+    [
+     "java.lang.String",
+     90168
+    ],
+    [
+     "java.lang.Object[]",
+     84352
+    ]
+   ]
+  },
+  {
+   "group": "빈 org.springframework.context.annotation.ConfigurationClassPostProcessor.importRegistry",
+   "bytes": 1349008,
+   "objects": 33947,
+   "top_classes": [
+    [
+     "byte[]",
+     348432
+    ],
+    [
+     "java.util.LinkedHashMap",
+     200704
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     160360
+    ],
+    [
+     "java.lang.String",
+     142608
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     78928
+    ],
+    [
+     "org.springframework.core.type.classreading.SimpleMethodMetadata",
+     76200
+    ]
+   ]
+  },
+  {
+   "group": "클래스 org.springframework.data.jpa.repository.query.HqlParser",
+   "bytes": 1118046,
+   "objects": 35606,
+   "top_classes": [
+    [
+     "org.antlr.v4.runtime.atn.SingletonPredictionContext",
+     439808
+    ],
+    [
+     "org.antlr.v4.runtime.atn.ArrayPredictionContext",
+     107904
+    ],
+    [
+     "org.antlr.v4.runtime.atn.PredictionContext[]",
+     107120
+    ],
+    [
+     "int[]",
+     107120
+    ],
+    [
+     "java.lang.Object[]",
+     88600
+    ],
+    [
+     "java.util.ArrayList",
+     65544
+    ]
+   ]
+  },
+  {
+   "group": "Hibernate 엔티티 영속기",
+   "bytes": 1080072,
+   "objects": 28320,
+   "top_classes": [
+    [
+     "byte[]",
+     142376
+    ],
+    [
+     "java.util.HashMap$Node",
+     116448
+    ],
+    [
+     "java.lang.String[]",
+     62400
+    ],
+    [
+     "org.hibernate.sql.ast.tree.expression.ColumnReference",
+     56080
+    ],
+    [
+     "java.lang.String",
+     51480
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     49544
+    ]
+   ]
+  },
+  {
+   "group": "클래스 로더 jdk.internal.loader.ClassLoaders$PlatformClassLoader",
+   "bytes": 1047800,
+   "objects": 37648,
+   "top_classes": [
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     590176
+    ],
+    [
+     "java.lang.Object",
+     293568
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     131952
+    ],
+    [
+     "byte[]",
+     18040
+    ],
+    [
+     "java.lang.String",
+     8400
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap",
+     1088
+    ]
+   ]
+  },
+  {
+   "group": "클래스 로더 jdk.internal.loader.ClassLoaders$AppClassLoader",
+   "bytes": 1046440,
+   "objects": 37911,
+   "top_classes": [
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     601568
+    ],
+    [
+     "java.lang.Object",
+     299712
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     132144
+    ],
+    [
+     "byte[]",
+     6376
+    ],
+    [
+     "java.lang.String",
+     3432
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap",
+     768
+    ]
+   ]
+  },
+  {
+   "group": "클래스 org.hibernate.grammars.hql.HqlParser",
+   "bytes": 966590,
+   "objects": 31050,
+   "top_classes": [
+    [
+     "org.antlr.v4.runtime.atn.SingletonPredictionContext",
+     380704
+    ],
+    [
+     "java.lang.Object[]",
+     89336
+    ],
+    [
+     "org.antlr.v4.runtime.atn.ArrayPredictionContext",
+     78048
+    ],
+    [
+     "org.antlr.v4.runtime.atn.PredictionContext[]",
+     74488
+    ],
+    [
+     "int[]",
+     74488
+    ],
+    [
+     "java.util.ArrayList",
+     65976
+    ]
+   ]
+  },
+  {
+   "group": "정적 java.lang.invoke.MethodType.internTable",
+   "bytes": 905080,
+   "objects": 23118,
+   "top_classes": [
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     297280
+    ],
+    [
+     "jdk.internal.util.WeakReferenceKey",
+     297248
+    ],
+    [
+     "byte[]",
+     68456
+    ],
+    [
+     "java.lang.invoke.MethodType",
+     66440
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     65552
+    ],
+    [
+     "java.lang.Class[]",
+     44608
+    ]
+   ]
+  },
+  {
+   "group": "Hibernate 메타모델(MetadataImpl)",
+   "bytes": 878488,
+   "objects": 20682,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     90904
+    ],
+    [
+     "java.util.ArrayList",
+     65592
+    ],
+    [
+     "java.util.HashMap",
+     48672
+    ],
+    [
+     "byte[]",
+     44288
+    ],
+    [
+     "org.hibernate.mapping.BasicValue",
+     42400
+    ],
+    [
+     "java.util.HashMap$Node",
+     41984
+    ]
+   ]
+  },
+  {
+   "group": "정적 org.springframework.boot.loader.zip.ZipContent.cache",
+   "bytes": 846568,
+   "objects": 1712,
+   "top_classes": [
+    [
+     "int[]",
+     799728
+    ],
+    [
+     "org.springframework.boot.loader.zip.ZipContent",
+     15200
+    ],
+    [
+     "java.lang.ref.SoftReference",
+     7640
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     6080
+    ],
+    [
+     "sun.nio.fs.UnixPath",
+     6016
+    ],
+    [
+     "org.springframework.boot.loader.zip.FileDataBlock",
+     6016
+    ]
+   ]
+  },
+  {
+   "group": "정적 sun.security.provider.X509Factory.certCache",
+   "bytes": 703520,
+   "objects": 10632,
+   "top_classes": [
+    [
+     "byte[]",
+     413896
+    ],
+    [
+     "int[]",
+     46744
+    ],
+    [
+     "sun.security.util.ObjectIdentifier",
+     24864
+    ],
+    [
+     "sun.security.util.DerInputStream",
+     16480
+    ],
+    [
+     "java.util.TreeMap$Entry",
+     16120
+    ],
+    [
+     "java.math.BigInteger",
+     14160
+    ]
+   ]
+  },
+  {
+   "group": "정적 org.springframework.data.jpa.repository.query.HqlParser._sharedContextCache",
+   "bytes": 678864,
+   "objects": 17119,
+   "top_classes": [
+    [
+     "java.util.HashMap$Node",
+     547712
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     131088
+    ],
+    [
+     "java.util.HashMap",
+     48
+    ],
+    [
+     "org.antlr.v4.runtime.atn.PredictionContextCache",
+     16
+    ]
+   ]
+  },
+  {
+   "group": "빈 requestMappingHandlerMapping",
+   "bytes": 628000,
+   "objects": 16779,
+   "top_classes": [
+    [
+     "java.util.LinkedHashMap$Entry",
+     108360
+    ],
+    [
+     "byte[]",
+     82192
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     44312
+    ],
+    [
+     "java.lang.String",
+     38136
+    ],
+    [
+     "java.util.LinkedHashMap",
+     33600
+    ],
+    [
+     "java.lang.Object[]",
+     20096
+    ]
+   ]
+  },
+  {
+   "group": "정적 org.hibernate.grammars.hql.HqlParser._sharedContextCache",
+   "bytes": 589904,
+   "objects": 14339,
+   "top_classes": [
+    [
+     "java.util.HashMap$Node",
+     458752
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     131088
+    ],
+    [
+     "java.util.HashMap",
+     48
+    ],
+    [
+     "org.antlr.v4.runtime.atn.PredictionContextCache",
+     16
+    ]
+   ]
+  },
+  {
+   "group": "Postgres 연결(PgConnection)",
+   "bytes": 520352,
+   "objects": 9328,
+   "top_classes": [
+    [
+     "byte[]",
+     203344
+    ],
+    [
+     "java.util.HashMap$Node",
+     159040
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     40000
+    ],
+    [
+     "java.lang.String",
+     19224
+    ],
+    [
+     "java.lang.Integer",
+     14880
+    ],
+    [
+     "long[]",
+     12480
+    ]
+   ]
+  },
+  {
+   "group": "Micrometer 레지스트리",
+   "bytes": 481144,
+   "objects": 13898,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     128240
+    ],
+    [
+     "byte[]",
+     94976
+    ],
+    [
+     "java.lang.String",
+     69552
+    ],
+    [
+     "java.util.ArrayList",
+     54960
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     36640
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     23424
+    ]
+   ]
+  },
+  {
+   "group": "빈 prometheusMeterRegistry",
+   "bytes": 469832,
+   "objects": 14011,
+   "top_classes": [
+    [
+     "byte[]",
+     99896
+    ],
+    [
+     "java.util.HashMap$Node",
+     73280
+    ],
+    [
+     "io.micrometer.core.instrument.ImmutableTag",
+     62064
+    ],
+    [
+     "java.lang.String",
+     50856
+    ],
+    [
+     "io.micrometer.core.instrument.Meter$Id",
+     49160
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     45344
+    ]
+   ]
+  },
+  {
+   "group": "Hibernate 쿼리 해석 캐시",
+   "bytes": 453144,
+   "objects": 10830,
+   "top_classes": [
+    [
+     "byte[]",
+     55984
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     42848
+    ],
+    [
+     "java.lang.Object[]",
+     32808
+    ],
+    [
+     "java.lang.String",
+     26496
+    ],
+    [
+     "org.hibernate.internal.util.collections.BoundedConcurrentHashMap$HashEntry[]",
+     26112
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     23480
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter",
+   "bytes": 419360,
+   "objects": 11465,
+   "top_classes": [
+    [
+     "byte[]",
+     87664
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     65040
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     51712
+    ],
+    [
+     "java.lang.String",
+     43104
+    ],
+    [
+     "java.util.HashMap$Node",
+     41728
+    ],
+    [
+     "java.util.HashMap",
+     38784
+    ]
+   ]
+  },
+  {
+   "group": "정적 java.util.ResourceBundle.cacheList",
+   "bytes": 401944,
+   "objects": 9313,
+   "top_classes": [
+    [
+     "byte[]",
+     233808
+    ],
+    [
+     "java.lang.String",
+     86616
+    ],
+    [
+     "java.util.HashMap$Node",
+     57792
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     12704
+    ],
+    [
+     "java.util.ResourceBundle$CacheKey",
+     2664
+    ],
+    [
+     "java.util.ResourceBundle$KeyElementReference",
+     2368
+    ]
+   ]
+  },
+  {
+   "group": "스레드 org.springframework.kafka.KafkaListenerEndpointContainer##-#-C-# 지역 변수(실행 중)",
+   "bytes": 391376,
+   "objects": 9727,
+   "top_classes": [
+    [
+     "java.util.HashMap$Node[]",
+     47728
+    ],
+    [
+     "java.util.HashMap$Node",
+     34400
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     33360
+    ],
+    [
+     "org.apache.kafka.common.message.ApiVersionsResponseData$ApiVersion",
+     29280
+    ],
+    [
+     "java.lang.Object[]",
+     28336
+    ],
+    [
+     "java.util.LinkedHashMap",
+     25344
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: java.util.jar.Manifest",
+   "bytes": 385568,
+   "objects": 3925,
+   "top_classes": [
+    [
+     "byte[]",
+     277656
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     41920
+    ],
+    [
+     "java.lang.String",
+     20280
+    ],
+    [
+     "java.util.jar.Attributes$Name",
+     15528
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     14384
+    ],
+    [
+     "java.util.LinkedHashMap",
+     5760
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: jdk.proxy2.$Proxy203",
+   "bytes": 347880,
+   "objects": 8960,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     103376
+    ],
+    [
+     "java.util.ArrayList",
+     44208
+    ],
+    [
+     "org.antlr.v4.runtime.CommonToken",
+     36000
+    ],
+    [
+     "org.antlr.v4.runtime.tree.TerminalNodeImpl",
+     18000
+    ],
+    [
+     "org.springframework.data.jpa.repository.query.HqlParser$NakedIdentifierContext",
+     12360
+    ],
+    [
+     "org.springframework.data.jpa.repository.query.HqlParser$IdentifierContext",
+     11680
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.springframework.boot.loader.jar.ManifestInfo",
+   "bytes": 333400,
+   "objects": 5957,
+   "top_classes": [
+    [
+     "byte[]",
+     181544
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     57320
+    ],
+    [
+     "java.lang.String",
+     34704
+    ],
+    [
+     "java.util.jar.Attributes$Name",
+     21528
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     17376
+    ],
+    [
+     "java.util.LinkedHashMap",
+     7104
+    ]
+   ]
+  },
+  {
+   "group": "클래스 org.hibernate.grammars.hql.HqlLexer",
+   "bytes": 295630,
+   "objects": 9818,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     79152
+    ],
+    [
+     "org.antlr.v4.runtime.atn.BasicState",
+     69800
+    ],
+    [
+     "java.util.ArrayList",
+     58536
+    ],
+    [
+     "org.antlr.v4.runtime.atn.SetTransition",
+     31728
+    ],
+    [
+     "org.antlr.v4.runtime.atn.EpsilonTransition",
+     24456
+    ],
+    [
+     "org.antlr.v4.runtime.atn.RuleStartState",
+     10880
+    ]
+   ]
+  },
+  {
+   "group": "빈 autoConfigurationReport",
+   "bytes": 291664,
+   "objects": 6602,
+   "top_classes": [
+    [
+     "byte[]",
+     107696
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     33760
+    ],
+    [
+     "java.util.LinkedHashMap",
+     26176
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     21080
+    ],
+    [
+     "java.lang.String",
+     18168
+    ],
+    [
+     "java.util.TreeMap$Entry",
+     16360
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: jdk.proxy2.$Proxy193",
+   "bytes": 289864,
+   "objects": 7458,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     90720
+    ],
+    [
+     "java.util.ArrayList",
+     38568
+    ],
+    [
+     "org.antlr.v4.runtime.CommonToken",
+     29904
+    ],
+    [
+     "org.antlr.v4.runtime.tree.TerminalNodeImpl",
+     14952
+    ],
+    [
+     "org.springframework.data.jpa.repository.query.HqlParser$NakedIdentifierContext",
+     11280
+    ],
+    [
+     "org.springframework.data.jpa.repository.query.HqlParser$IdentifierContext",
+     9880
+    ]
+   ]
+  },
+  {
+   "group": "Hibernate SessionFactory",
+   "bytes": 287016,
+   "objects": 8662,
+   "top_classes": [
+    [
+     "byte[]",
+     19872
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     18576
+    ],
+    [
+     "java.util.HashMap$Node",
+     18496
+    ],
+    [
+     "java.util.HashMap",
+     14880
+    ],
+    [
+     "java.util.ArrayList",
+     13992
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     10880
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.springframework.boot.loader.net.protocol.jar.UrlNestedJarFile",
+   "bytes": 275752,
+   "objects": 5374,
+   "top_classes": [
+    [
+     "byte[]",
+     117144
+    ],
+    [
+     "org.springframework.boot.loader.net.protocol.jar.UrlNestedJarFile",
+     36288
+    ],
+    [
+     "java.lang.String",
+     26328
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     21880
+    ],
+    [
+     "org.springframework.boot.loader.jar.NestedJarFile$NestedJarEntry",
+     15008
+    ],
+    [
+     "org.springframework.boot.loader.net.protocol.jar.UrlJarManifest",
+     9072
+    ]
+   ]
+  },
+  {
+   "group": "빈 tomcatServletWebServerFactory",
+   "bytes": 272968,
+   "objects": 359,
+   "top_classes": [
+    [
+     "char[]",
+     256376
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     6160
+    ],
+    [
+     "byte[]",
+     2960
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     1504
+    ],
+    [
+     "java.lang.Object[]",
+     616
+    ],
+    [
+     "java.lang.String",
+     528
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.apache.kafka.common.protocol.types.Schema",
+   "bytes": 246208,
+   "objects": 7345,
+   "top_classes": [
+    [
+     "java.util.HashMap$Node",
+     50816
+    ],
+    [
+     "org.apache.kafka.common.protocol.types.Field",
+     43232
+    ],
+    [
+     "org.apache.kafka.common.protocol.types.BoundField",
+     38112
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     32592
+    ],
+    [
+     "java.util.HashMap",
+     19536
+    ],
+    [
+     "org.apache.kafka.common.protocol.types.BoundField[]",
+     13680
+    ]
+   ]
+  },
+  {
+   "group": "공유: Micrometer 레지스트리 + 빈 prometheusMeterRegistry",
+   "bytes": 229784,
+   "objects": 7195,
+   "top_classes": [
+    [
+     "io.micrometer.core.instrument.Meter$Id",
+     42640
+    ],
+    [
+     "io.micrometer.core.instrument.Tag[]",
+     34392
+    ],
+    [
+     "java.lang.ref.WeakReference",
+     29984
+    ],
+    [
+     "io.micrometer.core.instrument.Tags",
+     24336
+    ],
+    [
+     "io.micrometer.core.instrument.binder.kafka.KafkaMetrics$$Lambda+0x0000717e021c2688",
+     17952
+    ],
+    [
+     "io.micrometer.core.instrument.internal.DefaultGauge",
+     16680
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.antlr.v4.runtime.atn.BasicState",
+   "bytes": 226592,
+   "objects": 7208,
+   "top_classes": [
+    [
+     "org.antlr.v4.runtime.atn.BasicState",
+     71160
+    ],
+    [
+     "java.lang.Object[]",
+     57664
+    ],
+    [
+     "java.util.ArrayList",
+     43368
+    ],
+    [
+     "org.antlr.v4.runtime.atn.RuleTransition",
+     43296
+    ],
+    [
+     "org.antlr.v4.runtime.atn.EpsilonTransition",
+     7128
+    ],
+    [
+     "org.antlr.v4.runtime.atn.AtomTransition",
+     1800
+    ]
+   ]
+  },
+  {
+   "group": "정적 org.hibernate.grammars.hql.HqlLexer._decisionToDFA",
+   "bytes": 219968,
+   "objects": 3078,
+   "top_classes": [
+    [
+     "org.antlr.v4.runtime.dfa.DFAState[]",
+     107184
+    ],
+    [
+     "org.antlr.v4.runtime.atn.LexerATNConfig",
+     54000
+    ],
+    [
+     "org.antlr.v4.runtime.atn.SingletonPredictionContext",
+     13568
+    ],
+    [
+     "java.lang.Object[]",
+     12064
+    ],
+    [
+     "org.antlr.v4.runtime.dfa.DFAState",
+     8160
+    ],
+    [
+     "org.antlr.v4.runtime.atn.OrderedATNConfigSet",
+     8120
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: jdk.proxy2.$Proxy190",
+   "bytes": 217640,
+   "objects": 5350,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     62784
+    ],
+    [
+     "java.util.ArrayList",
+     26616
+    ],
+    [
+     "org.antlr.v4.runtime.CommonToken",
+     19920
+    ],
+    [
+     "org.antlr.v4.runtime.tree.TerminalNodeImpl",
+     9960
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     8688
+    ],
+    [
+     "java.lang.reflect.Method",
+     8008
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: jdk.proxy2.$Proxy188",
+   "bytes": 217000,
+   "objects": 5534,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     66896
+    ],
+    [
+     "java.util.ArrayList",
+     28272
+    ],
+    [
+     "org.antlr.v4.runtime.CommonToken",
+     22512
+    ],
+    [
+     "org.antlr.v4.runtime.tree.TerminalNodeImpl",
+     11256
+    ],
+    [
+     "org.springframework.data.jpa.repository.query.HqlParser$NakedIdentifierContext",
+     7960
+    ],
+    [
+     "org.springframework.data.jpa.repository.query.HqlParser$IdentifierContext",
+     7600
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.hibernate.models.internal.OrmAnnotationDescriptor",
+   "bytes": 199736,
+   "objects": 4245,
+   "top_classes": [
+    [
+     "java.lang.reflect.Method",
+     105248
+    ],
+    [
+     "byte[]",
+     17608
+    ],
+    [
+     "org.hibernate.models.internal.AttributeDescriptorImpl",
+     14376
+    ],
+    [
+     "org.hibernate.models.internal.OrmAnnotationDescriptor",
+     13392
+    ],
+    [
+     "java.util.RegularEnumSet",
+     8928
+    ],
+    [
+     "java.lang.Object[]",
+     7064
+    ]
+   ]
+  },
+  {
+   "group": "빈 org.springframework.boot.context.properties.BoundConfigurationProperties",
+   "bytes": 190408,
+   "objects": 5395,
+   "top_classes": [
+    [
+     "byte[]",
+     37808
+    ],
+    [
+     "int[]",
+     28032
+    ],
+    [
+     "java.lang.String",
+     22944
+    ],
+    [
+     "org.springframework.util.ConcurrentReferenceHashMap$SoftEntryReference",
+     14256
+    ],
+    [
+     "java.lang.CharSequence[]",
+     13216
+    ],
+    [
+     "org.springframework.boot.context.properties.source.ConfigurationPropertyName$ElementType[]",
+     10728
+    ]
+   ]
+  },
+  {
+   "group": "GC 뿌리 jni-global",
+   "bytes": 175950,
+   "objects": 2896,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     53464
+    ],
+    [
+     "int[]",
+     25448
+    ],
+    [
+     "byte[]",
+     14824
+    ],
+    [
+     "jdk.internal.math.FDBigInteger",
+     10912
+    ],
+    [
+     "java.lang.invoke.MethodType",
+     10240
+    ],
+    [
+     "java.lang.ref.SoftReference",
+     9280
+    ]
+   ]
+  },
+  {
+   "group": "Tomcat 요청 처리기",
+   "bytes": 171568,
+   "objects": 712,
+   "top_classes": [
+    [
+     "byte[]",
+     76432
+    ],
+    [
+     "char[]",
+     65808
+    ],
+    [
+     "org.apache.tomcat.util.buf.ByteChunk",
+     5664
+    ],
+    [
+     "org.apache.tomcat.util.buf.CharChunk",
+     5376
+    ],
+    [
+     "org.apache.tomcat.util.buf.MessageBytes",
+     5280
+    ],
+    [
+     "java.nio.HeapByteBuffer",
+     1288
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: sun.security.x509.X500Name",
+   "bytes": 169728,
+   "objects": 5416,
+   "top_classes": [
+    [
+     "byte[]",
+     65032
+    ],
+    [
+     "java.lang.String",
+     22608
+    ],
+    [
+     "sun.security.util.DerInputStream",
+     16480
+    ],
+    [
+     "sun.security.util.ObjectIdentifier",
+     13184
+    ],
+    [
+     "sun.security.util.DerValue",
+     13184
+    ],
+    [
+     "sun.security.x509.RDN",
+     9888
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: java.lang.invoke.LambdaForm",
+   "bytes": 165696,
+   "objects": 4780,
+   "top_classes": [
+    [
+     "java.lang.invoke.LambdaForm$Name",
+     38592
+    ],
+    [
+     "java.lang.Object[]",
+     29320
+    ],
+    [
+     "java.lang.invoke.MemberName",
+     28272
+    ],
+    [
+     "java.lang.invoke.LambdaForm$Name[]",
+     19432
+    ],
+    [
+     "java.lang.invoke.LambdaForm",
+     18192
+    ],
+    [
+     "java.lang.invoke.ResolvedMethodName",
+     12984
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.apache.kafka.common.MetricName",
+   "bytes": 163576,
+   "objects": 4331,
+   "top_classes": [
+    [
+     "java.util.LinkedHashMap",
+     49472
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     48760
+    ],
+    [
+     "org.apache.kafka.common.MetricName",
+     24736
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     21336
+    ],
+    [
+     "java.util.LinkedHashMap$LinkedEntrySet",
+     18552
+    ],
+    [
+     "byte[]",
+     480
+    ]
+   ]
+  },
+  {
+   "group": "정적 sun.util.locale.BaseLocale$Cache.CACHE",
+   "bytes": 158736,
+   "objects": 4183,
+   "top_classes": [
+    [
+     "java.lang.ref.SoftReference",
+     41760
+    ],
+    [
+     "sun.util.locale.LocaleObjectCache$CacheEntry",
+     41760
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     33408
+    ],
+    [
+     "sun.util.locale.BaseLocale$Key",
+     33408
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     8208
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap",
+     64
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: java.util.zip.ZipFile$CleanableResource",
+   "bytes": 158496,
+   "objects": 4191,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     33528
+    ],
+    [
+     "java.util.WeakHashMap$Entry[]",
+     30480
+    ],
+    [
+     "java.util.WeakHashMap",
+     18288
+    ],
+    [
+     "java.util.zip.ZipFile$CleanableResource",
+     12192
+    ],
+    [
+     "java.lang.ref.ReferenceQueue",
+     12192
+    ],
+    [
+     "java.util.concurrent.locks.ReentrantLock$NonfairSync",
+     12192
+    ]
+   ]
+  },
+  {
+   "group": "클래스 java.time.zone.ZoneRulesProvider",
+   "bytes": 157286,
+   "objects": 2169,
+   "top_classes": [
+    [
+     "byte[]",
+     116664
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     19328
+    ],
+    [
+     "java.lang.String",
+     14520
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     4112
+    ],
+    [
+     "java.lang.String[]",
+     2432
+    ],
+    [
+     "java.lang.Class",
+     118
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.springframework.boot.loader.jar.NestedJarFileResources",
+   "bytes": 157248,
+   "objects": 4158,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     33264
+    ],
+    [
+     "java.util.WeakHashMap$Entry[]",
+     30240
+    ],
+    [
+     "java.util.WeakHashMap",
+     18144
+    ],
+    [
+     "org.springframework.boot.loader.jar.NestedJarFileResources",
+     12096
+    ],
+    [
+     "java.lang.ref.ReferenceQueue",
+     12096
+    ],
+    [
+     "java.util.concurrent.locks.ReentrantLock$NonfairSync",
+     12096
+    ]
+   ]
+  },
+  {
+   "group": "정적 java.util.zip.ZipFile$Source.files",
+   "bytes": 156368,
+   "objects": 12,
+   "top_classes": [
+    [
+     "byte[]",
+     138712
+    ],
+    [
+     "int[]",
+     17176
+    ],
+    [
+     "sun.nio.fs.UnixFileAttributes",
+     136
+    ],
+    [
+     "java.util.zip.ZipFile$Source",
+     80
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     80
+    ],
+    [
+     "java.util.HashMap",
+     48
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: com.sun.crypto.provider.SunJCE",
+   "bytes": 139032,
+   "objects": 3650,
+   "top_classes": [
+    [
+     "byte[]",
+     35176
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     28160
+    ],
+    [
+     "java.lang.String",
+     16776
+    ],
+    [
+     "java.security.Provider$Service",
+     12224
+    ],
+    [
+     "java.security.Provider$ServiceKey",
+     9288
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     8224
+    ]
+   ]
+  },
+  {
+   "group": "정적 org.springframework.beans.CachedIntrospectionResults.strongClassCache",
+   "bytes": 138232,
+   "objects": 3295,
+   "top_classes": [
+    [
+     "java.lang.reflect.Method",
+     22880
+    ],
+    [
+     "org.springframework.core.ResolvableType",
+     10248
+    ],
+    [
+     "byte[]",
+     9392
+    ],
+    [
+     "org.springframework.beans.GenericTypeAwarePropertyDescriptor",
+     9072
+    ],
+    [
+     "org.springframework.core.MethodParameter",
+     8832
+    ],
+    [
+     "java.beans.MethodRef",
+     7776
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.springframework.data.jpa.repository.query.JpaQueryMethod",
+   "bytes": 138032,
+   "objects": 5361,
+   "top_classes": [
+    [
+     "org.springframework.data.util.Lazy",
+     49896
+    ],
+    [
+     "org.springframework.data.jpa.repository.query.JpaQueryMethod",
+     14496
+    ],
+    [
+     "org.springframework.data.repository.query.ResultProcessor",
+     4832
+    ],
+    [
+     "org.springframework.data.jpa.repository.query.JpaQueryMethod$$Lambda+0x0000717e01b508a0",
+     3624
+    ],
+    [
+     "org.springframework.data.jpa.repository.query.DefaultJpaEntityMetadata",
+     3624
+    ],
+    [
+     "org.springframework.data.repository.query.ResultProcessor$ProjectingConverter",
+     3624
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: java.lang.reflect.Method",
+   "bytes": 132632,
+   "objects": 4223,
+   "top_classes": [
+    [
+     "java.lang.reflect.Method",
+     27720
+    ],
+    [
+     "byte[]",
+     16096
+    ],
+    [
+     "java.lang.Object[]",
+     15520
+    ],
+    [
+     "java.util.ArrayList",
+     9312
+    ],
+    [
+     "sun.reflect.generics.tree.SimpleClassTypeSignature",
+     9312
+    ],
+    [
+     "java.lang.String",
+     9312
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: java.util.LinkedHashMap",
+   "bytes": 128656,
+   "objects": 2867,
+   "top_classes": [
+    [
+     "java.util.LinkedHashMap$Entry",
+     56480
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     31424
+    ],
+    [
+     "java.util.LinkedHashMap",
+     25792
+    ],
+    [
+     "java.util.LinkedHashMap$LinkedValues",
+     6144
+    ],
+    [
+     "sun.reflect.annotation.AnnotationInvocationHandler",
+     3528
+    ],
+    [
+     "byte[]",
+     1456
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: java.util.ImmutableCollections$SetN",
+   "bytes": 121064,
+   "objects": 4152,
+   "top_classes": [
+    [
+     "byte[]",
+     54184
+    ],
+    [
+     "java.lang.String",
+     49752
+    ],
+    [
+     "java.lang.Object[]",
+     17056
+    ],
+    [
+     "java.util.ImmutableCollections$SetN",
+     72
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.springframework.data.jpa.repository.query.JpaParameters",
+   "bytes": 111296,
+   "objects": 3544,
+   "top_classes": [
+    [
+     "org.springframework.data.jpa.repository.query.JpaParameters",
+     16912
+    ],
+    [
+     "org.springframework.core.MethodParameter",
+     14720
+    ],
+    [
+     "org.springframework.data.util.Lazy",
+     12768
+    ],
+    [
+     "org.springframework.data.jpa.repository.query.JpaParameters$JpaParameter",
+     9200
+    ],
+    [
+     "java.lang.Object[]",
+     7520
+    ],
+    [
+     "java.util.ArrayList",
+     7248
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: jdk.proxy2.$Proxy189",
+   "bytes": 110968,
+   "objects": 2798,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     19448
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     8368
+    ],
+    [
+     "java.util.ArrayList",
+     8160
+    ],
+    [
+     "java.lang.reflect.Method",
+     6336
+    ],
+    [
+     "org.antlr.v4.runtime.CommonToken",
+     5472
+    ],
+    [
+     "org.springframework.util.ConcurrentReferenceHashMap$Reference[]",
+     5120
+    ]
+   ]
+  },
+  {
+   "group": "빈 org.springframework.context.annotation.internalAutowiredAnnotationProcessor",
+   "bytes": 100096,
+   "objects": 2701,
+   "top_classes": [
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     25952
+    ],
+    [
+     "org.springframework.beans.factory.annotation.InjectionMetadata",
+     19320
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     12336
+    ],
+    [
+     "org.springframework.core.MethodParameter",
+     5248
+    ],
+    [
+     "org.springframework.beans.factory.config.DependencyDescriptor",
+     5120
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     3680
+    ]
+   ]
+  },
+  {
+   "group": "정적 sun.util.calendar.ZoneInfoFile.ruleArray",
+   "bytes": 97640,
+   "objects": 350,
+   "top_classes": [
+    [
+     "byte[]",
+     96224
+    ],
+    [
+     "byte[][]",
+     1416
+    ]
+   ]
+  },
+  {
+   "group": "빈 transactionAttributeSource",
+   "bytes": 93440,
+   "objects": 2027,
+   "top_classes": [
+    [
+     "java.util.LinkedHashMap$Entry",
+     20360
+    ],
+    [
+     "java.util.LinkedHashMap",
+     14592
+    ],
+    [
+     "byte[]",
+     11296
+    ],
+    [
+     "org.springframework.transaction.interceptor.RuleBasedTransactionAttribute",
+     8344
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     8208
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     6272
+    ]
+   ]
+  },
+  {
+   "group": "빈 org.springframework.context.annotation.internalCommonAnnotationProcessor",
+   "bytes": 86968,
+   "objects": 2481,
+   "top_classes": [
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     48096
+    ],
+    [
+     "org.springframework.beans.factory.annotation.InjectionMetadata",
+     19320
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     12320
+    ],
+    [
+     "java.util.LinkedHashMap",
+     1920
+    ],
+    [
+     "java.lang.reflect.Method",
+     1232
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     776
+    ]
+   ]
+  },
+  {
+   "group": "빈 org.springframework.kafka.config.internalKafkaListenerAnnotationProcessor",
+   "bytes": 86136,
+   "objects": 2651,
+   "top_classes": [
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     27360
+    ],
+    [
+     "org.springframework.core.ResolvableType",
+     12712
+    ],
+    [
+     "java.util.concurrent.ConcurrentLinkedDeque$Node",
+     7416
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     6256
+    ],
+    [
+     "java.util.concurrent.ConcurrentLinkedDeque",
+     3360
+    ],
+    [
+     "org.springframework.core.convert.converter.GenericConverter$ConvertiblePair",
+     3312
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: java.lang.invoke.MethodTypeForm",
+   "bytes": 84736,
+   "objects": 1559,
+   "top_classes": [
+    [
+     "java.lang.ref.SoftReference[]",
+     55176
+    ],
+    [
+     "java.lang.invoke.MethodTypeForm",
+     15040
+    ],
+    [
+     "java.lang.ref.SoftReference",
+     14520
+    ]
+   ]
+  },
+  {
+   "group": "정적 java.util.Locale$Cache.LOCALECACHE",
+   "bytes": 83600,
+   "objects": 2096,
+   "top_classes": [
+    [
+     "sun.util.locale.LocaleObjectCache$CacheEntry",
+     41760
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     33408
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     8208
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap",
+     64
+    ],
+    [
+     "java.util.Locale",
+     32
+    ],
+    [
+     "java.lang.ref.ReferenceQueue",
+     32
+    ]
+   ]
+  },
+  {
+   "group": "정적 org.apache.tomcat.util.IntrospectionUtils.objectMethods",
+   "bytes": 82240,
+   "objects": 1409,
+   "top_classes": [
+    [
+     "java.lang.reflect.Method",
+     58168
+    ],
+    [
+     "byte[]",
+     9048
+    ],
+    [
+     "java.lang.String",
+     5592
+    ],
+    [
+     "java.lang.Class[]",
+     4088
+    ],
+    [
+     "java.lang.reflect.Method[]",
+     1424
+    ],
+    [
+     "java.lang.invoke.MemberName",
+     576
+    ]
+   ]
+  },
+  {
+   "group": "정적 org.springframework.cglib.core.AbstractClassGenerator.CACHE",
+   "bytes": 80288,
+   "objects": 1616,
+   "top_classes": [
+    [
+     "byte[]",
+     28992
+    ],
+    [
+     "java.lang.reflect.Method",
+     10912
+    ],
+    [
+     "java.lang.String",
+     4392
+    ],
+    [
+     "org.springframework.aop.framework.AdvisedSupport",
+     3816
+    ],
+    [
+     "java.util.Arrays$ArrayList",
+     2976
+    ],
+    [
+     "org.springframework.asm.Type[]",
+     2832
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: ch.qos.logback.classic.Logger",
+   "bytes": 78440,
+   "objects": 2405,
+   "top_classes": [
+    [
+     "ch.qos.logback.classic.Logger",
+     45360
+    ],
+    [
+     "java.lang.Object[]",
+     13576
+    ],
+    [
+     "java.util.concurrent.CopyOnWriteArrayList",
+     11640
+    ],
+    [
+     "java.lang.Object",
+     7760
+    ],
+    [
+     "ch.qos.logback.core.Appender[]",
+     40
+    ],
+    [
+     "ch.qos.logback.core.util.COWArrayList",
+     32
+    ]
+   ]
+  },
+  {
+   "group": "정적 jdk.jfr.internal.jfc.JFC.knownConfigurations",
+   "bytes": 75808,
+   "objects": 30,
+   "top_classes": [
+    [
+     "byte[]",
+     75232
+    ],
+    [
+     "java.lang.String",
+     240
+    ],
+    [
+     "int[]",
+     80
+    ],
+    [
+     "jdk.jfr.internal.jfc.JFC$KnownConfiguration",
+     64
+    ],
+    [
+     "sun.nio.fs.UnixPath",
+     64
+    ],
+    [
+     "java.lang.Object[]",
+     56
+    ]
+   ]
+  },
+  {
+   "group": "공유: 빈 kafkaConsumerFactory + 스레드 micrometer-kafka-metrics 지역 변수(실행 중)",
+   "bytes": 73320,
+   "objects": 1971,
+   "top_classes": [
+    [
+     "java.util.HashMap$Node",
+     25856
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     25088
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     5200
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     5200
+    ],
+    [
+     "byte[]",
+     3584
+    ],
+    [
+     "java.lang.String",
+     1728
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: sun.security.provider.Sun",
+   "bytes": 70872,
+   "objects": 1908,
+   "top_classes": [
+    [
+     "byte[]",
+     17880
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     13760
+    ],
+    [
+     "java.lang.String",
+     8808
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     4528
+    ],
+    [
+     "java.security.Provider$Service",
+     4416
+    ],
+    [
+     "java.security.Provider$ServiceKey",
+     4128
+    ]
+   ]
+  },
+  {
+   "group": "클래스 로더 org.springframework.boot.tomcat.TomcatEmbeddedWebappClassLoader",
+   "bytes": 69920,
+   "objects": 1924,
+   "top_classes": [
+    [
+     "byte[]",
+     29856
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     13472
+    ],
+    [
+     "java.lang.String",
+     11904
+    ],
+    [
+     "java.lang.Object",
+     6784
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     4112
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     1920
+    ]
+   ]
+  },
+  {
+   "group": "공유: Spring 빈 공장(이름 있는 빈 밖) + 빈 analysisClaimStore + 빈 videoAnalysisWaiterRepository",
+   "bytes": 68960,
+   "objects": 1548,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     11224
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     8368
+    ],
+    [
+     "java.lang.reflect.Method",
+     6336
+    ],
+    [
+     "org.springframework.util.ConcurrentReferenceHashMap$Reference[]",
+     5120
+    ],
+    [
+     "java.util.ArrayList",
+     4608
+    ],
+    [
+     "org.antlr.v4.runtime.CommonToken",
+     3360
+    ]
+   ]
+  },
+  {
+   "group": "정적 jdk.internal.module.SystemModuleFinders.cachedSystemModuleFinder",
+   "bytes": 68736,
+   "objects": 1775,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     16592
+    ],
+    [
+     "java.lang.module.ModuleDescriptor$Exports",
+     8976
+    ],
+    [
+     "java.net.URI",
+     5520
+    ],
+    [
+     "byte[]",
+     5480
+    ],
+    [
+     "java.lang.module.ModuleDescriptor$Requires",
+     5472
+    ],
+    [
+     "java.util.ImmutableCollections$Set12",
+     4992
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.springframework.boot.loader.net.protocol.jar.UrlJarFiles",
+   "bytes": 68280,
+   "objects": 1519,
+   "top_classes": [
+    [
+     "byte[]",
+     26728
+    ],
+    [
+     "java.util.HashMap$Node",
+     12096
+    ],
+    [
+     "java.net.URL",
+     12096
+    ],
+    [
+     "java.lang.String",
+     9072
+    ],
+    [
+     "org.springframework.boot.loader.net.protocol.jar.JarFileUrlKey",
+     6048
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     2080
+    ]
+   ]
+  },
+  {
+   "group": "공유: Spring 빈 공장(이름 있는 빈 밖) + 빈 deferredDraftRequestRepository + 빈 draftAdmissionService",
+   "bytes": 67072,
+   "objects": 1725,
+   "top_classes": [
+    [
+     "java.lang.Object[]",
+     13304
+    ],
+    [
+     "java.lang.reflect.Method",
+     6336
+    ],
+    [
+     "java.util.ArrayList",
+     5472
+    ],
+    [
+     "org.springframework.util.ConcurrentReferenceHashMap$Reference[]",
+     5120
+    ],
+    [
+     "org.antlr.v4.runtime.CommonToken",
+     4416
+    ],
+    [
+     "java.util.concurrent.locks.ReentrantLock$NonfairSync",
+     3104
+    ]
+   ]
+  },
+  {
+   "group": "정적 org.postgresql.core.NativeQuery.BIND_NAMES",
+   "bytes": 66528,
+   "objects": 2559,
+   "top_classes": [
+    [
+     "java.lang.String",
+     30696
+    ],
+    [
+     "byte[]",
+     30696
+    ],
+    [
+     "java.lang.String[]",
+     5136
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.antlr.v4.runtime.atn.RuleStopState",
+   "bytes": 66472,
+   "objects": 2235,
+   "top_classes": [
+    [
+     "org.antlr.v4.runtime.atn.EpsilonTransition",
+     32472
+    ],
+    [
+     "java.lang.Object[]",
+     15184
+    ],
+    [
+     "org.antlr.v4.runtime.atn.RuleStopState",
+     11760
+    ],
+    [
+     "java.util.ArrayList",
+     7056
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: jdk.proxy2.$Proxy198",
+   "bytes": 66408,
+   "objects": 1526,
+   "top_classes": [
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     8368
+    ],
+    [
+     "java.lang.Object[]",
+     7816
+    ],
+    [
+     "java.lang.reflect.Method",
+     6952
+    ],
+    [
+     "org.springframework.util.ConcurrentReferenceHashMap$Reference[]",
+     5120
+    ],
+    [
+     "java.util.ArrayList",
+     3192
+    ],
+    [
+     "java.util.concurrent.locks.ReentrantLock$NonfairSync",
+     3104
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: org.hibernate.bytecode.enhance.internal.bytebuddy.EnhancerImplConstants",
+   "bytes": 66384,
+   "objects": 1044,
+   "top_classes": [
+    [
+     "byte[]",
+     24464
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     9760
+    ],
+    [
+     "java.util.LinkedHashMap",
+     4736
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     4240
+    ],
+    [
+     "int[]",
+     3168
+    ],
+    [
+     "java.lang.String[]",
+     3168
+    ]
+   ]
+  },
+  {
+   "group": "이름 없음: com.sun.jmx.mbeanserver.PerInterface",
+   "bytes": 65568,
+   "objects": 1599,
+   "top_classes": [
+    [
+     "java.lang.reflect.Method",
+     26048
+    ],
+    [
+     "byte[]",
+     5360
+    ],
+    [
+     "com.sun.jmx.mbeanserver.ConvertingMethod",
+     5088
+    ],
+    [
+     "java.util.HashMap$Node",
+     4800
+    ],
+    [
+     "java.lang.String",
+     3024
+    ],
+    [
+     "com.sun.jmx.mbeanserver.MXBeanMapping[]",
+     2904
+    ]
+   ]
+  },
+  {
+   "group": "그 밖 작은 묶음(각 64KiB 밑)",
+   "groups_merged": 68188,
+   "bytes": 17080364,
+   "objects": 363041,
+   "top_classes": [
+    [
+     "java.lang.Class",
+     3262818
+    ],
+    [
+     "byte[]",
+     2641648
+    ],
+    [
+     "java.lang.Object[]",
+     1053800
+    ],
+    [
+     "java.lang.String",
+     969312
+    ],
+    [
+     "java.lang.reflect.Method",
+     963336
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node",
+     527296
+    ],
+    [
+     "java.util.HashMap$Node",
+     470880
+    ],
+    [
+     "java.lang.invoke.MemberName",
+     444480
+    ],
+    [
+     "int[]",
+     377808
+    ],
+    [
+     "java.lang.invoke.MethodType",
+     284680
+    ],
+    [
+     "java.util.HashMap$Node[]",
+     265336
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap$Node[]",
+     187104
+    ],
+    [
+     "java.util.LinkedHashMap$Entry",
+     167640
+    ],
+    [
+     "java.lang.Class[]",
+     167224
+    ],
+    [
+     "java.lang.invoke.ResolvedMethodName",
+     129576
+    ],
+    [
+     "java.util.concurrent.locks.ReentrantLock$NonfairSync",
+     115840
+    ],
+    [
+     "java.lang.invoke.DirectMethodHandle",
+     112400
+    ],
+    [
+     "org.springframework.util.ConcurrentReferenceHashMap$Reference[]",
+     112096
+    ],
+    [
+     "org.springframework.core.ResolvableType",
+     110040
+    ],
+    [
+     "java.lang.String[]",
+     101728
+    ],
+    [
+     "char[]",
+     99656
+    ],
+    [
+     "java.nio.ByteBuffer[]",
+     99184
+    ],
+    [
+     "java.lang.invoke.DirectMethodHandle$Constructor",
+     98304
+    ],
+    [
+     "java.util.ArrayList",
+     76944
+    ],
+    [
+     "java.util.LinkedHashMap",
+     72512
+    ],
+    [
+     "java.util.HashMap",
+     70128
+    ],
+    [
+     "java.util.concurrent.ConcurrentHashMap",
+     66624
+    ],
+    [
+     "org.springframework.util.ConcurrentReferenceHashMap$Segment",
+     58240
+    ],
+    [
+     "org.springframework.util.ConcurrentReferenceHashMap$SoftEntryReference",
+     56256
+    ],
+    [
+     "jdk.internal.ref.CleanerImpl$PhantomCleanableRef",
+     54336
+    ]
+   ]
+  }
+ ],
+ "by_class": [
+  [
+   "byte[]",
+   160076,
+   11164168
+  ],
+  [
+   "int[]",
+   30236,
+   6662616
+  ],
+  [
+   "org.antlr.v4.runtime.atn.ATNConfig",
+   173094,
+   5539008
+  ],
+  [
+   "java.lang.Object[]",
+   53970,
+   3689520
+  ],
+  [
+   "java.lang.String",
+   151646,
+   3639504
+  ],
+  [
+   "java.util.concurrent.ConcurrentHashMap$Node",
+   110672,
+   3541504
+  ],
+  [
+   "java.lang.Class",
+   27667,
+   3264706
+  ],
+  [
+   "java.util.HashMap$Node",
+   73768,
+   2360576
+  ],
+  [
+   "java.lang.reflect.Method",
+   21177,
+   1863576
+  ],
+  [
+   "java.util.HashMap$Node[]",
+   19733,
+   1803144
+  ],
+  [
+   "java.util.LinkedHashMap$Entry",
+   44219,
+   1768760
+  ],
+  [
+   "java.util.LinkedHashMap",
+   20712,
+   1325568
+  ],
+  [
+   "java.util.concurrent.ConcurrentHashMap$Node[]",
+   1613,
+   1017648
+  ],
+  [
+   "java.lang.Object",
+   63021,
+   1008336
+  ],
+  [
+   "org.antlr.v4.runtime.dfa.DFAState[]",
+   1131,
+   961760
+  ],
+  [
+   "java.util.ArrayList",
+   37337,
+   896088
+  ],
+  [
+   "org.antlr.v4.runtime.atn.SingletonPredictionContext",
+   27125,
+   868000
+  ],
+  [
+   "java.lang.invoke.MemberName",
+   12168,
+   584064
+  ],
+  [
+   "java.util.HashMap",
+   9332,
+   447936
+  ],
+  [
+   "char[]",
+   460,
+   424952
+  ],
+  [
+   "java.lang.Class[]",
+   13121,
+   381328
+  ],
+  [
+   "org.springframework.core.ResolvableType",
+   6523,
+   365288
+  ],
+  [
+   "java.lang.invoke.MethodType",
+   9035,
+   361400
+  ],
+  [
+   "org.springframework.data.util.Lazy",
+   13246,
+   317904
+  ],
+  [
+   "jdk.internal.util.WeakReferenceKey",
+   9290,
+   297280
+  ],
+  [
+   "org.antlr.v4.runtime.atn.BasicState",
+   6452,
+   258080
+  ],
+  [
+   "java.lang.String[]",
+   5820,
+   240160
+  ],
+  [
+   "java.util.concurrent.ConcurrentHashMap",
+   3734,
+   238976
+  ],
+  [
+   "java.util.concurrent.locks.ReentrantLock$NonfairSync",
+   7372,
+   235904
+  ],
+  [
+   "org.springframework.util.ConcurrentReferenceHashMap$Reference[]",
+   2672,
+   210016
+  ],
+  [
+   "java.lang.ref.SoftReference",
+   4977,
+   199080
+  ],
+  [
+   "java.lang.invoke.ResolvedMethodName",
+   8137,
+   195288
+  ],
+  [
+   "java.lang.invoke.LambdaForm$Name",
+   5900,
+   188800
+  ],
+  [
+   "org.antlr.v4.runtime.atn.EpsilonTransition",
+   7777,
+   186648
+  ],
+  [
+   "org.antlr.v4.runtime.atn.ArrayPredictionContext",
+   5811,
+   185952
+  ],
+  [
+   "org.springframework.core.type.classreading.SimpleMethodMetadata",
+   4548,
+   181920
+  ],
+  [
+   "org.antlr.v4.runtime.atn.PredictionContext[]",
+   5811,
+   181608
+  ],
+  [
+   "java.lang.invoke.DirectMethodHandle",
+   3826,
+   153040
+  ],
+  [
+   "java.lang.invoke.DirectMethodHandle$Constructor",
+   3112,
+   149376
+  ],
+  [
+   "org.springframework.core.MethodParameter",
+   2328,
+   148992
+  ],
+  [
+   "org.springframework.core.type.classreading.SimpleMethodMetadataReadingVisitor$Source",
+   4548,
+   145536
+  ],
+  [
+   "java.lang.invoke.BoundMethodHandle$Species_LL",
+   3537,
+   141480
+  ],
+  [
+   "org.springframework.core.annotation.TypeMappedAnnotation",
+   2513,
+   140728
+  ],
+  [
+   "org.antlr.v4.runtime.CommonToken",
+   2866,
+   137568
+  ],
+  [
+   "java.lang.reflect.Constructor",
+   1656,
+   119232
+  ],
+  [
+   "java.lang.ref.ReferenceQueue",
+   3696,
+   118272
+  ],
+  [
+   "org.springframework.beans.factory.support.RootBeanDefinition",
+   664,
+   116864
+  ],
+  [
+   "org.antlr.v4.runtime.atn.LexerATNConfig",
+   2687,
+   107480
+  ],
+  [
+   "org.springframework.util.ConcurrentReferenceHashMap$Segment",
+   2672,
+   106880
+  ],
+  [
+   "org.springframework.context.annotation.ConfigurationClassBeanDefinitionReader$ConfigurationClassBeanDefinition",
+   537,
+   103104
+  ],
+  [
+   "java.lang.reflect.Field",
+   1424,
+   102528
+  ],
+  [
+   "sun.reflect.generics.tree.SimpleClassTypeSignature",
+   4172,
+   100128
+  ],
+  [
+   "java.nio.ByteBuffer[]",
+   61,
+   99656
+  ],
+  [
+   "sun.reflect.annotation.AnnotationInvocationHandler",
+   4023,
+   96552
+  ],
+  [
+   "io.micrometer.core.instrument.Meter$Id",
+   2410,
+   96400
+  ],
+  [
+   "org.apache.kafka.common.protocol.types.Field",
+   2998,
+   95936
+  ],
+  [
+   "java.util.LinkedHashMap$LinkedKeySet",
+   3917,
+   94008
+  ],
+  [
+   "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+   3875,
+   93000
+  ],
+  [
+   "java.util.LinkedHashSet",
+   5636,
+   90176
+  ],
+  [
+   "org.apache.kafka.common.protocol.types.BoundField",
+   3573,
+   85752
+  ],
+  [
+   "boolean[]",
+   1531,
+   85216
+  ],
+  [
+   "org.antlr.v4.runtime.atn.RuleTransition",
+   2621,
+   83872
+  ],
+  [
+   "sun.util.locale.LocaleObjectCache$CacheEntry",
+   2090,
+   83600
+  ],
+  [
+   "java.lang.ref.SoftReference[]",
+   1096,
+   83296
+  ],
+  [
+   "long[]",
+   1441,
+   79600
+  ],
+  [
+   "sun.reflect.generics.tree.TypeArgument[]",
+   4172,
+   78032
+  ],
+  [
+   "org.springframework.beans.factory.support.ConstructorResolver$ConstructorDependencyDescriptor",
+   1071,
+   77112
+  ],
+  [
+   "org.springframework.util.ConcurrentReferenceHashMap$SoftEntryReference",
+   1574,
+   75552
+  ],
+  [
+   "java.util.LinkedHashMap$LinkedValues",
+   2976,
+   71424
+  ],
+  [
+   "java.lang.ref.WeakReference",
+   2218,
+   70976
+  ],
+  [
+   "java.util.TreeMap$Entry",
+   1766,
+   70640
+  ],
+  [
+   "io.micrometer.core.instrument.Tag[]",
+   2156,
+   70544
+  ],
+  [
+   "java.util.concurrent.locks.ReentrantLock",
+   4406,
+   70496
+  ],
+  [
+   "java.util.WeakHashMap$Entry[]",
+   840,
+   69632
+  ],
+  [
+   "org.antlr.v4.runtime.tree.TerminalNodeImpl",
+   2866,
+   68784
+  ],
+  [
+   "org.antlr.v4.runtime.dfa.DFAState",
+   1644,
+   65760
+  ],
+  [
+   "sun.reflect.generics.tree.ClassTypeSignature",
+   4049,
+   64784
+  ],
+  [
+   "org.springframework.util.ConcurrentReferenceHashMap$ReferenceManager",
+   2672,
+   64128
+  ],
+  [
+   "io.micrometer.core.instrument.ImmutableTag",
+   2659,
+   63816
+  ],
+  [
+   "java.lang.reflect.Parameter",
+   1574,
+   62960
+  ],
+  [
+   "java.lang.invoke.BoundMethodHandle$Species_L",
+   1546,
+   61840
+  ],
+  [
+   "org.hibernate.internal.util.collections.BoundedConcurrentHashMap$HashEntry[]",
+   128,
+   59392
+  ],
+  [
+   "java.util.concurrent.CopyOnWriteArrayList",
+   2432,
+   58368
+  ],
+  [
+   "org.springframework.beans.factory.annotation.InjectionMetadata",
+   2415,
+   57960
+  ],
+  [
+   "org.hibernate.sql.ast.tree.expression.ColumnReference",
+   1446,
+   57840
+  ],
+  [
+   "java.lang.invoke.LambdaForm$Name[]",
+   907,
+   56456
+  ],
+  [
+   "java.lang.invoke.LambdaForm$NamedFunction",
+   2292,
+   55008
+  ],
+  [
+   "jdk.internal.ref.CleanerImpl$PhantomCleanableRef",
+   1132,
+   54336
+  ],
+  [
+   "org.springframework.core.SerializableTypeWrapper$MethodParameterTypeProvider",
+   1693,
+   54176
+  ],
+  [
+   "java.lang.Integer",
+   3330,
+   53280
+  ],
+  [
+   "ch.qos.logback.classic.Logger",
+   1110,
+   53280
+  ],
+  [
+   "java.util.LinkedHashMap$LinkedEntrySet",
+   2175,
+   52200
+  ],
+  [
+   "io.micrometer.core.instrument.Tags",
+   2156,
+   51744
+  ],
+  [
+   "org.apache.kafka.common.metrics.stats.SampledStat$Sample",
+   808,
+   51712
+  ],
+  [
+   "java.lang.Class$AnnotationData",
+   2106,
+   50544
+  ],
+  [
+   "java.lang.Package$VersionInfo",
+   1242,
+   49680
+  ],
+  [
+   "org.springframework.data.jpa.repository.query.HqlParser$NakedIdentifierContext",
+   1242,
+   49680
+  ],
+  [
+   "org.antlr.v4.runtime.atn.ATNConfigSet",
+   1239,
+   49560
+  ],
+  [
+   "java.util.concurrent.atomic.AtomicInteger",
+   3083,
+   49328
+  ],
+  [
+   "org.springframework.core.ResolvableType$DefaultVariableResolver",
+   3055,
+   48880
+  ],
+  [
+   "java.util.concurrent.ConcurrentLinkedDeque$Node",
+   1992,
+   47808
+  ],
+  [
+   "java.lang.reflect.Type[]",
+   1959,
+   47184
+  ],
+  [
+   "java.util.jar.Attributes$Name",
+   1940,
+   46560
+  ],
+  [
+   "java.lang.Package",
+   1452,
+   46464
+  ],
+  [
+   "org.springframework.data.jpa.repository.query.HqlParser$IdentifierContext",
+   1133,
+   45320
+  ],
+  [
+   "java.util.TreeMap",
+   938,
+   45024
+  ],
+  [
+   "java.net.URL",
+   686,
+   43904
+  ],
+  [
+   "java.lang.invoke.LambdaForm",
+   902,
+   43296
+  ],
+  [
+   "sun.security.util.ObjectIdentifier",
+   1351,
+   43232
+  ],
+  [
+   "org.antlr.v4.runtime.atn.RuleStartState",
+   1061,
+   42440
+  ],
+  [
+   "org.antlr.v4.runtime.atn.RuleStopState",
+   1061,
+   42440
+  ],
+  [
+   "org.hibernate.mapping.BasicValue",
+   265,
+   42400
+  ],
+  [
+   "org.springframework.core.annotation.AnnotationTypeMappings[]",
+   1697,
+   42216
+  ],
+  [
+   "org.springframework.core.annotation.MergedAnnotation[]",
+   1695,
+   42144
+  ],
+  [
+   "org.springframework.beans.GenericTypeAwarePropertyDescriptor",
+   365,
+   40880
+  ],
+  [
+   "org.springframework.core.annotation.MergedAnnotationsCollection",
+   1694,
+   40656
+  ],
+  [
+   "java.lang.invoke.MethodHandle[]",
+   187,
+   39744
+  ],
+  [
+   "java.util.Collections$UnmodifiableMap",
+   1223,
+   39136
+  ],
+  [
+   "tools.jackson.databind.type.ClassKey",
+   1612,
+   38688
+  ],
+  [
+   "org.springframework.data.jpa.mapping.JpaPersistentPropertyImpl",
+   282,
+   38352
+  ],
+  [
+   "java.util.WeakHashMap",
+   798,
+   38304
+  ],
+  [
+   "org.hibernate.mapping.Column",
+   332,
+   37184
+  ],
+  [
+   "java.lang.reflect.Method[]",
+   523,
+   36968
+  ],
+  [
+   "org.springframework.boot.loader.net.protocol.jar.UrlNestedJarFile",
+   378,
+   36288
+  ],
+  [
+   "org.springframework.beans.PropertyValue",
+   752,
+   36096
+  ],
+  [
+   "org.springframework.core.type.classreading.SimpleAnnotationMetadata",
+   637,
+   35672
+  ],
+  [
+   "org.antlr.v4.runtime.atn.SetTransition",
+   1467,
+   35208
+  ],
+  [
+   "java.util.HashSet",
+   2172,
+   34752
+  ],
+  [
+   "org.hibernate.spi.NavigablePath",
+   1067,
+   34144
+  ],
+  [
+   "sun.util.locale.BaseLocale",
+   1063,
+   34016
+  ],
+  [
+   "java.math.BigInteger",
+   849,
+   33960
+  ],
+  [
+   "org.antlr.v4.runtime.atn.AtomTransition",
+   1408,
+   33792
+  ],
+  [
+   "sun.util.locale.BaseLocale$Key",
+   1044,
+   33408
+  ],
+  [
+   "sun.security.util.DerInputStream",
+   824,
+   32960
+  ],
+  [
+   "org.springframework.core.ResolvableType[]",
+   1251,
+   31656
+  ],
+  [
+   "org.apache.kafka.common.protocol.types.BoundField[]",
+   912,
+   30832
+  ],
+  [
+   "org.hibernate.boot.model.internal.BasicValueBinder",
+   264,
+   29568
+  ],
+  [
+   "org.apache.kafka.common.message.ApiVersionsResponseData$ApiVersion",
+   915,
+   29280
+  ],
+  [
+   "org.apache.kafka.common.protocol.types.Schema",
+   912,
+   29184
+  ],
+  [
+   "org.springframework.context.annotation.ScannedGenericBeanDefinition",
+   249,
+   27888
+  ],
+  [
+   "sun.reflect.generics.factory.CoreReflectionFactory",
+   1143,
+   27432
+  ],
+  [
+   "org.antlr.v4.runtime.atn.BlockEndState",
+   685,
+   27400
+  ],
+  [
+   "org.antlr.v4.runtime.atn.BasicBlockStartState",
+   566,
+   27168
+  ],
+  [
+   "org.hibernate.engine.jdbc.mutation.internal.JdbcValueDescriptorImpl",
+   842,
+   26944
+  ],
+  [
+   "org.hibernate.sql.model.ast.ColumnValueParameter",
+   842,
+   26944
+  ],
+  [
+   "org.hibernate.metamodel.mapping.internal.BasicAttributeMapping",
+   256,
+   26624
+  ],
+  [
+   "java.util.concurrent.CopyOnWriteArraySet",
+   1660,
+   26560
+  ],
+  [
+   "sun.security.util.DerValue",
+   824,
+   26368
+  ],
+  [
+   "org.springframework.beans.factory.support.MethodOverrides",
+   1646,
+   26336
+  ],
+  [
+   "java.util.RegularEnumSet",
+   816,
+   26112
+  ],
+  [
+   "org.apache.kafka.common.MetricName",
+   808,
+   25856
+  ],
+  [
+   "org.apache.kafka.common.metrics.KafkaMetric",
+   808,
+   25856
+  ],
+  [
+   "org.hibernate.models.internal.jdk.JdkClassDetails",
+   397,
+   25408
+  ],
+  [
+   "org.hibernate.boot.model.internal.AnnotatedColumn",
+   264,
+   25344
+  ],
+  [
+   "java.util.HashMap$EntrySet",
+   1561,
+   24976
+  ],
+  [
+   "org.springframework.beans.BeanMetadataAttribute",
+   1035,
+   24840
+  ],
+  [
+   "java.util.Optional",
+   1541,
+   24656
+  ],
+  [
+   "sun.reflect.generics.reflectiveObjects.ParameterizedTypeImpl",
+   1023,
+   24552
+  ],
+  [
+   "org.springframework.cglib.core.Signature",
+   1021,
+   24504
+  ],
+  [
+   "org.springframework.beans.factory.annotation.AnnotatedGenericBeanDefinition",
+   196,
+   23520
+  ],
+  [
+   "java.lang.invoke.MethodTypeForm",
+   722,
+   23104
+  ],
+  [
+   "java.util.concurrent.ConcurrentLinkedDeque",
+   946,
+   22704
+  ],
+  [
+   "org.antlr.v4.runtime.dfa.DFA",
+   706,
+   22592
+  ],
+  [
+   "io.micrometer.prometheusmetrics.PrometheusMeterRegistry$$Lambda+0x0000717e01d0f2b0",
+   695,
+   22240
+  ],
+  [
+   "java.util.concurrent.atomic.AtomicLong",
+   922,
+   22128
+  ],
+  [
+   "java.util.Arrays$ArrayList",
+   910,
+   21840
+  ],
+  [
+   "org.springframework.context.annotation.ConfigurationClass",
+   389,
+   21784
+  ],
+  [
+   "org.hibernate.persister.entity.SingleTableEntityPersister",
+   32,
+   21760
+  ],
+  [
+   "sun.security.ssl.CipherSuite",
+   338,
+   21632
+  ],
+  [
+   "sun.reflect.generics.repository.ClassRepository",
+   674,
+   21568
+  ],
+  [
+   "org.hibernate.sql.results.internal.SqlSelectionImpl",
+   536,
+   21440
+  ],
+  [
+   "java.beans.MethodRef",
+   892,
+   21408
+  ],
+  [
+   "org.springframework.aop.framework.autoproxy.AbstractAutoProxyCreator$ComposedCacheKey",
+   889,
+   21336
+  ],
+  [
+   "java.util.ArrayDeque",
+   873,
+   20952
+  ],
+  [
+   "java.lang.annotation.Annotation[]",
+   862,
+   20760
+  ],
+  [
+   "org.hibernate.mapping.Property",
+   288,
+   20736
+  ],
+  [
+   "org.springframework.beans.MutablePropertyValues",
+   861,
+   20664
+  ],
+  [
+   "org.springframework.core.convert.converter.GenericConverter$ConvertiblePair",
+   861,
+   20664
+  ],
+  [
+   "sun.reflect.generics.tree.FieldTypeSignature[]",
+   1008,
+   20504
+  ],
+  [
+   "org.springframework.data.jpa.repository.query.HqlParser$PlainPrimaryExpressionContext",
+   511,
+   20440
+  ],
+  [
+   "java.util.zip.Inflater",
+   316,
+   20224
+  ],
+  [
+   "org.springframework.data.jpa.repository.query.JpaParameters",
+   358,
+   20048
+  ],
+  [
+   "sun.reflect.generics.tree.FormalTypeParameter[]",
+   1134,
+   20024
+  ],
+  [
+   "org.springframework.data.core.ClassTypeInformation",
+   355,
+   19880
+  ],
+  [
+   "java.time.Instant",
+   827,
+   19848
+  ],
+  [
+   "sun.security.x509.RDN",
+   824,
+   19776
+  ],
+  [
+   "sun.security.x509.AVA[]",
+   824,
+   19776
+  ],
+  [
+   "sun.security.x509.AVA",
+   824,
+   19776
+  ],
+  [
+   "org.hibernate.models.internal.jdk.JdkMethodDetails",
+   350,
+   19600
+  ],
+  [
+   "org.apache.kafka.common.protocol.types.Field$TaggedFieldsSection",
+   609,
+   19488
+  ],
+  [
+   "org.apache.kafka.common.telemetry.internals.MetricKey",
+   808,
+   19392
+  ],
+  [
+   "org.springframework.core.annotation.AnnotatedMethod$AnnotatedMethodParameter",
+   269,
+   19368
+  ],
+  [
+   "java.lang.invoke.MethodHandleImpl$AsVarargsCollector",
+   403,
+   19344
+  ],
+  [
+   "java.lang.invoke.BoundMethodHandle$Species_LLL",
+   400,
+   19200
+  ],
+  [
+   "org.springframework.web.method.HandlerMethod",
+   239,
+   19120
+  ],
+  [
+   "java.util.Collections$SetFromMap",
+   793,
+   19032
+  ],
+  [
+   "org.springframework.data.jpa.repository.query.HqlParser$SimplePathElementContext",
+   475,
+   19000
+  ],
+  [
+   "java.security.Provider$Service",
+   294,
+   18816
+  ],
+  [
+   "org.apache.kafka.common.metrics.Sensor",
+   293,
+   18752
+  ],
+  [
+   "jdk.internal.reflect.DirectConstructorHandleAccessor",
+   775,
+   18600
+  ]
+ ],
+ "dominators": [
+  {
+   "class": "org.springframework.boot.loader.launch.LaunchedClassLoader",
+   "retained": 10276240,
+   "label": "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader",
+   "owner": "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader",
+   "dominator_chain": []
+  },
+  {
+   "class": "org.springframework.beans.factory.support.DefaultListableBeanFactory",
+   "retained": 8952600,
+   "label": "Spring 빈 공장(이름 있는 빈 밖)",
+   "owner": "Spring 빈 공장(이름 있는 빈 밖)",
+   "dominator_chain": []
+  },
+  {
+   "class": "java.lang.Class",
+   "retained": 5889430,
+   "label": "클래스 org.springframework.data.jpa.repository.query.HqlParser",
+   "owner": "클래스 org.springframework.data.jpa.repository.query.HqlParser",
+   "dominator_chain": []
+  },
+  {
+   "class": "java.lang.Class",
+   "retained": 5121430,
+   "label": "클래스 org.hibernate.grammars.hql.HqlParser",
+   "owner": "클래스 org.hibernate.grammars.hql.HqlParser",
+   "dominator_chain": [
+    "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader"
+   ]
+  },
+  {
+   "class": "org.antlr.v4.runtime.dfa.DFA[]",
+   "retained": 3975032,
+   "label": "정적 org.springframework.data.jpa.repository.query.HqlParser._decisionToDFA",
+   "owner": "정적 org.springframework.data.jpa.repository.query.HqlParser._decisionToDFA",
+   "dominator_chain": [
+    "클래스 org.springframework.data.jpa.repository.query.HqlParser"
+   ]
+  },
+  {
+   "class": "org.antlr.v4.runtime.dfa.DFA[]",
+   "retained": 3447336,
+   "label": "정적 org.hibernate.grammars.hql.HqlParser._decisionToDFA",
+   "owner": "정적 org.hibernate.grammars.hql.HqlParser._decisionToDFA",
+   "dominator_chain": [
+    "클래스 org.hibernate.grammars.hql.HqlParser",
+    "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader"
+   ]
+  },
+  {
+   "class": "org.antlr.v4.runtime.dfa.DFA",
+   "retained": 2161152,
+   "label": null,
+   "owner": "정적 org.springframework.data.jpa.repository.query.HqlParser._decisionToDFA",
+   "dominator_chain": [
+    "정적 org.springframework.data.jpa.repository.query.HqlParser._decisionToDFA",
+    "클래스 org.springframework.data.jpa.repository.query.HqlParser"
+   ]
+  },
+  {
+   "class": "org.antlr.v4.runtime.dfa.DFA",
+   "retained": 1879224,
+   "label": null,
+   "owner": "정적 org.hibernate.grammars.hql.HqlParser._decisionToDFA",
+   "dominator_chain": [
+    "정적 org.hibernate.grammars.hql.HqlParser._decisionToDFA",
+    "클래스 org.hibernate.grammars.hql.HqlParser",
+    "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap",
+   "retained": 1720160,
+   "label": null,
+   "owner": "Spring 빈 공장(이름 있는 빈 밖)",
+   "dominator_chain": [
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap$Node[]",
+   "retained": 1720096,
+   "label": null,
+   "owner": "Spring 빈 공장(이름 있는 빈 밖)",
+   "dominator_chain": [
+    "java.util.concurrent.ConcurrentHashMap",
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap",
+   "retained": 1403480,
+   "label": null,
+   "owner": "Spring 빈 공장(이름 있는 빈 밖)",
+   "dominator_chain": [
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap$Node[]",
+   "retained": 1403416,
+   "label": null,
+   "owner": "Spring 빈 공장(이름 있는 빈 밖)",
+   "dominator_chain": [
+    "java.util.concurrent.ConcurrentHashMap",
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "org.springframework.context.annotation.ConfigurationClassParser$ImportStack",
+   "retained": 1349008,
+   "label": "빈 org.springframework.context.annotation.ConfigurationClassPostProcessor.importRegistry",
+   "owner": "빈 org.springframework.context.annotation.ConfigurationClassPostProcessor.importRegistry",
+   "dominator_chain": [
+    "java.util.concurrent.ConcurrentHashMap$Node[]",
+    "java.util.concurrent.ConcurrentHashMap",
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "org.springframework.context.annotation.ConfigurationClassParser",
+   "retained": 1319728,
+   "label": null,
+   "owner": "빈 org.springframework.context.annotation.ConfigurationClassPostProcessor.importRegistry",
+   "dominator_chain": [
+    "빈 org.springframework.context.annotation.ConfigurationClassPostProcessor.importRegistry",
+    "java.util.concurrent.ConcurrentHashMap$Node[]",
+    "java.util.concurrent.ConcurrentHashMap",
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "java.util.LinkedHashMap",
+   "retained": 1267984,
+   "label": null,
+   "owner": "빈 org.springframework.context.annotation.ConfigurationClassPostProcessor.importRegistry",
+   "dominator_chain": [
+    "org.springframework.context.annotation.ConfigurationClassParser",
+    "빈 org.springframework.context.annotation.ConfigurationClassPostProcessor.importRegistry",
+    "java.util.concurrent.ConcurrentHashMap$Node[]",
+    "java.util.concurrent.ConcurrentHashMap",
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "jdk.internal.loader.ClassLoaders$PlatformClassLoader",
+   "retained": 1106478,
+   "label": "클래스 로더 jdk.internal.loader.ClassLoaders$PlatformClassLoader",
+   "owner": "클래스 로더 jdk.internal.loader.ClassLoaders$PlatformClassLoader",
+   "dominator_chain": []
+  },
+  {
+   "class": "jdk.internal.loader.ClassLoaders$AppClassLoader",
+   "retained": 1056594,
+   "label": "클래스 로더 jdk.internal.loader.ClassLoaders$AppClassLoader",
+   "owner": "클래스 로더 jdk.internal.loader.ClassLoaders$AppClassLoader",
+   "dominator_chain": []
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap",
+   "retained": 1038160,
+   "label": null,
+   "owner": "클래스 로더 jdk.internal.loader.ClassLoaders$AppClassLoader",
+   "dominator_chain": [
+    "클래스 로더 jdk.internal.loader.ClassLoaders$AppClassLoader"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap$Node[]",
+   "retained": 1038096,
+   "label": null,
+   "owner": "클래스 로더 jdk.internal.loader.ClassLoaders$AppClassLoader",
+   "dominator_chain": [
+    "java.util.concurrent.ConcurrentHashMap",
+    "클래스 로더 jdk.internal.loader.ClassLoaders$AppClassLoader"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap",
+   "retained": 1036336,
+   "label": null,
+   "owner": "클래스 로더 jdk.internal.loader.ClassLoaders$PlatformClassLoader",
+   "dominator_chain": [
+    "클래스 로더 jdk.internal.loader.ClassLoaders$PlatformClassLoader"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap$Node[]",
+   "retained": 1036272,
+   "label": null,
+   "owner": "클래스 로더 jdk.internal.loader.ClassLoaders$PlatformClassLoader",
+   "dominator_chain": [
+    "java.util.concurrent.ConcurrentHashMap",
+    "클래스 로더 jdk.internal.loader.ClassLoaders$PlatformClassLoader"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap",
+   "retained": 1034224,
+   "label": null,
+   "owner": "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader",
+   "dominator_chain": [
+    "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap$Node[]",
+   "retained": 1034160,
+   "label": null,
+   "owner": "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader",
+   "dominator_chain": [
+    "java.util.concurrent.ConcurrentHashMap",
+    "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader"
+   ]
+  },
+  {
+   "class": "org.springframework.data.jpa.mapping.JpaMetamodelMappingContext",
+   "retained": 767600,
+   "label": null,
+   "owner": "Spring 빈 공장(이름 있는 빈 밖)",
+   "dominator_chain": [
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "java.util.HashMap",
+   "retained": 764872,
+   "label": null,
+   "owner": "Spring 빈 공장(이름 있는 빈 밖)",
+   "dominator_chain": [
+    "org.springframework.data.jpa.mapping.JpaMetamodelMappingContext",
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "java.util.HashMap$Node[]",
+   "retained": 764824,
+   "label": null,
+   "owner": "Spring 빈 공장(이름 있는 빈 밖)",
+   "dominator_chain": [
+    "java.util.HashMap",
+    "org.springframework.data.jpa.mapping.JpaMetamodelMappingContext",
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap",
+   "retained": 703416,
+   "label": null,
+   "owner": "Spring 빈 공장(이름 있는 빈 밖)",
+   "dominator_chain": [
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap$Node[]",
+   "retained": 703352,
+   "label": null,
+   "owner": "Spring 빈 공장(이름 있는 빈 밖)",
+   "dominator_chain": [
+    "java.util.concurrent.ConcurrentHashMap",
+    "Spring 빈 공장(이름 있는 빈 밖)"
+   ]
+  },
+  {
+   "class": "org.antlr.v4.runtime.atn.PredictionContextCache",
+   "retained": 678864,
+   "label": "정적 org.springframework.data.jpa.repository.query.HqlParser._sharedContextCache",
+   "owner": "정적 org.springframework.data.jpa.repository.query.HqlParser._sharedContextCache",
+   "dominator_chain": [
+    "클래스 org.springframework.data.jpa.repository.query.HqlParser"
+   ]
+  },
+  {
+   "class": "java.util.HashMap",
+   "retained": 678848,
+   "label": null,
+   "owner": "정적 org.springframework.data.jpa.repository.query.HqlParser._sharedContextCache",
+   "dominator_chain": [
+    "정적 org.springframework.data.jpa.repository.query.HqlParser._sharedContextCache",
+    "클래스 org.springframework.data.jpa.repository.query.HqlParser"
+   ]
+  },
+  {
+   "class": "java.util.HashMap$Node[]",
+   "retained": 678800,
+   "label": null,
+   "owner": "정적 org.springframework.data.jpa.repository.query.HqlParser._sharedContextCache",
+   "dominator_chain": [
+    "java.util.HashMap",
+    "정적 org.springframework.data.jpa.repository.query.HqlParser._sharedContextCache",
+    "클래스 org.springframework.data.jpa.repository.query.HqlParser"
+   ]
+  },
+  {
+   "class": "java.lang.Class",
+   "retained": 652766,
+   "label": "클래스 java.lang.invoke.MethodType",
+   "owner": "클래스 java.lang.invoke.MethodType",
+   "dominator_chain": []
+  },
+  {
+   "class": "jdk.internal.util.ReferencedKeySet",
+   "retained": 652416,
+   "label": "정적 java.lang.invoke.MethodType.internTable",
+   "owner": "정적 java.lang.invoke.MethodType.internTable",
+   "dominator_chain": [
+    "클래스 java.lang.invoke.MethodType"
+   ]
+  },
+  {
+   "class": "jdk.internal.util.ReferencedKeyMap",
+   "retained": 652400,
+   "label": null,
+   "owner": "정적 java.lang.invoke.MethodType.internTable",
+   "dominator_chain": [
+    "정적 java.lang.invoke.MethodType.internTable",
+    "클래스 java.lang.invoke.MethodType"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap",
+   "retained": 652376,
+   "label": null,
+   "owner": "정적 java.lang.invoke.MethodType.internTable",
+   "dominator_chain": [
+    "jdk.internal.util.ReferencedKeyMap",
+    "정적 java.lang.invoke.MethodType.internTable",
+    "클래스 java.lang.invoke.MethodType"
+   ]
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap$Node[]",
+   "retained": 652312,
+   "label": null,
+   "owner": "정적 java.lang.invoke.MethodType.internTable",
+   "dominator_chain": [
+    "java.util.concurrent.ConcurrentHashMap",
+    "jdk.internal.util.ReferencedKeyMap",
+    "정적 java.lang.invoke.MethodType.internTable",
+    "클래스 java.lang.invoke.MethodType"
+   ]
+  },
+  {
+   "class": "org.antlr.v4.runtime.atn.PredictionContextCache",
+   "retained": 589904,
+   "label": "정적 org.hibernate.grammars.hql.HqlParser._sharedContextCache",
+   "owner": "정적 org.hibernate.grammars.hql.HqlParser._sharedContextCache",
+   "dominator_chain": [
+    "클래스 org.hibernate.grammars.hql.HqlParser",
+    "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader"
+   ]
+  },
+  {
+   "class": "java.util.HashMap",
+   "retained": 589888,
+   "label": null,
+   "owner": "정적 org.hibernate.grammars.hql.HqlParser._sharedContextCache",
+   "dominator_chain": [
+    "정적 org.hibernate.grammars.hql.HqlParser._sharedContextCache",
+    "클래스 org.hibernate.grammars.hql.HqlParser",
+    "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader"
+   ]
+  },
+  {
+   "class": "java.util.HashMap$Node[]",
+   "retained": 589840,
+   "label": null,
+   "owner": "정적 org.hibernate.grammars.hql.HqlParser._sharedContextCache",
+   "dominator_chain": [
+    "java.util.HashMap",
+    "정적 org.hibernate.grammars.hql.HqlParser._sharedContextCache",
+    "클래스 org.hibernate.grammars.hql.HqlParser",
+    "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader"
+   ]
+  },
+  {
+   "class": "java.lang.Class",
+   "retained": 575526,
+   "label": "클래스 org.hibernate.grammars.hql.HqlLexer",
+   "owner": "클래스 org.hibernate.grammars.hql.HqlLexer",
+   "dominator_chain": [
+    "클래스 로더 org.springframework.boot.loader.launch.LaunchedClassLoader"
+   ]
+  }
+ ],
+ "source": {
+  "hprof_bytes": 133860710,
+  "id_size": 8,
+  "version": "JAVA PROFILE 1.0.2",
+  "seconds": 10.1
+ }
+}

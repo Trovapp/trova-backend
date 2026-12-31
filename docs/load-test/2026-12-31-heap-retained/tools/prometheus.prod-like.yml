@@ -1,0 +1,13 @@
+# 운영과 같은 긁기 간격(monitoring/prometheus.yml의 trova-prod 15초). heap_run.py --prod-scrape에서만 쓴다.
+# 지난 시험의 prometheus.yml(2초)은 앱 CPU 0.35에서 /actuator/prometheus 응답 만들기가 겹쳐 힙을 붙잡았다(README 6절).
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: t89-app
+    scrape_interval: 15s
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['app:8080']
+  - job_name: t89-postgres
+    static_configs:
+      - targets: ['pg-exporter:9187']
