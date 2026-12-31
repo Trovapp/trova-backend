@@ -1,0 +1,70 @@
+{
+ "kind": "s2",
+ "cond": "both",
+ "processor_cache": 32,
+ "pg_statement_cache": 64,
+ "app_env": {
+  "SERVER_TOMCAT_PROCESSOR_CACHE": "32",
+  "APP_PG_STATEMENT_CACHE_QUERIES": "64"
+ },
+ "app_env_ok": true,
+ "app_cpus": "0.35",
+ "app_cpuset": "2-3",
+ "other_cpuset": "4-7,16-21",
+ "k6_cpuset": "8-15",
+ "stages": "200:180",
+ "surge2": null,
+ "rest_s": 180,
+ "idle_wait_s": 120,
+ "prod_scrape": true,
+ "verify": {
+  "pid": "1",
+  "max_heap_mib": 144.0,
+  "max_new_mib": 48.0,
+  "serial": true,
+  "nmt": false,
+  "tiered_c1": true,
+  "code_cache_80m": true,
+  "metaspace_256m": true,
+  "xss_256k": true,
+  "nano_cpus": 350000000,
+  "cpuset": "2-3",
+  "mem_limit": 1002438656,
+  "ok": true
+ },
+ "jar_sha256_16": "a90beb9beb03b38e",
+ "jar_commit": "910a400d",
+ "host_before": {
+  "t": 1798713671.6,
+  "avail_mb": 10469.0,
+  "emulators": 0,
+  "cpu_pct": 0.0
+ },
+ "fake_mode": "real",
+ "seed": 712,
+ "prom_app_interval": "15s",
+ "k6": [
+  {
+   "name": "s2",
+   "stages": "200:180",
+   "t0": 1798713796.0548635,
+   "t1": 1798714048.1074991
+  }
+ ],
+ "app_after": {
+  "running": true,
+  "exit_code": "0",
+  "oom_killed": "false",
+  "restarts": "0",
+  "started_at": "2026-12-31T10:39:53.370945046Z"
+ },
+ "crashed": false,
+ "host_after": {
+  "t": 1798714081.3,
+  "avail_mb": 10459.0,
+  "emulators": 0,
+  "cpu_pct": 11.4
+ },
+ "oom_lines": [],
+ "egress_attempts": 0
+}

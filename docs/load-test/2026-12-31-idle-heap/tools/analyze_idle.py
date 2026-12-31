@@ -26,7 +26,14 @@ ALL = HERE.parents[1] / "2026-12-30-all-features" / "tools"
 sys.path.insert(0, str(HEAP_TOOLS))
 sys.path.insert(0, str(ALL))
 from analyze_features import read_points, pct  # noqa: E402  지난 시험 파서(고치지 않음)
-from analyze_heap import parse_gc, gc_files, epoch, jsonl, scrub  # noqa: E402  #710 도구(고치지 않음)
+from analyze_heap import parse_gc, epoch, jsonl, scrub  # noqa: E402  #710 도구(고치지 않음)
+from analyze_heap import gc_files as server_gc_files  # noqa: E402
+
+
+def gc_files(d):
+    """레포 밖 회차 폴더는 server/evidence의 gc.log*, 레포 raw/ 폴더는 export가 옮긴 gc.log*.gz."""
+    found = server_gc_files(d)
+    return found if found else sorted(Path(d).glob("gc.log*.gz"), key=lambda p: (p.name != "gc.log.gz", p.name), reverse=True)
 
 FAST_ZERO_MS = 1000
 COND_ORDER = ["base", "both", "pc", "ps"]
@@ -177,14 +184,17 @@ def cmd_report(a):
         L.append(f"| {n} | {r['cond']} | {r['verify_ok']} | {r['app_env_ok']} | {r['prom_app_interval']} | {r['egress_attempts']} |"
                  f" {r['crash_seg'] or '없음'} |")
     L += ["", "## M1 Full GC 뒤 남은 힙과 개수(히스토그램)", "",
-          "| 회차 | 조건 | idle MiB | rest1 MiB | rest2 MiB | 처리기 rest1·rest2 | CachedQuery rest1·rest2 | PgConnection | after MiB |", "|---|---|---|---|---|---|---|---|---|"]
+          "| 회차 | 조건 | idle MiB | rest1 MiB | rest2 MiB | 처리기 rest1·rest2 | CachedQuery rest1·rest2 | PgConnection | S2 after MiB·처리기 |", "|---|---|---|---|---|---|---|---|---|"]
     for n, r in runs:
+        if r["kind"] == "s2":
+            L.append(f"| {n} | {r['cond']} | {histo(r, 'idle')} | | | | | | {histo(r, 'after')}·{histo(r, 'after', 'http11_processor')} |")
+            continue
         L.append(f"| {n} | {r['cond']} | {histo(r, 'idle')} | {histo(r, 'rest1')} | {histo(r, 'rest2')} |"
                  f" {histo(r, 'rest1', 'http11_processor')}·{histo(r, 'rest2', 'http11_processor')} |"
-                 f" {histo(r, 'rest1', 'cached_query')}·{histo(r, 'rest2', 'cached_query')} | {histo(r, 'rest1', 'pg_connection')} | {histo(r, 'after')} |")
+                 f" {histo(r, 'rest1', 'cached_query')}·{histo(r, 'rest2', 'cached_query')} | {histo(r, 'rest1', 'pg_connection')} | |")
     L += ["", "| 조건 | 회차 수 | rest1 중앙값 MiB | rest1 폭 | rest2 중앙값 | rest2 폭 | idle 중앙값 |", "|---|---|---|---|---|---|---|"]
     for c in COND_ORDER:
-        rs = [r for _, r in by[c]]
+        rs = [r for _, r in by[c] if r["kind"] == "m"]
         if not rs:
             continue
         r1 = [histo(r, "rest1") for r in rs]
@@ -195,6 +205,8 @@ def cmd_report(a):
         L += [f"### {title}", "", "| 회차 | 조건 | 요청 | p50 | p95 | 503 % | 시간 초과 | 빠른 0 | Full GC | Young | GC 멈춤 % | 앱 CPU | 요청당 CPU ms | 꺼짐 |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for n, r in runs:
+            if (r["kind"] == "s2") != (name == "s2"):
+                continue
             s = seg(r, name, users)
             if s is None:
                 L.append(f"| {n} | {r['cond']} | 꺼진 뒤 또는 없음 | | | | | | | | | | | |")
@@ -202,9 +214,27 @@ def cmd_report(a):
             L.append(f"| {n} | {r['cond']} | {s['n']} | {s['p50']} | {s['p95']} | {s['r503_pct']} | {s['timeout']} | {s['fast_zero']} | {s['full']} |"
                      f" {s['young']} | {s['gc_pause_pct']} | {metric(s, 'cpu')} | {s['cpu_ms_per_req']} | {'꺼짐' if s['crashed_in'] else ''} |")
         L.append("")
+    L += ["## 조건별 중앙값(회차 폭)", "", "| 구간 | 값 | " + " | ".join(COND_NAME[c] for c in COND_ORDER) + " |", "|---|---|" + "---|" * len(COND_ORDER)]
+    for name, users, title in SEGS + [("s2", 200, "S2 200명")]:
+        for m, mt in METRICS:
+            cells = []
+            for c in COND_ORDER:
+                vals = [metric(seg(r, name, users), m) for _, r in by[c] if (r["kind"] == "s2") == (name == "s2")]
+                vals = [x for x in vals if x is not None]
+                if not vals:
+                    cells.append("")
+                elif len(vals) == 1:
+                    cells.append(f"{vals[0]:g}")
+                else:
+                    lo, hi = rng(vals)
+                    cells.append(f"{med(vals):g} ({lo:g}~{hi:g})")
+            L.append(f"| {title} | {mt} | " + " | ".join(cells) + " |")
+    L.append("")
     # 판정(README 3절)
-    base = [r for _, r in by["base"]]
-    both = [r for _, r in by["both"]]
+    base = [r for _, r in by["base"] if r["kind"] == "m"]
+    both = [r for _, r in by["both"] if r["kind"] == "m"]
+    s2b = [r for _, r in by["base"] if r["kind"] == "s2"]
+    s2a = [r for _, r in by["both"] if r["kind"] == "s2"]
     L += ["## 판정 (README 3절)", ""]
     v = {}
     b1 = [histo(r, "rest1") for r in base if histo(r, "rest1") is not None]
@@ -230,12 +260,13 @@ def cmd_report(a):
                 worse.append(f"{title} {mt}: 줄임 중앙값 {statistics.median(av):.2f} > 지금 값 최대 {max(bv):.2f}")
     v["B"] = not worse
     L.append(f"- B 회차 폭을 넘어 나빠진 값: {'없음(통과)' if not worse else '; '.join(worse)}")
-    cb = sum(1 for r in base if r["crashed"])
-    ca = sum(1 for r in both if r["crashed"])
+    cb = sum(1 for r in s2b if r["crashed"])
+    ca = sum(1 for r in s2a if r["crashed"])
     v["C"] = ca <= cb
-    L.append(f"- C 꺼진 회차: 지금 값 {cb}/{len(base)}, 줄임 {ca}/{len(both)}: {'통과' if v['C'] else '못 함'}")
+    L.append(f"- C S2 꺼진 회차: 지금 값 {cb}/{len(s2b)}, 줄임 {ca}/{len(s2a)}: {'통과' if v['C'] else '못 함'}"
+             f" (M 회차 꺼짐: 지금 값 {sum(1 for r in base if r['crashed'])}/{len(base)}, 줄임 {sum(1 for r in both if r['crashed'])}/{len(both)})")
     valid = all(r["verify_ok"] and r["app_env_ok"] and r["prom_app_interval"] == "15s" and r["egress_attempts"] == 0 for _, r in runs)
-    v["valid"] = valid and len(base) >= 4 and len(both) >= 4
+    v["valid"] = valid and min(len(base), len(both), len(s2b), len(s2a)) >= 4
     L.append(f"- 유효(옵션·조건·긁기·바깥 호출 0, 전후 각 4회 이상): {v['valid']}")
     adopt = all(v.get(k) for k in ("A", "A2", "B", "C", "valid"))
     L.append(f"- **넣음 여부: {'넣는다' if adopt else '넣지 않는다(지금 값 유지)'}**")

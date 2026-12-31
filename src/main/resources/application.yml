@@ -11,7 +11,7 @@ server:
     # 요청 사이에 쉬는 연결을 닫기까지의 시간(T95, ADR 0077). Tomcat 기본은 연결 대기 시간과 같은 60초라
     # 200명 부하에서 열린 연결이 1,471개까지 남아 연결 버퍼만 23MiB였다. 앱 폴링(5초)보다 넉넉한 20초로 줄인다.
     keep-alive-timeout: ${SERVER_TOMCAT_KEEP_ALIVE_TIMEOUT:20s}
-    # 다 쓴 요청 처리기(벌마다 버퍼 약 82KiB)를 다시 쓰려고 쌓아 두는 수(#733, ADR 0085). Spring Boot 기본은 200이다.
+    # 다 쓴 요청 처리기(벌마다 버퍼 약 82KiB)를 다시 쓰려고 쌓아 두는 수. Spring Boot 기본 200 그대로 둔다(#733, ADR 0085: 32는 100명 응답 시간이 나빠져 채택하지 않음).
     processor-cache: ${SERVER_TOMCAT_PROCESSOR_CACHE:200}
   servlet:
     session:
@@ -32,7 +32,7 @@ spring:
         # 에러로 요청이 간헐적으로 실패한다. prepareThreshold=0으로 server-side prepare
         # 자체를 끈다.
         prepareThreshold: 0
-        # 연결마다 드라이버가 나눠 둔 SQL을 쌓아 두는 수(#733, ADR 0085). 드라이버 기본은 256이다.
+        # 연결마다 드라이버가 나눠 둔 SQL을 쌓아 두는 수. 드라이버 기본 256 그대로 둔다(#733, ADR 0085: 64는 SQL을 다시 나누는 CPU로 100명 응답 시간이 나빠짐).
         preparedStatementCacheQueries: ${APP_PG_STATEMENT_CACHE_QUERIES:256}
   jpa:
     hibernate:

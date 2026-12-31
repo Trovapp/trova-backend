@@ -1,0 +1,62 @@
+{
+ "cond": "both",
+ "kind": "s2",
+ "histos": [
+  {
+   "label": "idle",
+   "t0": 1798715943.255,
+   "t1": 1798715944.69,
+   "rc": 0,
+   "total_bytes": 69629104,
+   "total_mib": 66.4,
+   "pg_connection": 10,
+   "cached_query": 34,
+   "http11_processor": 2,
+   "nio_socket_wrapper": 1
+  },
+  {
+   "label": "after",
+   "t0": 1798716227.197,
+   "t1": 1798716228.892,
+   "rc": 0,
+   "total_bytes": 88419056,
+   "total_mib": 84.32,
+   "cached_query": 661,
+   "http11_processor": 32,
+   "pg_connection": 10,
+   "nio_socket_wrapper": 1
+  }
+ ],
+ "segments": [
+  {
+   "seg": "s2",
+   "users": 200,
+   "crashed_in": false,
+   "secs": 180.0,
+   "n": 9527,
+   "p50": 711.1,
+   "p95": 8366.1,
+   "p99": 10199.1,
+   "r503_pct": 53.65,
+   "ok_pct": 46.18,
+   "timeout": 2,
+   "fast_zero": 0,
+   "full": 83,
+   "young": 9,
+   "gc_pause_pct": 29.0,
+   "full_after_mib_p50": 111,
+   "app_cpu": {
+    "cores": 0.347,
+    "cpu_s": 61.9,
+    "throttled_s": 153.1
+   },
+   "cpu_ms_per_req": 6.49
+  }
+ ],
+ "crashed": false,
+ "crash_seg": null,
+ "verify_ok": true,
+ "app_env_ok": true,
+ "prom_app_interval": "15s",
+ "egress_attempts": 0
+}
