@@ -696,6 +696,9 @@ def summarize(h, vertex, idom, size, names, lab, histo_total, top_n=40, un=None,
 
 
 def main():
+    for f in (sys.stdout, sys.stderr):  # 윈도우 기본 인코딩(cp949)에서 print가 죽지 않게
+        if hasattr(f, "reconfigure"):
+            f.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser()
     p.add_argument("--hprof", required=True)
     p.add_argument("--histo")
