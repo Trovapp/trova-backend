@@ -1,0 +1,46 @@
+{
+ "rate": 10,
+ "secs": 180,
+ "rest_s": 30,
+ "idle": [
+  1798775919.5974216,
+  1798775979.5977724
+ ],
+ "apis": [
+  {
+   "api": "bookmarks",
+   "label": "solo-bookmarks",
+   "rate": 10,
+   "t0": 1798775979.666687,
+   "t1": 1798776161.706155
+  },
+  {
+   "api": "trip_place_details",
+   "label": "solo-trip_place_details",
+   "rate": 10,
+   "t0": 1798776191.9408174,
+   "t1": 1798776373.9821727
+  },
+  {
+   "api": "trip_place_photos",
+   "label": "solo-trip_place_photos",
+   "rate": 10,
+   "t0": 1798776404.2163162,
+   "t1": 1798776586.2566092
+  },
+  {
+   "api": "gap",
+   "label": "solo-gap",
+   "rate": 2,
+   "t0": 1798776616.5065048,
+   "t1": 1798776798.5446308
+  },
+  {
+   "api": "pending",
+   "label": "solo-pending",
+   "rate": 10,
+   "t0": 1798776828.9804275,
+   "t1": 1798777011.018471
+  }
+ ]
+}

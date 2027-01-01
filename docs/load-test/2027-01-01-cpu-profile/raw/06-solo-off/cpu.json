@@ -1,0 +1,84 @@
+{
+ "kind": "solo",
+ "idle_cores": 0.0407,
+ "apis": [
+  {
+   "api": "bookmarks",
+   "n": 1594,
+   "secs": 159.6,
+   "ok_pct": 100.0,
+   "st": {
+    "200": 1604
+   },
+   "p50": 37.5,
+   "p95": 70.3,
+   "cores": 0.091,
+   "cpu_ms_per_req": 5.03,
+   "cpu_ms_per_req_gross": 9.11,
+   "throttled_s": 2.3
+  },
+  {
+   "api": "trip_place_details",
+   "n": 1585,
+   "secs": 158.8,
+   "ok_pct": 100.0,
+   "st": {
+    "200": 1606
+   },
+   "p50": 201.2,
+   "p95": 235.3,
+   "cores": 0.118,
+   "cpu_ms_per_req": 7.74,
+   "cpu_ms_per_req_gross": 11.82,
+   "throttled_s": 4.4
+  },
+  {
+   "api": "trip_place_photos",
+   "n": 1587,
+   "secs": 159.3,
+   "ok_pct": 100.0,
+   "st": {
+    "200": 1606
+   },
+   "p50": 264.8,
+   "p95": 298.5,
+   "cores": 0.115,
+   "cpu_ms_per_req": 7.5,
+   "cpu_ms_per_req_gross": 11.59,
+   "throttled_s": 3.0
+  },
+  {
+   "api": "gap",
+   "n": 320,
+   "secs": 159.8,
+   "ok_pct": 100.0,
+   "st": {
+    "200": 322
+   },
+   "p50": 577.7,
+   "p95": 1003.6,
+   "cores": 0.102,
+   "cpu_ms_per_req": 30.39,
+   "cpu_ms_per_req_gross": 50.73,
+   "throttled_s": 3.6
+  },
+  {
+   "api": "pending",
+   "n": 1594,
+   "secs": 160.0,
+   "ok_pct": 100.0,
+   "st": {
+    "200": 1604
+   },
+   "p50": 36.3,
+   "p95": 68.6,
+   "cores": 0.077,
+   "cpu_ms_per_req": 3.59,
+   "cpu_ms_per_req_gross": 7.68,
+   "throttled_s": 0.3
+  }
+ ],
+ "verify_ok": true,
+ "prom_app_interval": "15s",
+ "egress_attempts": 0
+}

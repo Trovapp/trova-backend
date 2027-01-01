@@ -1,0 +1,3 @@
+{"t": 1798779135.48, "event": "configure", "stackdepth": 256, "rc": 0, "out": "1:\nStack depth: 256"}
+{"t": 1798779136.98, "event": "start", "label": "run", "period": "20 ms", "rc": 0, "out": "1:\nStarted recording 1. No limit specified, using maxsize=250MB as default.\n\nUse jcmd 1 JFR.dump name=cpu-run to copy recording data to file."}
+{"t": 1798780749.82, "event": "stop", "label": "run", "rc": 0, "cp_rc": 0, "bytes": 3903479}

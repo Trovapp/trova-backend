@@ -1,0 +1,264 @@
+{
+ "cond": "q100",
+ "kind": "m",
+ "histos": [
+  {
+   "label": "idle",
+   "t0": 1798777496.009,
+   "t1": 1798777497.887,
+   "rc": 0,
+   "total_bytes": 69341680,
+   "total_mib": 66.13,
+   "pg_connection": 10,
+   "cached_query": 36,
+   "nio_socket_wrapper": 1,
+   "http11_processor": 1
+  },
+  {
+   "label": "rest1",
+   "t0": 1798778490.518,
+   "t1": 1798778492.6,
+   "rc": 0,
+   "total_bytes": 98187136,
+   "total_mib": 93.64,
+   "cached_query": 2006,
+   "http11_processor": 200,
+   "pg_connection": 10,
+   "nio_socket_wrapper": 1
+  },
+  {
+   "label": "rest2",
+   "t0": 1798778985.326,
+   "t1": 1798778987.2,
+   "rc": 0,
+   "total_bytes": 98132736,
+   "total_mib": 93.59,
+   "cached_query": 860,
+   "http11_processor": 201,
+   "pg_connection": 10,
+   "nio_socket_wrapper": 2,
+   "sse_emitter": 1
+  }
+ ],
+ "segments": [
+  {
+   "seg": "load1",
+   "users": 50,
+   "crashed_in": false,
+   "secs": 240.0,
+   "n": 4806,
+   "p50": 132.6,
+   "p95": 1541.3,
+   "p99": 3042.0,
+   "r503_pct": 0.94,
+   "ok_pct": 98.73,
+   "timeout": 0,
+   "fast_zero": 0,
+   "full": 30,
+   "young": 55,
+   "gc_pause_pct": 7.0,
+   "full_after_mib_p50": 95.0,
+   "app_cpu": {
+    "cores": 0.22,
+    "cpu_s": 52.4,
+    "throttled_s": 67.6
+   },
+   "cpu_ms_per_req": 10.91,
+   "fin_n": 4686,
+   "fin_p50": 125.9,
+   "fin_p95": 1036.4,
+   "fin_p99": 3965.2,
+   "fail_pct": 0.51,
+   "fail_n": 24,
+   "busy_final_n": 8,
+   "retried_pct": 0.6,
+   "tries": {
+    "1": 4658,
+    "2": 28
+   },
+   "why": {
+    "ok": 4678,
+    "window": 8
+   },
+   "retry_ok_n": 20,
+   "waiting_max": 99.0,
+   "waiting_samples": 16,
+   "rejected_inc": {
+    "interrupted": 0,
+    "queue_full": 26,
+    "wait_timeout": 0
+   },
+   "att2_n": 45,
+   "att3_n": 0,
+   "retry503_pct": 17.78
+  },
+  {
+   "seg": "load1",
+   "users": 100,
+   "crashed_in": false,
+   "secs": 240.0,
+   "n": 8592,
+   "p50": 541.6,
+   "p95": 1697.6,
+   "p99": 2540.9,
+   "r503_pct": 1.48,
+   "ok_pct": 98.06,
+   "timeout": 1,
+   "fast_zero": 0,
+   "full": 97,
+   "young": 0,
+   "gc_pause_pct": 23.8,
+   "full_after_mib_p50": 101,
+   "app_cpu": {
+    "cores": 0.321,
+    "cpu_s": 75.8,
+    "throttled_s": 133.5
+   },
+   "cpu_ms_per_req": 8.83,
+   "fin_n": 8598,
+   "fin_p50": 539.5,
+   "fin_p95": 1872.0,
+   "fin_p99": 9120.9,
+   "fail_pct": 0.85,
+   "fail_n": 73,
+   "busy_final_n": 32,
+   "retried_pct": 1.5,
+   "tries": {
+    "1": 8469,
+    "2": 124,
+    "3": 5
+   },
+   "why": {
+    "ok": 8566,
+    "window": 28,
+    "max": 4
+   },
+   "retry_ok_n": 97,
+   "waiting_max": 30.0,
+   "waiting_samples": 16,
+   "rejected_inc": {
+    "interrupted": 0,
+    "queue_full": 0,
+    "wait_timeout": 0
+   },
+   "att2_n": 129,
+   "att3_n": 5,
+   "retry503_pct": 26.87
+  },
+  {
+   "seg": "load1",
+   "users": 150,
+   "crashed_in": false,
+   "secs": 240.0,
+   "n": 9082,
+   "p50": 2427.7,
+   "p95": 4532.2,
+   "p99": 5354.2,
+   "r503_pct": 19.73,
+   "ok_pct": 79.8,
+   "timeout": 1,
+   "fast_zero": 0,
+   "full": 131,
+   "young": 0,
+   "gc_pause_pct": 34.3,
+   "full_after_mib_p50": 111,
+   "app_cpu": {
+    "cores": 0.346,
+    "cpu_s": 81.7,
+    "throttled_s": 178.3
+   },
+   "cpu_ms_per_req": 8.99,
+   "fin_n": 8966,
+   "fin_p50": 3165.4,
+   "fin_p95": 13423.1,
+   "fin_p99": 16219.0,
+   "fail_pct": 5.33,
+   "fail_n": 478,
+   "busy_final_n": 434,
+   "retried_pct": 18.84,
+   "tries": {
+    "1": 7277,
+    "2": 1599,
+    "3": 90
+   },
+   "why": {
+    "ok": 8532,
+    "window": 384,
+    "max": 50
+   },
+   "retry_ok_n": 1254,
+   "waiting_max": 100.0,
+   "waiting_samples": 16,
+   "rejected_inc": {
+    "interrupted": 0,
+    "queue_full": 1871,
+    "wait_timeout": 0
+   },
+   "att2_n": 2013,
+   "att3_n": 117,
+   "retry503_pct": 30.75
+  },
+  {
+   "seg": "load2",
+   "users": 150,
+   "crashed_in": false,
+   "secs": 240.0,
+   "n": 8929,
+   "p50": 2119.6,
+   "p95": 4538.5,
+   "p99": 5347.2,
+   "r503_pct": 20.6,
+   "ok_pct": 79.07,
+   "timeout": 0,
+   "fast_zero": 0,
+   "full": 131,
+   "young": 0,
+   "gc_pause_pct": 34.1,
+   "full_after_mib_p50": 111,
+   "app_cpu": {
+    "cores": 0.342,
+    "cpu_s": 81.2,
+    "throttled_s": 173.5
+   },
+   "cpu_ms_per_req": 9.1,
+   "fin_n": 8736,
+   "fin_p50": 3141.0,
+   "fin_p95": 13323.1,
+   "fin_p99": 16369.2,
+   "fail_pct": 5.56,
+   "fail_n": 486,
+   "busy_final_n": 452,
+   "retried_pct": 19.39,
+   "tries": {
+    "1": 7042,
+    "2": 1608,
+    "3": 86
+   },
+   "why": {
+    "ok": 8284,
+    "max": 62,
+    "window": 390
+   },
+   "retry_ok_n": 1238,
+   "waiting_max": 100.0,
+   "waiting_samples": 16,
+   "rejected_inc": {
+    "interrupted": 0,
+    "queue_full": 2305,
+    "wait_timeout": 0
+   },
+   "att2_n": 2349,
+   "att3_n": 215,
+   "retry503_pct": 34.67
+  }
+ ],
+ "crashed": false,
+ "crash_seg": null,
+ "verify_ok": true,
+ "app_env_ok": true,
+ "prom_app_interval": "15s",
+ "egress_attempts": 0,
+ "max_queue": 100,
+ "queue_env_ok": true,
+ "smoke": false
+}
