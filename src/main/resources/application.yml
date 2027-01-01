@@ -19,6 +19,10 @@ server:
         same-site: lax
 
 spring:
+  autoconfigure:
+    # Spring Data 저장소 지표(spring.data.repository.invocations)를 만들지 않는다(#739). 대시보드·알림이 쓰지 않고,
+    # 켜 두면 저장소 메서드를 부를 때마다 태그를 만들어 시간을 잰다. autotime.enabled=false로는 그 리스너가 남는다.
+    exclude: org.springframework.boot.data.autoconfigure.metrics.DataRepositoryMetricsAutoConfiguration
   lifecycle:
     # 비동기 실행기가 진행 중인 영상 처리·재구성을 마칠 때까지 기다리는 상한(AsyncConfig와 같은 값).
     timeout-per-shutdown-phase: 60s
