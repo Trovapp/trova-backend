@@ -1,0 +1,7 @@
+# 요청당 앱 CPU 줄이기(#739). 운영은 /actuator/prometheus를 평소에 긁지 않는다(60초 OTLP 전송만). 그래서 앱 긁기를 뺀다. DB 지표만 둔다.
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: t89-postgres
+    static_configs:
+      - targets: ['pg-exporter:9187']
