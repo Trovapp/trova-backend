@@ -1,0 +1,121 @@
+[ {
+  "id" : "trip:left",
+  "title" : "나간 여행",
+  "startDate" : null,
+  "endDate" : null,
+  "placeCount" : 1,
+  "regions" : [ "전주" ],
+  "role" : "EDITOR",
+  "memberCount" : 6,
+  "members" : [ {
+    "userId" : "user:viewer",
+    "nickname" : "보는사람",
+    "profileImageUrl" : "https://example.com/v.jpg",
+    "role" : "EDITOR"
+  }, {
+    "userId" : "user:f3",
+    "nickname" : "친구3",
+    "profileImageUrl" : null,
+    "role" : "EDITOR"
+  }, {
+    "userId" : "user:f6",
+    "nickname" : "친구6",
+    "profileImageUrl" : null,
+    "role" : "EDITOR"
+  }, {
+    "userId" : "user:f8",
+    "nickname" : "친구8",
+    "profileImageUrl" : "https://example.com/f8.jpg",
+    "role" : "EDITOR"
+  } ]
+}, {
+  "id" : "trip:ten",
+  "title" : "열 여행",
+  "startDate" : "2027-04-01",
+  "endDate" : null,
+  "placeCount" : 0,
+  "regions" : [ ],
+  "role" : "OWNER",
+  "memberCount" : 10,
+  "members" : [ {
+    "userId" : "user:viewer",
+    "nickname" : "보는사람",
+    "profileImageUrl" : "https://example.com/v.jpg",
+    "role" : "OWNER"
+  }, {
+    "userId" : "user:f7",
+    "nickname" : "친구7",
+    "profileImageUrl" : "https://example.com/f7.jpg",
+    "role" : "EDITOR"
+  }, {
+    "userId" : "user:f2",
+    "nickname" : "친구2",
+    "profileImageUrl" : "https://example.com/f2.jpg",
+    "role" : "EDITOR"
+  }, {
+    "userId" : "user:f9",
+    "nickname" : "친구9",
+    "profileImageUrl" : null,
+    "role" : "EDITOR"
+  } ]
+}, {
+  "id" : "trip:four",
+  "title" : "넷 여행",
+  "startDate" : "2027-03-01",
+  "endDate" : "2027-03-03",
+  "placeCount" : 4,
+  "regions" : [ "강릉", "속초" ],
+  "role" : "EDITOR",
+  "memberCount" : 4,
+  "members" : [ {
+    "userId" : "user:owner1",
+    "nickname" : "주인1",
+    "profileImageUrl" : null,
+    "role" : "OWNER"
+  }, {
+    "userId" : "user:f5",
+    "nickname" : "친구5",
+    "profileImageUrl" : "https://example.com/f5.jpg",
+    "role" : "EDITOR"
+  }, {
+    "userId" : "user:viewer",
+    "nickname" : "보는사람",
+    "profileImageUrl" : "https://example.com/v.jpg",
+    "role" : "EDITOR"
+  }, {
+    "userId" : "user:f2",
+    "nickname" : "친구2",
+    "profileImageUrl" : "https://example.com/f2.jpg",
+    "role" : "EDITOR"
+  } ]
+}, {
+  "id" : "trip:solo",
+  "title" : "혼자 여행",
+  "startDate" : "2027-02-01",
+  "endDate" : "2027-02-02",
+  "placeCount" : 6,
+  "regions" : [ "제주", "부산" ],
+  "role" : "OWNER",
+  "memberCount" : 1,
+  "members" : [ {
+    "userId" : "user:viewer",
+    "nickname" : "보는사람",
+    "profileImageUrl" : "https://example.com/v.jpg",
+    "role" : "OWNER"
+  } ]
+}, {
+  "id" : "trip:empty",
+  "title" : "빈 여행",
+  "startDate" : "2027-01-10",
+  "endDate" : "2027-01-10",
+  "placeCount" : 0,
+  "regions" : [ ],
+  "role" : "OWNER",
+  "memberCount" : 1,
+  "members" : [ {
+    "userId" : "user:viewer",
+    "nickname" : "보는사람",
+    "profileImageUrl" : "https://example.com/v.jpg",
+    "role" : "OWNER"
+  } ]
+} ]
