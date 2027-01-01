@@ -49,13 +49,14 @@ THREAD_GROUPS = [
     ("Tomcat 연결(Poller·Acceptor·유틸)", r"^(http-nio-\d+-[PAC]|Catalina-utilit|container-\d)"),
     ("스케줄 작업(scheduling)", r"^(scheduling-|ThreadPoolTaskS)"),
     ("빈 시간 추천 검색 실행기", r"^gap-search-"),
-    ("앱 작업 실행기(trip-event·trip-push·trip-kafka·pipeline·geocoding 등)",
-     r"^(trip-event|trip-push|trip-kafka|pipeline-|replan-|plan-|weather-check|geocoding-|usage-counter)"),
+    ("앱 작업 실행기(trip-event·trip-push·trip-kafka·pipeline·geocoding·SSE 등)",
+     r"^(trip-event|trip-push|trip-kafka|trip-sse|conversation-ss|push-|pipeline-|replan-|plan-|weather-check|geocoding-|usage-counter)"),
     ("바깥 HTTP 클라이언트(가짜 외부 API)", r"^(HttpClient-|OkHttp|Okio|Keep-Alive-Time|Read-Poller|Read-Updater|Write-Poller|Write-Updater)"),
+    ("Kafka 리스너(spring-kafka)", r"^org\.springframe"),
     ("비동기 실행기(ForkJoin·CompletableFuture·가상 스레드·SimpleAsyncTask)",
-     r"^(ForkJoinPool|CompletableFutu|VirtualThread|task-|org\.springframe|SimpleAsyncTask)"),
+     r"^(ForkJoinPool|CompletableFutu|VirtualThread|task-|SimpleAsyncTask)"),
     ("연결 풀(Hikari)·JDBC 관리", r"^(Hikari|PostgreSQL-JDBC)"),
-    ("Kafka·지표 내보내기", r"^(kafka|micrometer)"),
+    ("Kafka 프로듀서·지표 내보내기", r"^(kafka|micrometer)"),
     ("JVM 관리", r"^(VM Periodic|Service Thread|Monitor Deflat|Common-Cleaner|Cleaner-\d|Signal Dispatch|Finalizer|Reference Hand|Notification Th|GC Thread|Sweeper|process reaper|java$)"),
     ("이름 없는 Thread-N", r"^Thread-\d+$"),
 ]
@@ -422,6 +423,7 @@ def cmd_run(a):
     cpu = jsonl(d / "cpu.jsonl")
     head, trows = load_threads(d)
     gcs = gc_cpu(d)
+    pauses = ai.parse_gc(ai.gc_files(d))
     jfr, summaries = jfr_windows(d, wins) if list(d.glob("cpu-*.jfr")) else ({}, {})
     folded_all = []
     segs = []
@@ -432,6 +434,11 @@ def cmd_run(a):
         s = {"seg": key[0], "users": key[1], "t0": t0, "t1": t1}
         base = next((x for x in res["segments"] if x["seg"] == key[0] and x["users"] == key[1]), {})
         s.update({k: base.get(k) for k in ("n", "app_cpu", "cpu_ms_per_req", "full", "young", "gc_pause_pct", "p95", "r503_pct", "fin_p95", "fail_pct")})
+        # CPU 빠르기 점검: Full GC 한 번의 CPU ms(같은 크기 힙을 훑는 같은 일). 호스트 쪽에서 CPU가 느려지면 커진다(7절).
+        fulls = [g for g in pauses if t0 <= g["t"] < t1 and g["kind"] == "Full" and "Heap" not in g["cause"]]
+        fcpu = [min(gcs, key=lambda x: abs(x[0] - g["t"]))[1] for g in fulls] if gcs else []
+        s["full_gc_cpu_ms"] = round(1000 * statistics.median(fcpu)) if fcpu else None
+        s["full_gc_after_mib"] = statistics.median([g["after_m"] for g in fulls]) if fulls else None
         allc, first, served = req_counts(d, key[0], t0, t1)
         s["req_all"] = sum(allc.values())
         s["req_served"] = sum(served.values())
@@ -528,14 +535,23 @@ def api_estimates(s):
     return out
 
 
+SKIP = set()
+
+
+def skip_run(n, key):
+    """7절: CPU 빠르기 점검으로 뺀 회차·구간(--skip 회차:load1-50 처럼)."""
+    return f"{n}:{key[0]}-{key[1]}" in SKIP or f"{n}:*" in SKIP
+
+
 def cmd_report(a):
+    SKIP.update(x for x in (a.skip or "").split(",") if x)
     root = Path(a.root)
     runs = []
     for d in sorted(root.iterdir()):
         p = d / "cpu.json"
         if p.exists():
             runs.append((d.name, json.loads(p.read_text(encoding="utf-8"))))
-    lines = ["# 결과 요약(analyze_cpu.py report가 만듦)", ""]
+    lines = ["# 결과 요약(analyze_cpu.py report가 만듦)", "", f"뺀 회차·구간: {', '.join(sorted(SKIP)) or '없음'}", ""]
     mruns = [(n, r) for n, r in runs if r["kind"] == "m"]
     on = [(n, r) for n, r in mruns if r.get("tools") == "on"]
     off = [(n, r) for n, r in mruns if r.get("tools") == "off"]
@@ -548,7 +564,7 @@ def cmd_report(a):
         rows = {}
         expl = []
         for n, r in on:
-            s = next((x for x in r["segments"] if (x["seg"], x["users"]) == key), None)
+            s = (None if skip_run(n, key) else next((x for x in r["segments"] if (x["seg"], x["users"]) == key), None))
             sh = shares(s) if s else None
             if not sh:
                 continue
@@ -557,7 +573,7 @@ def cmd_report(a):
                 rows.setdefault(k, {})[n] = 100 * v / sh["total"]
         if not rows:
             continue
-        names = [n for n, _ in on]
+        names = [n for n, _ in on if not skip_run(n, key)]
         lines += [f"### {SEG_NAME[key]}", "", "| 묶음 | " + " | ".join(names) + " | 중앙값 |", "|---" * (len(names) + 2) + "|"]
         for k, per in sorted(rows.items(), key=lambda kv: -statistics.median(kv[1].values())):
             if max(per.values()) < 0.05:
@@ -565,11 +581,44 @@ def cmd_report(a):
             lines.append(f"| {k} | " + " | ".join(f"{per.get(n, 0):.1f}" for n in names) + f" | {statistics.median(per.values()):.1f} |")
         lines.append(f"| **이름 있는 묶음으로 설명한 몫** | " + " | ".join(f"{e}" for e in expl) + f" | {med(expl)} |")
         lines.append("")
+    # 요청당
+    lines += ["### 요청당 CPU(ms, 503 아닌 시도 하나에, 도구 켠 회차 중앙값과 폭)", "",
+              "| 구간 | 503 아닌 시도/초 | 앱 전체 | 요청 스레드 | GC | 측정 도구(컨테이너 안 + JFR) | 그 밖 JVM |", "|---|---|---|---|---|---|---|"]
+    for key in SEGS:
+        vals = collections.defaultdict(list)
+        for n, r in on:
+            if skip_run(n, key):
+                continue
+            s = (None if skip_run(n, key) else next((x for x in r["segments"] if (x["seg"], x["users"]) == key), None))
+            sh = shares(s) if s else None
+            if not sh or not s.get("req_served"):
+                continue
+            q = s["req_served"]
+            p = sh["parts"]
+            tools = p["측정 도구(JFR 스레드)"] + p["측정 도구(컨테이너 안 docker exec·jcmd)"] + p.get("측정 도구(jcmd 연결)", 0.0)
+            gc = p["GC(SerialGC, gc,cpu 기록)"]
+            req = p["요청 스레드"]
+            vals["rate"].append(q / sh["secs"])
+            vals["all"].append(1000 * sh["total"] / q)
+            vals["req"].append(1000 * req / q)
+            vals["gc"].append(1000 * gc / q)
+            vals["tools"].append(1000 * tools / q)
+            vals["other"].append(1000 * (sh["total"] - tools - gc - req) / q)
+        if vals:
+            lines.append(f"| {SEG_NAME[key]} | " + " | ".join(f"{med(vals[k])} ({rng(vals[k])})" for k in ("rate", "all", "req", "gc", "tools", "other")) + " |")
+    lines += ["", "### CPU 빠르기 점검: Full GC 한 번의 CPU ms(중앙값)와 Full GC 뒤 힙 MiB", "", "| 회차 | 50명 | 100명 | 150명 | 두 번째 150명 |", "|---|---|---|---|---|"]
+    for n, r in mruns:
+        cells = []
+        for key in SEGS:
+            s = next((x for x in r["segments"] if (x["seg"], x["users"]) == key), None)
+            cells.append(f"{s.get('full_gc_cpu_ms')} / {s.get('full_gc_after_mib')}" + (" (뺌)" if skip_run(n, key) else "") if s else "-")
+        lines.append(f"| {n} | " + " | ".join(cells) + " |")
+    lines.append("")
     # 순위
     lines += ["### 회차마다 순위(큰 것부터 위 4개)", ""]
     for key in SEGS:
         for n, r in on:
-            s = next((x for x in r["segments"] if (x["seg"], x["users"]) == key), None)
+            s = (None if skip_run(n, key) else next((x for x in r["segments"] if (x["seg"], x["users"]) == key), None))
             sh = shares(s) if s else None
             if sh:
                 top = sorted(sh["parts"].items(), key=lambda kv: -kv[1])[:4]
@@ -577,10 +626,10 @@ def cmd_report(a):
     # M2
     lines += ["", "## M2 요청 스레드 표본(JFR)", ""]
     for key in SEGS:
-        agg_w, agg_a, tot = collections.Counter(), collections.Counter(), 0
+        agg_w, agg_a, tot, cut = collections.Counter(), collections.Counter(), 0, 0
         per_run = []
         for n, r in on:
-            s = next((x for x in r["segments"] if (x["seg"], x["users"]) == key), None)
+            s = (None if skip_run(n, key) else next((x for x in r["segments"] if (x["seg"], x["users"]) == key), None))
             j = (s or {}).get("jfr")
             if not j:
                 continue
@@ -591,9 +640,12 @@ def cmd_report(a):
             for k, v in j["api"].items():
                 agg_a[k] += v
             tot += req_n
+            cut += j.get("truncated", 0)
         if not tot:
             continue
+        unnamed = sum(v for k, v in agg_w.items() if k == "JDK만" or k.startswith("그 밖 라이브러리"))
         lines += [f"### {SEG_NAME[key]}: 요청 스레드 표본 {tot}개(회차 {', '.join(f'{n} {q}/{s}' for n, q, s in per_run)})", "",
+                  f"이름 있는 일(JDK만·그 밖 라이브러리를 뺀 것) **{100 * (tot - unnamed) / tot:.1f}%**, 잘린 스택 {cut}개(모든 스레드 표본 기준)", "",
                   "| 일 | 표본 % |", "|---|---|"]
         for k, v in agg_w.most_common(25):
             lines.append(f"| {k} | {100 * v / tot:.1f} |")
@@ -608,7 +660,7 @@ def cmd_report(a):
     for key in SEGS:
         per = collections.defaultdict(list)
         for n, r in on:
-            s = next((x for x in r["segments"] if (x["seg"], x["users"]) == key), None)
+            s = (None if skip_run(n, key) else next((x for x in r["segments"] if (x["seg"], x["users"]) == key), None))
             if not s or not s.get("jfr") or not s.get("threads"):
                 continue
             est = api_estimates(s)
@@ -624,8 +676,8 @@ def cmd_report(a):
     lines += ["## S2 도구 켬·끔", "", "| 구간 | 값 | 켬 중앙값(폭) | 끔 중앙값(폭) |", "|---|---|---|---|"]
     for key in SEGS:
         for m, label in (("cpu_ms_per_req", "요청당 CPU ms(첫 시도)"), ("n", "첫 시도 요청 수"), ("p95", "첫 시도 p95 ms"), ("full", "Full GC")):
-            v_on = [next((x.get(m) for x in r["segments"] if (x["seg"], x["users"]) == key), None) for _, r in on]
-            v_off = [next((x.get(m) for x in r["segments"] if (x["seg"], x["users"]) == key), None) for _, r in off]
+            v_on = [None if skip_run(n, key) else next((x.get(m) for x in r["segments"] if (x["seg"], x["users"]) == key), None) for n, r in on]
+            v_off = [None if skip_run(n, key) else next((x.get(m) for x in r["segments"] if (x["seg"], x["users"]) == key), None) for n, r in off]
             lines.append(f"| {SEG_NAME[key]} | {label} | {med(v_on)} ({rng(v_on)}) | {med(v_off)} ({rng(v_off)}) |")
     # S1
     solo = [(n, r) for n, r in runs if r["kind"] == "solo"]
@@ -635,8 +687,51 @@ def cmd_report(a):
             lines.append(f"| (쉼) | | | | {r['idle_cores']} | |")
             for x in r["apis"]:
                 lines.append(f"| {x['api']} | {x['n']} | {x['ok_pct']} | {x['p95']} | {x['cores']} | {x['cpu_ms_per_req']} |")
-    Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    Path(a.out).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))  # 윈도우에서도 LF
     print(f"썼음: {a.out}")
+
+
+def read_folded(root, seg=None):
+    """raw/<회차>/folded.txt.gz: '<구간>;<뿌리 … 잎, JDK 프레임 뺌, 잎 쪽 40개> <수>'."""
+    for p in sorted(Path(root).glob("*/folded.txt.gz")):
+        with gzip.open(p, "rt", encoding="utf-8") as f:
+            for line in f:
+                st, _, n = line.rstrip("\n").rpartition(" ")
+                w, _, rest = st.partition(";")
+                if seg and w != seg:
+                    continue
+                yield p.parent.name, w, rest.split(";") if rest else [], int(n)
+
+
+def cmd_drill(a):
+    """일 하나(잎 쪽 첫 JDK 밖 프레임 묶음)를 그것을 부른 쪽 프레임으로 나눈다. 접은 스택만 쓰므로 레포 raw로 다시 낼 수 있다."""
+    prefixes = dict(WORK_RULES).get(a.work)
+    tot, c, callers = 0, collections.Counter(), collections.Counter()
+    for run, w, frames, n in read_folded(a.root, a.seg):
+        if a.skip and f"{run}:{w}" in a.skip.split(","):
+            continue
+        tot += n
+        leaf_first = list(reversed(frames))
+        if prefixes:
+            # 접은 스택은 JDK 프레임을 뺐으므로 work_of가 본 일과 같다(지표 긁기·SSE 같은 스택 전체 가름은 하지 않음)
+            if not leaf_first or work_of(leaf_first) != a.work:
+                continue
+            c[leaf_first[0].rsplit(".", 1)[0]] += n
+            caller = next((f for f in leaf_first if work_of([f]) != a.work), "?")
+            callers[caller] += n
+        else:
+            hit = next((f for f in leaf_first if a.work in f), None)
+            if hit:
+                c[hit] += n
+                callers[next((f for f in leaf_first[leaf_first.index(hit) + 1:] if not f.startswith(("org.springframework.aop", "org.springframework.cglib"))), "?")] += n
+    got = sum(c.values())
+    print(f"요청 스레드 표본 {tot}개 가운데 '{a.work}' {got}개({100 * got / max(1, tot):.1f}%)")
+    print("잎 쪽 클래스:")
+    for k, v in c.most_common(a.top):
+        print(f"  {100 * v / max(1, tot):5.1f}%  {k}")
+    print("부른 쪽(그 묶음 밖 첫 프레임):")
+    for k, v in callers.most_common(a.top):
+        print(f"  {100 * v / max(1, tot):5.1f}%  {k}")
 
 
 def cmd_export(a):
@@ -680,11 +775,18 @@ def main():
     rp = sub.add_parser("report")
     rp.add_argument("--root", required=True)
     rp.add_argument("--out", required=True)
+    rp.add_argument("--skip", default="", help="뺄 회차:구간(쉼표로). 예: 03-m-on:load1-50,02-m-off:*")
     e = sub.add_parser("export")
     e.add_argument("--dir", required=True)
     e.add_argument("--to", required=True)
+    dr = sub.add_parser("drill")
+    dr.add_argument("--root", required=True)
+    dr.add_argument("--work", required=True, help="WORK_RULES의 이름, 또는 프레임에 든 글자(예: ObservationFilterChainDecorator)")
+    dr.add_argument("--seg", default=None, help="load1-50, load1-100, load1-150, load2-150")
+    dr.add_argument("--skip", default="", help="뺄 회차:구간(쉼표로), 예: 03-m-on:load1-50")
+    dr.add_argument("--top", type=int, default=15)
     a = p.parse_args()
-    {"run": cmd_run, "report": cmd_report, "export": cmd_export}[a.cmd](a)
+    {"run": cmd_run, "report": cmd_report, "export": cmd_export, "drill": cmd_drill}[a.cmd](a)
 
 
 if __name__ == "__main__":
