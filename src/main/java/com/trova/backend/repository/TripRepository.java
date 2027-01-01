@@ -81,12 +81,16 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
 
     List<Trip> findByUserOrderByCreatedAtDesc(User user);
     // 사용자 ID만으로 읽는 조회 API용(ADR 0036) — 사용자 행을 따로 읽지 않는다.
+    // 여행 목록(#739): 엔터티 대신 응답에 쓰는 값만 멤버 한 명에 한 줄로 읽는다. 차례는 고치기 전 쿼리(select distinct를
+    // PostgreSQL이 모든 열로 정렬)와 같게 여행 만든 시각·ID 내림차순, 그 안에서 멤버가 들어온 시각, 역할, 사용자 ID다.
+    // 주인 ID는 trips.user_id 열이라 사용자 표를 다시 붙이지 않는다. 멤버가 한 명 이상인 여행만 나오므로 안쪽 조인이다.
     @ListQueryTimeout
     @Query("""
-            select distinct t from Trip t join fetch t.user
-            left join fetch t.members member left join fetch member.user
+            select new com.trova.backend.repository.TripListRow(t.id, t.title, t.startDate, t.endDate, t.user.id,
+                u.id, u.nickname, u.profileImageUrl, member.role)
+            from Trip t join t.members member join member.user u
             where exists (select 1 from t.members m where m.user.id=:userId)
-            order by t.createdAt desc, t.id desc
+            order by t.createdAt desc, t.id desc, member.joinedAt, member.role, u.id
             """)
-    List<Trip> findTripsForMember(Long userId);
+    List<TripListRow> findTripListRows(Long userId);
 }

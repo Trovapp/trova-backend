@@ -26,6 +26,7 @@ import com.trova.backend.repository.PlaceRepository;
 import com.trova.backend.repository.ProcessingJobRepository;
 import com.trova.backend.repository.SavedPlaceRepository;
 import com.trova.backend.repository.TripPlaceRepository;
+import com.trova.backend.repository.TripListRow;
 import com.trova.backend.repository.TripRegion;
 import com.trova.backend.repository.TripReplanJobRepository;
 import com.trova.backend.repository.TripRepository;
@@ -49,6 +50,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -269,13 +271,16 @@ public class TripService {
                 .allMatch(name -> name.equals(Trip.class.getName()) || name.equals(User.class.getName()));
     }
 
-    /** 여행 목록 한 줄 — 여행과 그 여행 장소들의 지역(일차·방문 순서, 장소 수만큼). */
-    public record TripSummary(Trip trip, List<String> regions) {
+    /**
+     * 여행 목록 한 줄 — 여행 머리, 주인 ID, 멤버 전부(들어온 시각·역할·사용자 ID 차례), 그 여행 장소들의 지역(일차·방문 순서, 장소 수만큼).
+     * 엔터티가 아니라 응답에 쓰는 값만 담는다(#739).
+     */
+    public record TripSummary(Long id, String title, LocalDate startDate, LocalDate endDate, Long ownerId,
+                              List<TripMembershipService.Member> members, List<String> regions) {
     }
 
     /**
-     * 내 여행 목록과 여행별 지역(#153). 읽기 전용 트랜잭션 하나로 묶어 커넥션·영속성 컨텍스트를 한 번만 쓰고,
-     * 여행 장소는 엔티티 대신 (여행 id, 지역)만 읽어 일차 수와 상관없이 쿼리 수가 같다.
+     * 내 여행 목록과 여행별 지역(#153). 읽기 전용 트랜잭션 하나로 묶어 커넥션·영속성 컨텍스트를 한 번만 쓴다.
      */
     @Transactional(readOnly = true)
     public List<TripSummary> listTripSummaries(User user) {
@@ -284,22 +289,35 @@ public class TripService {
 
     /**
      * 사용자 ID만으로 여행 목록을 만든다(ADR 0036 — 조회 API가 사용자 행을 따로 읽지 않게).
-     * 트랜잭션을 걸지 않는다: 여행 값과 (여행 id, 지역) 튜플만 쓰고 지연 로딩이 없어서, 두 조회를 자동 커밋으로 보내면
+     * 트랜잭션을 걸지 않는다: 값만 읽고 지연 로딩이 없어서, 두 조회를 자동 커밋으로 보내면
      * COMMIT 왕복 한 번(운영 약 31ms)을 아낀다. 위의 User 버전은 기존 호출부를 위해 읽기 전용 트랜잭션을 유지한다.
+     * 여행+멤버는 멤버 한 명에 한 줄로 읽어(#739) 여행마다 묶고, 여행 장소는 (여행 id, 지역)만 읽어 쿼리 수는 2번 그대로다.
      */
     // SUPPORTS: 트랜잭션은 만들지 않고 두 조회가 연결 하나를 같이 쓴다(ADR 0076).
     @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<TripSummary> listTripSummaries(Long userId) {
-        List<Trip> trips = tripRepository.findTripsForMember(userId);
-        if (trips.isEmpty()) {
+        List<TripListRow> rows = tripRepository.findTripListRows(userId);
+        if (rows.isEmpty()) {
             return List.of();
         }
-        Map<Long, List<String>> regionsByTrip = tripPlaceRepository.findRegionsByTripIn(trips).stream()
+        Map<Long, List<TripListRow>> rowsByTrip = new LinkedHashMap<>();
+        for (TripListRow row : rows) {
+            rowsByTrip.computeIfAbsent(row.tripId(), id -> new ArrayList<>()).add(row);
+        }
+        Map<Long, List<String>> regionsByTrip = tripPlaceRepository.findRegionsByTripIdIn(rowsByTrip.keySet()).stream()
                 .collect(Collectors.groupingBy(TripRegion::tripId,
                         Collectors.mapping(TripRegion::region, Collectors.toList())));
-        return trips.stream()
-                .map(t -> new TripSummary(t, regionsByTrip.getOrDefault(t.getId(), List.of())))
-                .toList();
+        List<TripSummary> summaries = new ArrayList<>(rowsByTrip.size());
+        for (List<TripListRow> tripRows : rowsByTrip.values()) {
+            TripListRow head = tripRows.get(0);
+            List<TripMembershipService.Member> members = tripRows.stream()
+                    .map(r -> new TripMembershipService.Member(r.memberUserId(), r.memberNickname(),
+                            r.memberProfileImageUrl(), r.memberRole().name()))
+                    .toList();
+            summaries.add(new TripSummary(head.tripId(), head.title(), head.startDate(), head.endDate(), head.ownerId(),
+                    members, regionsByTrip.getOrDefault(head.tripId(), List.of())));
+        }
+        return summaries;
     }
 
     /**

@@ -94,8 +94,8 @@ public interface TripPlaceRepository extends JpaRepository<TripPlace, Long> {
     // "같은 수면 먼저 나온 지역" 기준을 저장 순서가 아니라 일차·방문 순서로 고정한다.
     @ListQueryTimeout
     @Query("select new com.trova.backend.repository.TripRegion(i.trip.id, tp.region) from TripPlace tp join tp.itinerary i "
-            + "where i.trip in :trips order by i.trip.id, i.day, tp.visitOrder, tp.id")
-    List<TripRegion> findRegionsByTripIn(@Param("trips") Collection<Trip> trips);
+            + "where i.trip.id in :tripIds order by i.trip.id, i.day, tp.visitOrder, tp.id")
+    List<TripRegion> findRegionsByTripIdIn(@Param("tripIds") Collection<Long> tripIds);
 
     // 상세 조회의 카탈로그 연결은 편집 버전을 바꾸지 않는다. 먼저 연결하거나 교체한 장소는 보존한다.
     @Modifying(flushAutomatically = true, clearAutomatically = true)

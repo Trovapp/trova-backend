@@ -146,19 +146,29 @@ public class TripController {
         }
 
         static TripResponse from(Trip trip, List<String> placeRegions, Long viewerId) {
-            // 많이 나온 지역 순, 같으면 먼저 나온 지역(일차·방문 순서) — 최대 2개("제주", "김해·부산").
+            return new TripResponse(trip.getId(), trip.getTitle(), trip.getStartDate(), trip.getEndDate(),
+                    placeRegions.size(), topRegions(placeRegions), trip.getUser().getId().equals(viewerId) ? "OWNER" : "EDITOR",
+                    trip.getMembers().size(), TripMembershipService.members(trip).stream().limit(4).toList());
+        }
+
+        // 여행 목록(#739): 엔터티 대신 목록 쿼리가 읽은 값으로 위와 같은 응답을 만든다.
+        static TripResponse from(TripService.TripSummary s, Long viewerId) {
+            return new TripResponse(s.id(), s.title(), s.startDate(), s.endDate(),
+                    s.regions().size(), topRegions(s.regions()), s.ownerId().equals(viewerId) ? "OWNER" : "EDITOR",
+                    s.members().size(), s.members().stream().limit(4).toList());
+        }
+
+        // 많이 나온 지역 순, 같으면 먼저 나온 지역(일차·방문 순서) — 최대 2개("제주", "김해·부산").
+        private static List<String> topRegions(List<String> placeRegions) {
             Map<String, Long> counts = placeRegions.stream()
                     .filter(r -> r != null && !r.isBlank())
                     .collect(Collectors.groupingBy(r -> r, LinkedHashMap::new,
                             Collectors.counting()));
-            List<String> regions = counts.entrySet().stream()
+            return counts.entrySet().stream()
                     .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
                     .limit(2)
                     .map(Map.Entry::getKey)
                     .toList();
-            return new TripResponse(trip.getId(), trip.getTitle(), trip.getStartDate(), trip.getEndDate(),
-                    placeRegions.size(), regions, trip.getUser().getId().equals(viewerId) ? "OWNER" : "EDITOR",
-                    trip.getMembers().size(), TripMembershipService.members(trip).stream().limit(4).toList());
         }
     }
 
@@ -280,7 +290,7 @@ public class TripController {
         Long userId = currentUserService.resolveUserId(authentication);
         // 이름이 같은 여행을 목록에서 구분할 수 없었다(#123) — 장소 수와 가장 많이 나온 지역(최대 2개)을 함께 준다.
         return listReads.trips(userId, () -> tripService.listTripSummaries(userId).stream()
-                .map(s -> TripResponse.from(s.trip(), s.regions(), userId)).toList());
+                .map(s -> TripResponse.from(s, userId)).toList());
     }
 
     @GetMapping("/api/trips/{id}")
