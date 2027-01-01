@@ -336,7 +336,8 @@ def jfr_windows(d, wins):
                     r["own_incl"][f] += 1
             # 접은 스택: 뿌리 → 잎, JDK 프레임은 빼서 줄인다(커밋 크기)
             kept = [f for f in reversed(frames) if not f.startswith(JDK_PREFIX)][-40:]
-            r["folded"][";".join(kept)] += 1
+            # 잎 쪽 40개만 남기면 컨트롤러 프레임이 잘려 API를 다시 셀 수 없다(검증 지적). 전체 스택으로 정한 API를 뿌리 자리에 붙인다
+            r["folded"][";".join([f"[API {api}]"] + kept)] += 1
     out = {}
     for k, r in res.items():
         out[k] = {"samples": r["samples"], "truncated": r["truncated"], "thread_groups": dict(r["thread_groups"].most_common()), "work": dict(r["work"].most_common()),
@@ -451,7 +452,9 @@ def cmd_run(a):
             cg = c1 - c0
             g = [x for x in gcs if ts["t0"] <= x[0] < ts["t1"]]
             ts.update({"cgroup_s": round(cg, 2), "other_proc_s": round(cg - ts["proc_s"], 2),
-                       "gc_cpu_s": round(sum(x[1] for x in g), 2), "gc_real_s": round(sum(x[2] for x in g), 2), "secs": round(ts["t1"] - ts["t0"], 1)})
+                       "gc_cpu_s": round(sum(x[1] for x in g), 2), "gc_real_s": round(sum(x[2] for x in g), 2), "secs": round(ts["t1"] - ts["t0"], 1),
+                       # 요청 수는 정확한 구간 [t0, t1]로 센다. 스레드 표본은 10초마다라 구간이 235~249초가 되므로, 요청당 값은 win_secs / secs로 맞춘다(검증 지적)
+                       "win_secs": round(t1 - t0, 1)})
             s["threads"] = ts
         if key in jfr:
             j = dict(jfr[key])
@@ -509,7 +512,10 @@ def shares(s):
         named_rest += v
     parts["이름 없음(끝난 스레드의 마지막 몫, 반올림)"] = max(0.0, t["rest_s"])
     unexplained = max(0.0, t["rest_s"]) + sum(v for k, v in g.items() if k.startswith("그 밖: "))
-    return {"total": total, "secs": t["secs"], "parts": parts, "explained_pct": round(100 * (1 - unexplained / total), 1) if total else None}
+    # scale: 스레드 표본 구간의 CPU 초를 요청 수를 센 정확한 구간 길이로 맞추는 비(구간 안 CPU 속도가 고르다고 봄). 몫(%)에는 쓰지 않는다
+    win = t.get("win_secs") or t["secs"]
+    return {"total": total, "secs": t["secs"], "win_secs": win, "scale": win / t["secs"] if t["secs"] else 1.0,
+            "parts": parts, "explained_pct": round(100 * (1 - unexplained / total), 1) if total else None}
 
 
 SOLO_KEYS = ["GET /api/bookmarks", "GET /api/trip-places/{id}/details", "GET /api/trip-places/{id}/photos",
@@ -520,12 +526,13 @@ SOLO_NAME = dict(zip(["bookmarks", "trip_place_details", "trip_place_photos", "g
 def api_estimates(s):
     """구간 하나에서 API별 요청당 CPU(ms). 3.1절 정의."""
     t, j = s["threads"], s["jfr"]
-    req_cpu = t["groups"].get("요청 스레드", 0.0)
+    scale = (t.get("win_secs") or t["secs"]) / t["secs"] if t.get("secs") else 1.0
+    req_cpu = t["groups"].get("요청 스레드", 0.0) * scale
     total_req_samples = sum(j["api"].values())
     known = {k: v for k, v in j["api"].items() if k.startswith(("GET ", "POST ", "PUT ", "PATCH ", "DELETE "))}
     unknown_share = 1 - sum(known.values()) / total_req_samples if total_req_samples else 1
     served_all = s.get("req_served") or 0
-    jvm_other = t["proc_s"] - req_cpu
+    jvm_other = t["proc_s"] * scale - req_cpu
     common_ms = 1000 * (req_cpu * unknown_share + jvm_other) / served_all if served_all else None
     out = {}
     for api, n in (s.get("req_served_by_api") or {}).items():
@@ -598,12 +605,13 @@ def cmd_report(a):
             tools = p["측정 도구(JFR 스레드)"] + p["측정 도구(컨테이너 안 docker exec·jcmd)"] + p.get("측정 도구(jcmd 연결)", 0.0)
             gc = p["GC(SerialGC, gc,cpu 기록)"]
             req = p["요청 스레드"]
-            vals["rate"].append(q / sh["secs"])
-            vals["all"].append(1000 * sh["total"] / q)
-            vals["req"].append(1000 * req / q)
-            vals["gc"].append(1000 * gc / q)
-            vals["tools"].append(1000 * tools / q)
-            vals["other"].append(1000 * (sh["total"] - tools - gc - req) / q)
+            k = sh["scale"]
+            vals["rate"].append(q / sh["win_secs"])
+            vals["all"].append(1000 * sh["total"] * k / q)
+            vals["req"].append(1000 * req * k / q)
+            vals["gc"].append(1000 * gc * k / q)
+            vals["tools"].append(1000 * tools * k / q)
+            vals["other"].append(1000 * (sh["total"] - tools - gc - req) * k / q)
         if vals:
             lines.append(f"| {SEG_NAME[key]} | " + " | ".join(f"{med(vals[k])} ({rng(vals[k])})" for k in ("rate", "all", "req", "gc", "tools", "other")) + " |")
     lines += ["", "### CPU 빠르기 점검: Full GC 한 번의 CPU ms(중앙값)와 Full GC 뒤 힙 MiB", "", "| 회차 | 50명 | 100명 | 150명 | 두 번째 150명 |", "|---|---|---|---|---|"]
@@ -692,7 +700,13 @@ def cmd_report(a):
 
 
 def read_folded(root, seg=None):
-    """raw/<회차>/folded.txt.gz: '<구간>;<뿌리 … 잎, JDK 프레임 뺌, 잎 쪽 40개> <수>'."""
+    """raw/<회차>/folded.txt.gz: '<구간>;[API <전체 스택으로 정한 API>];<뿌리 … 잎, JDK 프레임 뺌, 잎 쪽 40개> <수>'.
+    [API …] 자리는 #737 검증 뒤 더했다. 프레임에서는 빼고 api로 따로 낸다(없던 파일은 None)."""
+    for run, w, frames, n, _ in read_folded_api(root, seg):
+        yield run, w, frames, n
+
+
+def read_folded_api(root, seg=None):
     for p in sorted(Path(root).glob("*/folded.txt.gz")):
         with gzip.open(p, "rt", encoding="utf-8") as f:
             for line in f:
@@ -700,7 +714,30 @@ def read_folded(root, seg=None):
                 w, _, rest = st.partition(";")
                 if seg and w != seg:
                     continue
-                yield p.parent.name, w, rest.split(";") if rest else [], int(n)
+                frames = rest.split(";") if rest else []
+                api = None
+                if frames and frames[0].startswith("[API ") and frames[0].endswith("]"):
+                    api = frames.pop(0)[5:-1]
+                yield p.parent.name, w, frames, int(n), api
+
+
+def cmd_apis(a):
+    """레포 raw의 접은 스택만으로 요청 스레드 표본의 API 몫(M2)을 다시 센다."""
+    skip = set(x for x in (a.skip or "").split(",") if x)
+    tot, c, missing = 0, collections.Counter(), 0
+    for run, w, frames, n, api in read_folded_api(a.root, a.seg):
+        if f"{run}:{w}" in skip:
+            continue
+        if api is None:
+            missing += n
+            continue
+        tot += n
+        c[api] += n
+    if missing:
+        print(f"[API …] 자리가 없는 표본 {missing}개는 뺐다(예전 파일)")
+    print(f"요청 스레드 표본 {tot}개")
+    for k, v in c.most_common(a.top):
+        print(f"  {100 * v / tot:5.1f}%  {k}")
 
 
 def cmd_drill(a):
@@ -785,8 +822,13 @@ def main():
     dr.add_argument("--seg", default=None, help="load1-50, load1-100, load1-150, load2-150")
     dr.add_argument("--skip", default="", help="뺄 회차:구간(쉼표로), 예: 03-m-on:load1-50")
     dr.add_argument("--top", type=int, default=15)
+    ap = sub.add_parser("apis", help="레포 raw의 접은 스택만으로 API 몫 다시 세기")
+    ap.add_argument("--root", required=True)
+    ap.add_argument("--seg", default=None, help="load1-50, load1-100, load1-150, load2-150")
+    ap.add_argument("--skip", default="", help="뺄 회차:구간(쉼표로), 예: 03-m-on:load1-50")
+    ap.add_argument("--top", type=int, default=15)
     a = p.parse_args()
-    {"run": cmd_run, "report": cmd_report, "export": cmd_export, "drill": cmd_drill}[a.cmd](a)
+    {"run": cmd_run, "report": cmd_report, "export": cmd_export, "drill": cmd_drill, "apis": cmd_apis}[a.cmd](a)
 
 
 if __name__ == "__main__":
