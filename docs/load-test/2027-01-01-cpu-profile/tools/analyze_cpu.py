@@ -558,9 +558,10 @@ def cmd_report(a):
         p = d / "cpu.json"
         if p.exists():
             runs.append((d.name, json.loads(p.read_text(encoding="utf-8"))))
-    lines = ["# 결과 요약(analyze_cpu.py report가 만듦)", "", f"뺀 회차·구간: {', '.join(sorted(SKIP)) or '없음'}", ""]
+    lines = ["# 결과 요약(analyze_cpu.py report가 만듦)", "", f"뺀 회차·구간: {', '.join(sorted(SKIP)) or '없음'}. 모은 켬 회차의 JFR 간격: {a.period}", ""]
     mruns = [(n, r) for n, r in runs if r["kind"] == "m"]
-    on = [(n, r) for n, r in mruns if r.get("tools") == "on"]
+    # 켬 회차는 JFR 간격 하나만 모은다(기본 20ms). 3.3절의 50ms 회차는 --period "50 ms"로 따로 낸다
+    on = [(n, r) for n, r in mruns if r.get("tools") == "on" and (r.get("jfr_period") or "20 ms") == a.period]
     off = [(n, r) for n, r in mruns if r.get("tools") == "off"]
     lines += ["## 회차", "", "| 회차 | 도구 | JFR 간격 | 옵션 확인 | 긁기 | 바깥 호출 |", "|---|---|---|---|---|---|"]
     for n, r in runs:
@@ -699,15 +700,25 @@ def cmd_report(a):
     print(f"썼음: {a.out}")
 
 
-def read_folded(root, seg=None):
+def read_folded(root, seg=None, period=None):
     """raw/<회차>/folded.txt.gz: '<구간>;[API <전체 스택으로 정한 API>];<뿌리 … 잎, JDK 프레임 뺌, 잎 쪽 40개> <수>'.
     [API …] 자리는 #737 검증 뒤 더했다. 프레임에서는 빼고 api로 따로 낸다(없던 파일은 None)."""
-    for run, w, frames, n, _ in read_folded_api(root, seg):
+    for run, w, frames, n, _ in read_folded_api(root, seg, period):
         yield run, w, frames, n
 
 
-def read_folded_api(root, seg=None):
+def run_period(d):
+    """회차 폴더의 JFR 간격(cpu.json의 jfr_period, 없으면 20 ms)."""
+    try:
+        return json.loads((d / "cpu.json").read_text(encoding="utf-8")).get("jfr_period") or "20 ms"
+    except (OSError, ValueError):
+        return "20 ms"
+
+
+def read_folded_api(root, seg=None, period=None):
     for p in sorted(Path(root).glob("*/folded.txt.gz")):
+        if period and run_period(p.parent) != period:
+            continue
         with gzip.open(p, "rt", encoding="utf-8") as f:
             for line in f:
                 st, _, n = line.rstrip("\n").rpartition(" ")
@@ -725,7 +736,7 @@ def cmd_apis(a):
     """레포 raw의 접은 스택만으로 요청 스레드 표본의 API 몫(M2)을 다시 센다."""
     skip = set(x for x in (a.skip or "").split(",") if x)
     tot, c, missing = 0, collections.Counter(), 0
-    for run, w, frames, n, api in read_folded_api(a.root, a.seg):
+    for run, w, frames, n, api in read_folded_api(a.root, a.seg, a.period):
         if f"{run}:{w}" in skip:
             continue
         if api is None:
@@ -744,7 +755,7 @@ def cmd_drill(a):
     """일 하나(잎 쪽 첫 JDK 밖 프레임 묶음)를 그것을 부른 쪽 프레임으로 나눈다. 접은 스택만 쓰므로 레포 raw로 다시 낼 수 있다."""
     prefixes = dict(WORK_RULES).get(a.work)
     tot, c, callers = 0, collections.Counter(), collections.Counter()
-    for run, w, frames, n in read_folded(a.root, a.seg):
+    for run, w, frames, n in read_folded(a.root, a.seg, a.period):
         if a.skip and f"{run}:{w}" in a.skip.split(","):
             continue
         tot += n
@@ -813,6 +824,7 @@ def main():
     rp.add_argument("--root", required=True)
     rp.add_argument("--out", required=True)
     rp.add_argument("--skip", default="", help="뺄 회차:구간(쉼표로). 예: 03-m-on:load1-50,02-m-off:*")
+    rp.add_argument("--period", default="20 ms", help="모을 켬 회차의 JFR 간격(20 ms 또는 50 ms)")
     e = sub.add_parser("export")
     e.add_argument("--dir", required=True)
     e.add_argument("--to", required=True)
@@ -822,11 +834,13 @@ def main():
     dr.add_argument("--seg", default=None, help="load1-50, load1-100, load1-150, load2-150")
     dr.add_argument("--skip", default="", help="뺄 회차:구간(쉼표로), 예: 03-m-on:load1-50")
     dr.add_argument("--top", type=int, default=15)
+    dr.add_argument("--period", default="20 ms", help="셀 켬 회차의 JFR 간격(20 ms 또는 50 ms)")
     ap = sub.add_parser("apis", help="레포 raw의 접은 스택만으로 API 몫 다시 세기")
     ap.add_argument("--root", required=True)
     ap.add_argument("--seg", default=None, help="load1-50, load1-100, load1-150, load2-150")
     ap.add_argument("--skip", default="", help="뺄 회차:구간(쉼표로), 예: 03-m-on:load1-50")
     ap.add_argument("--top", type=int, default=15)
+    ap.add_argument("--period", default="20 ms", help="셀 켬 회차의 JFR 간격(20 ms 또는 50 ms)")
     a = p.parse_args()
     {"run": cmd_run, "report": cmd_report, "export": cmd_export, "drill": cmd_drill, "apis": cmd_apis}[a.cmd](a)
 
