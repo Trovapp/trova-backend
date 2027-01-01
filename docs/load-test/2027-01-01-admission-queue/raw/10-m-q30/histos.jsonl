@@ -1,0 +1,3 @@
+{"label": "idle", "t0": 1798745186.699, "t1": 1798745188.484, "rc": 0, "total_bytes": 69627872, "total_mib": 66.4, "pg_connection": 10, "cached_query": 34, "http11_processor": 2, "nio_socket_wrapper": 1}
+{"label": "rest1", "t0": 1798746181.2, "t1": 1798746182.985, "rc": 0, "total_bytes": 97978008, "total_mib": 93.44, "cached_query": 2083, "http11_processor": 200, "pg_connection": 10, "nio_socket_wrapper": 1}
+{"label": "rest2", "t0": 1798746675.374, "t1": 1798746677.089, "rc": 0, "total_bytes": 99818816, "total_mib": 95.19, "cached_query": 872, "http11_processor": 203, "nio_socket_wrapper": 31, "pg_connection": 10, "sse_emitter": 30}

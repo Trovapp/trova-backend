@@ -1,0 +1,75 @@
+{
+ "kind": "s2",
+ "cond": "q100",
+ "processor_cache": 200,
+ "pg_statement_cache": 256,
+ "app_env": {
+  "SERVER_TOMCAT_PROCESSOR_CACHE": "200",
+  "APP_PG_STATEMENT_CACHE_QUERIES": "256",
+  "APP_ADMISSION_MAX_QUEUE": "100"
+ },
+ "app_env_ok": true,
+ "app_cpus": "0.35",
+ "app_cpuset": "2-3",
+ "other_cpuset": "4-7,16-21",
+ "k6_cpuset": "8-15",
+ "stages": "200:180",
+ "surge2": null,
+ "rest_s": 180,
+ "idle_wait_s": 120,
+ "prod_scrape": true,
+ "verify": {
+  "pid": "1",
+  "max_heap_mib": 144.0,
+  "max_new_mib": 48.0,
+  "serial": true,
+  "nmt": false,
+  "tiered_c1": true,
+  "code_cache_80m": true,
+  "metaspace_256m": true,
+  "xss_256k": true,
+  "nano_cpus": 350000000,
+  "cpuset": "2-3",
+  "mem_limit": 1002438656,
+  "ok": true
+ },
+ "jar_sha256_16": "39f62d6c45bd8598",
+ "jar_commit": "29a64219",
+ "host_before": {
+  "t": 1798750298.2,
+  "avail_mb": 7246.0,
+  "emulators": 0,
+  "cpu_pct": 3.3
+ },
+ "fake_mode": "real",
+ "seed": 712,
+ "prom_app_interval": "15s",
+ "k6": [
+  {
+   "name": "s2",
+   "stages": "200:180",
+   "t0": 1798750422.738446,
+   "t1": 1798750674.7917337
+  }
+ ],
+ "app_after": {
+  "running": true,
+  "exit_code": "0",
+  "oom_killed": "false",
+  "restarts": "0",
+  "started_at": "2026-12-31T20:50:18.227901078Z"
+ },
+ "crashed": false,
+ "host_after": {
+  "t": 1798750707.8,
+  "avail_mb": 7200.0,
+  "emulators": 0,
+  "cpu_pct": 4.0
+ },
+ "oom_lines": [],
+ "egress_attempts": 0,
+ "smoke": false,
+ "max_queue": 100,
+ "k6_script": "2027-01-01-admission-queue/tools/mix_app_retry.js",
+ "queue_env_ok": true
+}
