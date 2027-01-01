@@ -18,6 +18,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.config.observation.SecurityObservationSettings;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -162,6 +163,16 @@ public class SecurityConfig {
     }
 
     // JwtAuthenticationFilter/MobileLoginFlagFilter는 @Component가 붙은 OncePerRequestFilter라
+    /**
+     * Spring Security 관찰(필터마다 여는 filterchains, 인증·인가 관찰)을 만들지 않는다(#739). 레포의 대시보드와 알림이 쓰지 않는
+     * spring_security_* 지표만 사라지고 인증·인가 동작은 그대로다. management.observations.enable로 끄면 관찰만 빈 것이 되고
+     * 필터마다 감싸는 ObservationFilterChainDecorator는 남으므로, 감싸기까지 빼는 이 설정을 쓴다(docs/load-test/2027-01-01-request-cpu).
+     */
+    @Bean
+    static SecurityObservationSettings securityObservationSettings() {
+        return SecurityObservationSettings.noObservations();
+    }
+
     // Spring Boot가 서블릿 컨테이너에 일반 필터로도 자동 등록해버린다(ServletContextInitializerBeans).
     // 이 자동 등록은 지금은 securityFilterChain(순서 -100)이 먼저 실행되며 OncePerRequestFilter의
     // "이미 처리됨" 마커를 세팅해줘서 우연히 무해하지만, 필터 순서가 바뀌면 아무 증상 없이
