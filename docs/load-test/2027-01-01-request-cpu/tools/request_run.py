@@ -70,7 +70,39 @@ PLAN = {
                              "c1", "base", "c3", "c1p", "c2"]],
     "m": [("old", "base"), ("m", "base"), ("m", "set"), ("m", "set"), ("m", "base"),
           ("m", "base"), ("m", "set"), ("m", "set"), ("m", "base"), ("old", "base")],
+    # 덧붙인 측정(README 9절, 5절 차례가 끝난 뒤): 멤버 1~6명 여행만 가진 사용자로 여행 목록 단독, base와 c2 번갈아 3회씩.
+    "t": [("t", v) for v in ["base", "c2", "c2", "base", "base", "c2"]],
 }
+# t 회차에서만 시험 DB에 더하는 작은 여행 사용자(시드 사용자와 따로, 몰림 여행에 들지 않음).
+# 사용자 100001~100300이 여행 하나씩 가지고, 사용자 n의 여행 멤버는 n부터 차례로 1 + (n-1) % 6명(1~6명, 고리로 돎).
+# 그래서 한 사람이 든 여행은 평균 3.5개이고 모든 여행의 멤버는 1~6명이다. 여행마다 2일, 하루 3곳, 지역은 돌려 씀.
+SMALL_N = 300
+SMALL_SQL = f"""
+BEGIN;
+INSERT INTO users(id, provider, provider_user_id, nickname, created_at)
+SELECT 100000 + n, 'loadtest-t739', 't739-' || n, 't739-' || n, now() FROM generate_series(1, {SMALL_N}) n;
+INSERT INTO trips(id, user_id, title, start_date, end_date, created_at, updated_at, version)
+SELECT 100000 + n, 100000 + n, 't739 작은 여행 ' || n, current_date + 30, current_date + 31,
+       now() - n * interval '1 minute', now(), 0 FROM generate_series(1, {SMALL_N}) n;
+INSERT INTO trip_members(trip_id, user_id, role, joined_at)
+SELECT 100000 + n, 100000 + 1 + ((n - 1 + j) % {SMALL_N}), CASE WHEN j = 0 THEN 'OWNER' ELSE 'EDITOR' END,
+       now() - n * interval '1 minute' + j * interval '1 second'
+FROM generate_series(1, {SMALL_N}) n CROSS JOIN generate_series(0, 5) j WHERE j < 1 + (n - 1) % 6;
+INSERT INTO itineraries(id, trip_id, day_number, date)
+SELECT 9000000 + (n - 1) * 2 + d, 100000 + n, d, current_date + 30 + (d - 1)
+FROM generate_series(1, {SMALL_N}) n CROSS JOIN generate_series(1, 2) d;
+INSERT INTO trip_places(id, itinerary_id, place_name, region, category, latitude, longitude, visit_order, source,
+                        google_place_id, visit_start_time, visit_end_time, created_at, version)
+SELECT 9500000 + ((n - 1) * 2 + (d - 1)) * 3 + s, 9000000 + (n - 1) * 2 + d, p.name,
+       (ARRAY['서울','부산','제주','강릉','경주','여수'])[1 + (n + d + s) % 6], p.category, p.latitude, p.longitude, s - 1, 'NORMAL',
+       p.google_place_id, '09:00'::time + (s - 1) * interval '2 hours', '10:00'::time + (s - 1) * interval '2 hours', now(), 0
+FROM generate_series(1, {SMALL_N}) n CROSS JOIN generate_series(1, 2) d CROSS JOIN generate_series(1, 3) s
+JOIN places p ON p.id = 1 + ((n * 6 + (d - 1) * 3 + s) % 60);
+SELECT setval(pg_get_serial_sequence('itineraries', 'id'), (SELECT max(id) FROM itineraries));
+SELECT setval(pg_get_serial_sequence('trip_places', 'id'), (SELECT max(id) FROM trip_places));
+COMMIT;
+ANALYZE users; ANALYZE trips; ANALYZE trip_members; ANALYZE itineraries; ANALYZE trip_places;
+"""
 CURRENT = {"new": False}
 
 
@@ -352,6 +384,13 @@ def cmd_one(a):
         raise SystemExit("STOP_ALL 바깥 호출 0 아님")
     meta["db_shape"] = db_shape(out)
     users = trip_users() if a.kind == "p" else []
+    if a.kind == "t":
+        meta["small_seed"] = psql(SMALL_SQL, timeout=300)[-400:]
+        users = [str(100000 + n) for n in range(1, SMALL_N + 1)]
+        meta["small_shape"] = {
+            "members_per_trip": psql("select c, count(*) from (select count(*) c from trip_members where trip_id > 100000 group by trip_id) x group by c order by c"),
+            "trips_per_user": psql("select c, count(*) from (select count(*) c from trip_members where user_id > 100000 group by user_id) x group by c order by c"),
+            "in_crowd": psql("select count(*) from trip_members where user_id > 100000 and trip_id <= 100000")}
     meta["trip_users_n"] = len(users)
     if not watch_start(out):
         hr.sr.cmd_down(argparse.Namespace())
@@ -368,6 +407,8 @@ def cmd_one(a):
     save_meta()
     k6 = []
     plan = [("load1", stages, rest)] + ([("load2", SURGE2 if not a.smoke else "150:30", rest)] if a.kind == "m" else [])
+    if a.kind == "t":
+        plan = []  # 섞은 흐름 없이 쉼 뒤 바로 여행 목록 단독
     for name, st, wait in plan:
         if abort.is_set() or not hr.app_state().get("running"):
             break
@@ -377,13 +418,14 @@ def cmd_one(a):
         save_meta()
         if not wait_until(t1 + wait, abort):
             break
-    if a.kind == "p" and not abort.is_set() and hr.app_state().get("running"):
+    if a.kind in ("p", "t") and not abort.is_set() and hr.app_state().get("running"):
         psql("select pg_stat_statements_reset()")
         t0, t1 = run_trips(out, users, abort)
         meta["trips"] = {"t0": t0, "t1": t1, "rate": TRIPS_RATE, "secs": TRIPS_SECS, "users": len(users)}
         save_meta()
         pgss_dump(out, "trips")
-        top = psql("select user_id from trip_members group by user_id order by count(*) desc, user_id limit 1")
+        top = psql("select user_id from trip_members " + ("where user_id > 100000 " if a.kind == "t" else "")
+                   + "group by user_id order by count(*) desc, user_id limit 1")
         explain_trip_list(out, "trips", top)
         wait_until(time.time() + 20, abort)
     meta.update({"app_after": hr.app_state(), "crashed": (out / "CRASH.txt").exists(), "host_after": hr.sa.t16.host()})
@@ -453,7 +495,7 @@ def main():
     b = sub.add_parser("build-jars")
     b.add_argument("--set", default="")
     o = sub.add_parser("one")
-    o.add_argument("--kind", choices=["m", "p", "old"], required=True)
+    o.add_argument("--kind", choices=["m", "p", "old", "t"], required=True)
     o.add_argument("--variant", choices=list(VARIANTS), required=True)
     o.add_argument("--out", required=True)
     o.add_argument("--cpus", default="0.35")

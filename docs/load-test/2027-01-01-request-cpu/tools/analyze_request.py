@@ -198,7 +198,7 @@ def cmd_run(a):
            "idle_cores": idle, "segments": segs, "verify_ok": (meta.get("verify") or {}).get("ok"), "app_env_bad": meta.get("app_env_bad"),
            "prom_scrapes_app": meta.get("prom_scrapes_app"), "prom_app_interval": meta.get("prom_app_interval"),
            "egress_attempts": meta.get("egress_attempts"), "crashed": meta.get("crashed"), "trips": run_trips(d, meta, cpu, idle),
-           "otlp": otlp_summary(d), "db_shape": meta.get("db_shape")}
+           "otlp": otlp_summary(d), "db_shape": meta.get("db_shape"), "small_shape": meta.get("small_shape")}
     (d / "r739.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     for s in segs:
         print(f"  {SEG_NAME[(s['seg'], s['users'])]}: 코어 {s.get('cores')} 요청당 {s.get('cpu_ms_served')}ms(쉼 뺌 {s.get('cpu_ms_served_net')})"
@@ -304,6 +304,20 @@ def cmd_report(a):
             base = [(r.get("trips") or {}).get(m) for _n, r in p if r["variant"] == "base"]
             row = [judge(base, [(r.get("trips") or {}).get(m) for _n, r in p if r["variant"] == v], lb) for v in variants[1:]]
             lines.append(f"| {name} | " + " | ".join(row) + " |")
+    # 덧붙인 측정: 작은 여행 사용자
+    t = [(n, r) for n, r in rounds if r["kind"] == "t"]
+    if t:
+        tv = ["base", "c2"]
+        lines += ["", "## 덧붙인 측정: 멤버 1~6명 여행만 가진 사용자의 여행 목록 단독(README 9절)", "",
+                  "원래 판정(P·M 묶음)과 따로 적는다. 판정 방법은 3.2절과 같다.", "",
+                  "| 값 | base | c2 | 판정(base와) |", "|---|---|---|---|"]
+        for m, name, lb in TRIPS:
+            b = [(r.get("trips") or {}).get(m) for _n, r in t if r["variant"] == "base"]
+            c = [(r.get("trips") or {}).get(m) for _n, r in t if r["variant"] == "c2"]
+            lines.append(f"| {name} | {cell(b)} | {cell(c)} | {judge(b, c, lb)} |")
+        sh = t[0][1].get("small_shape") or {}
+        lines += ["", f"작은 여행 모양(첫 회차): 여행마다 멤버 수|여행 수 `{sh.get('members_per_trip', '').replace(chr(10), ', ')}`, "
+                      f"사용자마다 든 여행 수|사용자 수 `{sh.get('trips_per_user', '').replace(chr(10), ', ')}`, 몰림 여행에 든 작은 사용자 {sh.get('in_crowd')}명."]
     # M 묶음
     m_rounds = [(n, r) for n, r in rounds if r["kind"] == "m"]
     old = [(n, r) for n, r in rounds if r["kind"] == "old"]
