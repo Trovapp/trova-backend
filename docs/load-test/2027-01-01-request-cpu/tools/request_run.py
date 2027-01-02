@@ -464,9 +464,48 @@ def cmd_old(a, out, jar_name, jar_in, man):
     return r
 
 
+def ac_online():
+    """노트북 전원 어댑터가 꽂혀 있는지(Windows WMI BatteryStatus.PowerOnline). 읽지 못하면 None."""
+    r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                        "(Get-CimInstance -Namespace root/wmi -ClassName BatteryStatus | Select-Object -First 1).PowerOnline"],
+                       capture_output=True, text=True, timeout=60)
+    v = (r.stdout or "").strip().lower()
+    return True if v == "true" else (False if v == "false" else None)
+
+
+def ac_watch(out, stop, lost):
+    """회차 동안 10초마다 전원을 기록한다. 빠지면 lost를 켜고 k6를 끊는다(그 회차는 버린다)."""
+    out.mkdir(parents=True, exist_ok=True)
+    while not stop.is_set():
+        v = ac_online()
+        with open(out / "ac.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": round(time.time(), 1), "ac_online": v}) + "\n")
+        if v is False and not lost.is_set():
+            lost.set()
+            say("!!! 전원 어댑터가 빠짐: 부하를 끊고 이 회차를 버림")
+            hr.run(["docker", "kill", hr.K6_NAME])
+        stop.wait(10)
+
+
+def keep_awake(on):
+    """재는 동안만 절전에 들지 않게(이 프로세스가 끝나면 풀림). 전원 설정은 바꾸지 않는다."""
+    import ctypes
+    flags = 0x80000000 | (0x00000001 | 0x00000002 if on else 0)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
+    return ctypes.windll.kernel32.SetThreadExecutionState(flags)
+
+
 def cmd_plan(a):
     root = Path(a.out_root).resolve()
     root.mkdir(parents=True, exist_ok=True)
+    say(f"절전 막기 켬: {keep_awake(True)}")
+    try:
+        _plan(a, root)
+    finally:
+        keep_awake(False)
+        say("절전 막기 끔")
+
+
+def _plan(a, root):
     for i, (kind, variant) in enumerate(PLAN[a.block], start=1):
         if i < a.from_:
             continue
@@ -476,6 +515,10 @@ def cmd_plan(a):
             continue
         with open(root / "plan.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps({"t": round(time.time(), 1), "block": a.block, "n": i, "kind": kind, "variant": variant, "event": "start"}) + "\n")
+        if ac_online() is not True:
+            raise SystemExit("STOP_ALL 전원 어댑터가 꽂혀 있지 않아 시작하지 않음")
+        ac_stop, ac_lost = threading.Event(), threading.Event()
+        threading.Thread(target=ac_watch, args=(out, ac_stop, ac_lost), daemon=True).start()
         try:
             cmd_one(argparse.Namespace(kind=kind, variant=variant, out=str(out), cpus=a.cpus, smoke=False))
         except SystemExit as e:
@@ -484,6 +527,14 @@ def cmd_plan(a):
                 f.write(json.dumps({"t": round(time.time(), 1), "n": i, "event": "stopped", "why": str(e)}, ensure_ascii=False) + "\n")
             if "STOP_ALL" in str(e):
                 raise
+        finally:
+            ac_stop.set()
+        if ac_lost.is_set():
+            bad = root / f"x-{out.name}-ac-lost"
+            out.rename(bad)
+            with open(root / "plan.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps({"t": round(time.time(), 1), "n": i, "event": "ac_lost", "moved": bad.name}, ensure_ascii=False) + "\n")
+            raise SystemExit(f"STOP_ALL 전원이 빠져 {out.name}을 버리고 멈춤")
         with open(root / "plan.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps({"t": round(time.time(), 1), "block": a.block, "n": i, "event": "end"}) + "\n")
         time.sleep(30)
